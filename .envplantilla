@@ -1,0 +1,22 @@
+
+
+
+PORT=3000
+PUBLIC_PATH=public
+HOST='127.0.0.1'
+HOSTAPI= 'http://localhost:3000/api'
+
+WSDLURL = 'http://10.111.110.10:8080/ConsultaSAP.asmx?WSDL'
+
+
+
+
+NODE_ENV=development
+
+JWT_SEED=PopoyanSemillaQueFlorece2023
+
+
+CLIENT_ID = 'ddef66c2-7b7f-4a22-89a8-80868e316d4f';
+CLIENT_SECRET = 'JEp8Q~5obtYeAJd2KUByIhIb5TZBDwadh0L66cCI';
+REDIRECT_URI = 'http://localhost:3000/login';
+TOKEN_URL = 'https://login.microsoftonline.com/common/oauth2/v2.0/token';
