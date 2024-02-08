@@ -1,5 +1,5 @@
 import { consultaClientesAsync, listaCatalogoSap } from "../../config/soapCliente.adapter";
-import { Cliente } from "../domain/interfaces/clientes";
+import { Cliente } from "../../domain/interfaces/clientes";
 
 
 export class SapFunctions{

@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("POSTGRES_URL")
+}
+
+
+model Usuario {
+  id                  Int                      @id @default(autoincrement())
+  username            String                  @db.VarChar(30)
+  nit                 String                  @db.VarChar(12)
+  nombre_empresa      String                  @db.VarChar(50)
+  correo_electronico  String                  @db.VarChar(75)
+  nombres             String                  @db.VarChar(50)
+  apellidos           String                  @db.VarChar(50)
+  telefono            String                  @db.VarChar(12)
+  celular             String                  @db.VarChar(12)
+  estado              Boolean                 @db.Boolean
+  created_at           DateTime @default(now())
+  update_at            DateTime @default(now())
+  created_by           Int?
+  update_by            Int? 
+  socioNegocios         SocioNegocio[]
+  com_documento_clientes com_documento_clientes[]
+
+}
+
+model SocioNegocio {
+  id                   Int                     @id @default(autoincrement())
+  nit                  String                  @db.VarChar(12)
+  nombre_alias         String                  @db.VarChar(50)
+  razon_social         String                  @db.VarChar(50)
+  correo_electronico   String                  @db.VarChar(60)
+  direccion_fisica     String                  @db.Text
+  telefono             String                  @db.VarChar(15)
+  telefono_empresa     String                  @db.VarChar(15)
+  direccion_entrega    String                  @db.Text
+  correlativo          String                  @db.VarChar(12)
+  conf_pais_id         Int?
+  conf_depatamento_id  Int?
+  conf_municipio_id    Int?
+  conf_omunidad_id     Int?
+  com_vendedor_id      Int?
+  com_plazo_credito_id Int?
+  com_lista_precio_id  Int?
+  com_puesto_id        Int?
+  empresa_id           Int?
+  estado               Boolean? 
+  tipo_cliente_id      Int?
+  geopocision          String?                 @db.VarChar(100)
+  vendedor_cod_sap     Int?
+  sync                 Boolean?
+  documentos           com_documento_clientes[] // Esto establece la relación inversa
+  created_at           DateTime @default(now())
+  update_at            DateTime @default(now())
+  created_by           Usuario[]
+  update_by            Int? 
+}
+
+model com_documento_clientes {
+  id              Int          @id @default(autoincrement())
+  socioNegocioId  Int          // Esto conecta con SocioNegocio
+  socioNegocio    SocioNegocio @relation(fields: [socioNegocioId], references: [id])
+  path            String       @db.VarChar(150)
+  nombre          String 
+  created_at      DateTime @default(now())
+  update_at       DateTime @default(now())
+  created_by         Usuario[]
+  update_by            Int? 
+  sync                 Boolean?
+}
