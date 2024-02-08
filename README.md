@@ -1,29 +1,23 @@
-# README #
+# Aplicación Node.js con Arquitectura Limpia y Patrones de Adaptadores
 
-This README would normally document whatever steps are necessary to get your application up and running.
+## Descripción
+Esta aplicación está desarrollada en Node.js, siguiendo los principios de la Arquitectura Limpia y utilizando patrones de adaptadores. Está diseñada para comunicarse con un ambiente de SAP a través de SOAP, lo cual requiere la instalación y configuración adecuada para su correcto funcionamiento.
 
-### What is this repository for? ###
+## Requisitos Previos
+Para que la aplicación funcione correctamente, es necesario validar que el soporte para SOAP esté instalado en el entorno donde se ejecutará la aplicación. Esto es crucial para la comunicación con el ambiente de SAP.
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+## Configuración
+Dentro del proyecto, se proporciona una plantilla de archivo de configuración `.env` llamada `.env.plantilla`. Este archivo contiene parámetros esenciales para acceder al ambiente de pruebas de SAP consumiendo servicios SOAP.
 
-### How do I get set up? ###
+Para configurar la aplicación:
+1. Renombra `.env.plantilla` a `.env`.
+2. Edita el archivo `.env` y ajusta los parámetros según tu entorno de pruebas de SAP.
 
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
+## Primeros Pasos
+Para comenzar a utilizar el proyecto, sigue estos pasos en la consola o terminal:
 
-### Contribution guidelines ###
-
-* Writing tests
-* Code review
-* Other guidelines
-
-### Who do I talk to? ###
-
-* Repo owner or admin
-* Other community or team contact
+1. **Instalar Dependencias**
+   Para instalar todas las dependencias necesarias del proyecto, ejecuta:
+   ```bash
+   npm i -Y  
+   npm run dev 
