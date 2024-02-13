@@ -23,7 +23,9 @@ model Usuario {
   update_at            DateTime @default(now())
   created_by           Int?
   update_by            Int? 
-  socioNegocios         SocioNegocio[]
+  sociosNegociosCreados   SocioNegocio[] @relation("CreatedBy")
+  sociosNegociosActualizados SocioNegocio[] @relation("UpdatedBy")
+
   com_documento_clientes com_documento_clientes[]
 
 }
@@ -42,7 +44,7 @@ model SocioNegocio {
   conf_pais_id         Int?
   conf_depatamento_id  Int?
   conf_municipio_id    Int?
-  conf_omunidad_id     Int?
+  conf_comunidad_id     Int?
   com_vendedor_id      Int?
   com_plazo_credito_id Int?
   com_lista_precio_id  Int?
@@ -54,10 +56,13 @@ model SocioNegocio {
   vendedor_cod_sap     Int?
   sync                 Boolean?
   documentos           com_documento_clientes[] // Esto establece la relación inversa
-  created_at           DateTime @default(now())
+   created_at           DateTime @default(now())
   update_at            DateTime @default(now())
-  created_by           Usuario[]
-  update_by            Int? 
+  created_by           Usuario?  @relation("CreatedBy", fields: [createdById], references: [id])
+  updated_by           Usuario?  @relation("UpdatedBy", fields: [updatedById], references: [id])
+  createdById          Int?
+  updatedById          Int?
+
 }
 
 model com_documento_clientes {

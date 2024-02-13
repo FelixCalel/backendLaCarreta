@@ -17,6 +17,7 @@
     "@types/react": "^18.2.48",
     "prisma": "^5.9.1",
     "rimraf": "^5.0.5",
+    "ts-node": "^10.9.2",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.3.3"
   },
@@ -38,6 +39,7 @@
     "express": "^4.18.2",
     "isomorphic-fetch": "^3.0.0",
     "msal-node": "^0.0.1-security",
+    "pg": "^8.11.3",
     "react-microsoft-login": "^2.0.1",
     "soap": "^0.45.0"
   }

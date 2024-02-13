@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { SocioDeNegocioController } from "./controller";
+import { SocioDataSourceImpl } from "../../infrastructure/datasource/socio.datasource.impl";
+import { SocioRepositoryImpl } from "../../infrastructure/repositories/socio.repository.impl";
 
 
 
@@ -9,12 +11,14 @@ export class SocioDeNegocioRoutes{
     static get routes(): Router{
 
         const router = Router();
-        const socioDeNegocioController = new SocioDeNegocioController();
+        const datasourcePg = new SocioDataSourceImpl()
+        const socioRepository = new SocioRepositoryImpl( datasourcePg )
+        const socioDeNegocioController = new SocioDeNegocioController(socioRepository);
 
         router.get('/',socioDeNegocioController.getAll)
         router.get('/:socioId',socioDeNegocioController.getId)
         router.post('/crearSocio',socioDeNegocioController.crear)
-        router.put('/update/:socioId',socioDeNegocioController.actualizar)
+        router.put('/update',socioDeNegocioController.actualizar)
 
 
         return router;

@@ -1,23 +1,100 @@
 // SocioNegocio.ts
 export class SocioNegocio {
-    id: number;
-    // Define el resto de las propiedades aquí...
-    created_at: Date;
-    update_at: Date;
-    created_by?: number;
-    update_by?: number;
+
+  constructor(
+    public  id: number,
+    public nit: string,
+    public nombre_alias: string,
+    public razon_social: string,
+    public correo_electronico: string,
+    public direccion_fisica: string,
+    public telefono: string,
+    public telefono_empresa: string,
+    public direccion_entrega: string,
+    public correlativo: string,
+    public conf_pais_id: number,
+    public conf_depatamento_id: number,
+    public conf_municipio_id: number,
+    public conf_comunidad_id: number,
+    public com_vendedor_id: number,
+    public com_plazo_credito_id: number,
+    public com_lista_precio_id: number,
+    public com_puesto_id: number,
+    public empresa_id: number,
+    public estado: boolean,
+    public tipo_cliente_id: number,
+    public geopocision: string,
+    public vendedor_cod_sap: number,
+    public sync: boolean,
+    public createdById: number, // Asumiendo que esta propiedad se refiere a un ID de Usuario
+    public updatedById: number, 
+    public created_at: Date,
+    public update_at: Date,
+    ){}// Asumiendo que esta propiedad se refiere a un ID de Usuario
   
-    constructor({ id,  created_at, update_at, created_by, update_by }: Partial<SocioNegocio>) {
-      this.id = id!;
-      // Inicializa el resto de las propiedades aquí...
-      this.created_at = created_at!;
-      this.update_at = update_at!;
-      this.created_by = created_by;
-      this.update_by = update_by;
+
+    public static fromObject( object: {[ key: string] : any}){
+      const {
+        id,
+        nit,
+        nombre_alias,
+        razon_social,
+        correo_electronico,
+        direccion_fisica,
+        telefono,
+        telefono_empresa,
+        direccion_entrega,
+        correlativo,
+        conf_pais_id,
+        conf_depatamento_id,
+        conf_municipio_id,
+        conf_comunidad_id,
+        com_vendedor_id,
+        com_plazo_credito_id,
+        com_lista_precio_id,
+        com_puesto_id,
+        empresa_id,
+        estado,
+        tipo_cliente_id,
+        geopocision,
+        vendedor_cod_sap,
+        sync,
+        created_at,
+        update_at,
+        createdById,
+        updatedById 
+          } = object
+         return new SocioNegocio(  
+          id,
+          nit,
+          nombre_alias,
+          razon_social,
+          correo_electronico,
+          direccion_fisica,
+          telefono,
+          telefono_empresa,
+          direccion_entrega,
+          correlativo,
+          conf_pais_id,
+          conf_depatamento_id,
+          conf_municipio_id,
+          conf_comunidad_id,
+          com_vendedor_id,
+          com_plazo_credito_id,
+          com_lista_precio_id,
+          com_puesto_id,
+          empresa_id,
+          estado,
+          tipo_cliente_id,
+          geopocision,
+          vendedor_cod_sap,
+          sync,
+          created_at,
+          update_at,
+          createdById,
+          updatedById );
     }
-  
-    static fromJson(json: Partial<SocioNegocio>): SocioNegocio {
-      return new SocioNegocio(json);
-    }
+    
+
   }
   

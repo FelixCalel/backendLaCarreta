@@ -12,10 +12,10 @@ export class Usuario {
     estado: boolean;
     created_at: Date;
     update_at: Date;
-    created_by?: number;
-    update_by?: number;
+    createdById?: number;
+    updatedById?: number;
   
-    constructor({ id, username, nit, nombre_empresa, correo_electronico, nombres, apellidos, telefono, celular, estado, created_at, update_at, created_by, update_by }: Partial<Usuario>) {
+    constructor({ id, username, nit, nombre_empresa, correo_electronico, nombres, apellidos, telefono, celular, estado, created_at, update_at, createdById, updatedById }: Partial<Usuario>) {
       this.id = id!;
       this.username = username!;
       this.nit = nit!;
@@ -28,8 +28,8 @@ export class Usuario {
       this.estado = estado!;
       this.created_at = created_at!;
       this.update_at = update_at!;
-      this.created_by = created_by;
-      this.update_by = update_by;
+      this.createdById = createdById;
+      this.updatedById = updatedById;
     }
   
     static fromJson(json: Partial<Usuario>): Usuario {
