@@ -11,6 +11,7 @@ datasource db {
 model Usuario {
   id                  Int                      @id @default(autoincrement())
   username            String                  @db.VarChar(30)
+  password            String                  @db.VarChar(500)
   nit                 String                  @db.VarChar(12)
   nombre_empresa      String                  @db.VarChar(50)
   correo_electronico  String                  @db.VarChar(75)
@@ -25,8 +26,8 @@ model Usuario {
   update_by            Int? 
   sociosNegociosCreados   SocioNegocio[] @relation("CreatedBy")
   sociosNegociosActualizados SocioNegocio[] @relation("UpdatedBy")
-
   com_documento_clientes com_documento_clientes[]
+  correo_validado      Boolean               @db.Boolean             
 
 }
 

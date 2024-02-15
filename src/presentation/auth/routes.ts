@@ -14,7 +14,6 @@ static get routes() : Router{
 
 
     route.get('/signin', authMicrosoft365Controller.signin);
-  
     route.get('/', authMicrosoft365Controller.callback);
     route.get('/logout', authMicrosoft365Controller.logout);
 
