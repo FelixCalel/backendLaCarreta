@@ -27,6 +27,13 @@ constructor(
       public tipo_cliente_id: number,
       public geopocision: string,
       public vendedor_cod_sap: number,
+      public dpi: string,
+    public nombre_cheque: string,
+    public nombre_transferencia: string,
+    public nombre_solicitante: string,
+    public numero_cuenta: string,
+    public origen: string,
+    public tipo_socio_id: number
 
 ){
 
@@ -70,7 +77,13 @@ static create (props: {[key:string]: any }): [string?, ActualizarSocioDto?]{
         id,nit,nombre_alias,razon_social,correo_electronico,direccion_fisica,
         direccion_entrega,telefono,telefono_empresa,correlativo,conf_pais_id, conf_depatamento_id,
         conf_municipio_id,conf_comunidad_id, com_vendedor_id,com_plazo_credito_id,com_lista_precio_id,
-        com_puesto_id,empresa_id,estado,tipo_cliente_id,geopocision,vendedor_cod_sap
+        com_puesto_id,empresa_id,estado,tipo_cliente_id,geopocision,vendedor_cod_sap,  dpi,
+        nombre_cheque,
+        nombre_solicitante,
+        nombre_transferencia,
+        numero_cuenta,
+        origen,
+        tipo_socio_id 
  } = props
  let newUpdateAt = new Date();
  props.update_at = newUpdateAt;
@@ -84,7 +97,13 @@ static create (props: {[key:string]: any }): [string?, ActualizarSocioDto?]{
  return [undefined, new ActualizarSocioDto(id,nit,nombre_alias,razon_social,correo_electronico,direccion_fisica,
     direccion_entrega,telefono,telefono_empresa,correlativo,conf_pais_id, conf_depatamento_id,
     conf_municipio_id,conf_comunidad_id, com_vendedor_id,com_plazo_credito_id,com_lista_precio_id,
-    com_puesto_id,empresa_id,estado,tipo_cliente_id,geopocision,vendedor_cod_sap)]
+    com_puesto_id,empresa_id,estado,tipo_cliente_id,geopocision,vendedor_cod_sap,  dpi,
+    nombre_cheque,
+    nombre_solicitante,
+    nombre_transferencia,
+    numero_cuenta,
+    origen,
+    tipo_socio_id )]
 }
 
 

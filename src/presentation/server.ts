@@ -1,5 +1,6 @@
-import express, { Router } from 'express';
+import express, { NextFunction, Router,Response,Request } from 'express';
 import path from 'path';
+import cors from 'cors';
 
 
 
@@ -41,12 +42,14 @@ export class Server {
   async start() {
 
     
-  
+    this.app.use(cors({
+      origin: 'http://localhost:5173' // Permite solicitudes solo desde este origen
+    }));
 
     //* Middlewares
     this.app.use( express.json() ); // raw
     this.app.use( express.urlencoded({ extended: true }) ); // x-www-form-urlencoded
-  
+
 
     //* Public Folder
     this.app.use( express.static( this.publicPath ) );
@@ -61,6 +64,9 @@ export class Server {
       const indexPath = path.join( __dirname + `../../../${ this.publicPath }/index.html` );
       res.sendFile(indexPath);
     });
+
+  
+    
     
 
     this.app.listen(this.port,this.host, () => {

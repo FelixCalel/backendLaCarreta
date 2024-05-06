@@ -16,8 +16,10 @@ export class Usuario {
     createdById?: number;
     updatedById?: number;
     correo_validado?: boolean;
+    roleId? : number; // Asignar rol al usuario
+    parentId? : number; // Asignar parentId al usuario
   
-    constructor({ id, username,password, nit, nombre_empresa, correo_electronico, nombres, apellidos, telefono, celular, estado, created_at, update_at, createdById, updatedById, correo_validado }: Partial<Usuario>) {
+    constructor({ id, username,password, nit, nombre_empresa, correo_electronico, nombres, apellidos, telefono, celular, estado, created_at, update_at, createdById, updatedById, correo_validado,roleId,parentId }: Partial<Usuario>) {
       this.id = id!;
       this.username = username!;
       this.password = password!;
@@ -34,12 +36,57 @@ export class Usuario {
       this.createdById = createdById;
       this.updatedById = updatedById;
       this.correo_validado = correo_validado!;
+      this.roleId = roleId!;
+      this.parentId = parentId!;
     }
   
     static fromJson(json: Partial<Usuario>): Usuario {
       return new Usuario(json);
     }
 
-    
+    public static fromObject( object: {[ key: string] : any}){
+      const {
+         id,
+        username,
+        password,
+         nit,
+         nombre_empresa,
+         correo_electronico,
+        nombres,
+         apellidos,
+        telefono,
+         celular,
+        estado,
+         created_at,
+        update_at,
+         createdById,
+         updatedById,
+         correo_validado,
+         roleId,
+         parentId
+
+      } = object
+
+      return new Usuario( {
+        id,
+        username,
+        password,
+         nit,
+         nombre_empresa,
+         correo_electronico,
+        nombres,
+         apellidos,
+        telefono,
+         celular,
+        estado,
+         created_at,
+        update_at,
+         createdById,
+         updatedById,
+         correo_validado,
+         roleId,
+         parentId
+      });
+  }
   }
   

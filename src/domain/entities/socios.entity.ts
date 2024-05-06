@@ -30,6 +30,13 @@ export class SocioNegocio {
     public updatedById: number, 
     public created_at: Date,
     public update_at: Date,
+    public dpi: string,
+    public nombre_cheque: string,
+    public nombre_transferencia: string,
+    public nombre_solicitante: string,
+    public numero_cuenta: string,
+    public origen: string,
+    public tipo_socios_id: number
     ){}// Asumiendo que esta propiedad se refiere a un ID de Usuario
   
 
@@ -62,7 +69,14 @@ export class SocioNegocio {
         created_at,
         update_at,
         createdById,
-        updatedById 
+        updatedById,
+        dpi,
+        nombre_cheque,
+        nombre_solicitante,
+        nombre_transferencia,
+        numero_cuenta,
+        origen,
+        tipo_socios_id 
           } = object
          return new SocioNegocio(  
           id,
@@ -92,7 +106,14 @@ export class SocioNegocio {
           created_at,
           update_at,
           createdById,
-          updatedById );
+          updatedById,
+          dpi,
+          nombre_cheque,
+          nombre_solicitante,
+          nombre_transferencia,
+          numero_cuenta,
+          origen,
+          tipo_socios_id  );
     }
     
 

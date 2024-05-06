@@ -1,4 +1,4 @@
-import { consultaClientesAsync, listaCatalogoSap } from "../../config/soapCliente.adapter";
+import { consultaClientesAsync, consultaSociosNegocioPorFechas, listaCatalogoSap } from "../../config/soapCliente.adapter";
 import { Cliente } from "../../domain/interfaces/clientes";
 
 
@@ -26,6 +26,17 @@ export class SapFunctions{
       
 
         return datos;
+    }
+
+    public async sociosNegociosSp(args: {}){
+        console.log("Socios Negocios Rangos de fechas", args)
+        const datos = consultaSociosNegocioPorFechas(args);
+        console.log(datos);
+        const objetos = JSON.parse(await datos);
+        
+       
+        return objetos;
+        
     }
 
    

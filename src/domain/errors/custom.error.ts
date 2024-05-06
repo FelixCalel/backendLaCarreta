@@ -8,7 +8,8 @@ export class CustomError extends Error {
     }
   
     static badRequest(message: string) {
-      return new CustomError(400, message);
+      //console.log(message)
+      throw new CustomError(400, message);
     }
   
     static unauthorized(message: string) {

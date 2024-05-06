@@ -8,12 +8,23 @@ datasource db {
 }
 
 
+model Empresa {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  bdsap     String
+  ipsap     String
+  activo    Boolean
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sociosNegocio SocioNegocio[]  // Define el nombre de la relación y el tipo de la relación
+}
+
 model Usuario {
   id                  Int                      @id @default(autoincrement())
   username            String                  @db.VarChar(30)
   password            String                  @db.VarChar(500)
   nit                 String                  @db.VarChar(12)
-  nombre_empresa      String                  @db.VarChar(50)
+  nombre_empresa      String?                  @db.VarChar(50)
   correo_electronico  String                  @db.VarChar(75)
   nombres             String                  @db.VarChar(50)
   apellidos           String                  @db.VarChar(50)
@@ -24,10 +35,37 @@ model Usuario {
   update_at            DateTime @default(now())
   created_by           Int?
   update_by            Int? 
+  role      Role     @relation(fields: [roleId], references: [id])
+  roleId    Int
+  children  Usuario[]   @relation("ParentChildren")
+  parent    Usuario?    @relation("ParentChildren", fields: [parentId], references: [id])
+  parentId  Int? 
   sociosNegociosCreados   SocioNegocio[] @relation("CreatedBy")
   sociosNegociosActualizados SocioNegocio[] @relation("UpdatedBy")
   com_documento_clientes com_documento_clientes[]
-  correo_validado      Boolean               @db.Boolean             
+  correo_validado      Boolean               @db.Boolean           
+  
+
+}
+
+model Role {
+  id        Int      @id @default(autoincrement())
+  nombre      String   @unique
+  estodo       Boolean
+  created_at           DateTime @default(now())
+  update_at            DateTime @default(now()) 
+  usuarios     Usuario[]
+  
+  
+}
+
+model tipo_socios {
+  id             Int          @id @default(autoincrement())
+  nombres        String       @db.VarChar(100)
+  activo         Boolean
+  created_at     DateTime @default(now())
+  updated_at     DateTime @default(now())
+  sociosNegocio SocioNegocio[]
 
 }
 
@@ -50,19 +88,32 @@ model SocioNegocio {
   com_plazo_credito_id Int?
   com_lista_precio_id  Int?
   com_puesto_id        Int?
-  empresa_id           Int?
+  empresa_id           Int
   estado               Boolean? 
   tipo_cliente_id      Int?
   geopocision          String?                 @db.VarChar(100)
   vendedor_cod_sap     Int?
   sync                 Boolean?
   documentos           com_documento_clientes[] // Esto establece la relación inversa
-   created_at           DateTime @default(now())
+  created_at           DateTime @default(now())
   update_at            DateTime @default(now())
   created_by           Usuario?  @relation("CreatedBy", fields: [createdById], references: [id])
   updated_by           Usuario?  @relation("UpdatedBy", fields: [updatedById], references: [id])
   createdById          Int?
   updatedById          Int?
+  empresa              Empresa               @relation(fields: [empresa_id], references: [id])
+  origen               String
+  dpi                  String
+  nombre_solicitante   String
+  nombre_transferencia String 
+  nombre_cheque        String 
+  numero_cuenta        String 
+  tipo_socios_id       Int
+  tipo_socios        tipo_socios              @relation(fields: [tipo_socios_id], references: [id])
+  
+
+
+
 
 }
 
@@ -77,4 +128,34 @@ model com_documento_clientes {
   created_by         Usuario[]
   update_by            Int? 
   sync                 Boolean?
+}
+
+
+
+model tipo_moneda {
+  id            Int         @id @default(autoincrement())
+  nombre        String 
+  abreviatura   String
+  simbolo       String 
+  activo        Boolean
+  created_at    DateTime @default(now())
+  update_at     DateTime @default(now())
+}
+
+model Pais {
+  id            Int       @id @default(autoincrement())
+  nombre        String 
+  codigo        String 
+  activo        Boolean
+  created_at    DateTime @default(now())
+  updated_at    DateTime @default(now())
+  bancos        Banco[]
+}
+
+model Banco {
+  id          Int      @id @default(autoincrement())
+  nombre      String 
+  activo      Boolean
+  pais        Pais     @relation(fields: [paisId], references: [id])
+  paisId      Int
 }

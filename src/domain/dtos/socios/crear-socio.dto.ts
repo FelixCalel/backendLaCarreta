@@ -32,6 +32,13 @@ private  constructor(
     public update_at: Date,
     public updatedById: number, 
     public createdById: number,
+    public dpi: string,
+    public nombre_cheque: string,
+    public nombre_transferencia: string,
+    public nombre_solicitante: string,
+    public numero_cuenta: string,
+    public origen: string,
+    public tipo_socios_id: number
 ){ }
 
 static create(props: {[key: string]: any } ): [string?,CrearSocioDto?]{
@@ -95,6 +102,13 @@ static create(props: {[key: string]: any } ): [string?,CrearSocioDto?]{
          update_at,
          createdById , 
          updatedById ,
+         dpi,
+         nombre_cheque,
+         nombre_solicitante,
+         nombre_transferencia,
+         numero_cuenta,
+         origen,
+         tipo_socios_id 
         } = props
 
          // console.log(props);
@@ -131,6 +145,13 @@ static create(props: {[key: string]: any } ): [string?,CrearSocioDto?]{
             update_at ,
             createdById , 
             updatedById ,
+            dpi,
+            nombre_cheque,
+            nombre_solicitante,
+            nombre_transferencia,
+            numero_cuenta,
+            origen,
+            tipo_socios_id 
 
         )]
     }

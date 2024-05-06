@@ -5,6 +5,12 @@ import { AuthMicrosfot365Routes } from "./auth/routes";
 import { SocioDeNegocioRoutes } from "./SocioDeNegocio/routes";
 import { UsuarioController } from "./auth_externos/controller";
 import { UsuarioRoutes } from "./auth_externos/routes";
+import { EmpresaRoutes } from "./Empresa/routes";
+import { TipoSocioRoutes } from "./TipoSocio/routes";
+import { TipoMonedaRoutes } from "./tipo_moneda/router";
+import { PaisesController } from "./Paises/controller";
+import { PaisesRoutes } from "./Paises/router";
+import { BancosRoutes } from "./Bancos/routes";
 
 
 export class AppRoutes {
@@ -17,6 +23,11 @@ export class AppRoutes {
         router.use('/login', AuthMicrosfot365Routes.routes)
         router.use('/usuarios', UsuarioRoutes.routes)
         router.use('/api/socioDeNegocio', SocioDeNegocioRoutes.routes)
+        router.use('/api/empresa', EmpresaRoutes.routes)
+        router.use('/api/tipo_socios',TipoSocioRoutes.routes)
+        router.use('/api/tipo_monedas', TipoMonedaRoutes.routes)
+        router.use('/api/paises',PaisesRoutes.routes);
+        router.use('/api/bancos',BancosRoutes.routes);
 
         return router;
         

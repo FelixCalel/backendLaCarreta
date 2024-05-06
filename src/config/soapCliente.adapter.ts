@@ -1,6 +1,7 @@
 import { writeFile } from 'fs';
 import * as soap from 'soap';
 import { envs } from './envs';
+import { log } from 'console';
 
 
 
@@ -45,6 +46,7 @@ export async function  listaCatalogoSap(){
   }
 
 
+
   
 
 } 
@@ -57,4 +59,28 @@ export async function listarEmpresas(){
     } catch (error) {
       
     }
+}
+
+
+
+export async function consultaSociosNegocioPorFechas(args: {}){
+  try {
+    
+    const client = await soap.createClientAsync(wsdlUrl);
+  
+    const result = await client.consultaSociosNegocioPorFechasAsync(args);
+ 
+
+  
+  const datosSerializados = JSON.stringify(result[0]['consultaSociosNegocioPorFechasResult'], null, 2);
+  const datos = JSON.parse(datosSerializados);
+  
+  return datos;
+
+  } catch (error) {
+    console.error(error);
+    return { error: { message: error || 'Error desconocido' }};
+  }
+
+
 }

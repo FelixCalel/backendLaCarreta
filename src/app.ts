@@ -25,6 +25,7 @@ async function main() {
 
   server.start();
 
+
   //  const datos = await listarEmpresas();
     //console.log(datos);
 

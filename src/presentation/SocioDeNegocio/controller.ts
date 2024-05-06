@@ -7,6 +7,7 @@ import { ActualizarSocioDto } from '../../domain/dtos/socios/update-socio.dto';
 import { CrearSocio } from '../../domain/use-case/socio/crear-socio';
 import { ActualzarSocio } from '../case-use/socios/update-socio';
 import { SocioNegocio } from '../../domain/entities/socios.entity';
+import { spInsSocio } from '../services/sharpoint.service';
 
 export class SocioDeNegocioController {
 
@@ -67,6 +68,7 @@ export class SocioDeNegocioController {
         
        
     }
+
 
 
 

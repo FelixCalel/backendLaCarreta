@@ -18,6 +18,7 @@ export class SapRoutes {
         router.post('/crearSocioNegocio',sapController.crearSocioNegocio);
         router.put('/actualizarSocioNegocio',sapController.actualizarSocioNegocio);
         router.get('/listarSocioNegocio',sapController.listarSocioNegocio);
+        router.get('/sociosFecha',sapController.sociosFecha)
 
         return router;
     }

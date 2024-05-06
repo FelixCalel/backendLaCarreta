@@ -29,7 +29,7 @@ export const getAuthUrl = async (): Promise<string> => {
 
 // Función para adquirir el token de acceso
 // Función para adquirir el token de acceso
-export const acquireToken = async (code: string): Promise<string> => {7
+export const acquireToken = async (code: string): Promise<string> => {
   
 
     try {
