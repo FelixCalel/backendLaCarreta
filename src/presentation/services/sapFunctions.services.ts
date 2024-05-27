@@ -10,10 +10,12 @@ export class SapFunctions{
         console.log("ingreso listarClientes")
         
          const datos =  consultaClientesAsync(args);
-         const objetos = JSON.parse(await datos);
+         if(datos != null) {
+            const objetos = JSON.parse(await datos);
+            
         
-       
-        return objetos;
+            return objetos;
+         }
     }
 
     
@@ -28,15 +30,26 @@ export class SapFunctions{
         return datos;
     }
 
-    public async sociosNegociosSp(args: {}){
-        console.log("Socios Negocios Rangos de fechas", args)
-        const datos = consultaSociosNegocioPorFechas(args);
-        console.log(datos);
-        const objetos = JSON.parse(await datos);
+    public async sociosNegociosSp(args: {}) {
+        console.log("Socios Negocios Rangos de fechas", args);
         
-       
-        return objetos;
-        
+        try {
+            // Suponiendo que consultaSociosNegocioPorFechas devuelve una Promesa
+            const datos = await consultaSociosNegocioPorFechas(args);
+            console.log("Datos recibidos", datos);
+    
+            // Verificar si la respuesta no está vacía
+            if (datos) {
+                const objetos = JSON.parse(datos);
+                return objetos;
+            } else {
+                console.error("Respuesta vacía de consultaSociosNegocioPorFechas");
+                return null;
+            }
+        } catch (error) {
+            console.error("Error al realizar la solicitud:", error);
+            return null;
+        }
     }
 
    

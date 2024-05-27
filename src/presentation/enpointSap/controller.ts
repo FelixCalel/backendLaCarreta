@@ -45,73 +45,75 @@ export class SapController {
     }
 
     public sociosFecha = async (req: Request, res: Response) => {
-        const dbsap = req.body.dbsap;
-        const ipsap = req.body.ipsap;
         const fechaIni = req.body.fechaIni;
         const fechaFin = req.body.fechaFin;
-        const empresas = await cargarEmpresas('catalogo_empresas')
+        const empresas = await cargarEmpresas('catalogo_empresas');
         let contador = 0;
-       console.log("empresas",empresas)
-
+        let errorMessage = null;
+    
+        console.log("empresas", empresas);
+    
         try {
-          
             for (const empresa of empresas) { 
-                    
-                    const data = await this.clientes.sociosNegociosSp({ "dbsap": empresa.dbsap, "ipsap": empresa.ipsap, "fechaIni": fechaIni, "fechaFin": fechaFin });
-                   if( data ){
+                const data = await this.clientes.sociosNegociosSp({ "dbsap": empresa.dbsap, "ipsap": empresa.ipsap, "fechaIni": fechaIni, "fechaFin": fechaFin });
+                console.log("datos generales", data);
+    
+                if (data) {
                     for (let i = 0; i < data.length; i++) {
-                    const tocken = await obtenerToken();
-                    console.log("data-----<:", data[i]);
-                    
-
-                    // Configurar los encabezados de la solicitud
-                    const config: AxiosRequestConfig = {
-                        headers: {
-                            'Accept': 'application/json',
-                            'Authorization': `Bearer ${tocken}`,
-                            'Content-Type': 'application/json;odata=verbose'
+                        const token = await obtenerToken();
+                        console.log("data-----<:", data[i]);
+    
+                        if (data[i] != undefined) {
+                            // Configurar los encabezados de la solicitud
+                            const config: AxiosRequestConfig = {
+                                headers: {
+                                    'Accept': 'application/json',
+                                    'Authorization': `Bearer ${token}`,
+                                    'Content-Type': 'application/json;odata=verbose'
+                                }
+                            };
+    
+                            const datos = {
+                                "__metadata": {
+                                    "type": empresa.odata,
+                                },
+                                "Title": data[i]['CardCode'],
+                                "CardName": data[i]['CardName'],
+                                "CardFName": data[i]['CardName'],
+                                "GroupCode": parseInt(data[i]['GroupCode']),
+                                "LicTradNum": data[i]['LicTradNum'],
+                                "U_Nit": data[i]['U_Nit'],
+                                "validFor": data[i]['ValidFor'],
+                                "frozenFor": data[i]['FrozenFor']
+                            };
+    
+                            try {
+                                // Realizar la solicitud HTTP utilizando axios
+                                const response = await axios.post(`https://popoyan.sharepoint.com/sites/Proyectos/_api/web/lists/getbytitle('${empresa.nombre_lista}')/items`, datos, config);
+                                console.log('Respuesta del servidor:', response.data);
+                                contador++;
+                            } catch (err) {
+                                console.error('Error al realizar la solicitud HTTP:', err);
+                                errorMessage = err;
+                            }
                         }
-                    };
-
-                    const datos = {
-                        "__metadata": {
-                            "type": empresa.odata,
-                        },
-                        "Title": data[i]['CardCode'],
-                        "CardName": data[i]['CardName'],
-                        "CardFName": data[i]['CardName'],
-                        "GroupCode": parseInt(data[i]['GroupCode']),
-                        "LicTradNum": data[i]['LicTradNum'],
-                        "U_Nit": data[i]['U_Nit'],
-                        "validFor": data[i]['ValidFor'],
-                        "frozenFor": data[i]['FrozenFor']
-                    };
-
-                    // Realizar la solicitud HTTP utilizando axios
-                    const response = await axios.post("https://popoyan.sharepoint.com/sites/Proyectos/_api/web/lists/getbytitle('"+ empresa.nombre_lista +"')/items", datos, config);
-                    console.log('Respuesta del servidor:', response.data);
-                    contador ++;
-                    
-                    } // fin del for   
-                    res.json({"total":contador});
-                  } 
-                  else {
-                    res.json({"total":"no hay resultados"})
-                  }
-                    
-                    
-                }// fin del for
-                
-                } catch (error) {
-                    console.error('Error al realizar la solicitud:', error);
-                    res.status(500).send(error);
+                    }
+                } else {
+                    console.log("No hay resultados para la empresa:", empresa.dbsap);
                 }
             }
-       
-        
-        
     
-}
+            if (errorMessage) {
+                res.status(500).json({ error: 'Error al realizar algunas solicitudes', detalle: errorMessage });
+            } else {
+                res.json({ "total": contador });
+            }
+        } catch (error) {
+            console.error('Error al realizar la solicitud:', error);
+            res.status(500).send(error);
+        }
+    }
+}    
 
 async function obtenerToken(): Promise<string | null> {
     try {
