@@ -1,4 +1,3 @@
-
 export class ActualizarSocioDto {
 
 
@@ -105,8 +104,5 @@ static create (props: {[key:string]: any }): [string?, ActualizarSocioDto?]{
     origen,
     tipo_socio_id )]
 }
-
-
-
 
 }

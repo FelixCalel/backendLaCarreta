@@ -13,8 +13,9 @@ export class EmpresaDataSourceImpl implements empresaDataSource{
 
     async   crear(crearEmpresaDto: CrearEmpresaDto): Promise<Empresa> {
           
+        console.log("Esta es la mi dbsap"+crearEmpresaDto.bdsap);
       try {
-  
+
           const empresa = await prisma.empresa.create({
               data: crearEmpresaDto as any,
            }) 
@@ -29,8 +30,7 @@ export class EmpresaDataSourceImpl implements empresaDataSource{
           throw new Error(`No se pudo crear la empresa: ${error}`);
           
       }
-          
-          
+                
           
       }
   

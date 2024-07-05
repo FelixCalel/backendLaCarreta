@@ -3,7 +3,6 @@ import path from 'path';
 import cors from 'cors';
 
 
-
 interface Options {
   port: number;
   host: string;
@@ -20,7 +19,6 @@ export class Server {
   private readonly publicPath: string;
   private readonly routes: Router;
  
- 
 
   constructor(options: Options) {
 
@@ -31,12 +29,7 @@ export class Server {
     this.publicPath = public_path;
     this.routes = routes;
     
-    
-
   }
-
-
-
 
   
   async start() {
@@ -65,9 +58,6 @@ export class Server {
       res.sendFile(indexPath);
     });
 
-  
-    
-    
 
     this.app.listen(this.port,this.host, () => {
       console.log(`Server running on port ${ this.port }`);

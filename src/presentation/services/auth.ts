@@ -16,10 +16,7 @@ export const getAuthUrl = async (): Promise<string> => {
         code_challenge: codeChallenge,        
         clientSecret: "JEp8Q~5obtYeAJd2KUByIhIb5TZBDwadh0L66cCI",
         clientId: "ddef66c2-7b7f-4a22-89a8-80868e316d4f",
-        
-  
-        
-        
+           
     };
 
     const urlAutorize = await pca.getAuthCodeUrl(authUrlParameters);

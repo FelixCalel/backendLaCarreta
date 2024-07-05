@@ -11,14 +11,14 @@ import { TipoMonedaRoutes } from "./tipo_moneda/router";
 import { PaisesController } from "./Paises/controller";
 import { PaisesRoutes } from "./Paises/router";
 import { BancosRoutes } from "./Bancos/routes";
-
+import { DeuRouter } from "./deu/routes"
 
 export class AppRoutes {
 
     static get routers(): Router{
 
         const router = Router();
-      
+        // Rutas de ejemplo
         router.use('/sap/api', SapRoutes.routes)
         router.use('/login', AuthMicrosfot365Routes.routes)
         router.use('/usuarios', UsuarioRoutes.routes)
@@ -28,9 +28,10 @@ export class AppRoutes {
         router.use('/api/tipo_monedas', TipoMonedaRoutes.routes)
         router.use('/api/paises',PaisesRoutes.routes);
         router.use('/api/bancos',BancosRoutes.routes);
+        //Rutas la carreta
+        router.use('/deu',DeuRouter.routes);
 
         return router;
-        
     }
 
     

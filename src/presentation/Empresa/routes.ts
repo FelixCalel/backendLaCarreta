@@ -19,9 +19,7 @@ export class EmpresaRoutes{
         router.put('/update',empresaController.actualizar)
         router.post('/sp_ins_empresa',empresaController.insertarEmpresaSP)
 
-
         return router;
     }
-
 
 }

@@ -7,7 +7,6 @@ import { SocioNegocio } from "../../domain/entities/socios.entity";
 
 
 
-
 export class SocioDataSourceImpl implements socioDataSource{
 
 

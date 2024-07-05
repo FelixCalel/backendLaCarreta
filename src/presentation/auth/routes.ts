@@ -21,5 +21,4 @@ static get routes() : Router{
 }
 
 
-
 }

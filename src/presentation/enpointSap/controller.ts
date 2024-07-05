@@ -1,5 +1,3 @@
-
-
 import { Request, Response } from 'express';
 import { SapFunctions } from '../services/sapFunctions.services';
 import { consultaClientesAsync } from '../../config/soapCliente.adapter';

@@ -2,7 +2,6 @@ import { Router } from "express";
 import { SapController } from "./controller";
 
 
-
 export class SapRoutes {
 
 

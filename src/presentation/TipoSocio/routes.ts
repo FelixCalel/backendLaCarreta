@@ -5,7 +5,7 @@ import { TipoSocioController } from "./controller";
 export class TipoSocioRoutes{
 
     static get routes(): Router{
-
+        
         const router = Router();
         // const datasourcePg = new EmpresaDataSourceImpl()
         // const empresaRepository = new EmpresaRepositoryImpl( datasourcePg )

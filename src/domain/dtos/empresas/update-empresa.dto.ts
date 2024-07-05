@@ -1,6 +1,5 @@
 export class ActualizarEmpresaDto {
 
-
     constructor(
         public id: number,
         public nombre: string,
@@ -47,5 +46,4 @@ export class ActualizarEmpresaDto {
         return [undefined, new ActualizarEmpresaDto(
             id,nombre,dbsap,ipsap,activo,created_at,update_at)];
         }
-
 }

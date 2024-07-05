@@ -4,7 +4,7 @@ export class CrearEmpresaDto {
     private  constructor(
    
         public nombre: string,
-        public dbsap: string,
+        public bdsap: string,
         public ipsap: string,
         public activo: boolean,
         public created_at: Date, 
@@ -23,10 +23,6 @@ export class CrearEmpresaDto {
             errores.push('El nombre es obligatorio.');
         }
     
-         
-    
-         
-    
         // Agrega aquí más validaciones según sea necesario...
     
             // Verificar si hubo errores de validación
@@ -38,7 +34,7 @@ export class CrearEmpresaDto {
             const {
          
                 nombre,
-                dbsap,
+                bdsap,
                 ipsap,
                 activo,
                 created_at,
@@ -48,7 +44,7 @@ export class CrearEmpresaDto {
             return ['SUCCESS', new CrearEmpresaDto(
                
                 nombre,
-                dbsap,
+                bdsap,
                 ipsap,
                 activo,
                 created_at,

@@ -1,0 +1,121 @@
+import { Request, Response } from 'express';
+import { CustomError } from '../../domain/errors';
+import { DeuRepository } from '../../domain/repositories/deu.repository';
+import { CreateDeuDto } from '../../domain/dtos/deu/crear-deu.dto';
+import { FindOneDeuDto } from '../../domain/dtos/deu/buscar-deu.dto';
+import { CreateDeuCase, GetAllDeuActivesCase, GetAllDeuCase, GetOneDeuCase} from '../case-use/deus';
+import { UpdateDeuDto } from '../../domain/dtos/deu/update-deu.dto';
+import { UpdateDeuCase } from '../case-use/deus/update-deu';
+import { DeleteDeuCase } from '../case-use/deus/delete-deu';
+import { GetAllInactivosDeuCase } from '../case-use/deus/inactivos-deu';
+
+export class DeuController {
+    constructor(private readonly deuRepository: DeuRepository) {}
+
+    private handleError = (error: unknown, res: Response) => {
+        if (error instanceof CustomError) {
+            return res.status(error.statusCode).json({ error: error.message });
+        }
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+
+    public getAll = async (req: Request, res: Response) => {
+        new GetAllDeuCase(this.deuRepository)
+            .execute()
+            .then(deus => res.json(deus))
+            .catch(error => this.handleError(error, res));
+    }
+
+    public findById = async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const [error, findOneDeuDto] = FindOneDeuDto.findOne({ id: Number(id) }); // Asegúrate de convertir el id a número
+        if (error) return res.status(400).json({ error });
+    
+        new GetOneDeuCase(this.deuRepository)
+            .execute(findOneDeuDto!)
+            .then(data => res.json(data))
+            .catch(error => this.handleError(error, res));
+    };
+    
+
+    public create = async (req: Request, res: Response) => {
+        const [error, createDeuDto] = CreateDeuDto.create(req.body);
+        if (error) {
+            console.log('Error:', error);
+            return res.status(400).json({ message: error });
+        }
+
+        try {
+            new CreateDeuCase(this.deuRepository)
+                .execute(createDeuDto!)
+                .then(() => res.status(201).json({ message: 'Deu creado exitosamente' }))
+                .catch((error) => this.handleError(error, res));
+        } catch (error) {
+            console.error('Unexpected Error:', error);
+            res.status(500).json({ message: 'Error interno del servidor' });
+        }
+    };
+
+    public updateDeuById = async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const [error, updateDeuDto] = UpdateDeuDto.create({ ...req.body, id: Number(id) });
+        if (error) {
+            console.log('Error:', error);
+            return res.status(400).json({ message: error });
+        }
+    
+        try {
+            new UpdateDeuCase(this.deuRepository)
+                .execute(updateDeuDto!)
+                .then(() => res.status(200).json({ message: 'Deu actualizado exitosamente' }))
+                .catch((error) => this.handleError(error, res));
+        } catch (error) {
+            console.error('Unexpected Error:', error);
+            res.status(500).json({ message: 'Error interno del servidor' });
+        }
+    };
+    
+
+    public deleteDeuById = async (req: Request, res: Response) => {
+        const { id } = req.params;
+    
+        try {
+            new DeleteDeuCase(this.deuRepository)
+                .execute(Number(id))
+                .then(() => res.status(200).json({ message: 'Deu eliminado exitosamente' }))
+                .catch((error) => {
+                    if (error instanceof CustomError) {
+                        return res.status(error.statusCode).json({ error: error.message });
+                    }
+                    this.handleError(error, res);
+                });
+        } catch (error) {
+            console.error('Error inesperado:', error);
+            res.status(500).json({ message: 'Error interno del servidor' });
+        }
+    };
+
+    public getAllActives = async (req: Request, res: Response) => {
+        try {
+            new GetAllDeuActivesCase(this.deuRepository)
+                .execute()
+                .then(roles => res.json(roles))
+                .catch(error => this.handleError(error, res));
+        } catch (error) {
+            console.error('Error inesperado:', error);
+            res.status(500).json({ message: 'Error interno del servidor' });
+        }
+    };
+
+    public getAllInactive = async (req: Request, res: Response) => {
+        try {
+            new GetAllInactivosDeuCase(this.deuRepository)
+                .execute()
+                .then((deus) => res.json(deus))
+                .catch((error) => this.handleError(error, res));
+        } catch (error) {
+            console.error('Unexpected Error:', error);
+            res.status(500).json({ message: 'Error interno del servidor' });
+        }
+    };
+}

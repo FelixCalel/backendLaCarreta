@@ -21,8 +21,6 @@ export class EmpresaController {
         .execute()
         .then(empresa => res.json(empresa))
         .catch( error => res.status(400).json({error}))
-        
-     
     }
 
 
@@ -31,11 +29,8 @@ export class EmpresaController {
 
         const jsonresp  = { data: 'Muestra Empresa'}
         
-        
-        
         return    res.json(jsonresp)
     }
-
 
     
     public crear = async (req: Request, res: Response) => {
@@ -51,8 +46,6 @@ export class EmpresaController {
               .catch((error) => res.status(400).json({ error: error.message }));
           };
     
-
-    
     public actualizar = async (req: Request, res: Response) => {
 
  
@@ -65,7 +58,6 @@ export class EmpresaController {
         .then( empresa => res.status(200).json( empresa))
         .catch (error => res.status(400).json( {error }))
         
-       
     }
 
     public insertarEmpresaSP = async (req: Request, res: Response)=> {
@@ -73,8 +65,6 @@ export class EmpresaController {
 
         return res.status(200).json({"resultado:":resultado})
     }
-
-
 
 
 }

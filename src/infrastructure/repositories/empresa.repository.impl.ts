@@ -7,14 +7,8 @@ import { empresaRepository } from "../../domain/repositories/empresa.repository"
 
 
 
-
-
 export class EmpresaRepositoryImpl implements empresaRepository {
-
-
-    constructor(
-        private readonly datasoruce: empresaDataSource
-    ){}
+    constructor(private readonly datasoruce: empresaDataSource){}
 
     getAll(): Promise<Empresa[]> {
         return  this.datasoruce.getAll();
