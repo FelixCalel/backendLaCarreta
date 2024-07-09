@@ -12,13 +12,15 @@ import { PaisesController } from "./Paises/controller";
 import { PaisesRoutes } from "./Paises/router";
 import { BancosRoutes } from "./Bancos/routes";
 import { DeuRouter } from "./deu/routes"
+import ItemsSapRoutes from "./itemSap/itemsSap.routes";
+import DeuSapRoutes from "./deuSap/deuSap.routes";
 
 export class AppRoutes {
 
     static get routers(): Router{
 
         const router = Router();
-        // Rutas de ejemplo
+        // Rutas de ejemplo - Proveedores
         router.use('/sap/api', SapRoutes.routes)
         router.use('/login', AuthMicrosfot365Routes.routes)
         router.use('/usuarios', UsuarioRoutes.routes)
@@ -30,6 +32,10 @@ export class AppRoutes {
         router.use('/api/bancos',BancosRoutes.routes);
         //Rutas la carreta
         router.use('/deu',DeuRouter.routes);
+        // Conexion con SAP 
+        router.use('/sap/items',ItemsSapRoutes.routes);
+        router.use('/sap/deus',DeuSapRoutes.routes);
+
 
         return router;
     }

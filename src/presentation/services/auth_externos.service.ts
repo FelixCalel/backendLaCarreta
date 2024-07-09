@@ -167,10 +167,6 @@ export class AuthExternoService {
                     }
                 
                 
-                    
-
-                
-                    
                             
                 } catch (error) {
                     
@@ -358,7 +354,7 @@ export class AuthExternoService {
         </body>
         </html>
         
-         
+    
         `;
         const options = {
             to: email,
@@ -509,8 +505,6 @@ export class AuthExternoService {
          
          return true;
                                      
-
-    
     }
     public async lista_usuarios(id: number){
        
@@ -525,7 +519,7 @@ export class AuthExternoService {
                     apellidos: true,
                     estado: true,
                     parentId: true,
-                    roleId: true
+                    rollId: true
 
                 }
                 })

@@ -1,6 +1,6 @@
-import { ItemsResponse } from '../../../ts';
-import { ItemsResultClient } from '../../../configs';
-import prismadb from '../../../data/postgres';
+import { ItemsResultClient } from '../../../config';
+import { prisma } from '../../../data/postgres';
+import { ItemsResponse } from '../../../domain/interfaces/iServices/iItems';
 
 export class ItemsSapService {
   public readonly items = [];
@@ -22,7 +22,7 @@ export class ItemsSapService {
     }));
 
     try {
-      await prismadb.products.createMany({
+      await prisma.products.createMany({
         data: mapItems,
         skipDuplicates: true,
       });

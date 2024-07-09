@@ -1,7 +1,8 @@
-// import { PriceListResponse } from '../../../ts'
-import { priceListClient } from '../../../configs';
-import { PriceList, PriceListResponse } from '../../../ts';
-import prismadb from '../../../data/postgres';
+
+import { priceListClient } from '../../../config';
+import { prisma } from '../../../data/postgres';
+import { PriceListResponse } from '../../../domain/interfaces/iServices/iPricelist';
+
 
 export class PriceListService {
 
@@ -19,8 +20,7 @@ export class PriceListService {
         }))
 
         try {
-
-            await prismadb.allPriceList.createMany({
+            await prisma.allPriceList.createMany({
                 data: mapPriceList, 
                 skipDuplicates: true,
             })

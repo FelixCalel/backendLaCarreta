@@ -1,7 +1,6 @@
-// import { PriceListResponse } from '../../../ts'
+import { priceByListClient } from "../../../config";
+import { prisma } from "../../../data/postgres";
 
-import { priceByListClient } from '../../../configs';
-import prismadb from '../../../data/postgres';
 
 export class PriceByListService {
 
@@ -27,7 +26,7 @@ export class PriceByListService {
 
         // try {
             
-        //     await prismadb.priceListOnProducts.createMany({
+        //     await prisma.priceListOnProducts.createMany({
         //         data: mapLists,
         //         skipDuplicates: true
         //     })
@@ -37,10 +36,6 @@ export class PriceByListService {
         // } catch (error) {
             
         // }
-
-
-        
         
     }
-
 }

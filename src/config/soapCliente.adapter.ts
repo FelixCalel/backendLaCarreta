@@ -1,7 +1,6 @@
 import { writeFile } from 'fs';
 import * as soap from 'soap';
 import { envs } from './envs';
-import { log } from 'console';
 
 
 
@@ -9,14 +8,12 @@ import { log } from 'console';
 const wsdlUrl = envs.WSDLURL.toString();
 
 // Parámetros para la función querySAP
-
 export async function consultaClientesAsync(args: {}) {
   try {
     // Crear el cliente SOAP basado en el WSDL
     const client = await soap.createClientAsync(wsdlUrl);
 
     // Realizar la llamada al servicio SOAP específico
-
     const result2 = await client.vpyConsultaItmesInventarioAsync(args);
 
     const result = await client.consultaClientesAsync(args);
@@ -29,6 +26,24 @@ export async function consultaClientesAsync(args: {}) {
     return { error: { message: error } };
   }
 }
+
+export async function consultaClientes() {
+  try {
+    const client = await soap.createClientAsync(wsdlUrl);
+    const result = await client.ConsultaSAPSoap.consultaClientes({ /* parámetros necesarios */ });
+    return result;
+  } catch (err) {
+    if (err instanceof Error) {
+      console.error(err.message);
+      return { error: { message: err.message }};
+    } else {
+      console.error("An unknown error occurred");
+      return { error: { message: "An unknown error occurred" }};
+    }
+  }
+}
+
+
 
 export async function  listaCatalogoSap(){
 
@@ -44,10 +59,6 @@ export async function  listaCatalogoSap(){
     console.error(err);
     return { error: { message: err || 'Error desconocido' }};
   }
-
-
-
-  
 
 } 
 
@@ -83,4 +94,69 @@ export async function consultaSociosNegocioPorFechas(args: {}){
   }
 
 
+}
+
+export async function priceListClient(args: object) {
+  try {
+    // Crear el cliente SOAP basado en el WSDL
+    const client = await soap.createClientAsync(wsdlUrl);
+    // Realizar la llamada al servicio SOAP específico
+    const result = await client.vpyConsultaPriceListsAsync(args);
+    
+    const dataSeralize = JSON.stringify(
+      result[0]['vpyConsultaPriceListsResult'],
+      null,
+      2,
+    ); //are the space to return the data
+    const data = JSON.parse(dataSeralize);
+    return data;
+  } catch (error) {
+    return {
+      error: `THIS ERROR IS IN CONFIG PriceList ${error}`,
+      //  error: { message: error }
+    };
+  }
+}
+
+export async function priceByListClient(args: object) {
+  try {
+    // Create the SOAP client based on the WSDL
+    const client = await soap.createClientAsync(wsdlUrl);
+    // Make the call to the specific SOAP service
+    const result = await client.vpyConsultaPreciosxListaAsync(args);
+    
+    const dataSeralize = JSON.stringify(
+      result[0]['vpyConsultaPreciosxListaResult'],
+      null,
+      2,
+    ); //are the space to return the data
+    const data = JSON.parse(dataSeralize);
+
+    return data
+
+  } catch (error) {
+    return {
+      error: `THIS ERROR IS IN CONFIG Price by list ${error}`,
+    };
+  }
+  
+}
+
+export async function ItemsResultClient(args: object) {
+  try {
+    const client = await soap.createClientAsync(wsdlUrl);
+    const dataRuslt = await client.vpyStockAsync(args);
+
+    const dataSeralize = JSON.stringify(
+      dataRuslt[0]['vpyStockResult'],
+      null,
+      2,
+    ); //are the space to return the data
+    const data = JSON.parse(dataSeralize);
+    return data;
+  } catch (error) {
+    return {
+      error: `THIS ERROR IS IN CONFIG VPY ${error}`,
+    };
+  }
 }

@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { SapFunctionsService } from '../../../presentation/services';
+import { SapFunctionsService } from '../services/sap-ws/sapFuncs.service';
 // import { consultaClientesAsync } from '../../config/soapCliente.adapter';
 
 export class SapController {
