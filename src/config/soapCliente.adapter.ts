@@ -3,7 +3,6 @@ import * as soap from 'soap';
 import { envs } from './envs';
 
 
-
 // URL del WSDL del servicio SOAP
 const wsdlUrl = envs.WSDLURL.toString();
 
