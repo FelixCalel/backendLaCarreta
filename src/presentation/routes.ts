@@ -30,9 +30,11 @@ export class AppRoutes {
         router.use('/api/tipo_monedas', TipoMonedaRoutes.routes)
         router.use('/api/paises',PaisesRoutes.routes);
         router.use('/api/bancos',BancosRoutes.routes);
+
+        
         //Rutas la carreta
         router.use('/deu',DeuRouter.routes);
-        // Conexion con SAP 
+        // Conexion con SAP
         router.use('/sap/items',ItemsSapRoutes.routes);
         router.use('/sap/deus',DeuSapRoutes.routes);
 

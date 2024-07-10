@@ -16,6 +16,7 @@ class DeuSapRoutes {
         router.get('/listarSN',controller.listarSocioNegocio);
         router.post('/creaSN',controller.crearSocioNegocio);
         router.put('/actualizarSN',controller.actualizarSocioNegocio);
+        router.post('/sincronizarClientes',controller.consultarClientes);
 
         return router;
     }

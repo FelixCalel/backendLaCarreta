@@ -29,4 +29,5 @@ export interface ClientEntry {
     creditTerm: number;
     mainPriceList: string;
     isActive: boolean;
+    compnayId: number;
 }
