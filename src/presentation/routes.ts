@@ -14,6 +14,7 @@ import { BancosRoutes } from "./Bancos/routes";
 import { DeuRouter } from "./deu/routes"
 import ItemsSapRoutes from "./itemSap/itemsSap.routes";
 import DeuSapRoutes from "./deuSap/deuSap.routes";
+import { companyRoutes } from "./company/company.routes";
 
 export class AppRoutes {
 
@@ -34,9 +35,11 @@ export class AppRoutes {
         
         //Rutas la carreta
         router.use('/deu',DeuRouter.routes);
+        router.use('/company',companyRoutes.routes);
         // Conexion con SAP
         router.use('/sap/items',ItemsSapRoutes.routes);
         router.use('/sap/deus',DeuSapRoutes.routes);
+        // router.use('',.routes);
 
 
         return router;

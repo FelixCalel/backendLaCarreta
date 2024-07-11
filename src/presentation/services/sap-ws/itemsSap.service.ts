@@ -6,30 +6,37 @@ export class ItemsSapService {
   public readonly items = [];
 
   public async listItemsWS(args: object) {
-    // console.log("Getting list of items from ws")
-    const data = await ItemsResultClient(args);
-    const objects = JSON.parse( data );
-
-    // console.log( objects )
-    const mapItems = objects.map((e: ItemsResponse) => ({
-      code: e?.ItemCode,
-      name: e?.ItemName,
-      whsCode: e?.OnHand,
-      onHand: parseInt(e?.OnHand),
-      frozenFor: e?.frozenFor === 'Y' ? true : false,
-      isActive: e?.validFor === 'Y' ? true : false,
-      invntItem: e?.InvntItem === 'Y' ? true : false,
-    }));
-
+    console.log("Iniciando la obtención de la lista de items desde WS con argumentos:", args);
+    
     try {
-      await prisma.products.createMany({
-        data: mapItems,
-        skipDuplicates: true,
-      });
+      const data = await ItemsResultClient(args);
+      const objects = JSON.parse(data);
+      console.log("Datos recibidos de SAP para items:", objects.length, "items procesados");
+
+      const mapItems = objects.map((e: ItemsResponse) => ({
+        code: e?.ItemCode || "",
+        name: e?.ItemName || "",
+        whsCode: e?.OnHand || "",
+        onHand: parseInt(e?.OnHand) || 0,
+        frozenFor: e?.frozenFor === 'Y',
+        isActive: e?.validFor === 'Y',
+        invntItem: e?.InvntItem === 'Y'
+      }));
+
+      if (mapItems.length > 0) {
+        await prisma.products.createMany({
+          data: mapItems,
+          skipDuplicates: true,
+        });
+        console.log("Items insertados/actualizados exitosamente:", mapItems.length);
+      } else {
+        console.log("No se encontraron items para procesar.");
+      }
 
       return objects;
     } catch (error) {
-      console.log({ msg: error });
+      console.error("Error al procesar items desde SAP:", error);
+      throw error;  // Mantener la propagación del error para manejo externo.
     }
   }
 }
