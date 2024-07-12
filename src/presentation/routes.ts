@@ -39,7 +39,7 @@ export class AppRoutes {
         // Conexion con SAP
         router.use('/sap/items',ItemsSapRoutes.routes);
         router.use('/sap/deus',DeuSapRoutes.routes);
-        // router.use('',.routes);
+        // router.use('/sap/priceList',.routes);
 
 
         return router;

@@ -24,7 +24,7 @@ export class SapFunctionsService {
                 isActive: e?.Inactivo === "Y" ? false : true,
                 companyId: companyId,
             }));
-
+            
             for (const deu of mapClients) {
                 const deuExist = await prisma.deu.findFirst({
                     where: {

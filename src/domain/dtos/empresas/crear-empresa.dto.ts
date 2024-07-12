@@ -9,6 +9,7 @@ export class CrearEmpresaDto {
         public activo: boolean,
         public created_at: Date, 
         public update_at: Date,
+        
     ){}
 
     static create(props: {[key: string]: any } ): [string?,CrearEmpresaDto?]{

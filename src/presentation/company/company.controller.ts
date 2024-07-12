@@ -1,11 +1,11 @@
 import { Request, Response } from 'express';
 import { EmpresaRepositoryImpl } from '../../infrastructure/repositories/empresa.repository.impl';
-import { CrearEmpresaDto } from '../../domain/dtos/empresas/crear-empresa.dto';
 import { GetEmpresa } from '../case-use/empresas/get-empresas';
 import { CrearEmpresa } from '../../domain/use-case/empresa/crear-empresa';
 import { ActualizarEmpresaDto } from '../../domain/dtos/empresas/update-empresa.dto';
 import { ActualzarEmpresa } from '../case-use/empresas/update-empresas';
 import { spInsEmpresas } from '../services/sharpoint.service';
+import { CreateCompanyDto } from '../../domain/dtos/company/createCompany';
 
 
 export class EmpresaController {
@@ -35,7 +35,7 @@ export class EmpresaController {
     
     public crear = async (req: Request, res: Response) => {
 
-        const empresa = CrearEmpresaDto.create(req.body);
+        const empresa = CreateCompanyDto.create(req.body);
         if (empresa[0] !== 'SUCCESS'){
             return res.status(400).json({ error: empresa[0] });
         }

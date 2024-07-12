@@ -8,6 +8,7 @@ datasource db {
 }
 
 model Company {
+
   id          Int           @id @default(autoincrement())
   name        String
   alias       String
@@ -19,6 +20,7 @@ model Company {
   updateAt    DateTime       @updatedAt
   deu         Deu[]          @relation("CompaniesToDeus")
   orderDetail OrderDetail[]  @relation("CompanyToOrder")
+  
 }
 
 model Deu {

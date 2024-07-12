@@ -14,7 +14,7 @@ export class companyRoutes{
         const empresaController = new EmpresaController(empresaRepository);
 
         router.get('/',empresaController.getAll)
-        router.get('/:empresaId',empresaController.getId)
+        router.get('/id/:id',empresaController.getId)
         router.post('/crearEmpresa',empresaController.crear)
         router.put('/update',empresaController.actualizar)
         router.post('/sp_ins_empresa',empresaController.insertarEmpresaSP)
