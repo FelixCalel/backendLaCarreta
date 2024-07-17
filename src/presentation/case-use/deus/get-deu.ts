@@ -1,5 +1,4 @@
 import { FindOneDeuDto } from "../../../domain/dtos/deu/buscar-deu.dto";
-import { UpdateDeuDto } from "../../../domain/dtos/deu/update-deu.dto";
 import { DeuEntity } from "../../../domain/entities/deu.entity";
 import { DeuRepository } from "../../../domain/repositories/deu.repository";
 import { GetDeuUseCase } from "../../../domain/use-case/deu/deu.case";

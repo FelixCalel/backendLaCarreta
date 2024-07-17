@@ -4,6 +4,7 @@ import { DeuRepositoryImpl } from '../../infrastructure/repositories/deu.reposit
 import { DeusDataSourceImpl } from '../../infrastructure/datasource/deu.datasource.impl';
 
 export class DeuRouter {
+  
   static get routes(): Router {
 
     const router = Router();

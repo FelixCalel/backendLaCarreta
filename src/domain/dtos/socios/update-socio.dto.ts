@@ -13,7 +13,7 @@ constructor(
       public telefono_empresa: string,
       public direccion_entrega: string,
       public correlativo: string,
-      public conf_pais_id: number,
+      public conf_country_id: number,
       public conf_depatamento_id: number,
       public conf_municipio_id: number,
       public conf_comunidad_id: number,
@@ -51,7 +51,7 @@ get values(){
         if(this.direccion_entrega) returnObj.direccion_entrega = this.direccion_entrega;
         if(this.direccion_fisica) returnObj.direccion_fisica = this.direccion_fisica;
         if(this.correlativo) returnObj.correlativo = this.correlativo;
-        if(this.conf_pais_id) returnObj.conf_pais_id = this.conf_pais_id;
+        if(this.conf_country_id) returnObj.conf_country_id = this.conf_country_id;
         if(this.conf_depatamento_id) returnObj.conf_depatamento_id = this.conf_depatamento_id;
         if(this.conf_municipio_id) returnObj.conf_municipio_id = this.conf_municipio_id;
         if(this.conf_comunidad_id) returnObj.conf_comunidad_id = this.conf_comunidad_id;
@@ -74,7 +74,7 @@ static create (props: {[key:string]: any }): [string?, ActualizarSocioDto?]{
 
  const {
         id,nit,nombre_alias,razon_social,correo_electronico,direccion_fisica,
-        direccion_entrega,telefono,telefono_empresa,correlativo,conf_pais_id, conf_depatamento_id,
+        direccion_entrega,telefono,telefono_empresa,correlativo,conf_country_id, conf_depatamento_id,
         conf_municipio_id,conf_comunidad_id, com_vendedor_id,com_plazo_credito_id,com_lista_precio_id,
         com_puesto_id,empresa_id,estado,tipo_cliente_id,geopocision,vendedor_cod_sap,  dpi,
         nombre_cheque,
@@ -94,7 +94,7 @@ static create (props: {[key:string]: any }): [string?, ActualizarSocioDto?]{
  }
 
  return [undefined, new ActualizarSocioDto(id,nit,nombre_alias,razon_social,correo_electronico,direccion_fisica,
-    direccion_entrega,telefono,telefono_empresa,correlativo,conf_pais_id, conf_depatamento_id,
+    direccion_entrega,telefono,telefono_empresa,correlativo,conf_country_id, conf_depatamento_id,
     conf_municipio_id,conf_comunidad_id, com_vendedor_id,com_plazo_credito_id,com_lista_precio_id,
     com_puesto_id,empresa_id,estado,tipo_cliente_id,geopocision,vendedor_cod_sap,  dpi,
     nombre_cheque,

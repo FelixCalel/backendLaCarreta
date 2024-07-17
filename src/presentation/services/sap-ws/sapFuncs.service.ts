@@ -40,7 +40,7 @@ export class SapFunctionsService {
                     console.log(`Cliente creado con correlativo: ${deu.correlativo}`);
                 } else {
                     console.log(`Clientes ya existen y no se duplicará...`);
-                    break;
+                    //break;
                 }
             }
             return objects;

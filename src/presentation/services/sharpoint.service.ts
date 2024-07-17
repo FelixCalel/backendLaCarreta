@@ -205,7 +205,7 @@ export const spInsPais = async (): Promise<string> => {
     const nombre_lista = 'Lista Pais'
 
     try {
-        const paises = await prisma.pais.findMany({
+        const paises = await prisma.country.findMany({
             where: {
                 activo : true,
             },
@@ -299,7 +299,7 @@ export const spInsBancos = async (): Promise<string> => {
              
                 "Title":  bancos[i].nombre,
                 "ACTIVO": bancos[i].activo,
-                "IdPais": bancos[i].paisId
+                "IdPais": bancos[i].countryId
                              
                 
             };

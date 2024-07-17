@@ -1,13 +1,10 @@
 import { Request, Response } from 'express';
-import { socioRepository } from '../../domain/repositories/socio.repository';
 import { SocioRepositoryImpl } from '../../infrastructure/repositories/socio.repository.impl';
 import { GetSocios } from '../case-use/socios/get-socios';
 import { CrearSocioDto } from '../../domain/dtos/socios/crear-socio.dto';
 import { ActualizarSocioDto } from '../../domain/dtos/socios/update-socio.dto';
 import { CrearSocio } from '../../domain/use-case/socio/crear-socio';
 import { ActualzarSocio } from '../case-use/socios/update-socio';
-import { SocioNegocio } from '../../domain/entities/socios.entity';
-import { spInsSocio } from '../services/sharpoint.service';
 
 export class SocioDeNegocioController {
 

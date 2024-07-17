@@ -5,10 +5,17 @@ import { UpdateDeuDto } from '../dtos/deu/update-deu.dto';
 
 export abstract class DeuDatasource {
     abstract create(createDeuDto: CreateDeuDto): Promise<DeuEntity>;
+
     abstract findById(findOneDeuDto: FindOneDeuDto): Promise<DeuEntity>;
+
     abstract getAllActives(): Promise<DeuEntity[]>;
+
     abstract getAll(): Promise<DeuEntity[]>;
+
     abstract updatedById(updateDeuDto: UpdateDeuDto): Promise<DeuEntity>;  // Añade este método
+
     abstract delete(id: number): Promise<void>;
+
     abstract getAllInactives(): Promise<DeuEntity[]>;
+    
 }

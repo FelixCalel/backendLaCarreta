@@ -7,12 +7,20 @@ export abstract class DeuRepository {
     getAllInactives(): Promise<DeuEntity[]> {
         throw new Error('Method not implemented.');
     }
+    
     delete(id: number): Promise<void> {
         throw new Error('Method not implemented.');
     }
+
+
     abstract create(createDeuDto: CreateDeuDto): Promise<DeuEntity>;
+
     abstract findById(findOneDeuDto: FindOneDeuDto): Promise<DeuEntity>;
+
     abstract updatedById(updateDeuDto: UpdateDeuDto): Promise<DeuEntity>;
+
     abstract getAllActives(): Promise<DeuEntity[]>;
+
     abstract getAll(): Promise<DeuEntity[]>;
+    
 }

@@ -1,4 +1,3 @@
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 import { prisma } from '../../data/postgres';
 import { DeuEntity } from "../../domain/entities/deu.entity";
 import { DeuDatasource } from "../../domain/datasources/deu.datasource";

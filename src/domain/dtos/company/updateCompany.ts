@@ -1,4 +1,4 @@
-export class updateCompanyDto {
+export class UpdateCompanyDto {
 
     constructor(
         public id: number,
@@ -8,28 +8,26 @@ export class updateCompanyDto {
         public db: string,
         public ipdb: string,
         public isActive: boolean,
-        public createAt: Date,
-        public updateAt: Date
+        public createdAt: Date,
+        public updatedAt: Date
     ){}
 
-    get values(){
-
-        const returnObj: {[key: string]:any} ={}
-        if(this.id) returnObj.id = this.id;
-        if(this.name) returnObj.name = this.name;
-        if(this.alias) returnObj.alias = this.alias;
-        if(this.nit) returnObj.nit = this.nit;
-        if(this.db) returnObj.db = this.db;
-        if(this.ipdb) returnObj.ipdb = this.ipdb;
-        if(this.isActive) returnObj.isActive = this.isActive;
-        if(this.isActive) returnObj.createAt = this.createAt;
-        if(this.isActive) returnObj.update_at = this.updateAt;
+    get values() {
+        const returnObj: { [key: string]: any } = {}
+        if (this.id) returnObj.id = this.id;
+        if (this.name) returnObj.name = this.name;
+        if (this.alias) returnObj.alias = this.alias;
+        if (this.nit) returnObj.nit = this.nit;
+        if (this.db) returnObj.db = this.db;
+        if (this.ipdb) returnObj.ipdb = this.ipdb;
+        if (this.isActive !== undefined) returnObj.isActive = this.isActive;
+        if (this.createdAt) returnObj.createdAt = this.createdAt;
+        if (this.updatedAt) returnObj.updatedAt = this.updatedAt;
 
         return returnObj;
     }
-
-    static create (props: {[key:string]: any }): [string?, updateCompanyDto?]{
-
+    
+    static create(props: { [key: string]: any }): [string?, UpdateCompanyDto?] {
         const {
             id,
             name,
@@ -38,20 +36,19 @@ export class updateCompanyDto {
             db,
             ipdb,
             isActive,
-            createAt,
-            updateAt
-
+            createdAt,
+            updatedAt
         } = props
 
-        let newUpdateAt = new Date();
-        props.update_at = newUpdateAt;
+        let newUpdatedAt = new Date();
+        props.updatedAt = newUpdatedAt;
 
         console.log(props);
-        if(!id || isNaN( Number(id))){
-            return ['id no  es un numero valido.']
+        if (!id || isNaN(Number(id))) {
+            return ['id no es un número válido.']
         }
 
-        return [undefined, new updateCompanyDto(
-            id,name,alias,nit,db,ipdb,isActive,createAt,updateAt)];
-        }
+        return [undefined, new UpdateCompanyDto(
+            id, name, alias, nit, db, ipdb, isActive, createdAt, updatedAt)];
+    }
 }
