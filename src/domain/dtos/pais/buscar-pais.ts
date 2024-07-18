@@ -1,0 +1,12 @@
+
+
+export class FindOnePaisDto {
+    constructor(public readonly id: number) {}
+
+    static findOne(props: { [key: string]: any }): [string?, FindOnePaisDto?] {
+        const { id } = props;
+        if (!id) return ['El ID es requerido', undefined];
+        if (isNaN(Number(id))) return ['El ID debe ser un número', undefined];
+        return [undefined, new FindOnePaisDto(Number(id))];
+    }
+}

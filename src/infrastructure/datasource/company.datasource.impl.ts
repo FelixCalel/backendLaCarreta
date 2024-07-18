@@ -74,8 +74,10 @@ export class CompanyDataSourceImpl implements CompanyDatasource{
   
   
       async getAll(): Promise<Company[]> {
+
         const companyDB = await prisma.company.findMany();
         return companyDB.map(data => Company.fromObject(data));
+        
     }
 
     async getById(findOneCompanyDto: FindOneCompanyDto): Promise<Company> {

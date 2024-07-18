@@ -1,20 +1,18 @@
 import { Router } from "express";
 import { SapRoutes } from "./enpointSap/routes";
-import { AuthMicrosfot365Controller } from "./auth/controller";
 import { AuthMicrosfot365Routes } from "./auth/routes";
 import { SocioDeNegocioRoutes } from "./SocioDeNegocio/routes";
-import { UsuarioController } from "./auth_externos/controller";
 import { UsuarioRoutes } from "./auth_externos/routes";
 import { EmpresaRoutes } from "./Empresa/routes";
 import { TipoSocioRoutes } from "./TipoSocio/routes";
 import { TipoMonedaRoutes } from "./tipo_moneda/router";
-import { PaisesController } from "./Paises/controller";
-import { PaisesRoutes } from "./Paises/router";
+import { PaisesRoutes } from "./Country/router";
 import { BancosRoutes } from "./Bancos/routes";
 import { DeuRouter } from "./deu/routes"
 import ItemsSapRoutes from "./itemSap/itemsSap.routes";
 import DeuSapRoutes from "./deuSap/deuSap.routes";
 import { companyRoutes } from "./company/company.routes";
+import { paisRoute } from "./Paises/pais.routes";
 
 export class AppRoutes {
 
@@ -35,6 +33,7 @@ export class AppRoutes {
         //Rutas la carreta
         router.use('/deu',DeuRouter.routes);
         router.use('/company',companyRoutes.routes);
+        router.use('/pais',paisRoute.routes);
         // Conexion con SAP 
         router.use('/sap/items',ItemsSapRoutes.routes);
         router.use('/sap/deus',DeuSapRoutes.routes);

@@ -1,0 +1,85 @@
+import { PaisDatasource } from "../../domain/datasources/pais.datasource";
+import { FindOnePaisDto } from "../../domain/dtos/pais/buscar-pais";
+import { CreatePaisDto } from "../../domain/dtos/pais/create-pais";
+import { UpdatePaisDto } from "../../domain/dtos/pais/update.pais";
+import { Pais } from "../../domain/entities/pais.entity";
+import { CustomError } from "../../domain/errors/custom.error";
+import { prisma } from "../../data/postgres";
+
+
+export class PaisDataSourceImpl implements PaisDatasource {
+
+    async create(createPaisDto: CreatePaisDto): Promise<Pais> {
+        try {
+            const { nombre } = createPaisDto;
+            const dataExist = await prisma.pais.findFirst({ where: { nombre } });
+
+            if (dataExist) {
+                throw CustomError.badRequest("El Pais ya existe");
+            }
+
+            const newDoc = await prisma.pais.create({ data: createPaisDto as any });
+            console.log('Pais creado exitosamente');
+            return Pais.fromObject(newDoc);
+        } catch (error) {
+            if (error instanceof CustomError) {
+                console.error(error.message);
+            } else {
+                console.error('Error al crear el Pais:', error);
+            }
+            throw error;
+        }
+    }
+  
+    async updatedById(updatePaisDto: UpdatePaisDto): Promise<Pais> {
+        const { id, nombre, isActive } = updatePaisDto;
+    
+        // Filtrar propiedades `undefined`
+        const cleanUpdateData: any = {};
+        Object.keys(updatePaisDto).forEach(key => {
+            const keyTyped = key as keyof typeof updatePaisDto;
+            if (updatePaisDto[keyTyped] !== undefined) {
+                cleanUpdateData[keyTyped] = updatePaisDto[keyTyped];
+            }
+        });
+    
+        // Buscar registros duplicados, excluyendo el propio registro por ID
+        const duplicate = await prisma.pais.findFirst({
+            where: {
+                AND: [
+                    { id: { not: id } }, // Excluir el registro actual
+                    { nombre },
+                    { isActive: true } // Suponiendo que sólo consideras activos
+                ]
+            }
+        });
+    
+        if (duplicate) {
+            throw CustomError.badRequest('Ya existe un registro con los mismos datos activos');
+        }
+    
+        const updatedDoc = await prisma.pais.update({
+            where: { id },
+            data: cleanUpdateData,
+        });
+    
+        return Pais.fromObject(updatedDoc);
+    }
+    
+  
+      async getAll(): Promise<Pais[]> {
+        const paisDB = await prisma.pais.findMany();
+        return paisDB.map(data => Pais.fromObject(data));
+    }
+
+    async getById(findOnePaisDto: FindOnePaisDto): Promise<Pais> {
+        const { id } = findOnePaisDto;
+        const getOneData = await prisma.pais.findFirst({ where: { id, isActive: true } });
+
+        if (getOneData?.isActive === false) throw CustomError.badRequest('Datos no disponibles revisar documentos en la DB');
+        if (!getOneData) throw CustomError.badRequest('Datos no encontrados o no existen en la db :C');
+
+        return Pais.fromObject(getOneData);
+    }
+
+    }
