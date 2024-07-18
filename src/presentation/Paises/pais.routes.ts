@@ -19,8 +19,8 @@ export class paisRoute{
         router.get('/todos',paisController.getAll)
         // Para actualizar un Pais
         router.put('/update/:id',paisController.updatePaisById)
-
         return router;
+        //TODO:CREAR API PARA ELIMINAR PAIS...
     
     }
 
