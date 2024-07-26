@@ -18,9 +18,13 @@ export class paisRoute{
         // Para obtener todos los paises
         router.get('/todos',paisController.getAll)
         // Para actualizar un Pais
-        router.put('/update/:id',paisController.updatePaisById)
+        router.put('/actualizar/:id',paisController.updatePaisById)
+        // Para Eliminar un pais
+        router.delete('/eliminar/:id',paisController.deleteById)
+        // Para cambiar el estado activo o inactivo
+        router.patch('/actualizar-estado/:id', paisController.updateEstadoPaisById)
+
         return router;
-        //TODO:CREAR API PARA ELIMINAR PAIS...
     
     }
 

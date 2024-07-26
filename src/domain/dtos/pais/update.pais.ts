@@ -2,11 +2,11 @@ export class UpdatePaisDto {
 
     constructor(
         public id: number,
-        public nombre: string,
-        public isActive: boolean,
-        public createdAt: Date,
-        public updatedAt: Date
-    ){}
+        public nombre?: string,
+        public isActive?: boolean,
+        public createdAt?: Date,
+        public updatedAt?: Date
+    ) { }
 
     get values() {
         const returnObj: { [key: string]: any } = {}
@@ -18,7 +18,7 @@ export class UpdatePaisDto {
 
         return returnObj;
     }
-    
+
     static create(props: { [key: string]: any }): [string?, UpdatePaisDto?] {
         const {
             id,

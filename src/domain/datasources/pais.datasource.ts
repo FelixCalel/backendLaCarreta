@@ -5,6 +5,7 @@ import { Pais } from "../entities/pais.entity";
 
 
 export abstract class  PaisDatasource {
+    abstract delete(id: number): Promise<void>; 
 
     abstract getAll() : Promise<Pais[]>;
 

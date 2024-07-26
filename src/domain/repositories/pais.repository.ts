@@ -13,5 +13,9 @@ export abstract class PaisRepository {
 
     abstract updatedById( updatePaisDto: UpdatePaisDto ) : Promise<Pais>;
 
+    delete(id: number): Promise<void> {
+        throw new Error('Method not implemented.');
+    }
+
 
 }

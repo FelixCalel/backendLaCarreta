@@ -9,7 +9,7 @@
     "start": "npm run build && node dist/app.js"
   },
   "keywords": [],
-  "author": "Walter Rene Rosales",
+  "author": "Felix Calel",
   "license": "ISC",
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",

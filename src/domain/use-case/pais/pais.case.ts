@@ -21,3 +21,6 @@ export interface UpdatePaisUseCase {
     execute(dto: UpdatePaisDto): Promise<Pais>;
 }
 
+export interface DeletePaisUseCase {
+    execute(id: number): Promise<void>;
+}

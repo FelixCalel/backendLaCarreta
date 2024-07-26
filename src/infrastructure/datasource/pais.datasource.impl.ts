@@ -1,11 +1,10 @@
 import { PaisDatasource } from "../../domain/datasources/pais.datasource";
-import { FindOnePaisDto } from "../../domain/dtos/pais/buscar-pais";
 import { CreatePaisDto } from "../../domain/dtos/pais/create-pais";
 import { UpdatePaisDto } from "../../domain/dtos/pais/update.pais";
 import { Pais } from "../../domain/entities/pais.entity";
 import { CustomError } from "../../domain/errors/custom.error";
 import { prisma } from "../../data/postgres";
-
+import { FindOnePaisDto } from "../../domain/dtos/pais/buscar-pais";
 
 export class PaisDataSourceImpl implements PaisDatasource {
 
@@ -30,11 +29,10 @@ export class PaisDataSourceImpl implements PaisDatasource {
             throw error;
         }
     }
-  
+
     async updatedById(updatePaisDto: UpdatePaisDto): Promise<Pais> {
         const { id, nombre, isActive } = updatePaisDto;
-    
-        // Filtrar propiedades `undefined`
+
         const cleanUpdateData: any = {};
         Object.keys(updatePaisDto).forEach(key => {
             const keyTyped = key as keyof typeof updatePaisDto;
@@ -42,32 +40,32 @@ export class PaisDataSourceImpl implements PaisDatasource {
                 cleanUpdateData[keyTyped] = updatePaisDto[keyTyped];
             }
         });
-    
-        // Buscar registros duplicados, excluyendo el propio registro por ID
-        const duplicate = await prisma.pais.findFirst({
-            where: {
-                AND: [
-                    { id: { not: id } }, // Excluir el registro actual
-                    { nombre },
-                    { isActive: true } // Suponiendo que sólo consideras activos
-                ]
+
+        if (nombre !== undefined) {
+            const duplicate = await prisma.pais.findFirst({
+                where: {
+                    AND: [
+                        { id: { not: id } },
+                        { nombre },
+                        { isActive: true }
+                    ]
+                }
+            });
+
+            if (duplicate) {
+                throw CustomError.badRequest('Ya existe un registro con los mismos datos activos');
             }
-        });
-    
-        if (duplicate) {
-            throw CustomError.badRequest('Ya existe un registro con los mismos datos activos');
         }
-    
+
         const updatedDoc = await prisma.pais.update({
             where: { id },
             data: cleanUpdateData,
         });
-    
+
         return Pais.fromObject(updatedDoc);
     }
-    
-  
-      async getAll(): Promise<Pais[]> {
+
+    async getAll(): Promise<Pais[]> {
         const paisDB = await prisma.pais.findMany();
         return paisDB.map(data => Pais.fromObject(data));
     }
@@ -82,4 +80,27 @@ export class PaisDataSourceImpl implements PaisDatasource {
         return Pais.fromObject(getOneData);
     }
 
+    async delete(id: number): Promise<void> {
+        const deleteTransaction = await prisma.$transaction(async (prisma) => {
+            await prisma.pais.delete({ where: { id } });
+
+            // Obtener todos los registros restantes ordenados por ID
+            const remainingPaises = await prisma.pais.findMany({
+                orderBy: {
+                    id: 'asc',
+                },
+            });
+
+            // Reasignar IDs
+            for (let i = 0; i < remainingPaises.length; i++) {
+                const pais = remainingPaises[i];
+                await prisma.pais.update({
+                    where: { id: pais.id },
+                    data: { id: i + 1 },
+                });
+            }
+        });
+
+        console.log('Pais eliminado y IDs reasignados exitosamente');
     }
+}

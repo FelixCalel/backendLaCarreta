@@ -19,11 +19,13 @@ export class CreatePaisDto {
     
         // Asegúrate de convertir las fechas de string a Date
         const { nombre, isActive } = props;
-        const createdAt = new Date(props.createdAt);
-        const updatedAt = new Date(props.updatedAt);
+        // const createdAt = new Date(props.createdAt);
+        // const updatedAt = new Date(props.updatedAt);
+        const createdAt = new Date();
+        const updatedAt = new Date();
     
         if (isNaN(createdAt.getTime()) || isNaN(updatedAt.getTime())) {
-            errores.push('Las fechas proporcionadas NO son inválidas.');
+            errores.push('Las fechas proporcionadas NO son válidas.');
             return [errores.join(', '), undefined];
         }
     
