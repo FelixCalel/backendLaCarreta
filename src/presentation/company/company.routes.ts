@@ -21,8 +21,8 @@ export class companyRoutes{
         // Para actualizar una company
         router.put('/update/:id',companyController.updateCompanyById)
 
-// Para borrar una Company - Este metodo no es funcional pero se puede aplicar segun sea necesario...  
-        // router.delete('/delete',companyController.deleteCompanyById)
+        // Para borrar una Company   
+        router.delete('/delete/:id',companyController.deleteCompanyById)
         
         return router;
     
