@@ -13,6 +13,7 @@ import ItemsSapRoutes from "./itemSap/itemsSap.routes";
 import DeuSapRoutes from "./deuSap/deuSap.routes";
 import { companyRoutes } from "./company/company.routes";
 import { paisRoute } from "./Paises/pais.routes";
+// import UserRouter from "./user/user.routes";
 
 export class AppRoutes {
 
@@ -29,8 +30,10 @@ export class AppRoutes {
         router.use('/api/tipo_monedas', TipoMonedaRoutes.routes)
         router.use('/api/paises',PaisesRoutes.routes);
         router.use('/api/bancos',BancosRoutes.routes);
+
         
         //Rutas la carreta
+        // router.use('/user', UserRouter.routes)
         router.use('/deu',DeuRouter.routes);
         router.use('/company',companyRoutes.routes);
         router.use('/pais',paisRoute.routes);

@@ -23,5 +23,15 @@ export const envs = {
     CLIENT_SECRET_SP: get('CLIENT_SECRET_SP').required().asString(),
     CLIENT_ID_SP_PRO: get('CLIENT_ID_SP_PRO').required().asString(),
     CLIENT_SECRET_SP_PRO: get('CLIENT_SECRET_SP_PRO').required().asString(),
-    TOKEN_URL_SP: get('TOKEN_URL_SP').required().asString()
+    TOKEN_URL_SP: get('TOKEN_URL_SP').required().asString(),
+    SERVER_NAME: get('SERVER_NAME').required().asString(),
+    API_VERSION: get('API_VERSION').required().asString(),
+    ACCESS_TOKEN_PRIVATE_KEY: get('ACCESS_TOKEN_PRIVATE_KEY').required().asString(),
+    ACCESS_TOKEN_PUBLIC_KEY: get('ACCESS_TOKEN_PUBLIC_KEY').required().asString(),
+    REFRESH_TOKEN_PRIVATE_KEY: get('REFRESH_TOKEN_PRIVATE_KEY').required().asString(),
+    REFRESH_TOKEN_PUBLIC_KEY: get('REFRESH_TOKEN_PUBLIC_KEY').required().asString(),
+    ACCESS_TOKEN_EXPIRES_IN: get('ACCESS_TOKEN_EXPIRES_IN').required().asInt(),
+    REFRESH_TOKEN_EXPIRES_IN: get('REFRESH_TOKEN_EXPIRES_IN').required().asInt(),
+    MAILER_USER: get('MAILER_USER').required().asEmailString(),
+    
 }
