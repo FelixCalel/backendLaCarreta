@@ -1,44 +1,46 @@
-
-import nodemailer from 'nodemailer'
-import { envs } from '../../config/envs'
-
-
-interface SendMailOptions{
-    to: string;
-    subject: string;
-    htmlBody: string;
-    //tod: attachements:
-}
-
-//todo: Attachemnts
-
+import { Transporter, createTransport } from 'nodemailer';
+import { SendMailOptions } from '../../ts';
 
 export class EmailService {
-    private transporter = nodemailer.createTransport({
-        service: envs.MAILER_SERVICE,
-        auth: {
-            user:envs.MAILER_EMAIL,
-            pass: envs.MAILER_SERVICE_SECRET_KEY
-        }
-});
+  private transporter: Transporter;
 
-async sendEmail(sendMailOptions: SendMailOptions):Promise<boolean>{
+  constructor(
+    public readonly mailerHost: string,
+    public readonly mailerPort: number,
+    public readonly mailerUser: string,
+    public readonly mailerPass: string,
+    private readonly postToProvider: boolean
+  ) {
+    this.transporter = createTransport({
+      host: mailerHost,
+      port: mailerPort,
+      secure: false, // true for 465, false for other ports
+      auth: {
+        user: mailerUser,
+        pass: mailerPass
+      }
+    });
+  }
 
-    const {to,subject,htmlBody} = sendMailOptions;
+  async sendEmail(options: SendMailOptions): Promise<boolean | any> {
+    const { to, subject, htmlBody, attachments = [], from } = options;
+
     try {
-        const sentInformation = await this.transporter.sendMail({
-            to: to,
-            subject: subject,
-            html: htmlBody
-        });
-        console.log(sentInformation)
-        return true
-        
+      if (!this.postToProvider) return true;
+
+      const sentInformation = await this.transporter.sendMail({
+        from: from,
+        to: to,
+        subject: subject,
+        html: htmlBody,
+        attachments: attachments,
+      });
+
+      console.log("Message sent: " + sentInformation);
+      return true;
     } catch (error) {
-        return false
+      console.error("Error sending email: ", error);
+      return false;
     }
-
-}
-
-
+  }
 }

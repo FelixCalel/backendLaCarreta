@@ -33,5 +33,5 @@ export const envs = {
     ACCESS_TOKEN_EXPIRES_IN: get('ACCESS_TOKEN_EXPIRES_IN').required().asInt(),
     REFRESH_TOKEN_EXPIRES_IN: get('REFRESH_TOKEN_EXPIRES_IN').required().asInt(),
     MAILER_USER: get('MAILER_USER').required().asEmailString(),
-    
+    SEND_EMAIL: get('SEND_EMAIL').required().asBool()
 }
