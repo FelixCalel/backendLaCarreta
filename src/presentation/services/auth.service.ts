@@ -2,7 +2,6 @@ import { Response, CookieOptions, NextFunction, Request } from 'express';
 import fs from 'fs';
 import Hoga from 'hogan.js';
 import { signToken } from './user.service';
-import { EmailService } from '../email/email.service';
 import { CustomError } from '../../domain/errors/custom.error';
 import { envs } from '../../config/envs';
 import { SiginUserDto } from '../../domain/dtos/auth/sigin-user.dto';
@@ -13,6 +12,8 @@ import { authPaths } from '../../ts/paths/sap/auth/eAuthPaths';
 import { prisma } from "../../data/postgres";
 import { PrismaClient } from "@prisma/client";
 import { UserEntity } from '../../domain/entities/user/user.entity';
+import { EmailService } from '../services/email.service';
+
 
 const prismadb = PrismaClient;
 
@@ -83,6 +84,8 @@ export class AuthService {
       next(error);
     }
   };
+
+  
 
   public loginUser = async (loginUserDto: LoginUserDto, res: Response) => {
     const existUser = await prisma.users.findFirst({

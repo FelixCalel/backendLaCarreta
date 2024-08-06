@@ -16,7 +16,7 @@ export const envs = {
     TOKEN_URL:get('TOKEN_URL').required().asString(),
     MAILER_SERVICE: get('MAILER_SERVICE').required().asString(),
     MAILER_EMAIL: get('MAILER_EMAIL').required().asString(),
-    MAILER_SERVICE_SECRET_KEY: get('MAILER_SECRET_KEY').required().asString(),
+    MAILER_SECRET_KEY: get('MAILER_SECRET_KEY').required().asString(),
     WEBSERVICE_URL: get('WEBSERVICE_URL').required().asString(),
     FORNTEND_URL: get('FORNTEND_URL').required().asString(),
     CLIENT_ID_SP: get('CLIENT_ID_SP').required().asString(),
@@ -33,5 +33,8 @@ export const envs = {
     ACCESS_TOKEN_EXPIRES_IN: get('ACCESS_TOKEN_EXPIRES_IN').required().asInt(),
     REFRESH_TOKEN_EXPIRES_IN: get('REFRESH_TOKEN_EXPIRES_IN').required().asInt(),
     MAILER_USER: get('MAILER_USER').required().asEmailString(),
-    SEND_EMAIL: get('SEND_EMAIL').required().asBool()
+    SEND_EMAIL: get('SEND_EMAIL').required().asBool(),
+    MAILER_HOST: get('MAILER_HOST').required().asString(),
+    MAILER_PORT: get('MAILER_PORT').required().asInt()
+    
 }

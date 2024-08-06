@@ -15,6 +15,7 @@ import { companyRoutes } from "./company/company.routes";
 import { paisRoute } from "./Paises/pais.routes";
 import UserRouter from "./user/auth.routes";
 import { authPaths } from "./auth/eAuthPaths";
+import authRouter from "./user/auth.routes";
 // import UserRouter from "./user/user.routes";
 
 
@@ -36,10 +37,10 @@ export class AppRoutes {
 
 
         
-        router.use( authPaths.auth, authRouter )
+        router.use( authPaths.auth, authRouter.routes )
         router.use( '/lacarreta/user', UserRouter.routes )
-        router.use( '/lacarreta/rol', roleRouter.routes  )
-        router.use( '/lacarreta/permission', permissionRouter.routes)
+        // router.use( '/lacarreta/rol', roleRouter.routes  )
+        // router.use( '/lacarreta/permission', permissionRouter.routes)
         
 
         // Rutas la carreta
