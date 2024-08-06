@@ -4,7 +4,7 @@ import { prisma } from "../../data/postgres";
 import { CustomError } from "../../domain/errors";
 import { bcrypAdapter } from "../../config/bcrypt.adapter";
 import { LoginUsuarioDto } from "../../domain/dtos/socios/auth_externos/login-usuario.dto";
-import { JwtAdapter, envs } from "../../config";
+import { envs } from "../../config";
 import { EmailService } from "../services/email.services";
 import { usuarioRepository } from "../../domain/repositories/usuario.repository";
 import { Usuario } from "../../domain/entities/usuarios.entity";
@@ -14,6 +14,7 @@ import { log } from "console";
 import { RecuperarClaveDto } from "../../domain/dtos/socios/auth_externos/recuperar_clave.dto";
 import { RegistroUsuarioHijoDto } from "../../domain/dtos/socios/auth_externos/registro-usuario-hijo.dto";
 import { ActivarUsuarioHijoDto } from "../../domain/dtos/socios/auth_externos/activar-usuario-hijo.dto";
+import { JwtAdapter } from "../../config/jwt.adapter.copy";
 
 
 

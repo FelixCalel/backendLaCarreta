@@ -1,5 +1,4 @@
 import { Router } from 'express'
-import { ItemsSapPath } from '../../ts/paths/sap/eItemsSap'
 import { ItemsSapController } from './itemsSap.controller'
 
 // import { AuthMiddleware } from '../../middleware'

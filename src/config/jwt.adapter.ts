@@ -1,26 +1,21 @@
 import { sign, verify, SignOptions } from 'jsonwebtoken';
-import forge from 'node-forge';
+import { envs } from './envs';
 
-class JWTGenerator {
-    static generateKeyPair() {
-        return new Promise<{ privateKey: string; publicKey: string }>((resolve, reject) => {
-            forge.pki.rsa.generateKeyPair({ bits: 2048, workers: 2 }, (err, keypair) => {
-                if (err) {
-                    return reject(err);
-                }
-                const privateKey = forge.pki.privateKeyToPem(keypair.privateKey);
-                const publicKey = forge.pki.publicKeyToPem(keypair.publicKey);
-                resolve({ privateKey, publicKey });
-            });
-        });
-    }
+const ACCESS_KEY = envs.ACCESS_TOKEN_PRIVATE_KEY;
+const REFRESH_KEY = envs.REFRESH_TOKEN_PRIVATE_KEY;
 
-    static generateToken(
+const JWT_SEED = envs.JWT_SEED;
+export class JWTGenerator {
+    
+    static generateToken( // signJWT
         payload: object,
-        privateKey: string,
+        keyType: 'accessToken' | 'refreshToken',
         options: SignOptions = {}
     ): Promise<string | null> {
         return new Promise((resolve, reject) => {
+            const key = keyType === 'accessToken' ? envs.ACCESS_TOKEN_PRIVATE_KEY : envs.REFRESH_TOKEN_PRIVATE_KEY;
+            const privateKey = Buffer.from(key, 'base64').toString('ascii');
+
             sign(payload, privateKey, { ...options, algorithm: 'RS256' }, (err, token) => {
                 if (err) {
                     console.log(err);
@@ -31,12 +26,16 @@ class JWTGenerator {
         });
     }
 
+
     static validateToken<T>(
         token: string,
-        publicKey: string
+        keyType: 'accessToken' | 'refreshToken'
     ): Promise<T | null> {
         return new Promise((resolve) => {
-            verify(token, publicKey, { algorithms: ['RS256'] }, (err, decoded) => {
+            const key = keyType === 'accessToken' ? envs.ACCESS_TOKEN_PUBLIC_KEY : envs.REFRESH_TOKEN_PUBLIC_KEY;
+            const publicKey = Buffer.from(key, 'base64').toString('ascii');
+    
+            verify(token, publicKey, (err, decoded) => {
                 if (err) {
                     console.error("---- Token verification error:", err + ' ---- fin del error ------------');
                     return resolve(null);
@@ -45,18 +44,6 @@ class JWTGenerator {
             });
         });
     }
+    
 
-    static async signAccessToken(userId: number): Promise<{ token: string | null; privateKey: string; publicKey: string }> {
-        const { privateKey, publicKey } = await this.generateKeyPair();
-        const token = await this.generateToken({ sub: userId }, privateKey, { expiresIn: '1h' });
-        return { token, privateKey, publicKey };
-    }
-
-    static async signRefreshToken(userId: number): Promise<{ token: string | null; privateKey: string; publicKey: string }> {
-        const { privateKey, publicKey } = await this.generateKeyPair();
-        const token = await this.generateToken({ sub: userId }, privateKey, { expiresIn: '7d' });
-        return { token, privateKey, publicKey };
-    }
 }
-
-export { JWTGenerator };

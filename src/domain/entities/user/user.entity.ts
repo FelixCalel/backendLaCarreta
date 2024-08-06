@@ -1,7 +1,6 @@
 import { CustomError } from '../../errors/custom.error';
 import { User } from '../../interfaces/iServices/iuser';
 
-
 export class UserEntity {
   constructor(
     public id: number,
@@ -14,12 +13,12 @@ export class UserEntity {
     public microsoft: boolean,
     public isActive: boolean,
     public isValidated: boolean,
-    public createdAt: Date,
-    public updatedAt: Date,
+    public createdAt: Date = new Date(), // Asigna la fecha actual por defecto
+    public updatedAt: Date = new Date(), // Asigna la fecha actual por defecto
     public role: string[],
     public contactInfo: string[],
     public orders: string[],
-    public monthlySate: string[],
+    public monthlySale: string[],
     public topSale: string[],
     public cateCreatedBy: string[],
     public descImgCreated: string[],
@@ -43,8 +42,8 @@ export class UserEntity {
       microsoft,
       isActive,
       isValidated,
-      createdAt,
-      updatedAt,
+      createdAt = new Date(), // Asigna la fecha actual si no está presente
+      updatedAt = new Date(), // Asigna la fecha actual si no está presente
       role,
       contactInfo,
       monthlySale,
@@ -59,13 +58,13 @@ export class UserEntity {
       img,
     }: User | any = object;
 
-    if ( !_id && !id ) {
-        throw CustomError.badRequest( 'Missing id' );
-      }
-    if( !email ) throw CustomError.badRequest('Missing email')
-    if( isValidated === undefined ) throw CustomError.badRequest('Missing validation');
-    if( !password ) throw CustomError.badRequest('Missing Password');
-    if( !roleId ) throw CustomError.badRequest('Missing role')
+    if (!_id && !id) {
+      throw CustomError.badRequest('Missing id');
+    }
+    if (!email) throw CustomError.badRequest('Missing email');
+    if (isValidated === undefined) throw CustomError.badRequest('Missing validation');
+    if (!password) throw CustomError.badRequest('Missing Password');
+    if (!roleId) throw CustomError.badRequest('Missing role');
 
     return new UserEntity(
       id || _id,

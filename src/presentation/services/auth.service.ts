@@ -44,15 +44,16 @@ export class AuthService {
           email: registerUserDto.email,
         },
       });
+      console.log("El usuario es..." + emailExist);
       const userNameExist = await prisma.users.findFirst({
         where: {
           userName: registerUserDto.userName,
         },
       });
 
-      if (emailExist) throw CustomError.badRequest('User Email already exist');
-      if (userNameExist)
-        throw CustomError.badRequest('User Name already exist');
+      // if (emailExist != null) throw CustomError.badRequest('User Email already exist');
+      // if (userNameExist)
+      //   throw CustomError.badRequest('User Name already exist');
 
       const user = registerUserDto;
 

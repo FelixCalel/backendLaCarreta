@@ -20,7 +20,7 @@ static get routes() : Router{
         const emailServices = new EmailService(
          envs.MAILER_SERVICE,
          envs.MAILER_EMAIL,
-         envs.MAILER_SERVICE_SECRET_KEY,
+         envs.MAILER_SECRET_KEY,
         );
         const usuarioDataSource  = new UsuarioDataSourceImpl();
         const usuarioRepositoryImpl = new UsuarioRepositoryImpl(usuarioDataSource);

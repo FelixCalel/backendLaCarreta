@@ -35,6 +35,6 @@ export const envs = {
     MAILER_USER: get('MAILER_USER').required().asEmailString(),
     SEND_EMAIL: get('SEND_EMAIL').required().asBool(),
     MAILER_HOST: get('MAILER_HOST').required().asString(),
-    MAILER_PORT: get('MAILER_PORT').required().asInt()
+    MAILER_PORT: get('MAILER_PORT').required().asInt(),
     
 }
