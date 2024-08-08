@@ -36,7 +36,6 @@ export class AppRoutes {
         router.use('/api/bancos',BancosRoutes.routes);
 
 
-        
         router.use( authPaths.auth, authRouter.routes )
         router.use( '/lacarreta/user', UserRouter.routes )
         // router.use( '/lacarreta/rol', roleRouter.routes  )
