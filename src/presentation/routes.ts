@@ -8,7 +8,7 @@ import { TipoSocioRoutes } from "./TipoSocio/routes";
 import { TipoMonedaRoutes } from "./tipo_moneda/router";
 import { PaisesRoutes } from "./Country/router";
 import { BancosRoutes } from "./Bancos/routes";
-import { DeuRouter } from "./deu/routes"
+import { DeuRouter } from "./deu/routes";
 import ItemsSapRoutes from "./itemSap/itemsSap.routes";
 import DeuSapRoutes from "./deuSap/deuSap.routes";
 import { companyRoutes } from "./company/company.routes";

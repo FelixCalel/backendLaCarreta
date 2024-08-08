@@ -1,12 +1,8 @@
 import { regularExps } from "../../../../config";
 
-
-
-
 export class RegistroUsuarioDto {
-
-
     constructor(
+
         public readonly id: number,
         public readonly username: string,
         public readonly nombres: string,
@@ -16,35 +12,41 @@ export class RegistroUsuarioDto {
         public readonly telefono: string,
         public readonly celular: string,
         public readonly correo_electronico: string,
-        public  password: string,
-        public  estado: boolean,
-        public  created_at: Date,
-        public  update_at: Date,
-        public  createdById: number,
-        public  upddateByid: number,
-        public  correo_validado: boolean,
-        public roleId: number,
+        public password: string,
+        public estado: boolean,
+        public created_at: Date,
+        public update_at: Date,
+        public created_by: number,
+        public update_by: number,
+        public correo_validado: boolean,
+        public rollId: number,
         public parentId: number
 
-    ){}
+    ) {}
 
-    static crear( object: { [key:string]: any}): [string?, RegistroUsuarioDto?]  {
-        
+    static crear(object: { [key: string]: any }): [string?, RegistroUsuarioDto?] {
+        const {
+            id, username, nombres, apellidos, nit, nombre_empresa, telefono, celular,
+            correo_electronico, password, estado, created_at, update_at, createdById,
+            updatedById, correo_validado, roleId, parentId
+        } = object;
 
-        const {id,username, nombres, apellidos,nit,nombre_empresa,telefono,celular,correo_electronico,password,estado,created_at, update_at,createdById,updatedById,correo_validado,roleId,parentId} = object
+        if (!username) return ['Debe ser obligatorio el nombre de usuario'];
+        if (!nombres) return ['Debe ser obligatorio el primer nombre'];
+        if (!apellidos) return ['Debe ser obligatorio los apellidos'];
+        if (!nit) return ['Debe ser obligatorio el NIT de la empresa'];
+        if (!nombre_empresa) return ['Debe ser obligatorio el nombre de la empresa'];
+        if (!correo_electronico) return ['Debe ser obligatorio el correo electrónico'];
+        if (!regularExps.email.test(correo_electronico)) return ['El correo electrónico no es correcto'];
+        if (!password) return ['Debe ser obligatorio la contraseña'];
+        if (password.length < 6) return ['La contraseña debe ser mayor a 6 caracteres'];
+        if (!telefono) return ['Debe ser obligatorio un teléfono'];
 
-        // if( !username ) return ['Debe ser obligatorio en usuario'];
-        // if( !nombres ) return ['Debe ser obligatorio el primer nombre'];
-        // if( !apellidos ) return ['Debe ser obligatorio los apellidos'];
-        // if( !nit ) return ['Debe ser obligatorio nit de la empresa'];
-        // if( !nombre_empresa ) return ['Debe ser obligatorio nombre de la empresa'];
-        // if( !correo_electronico ) return ['Debe ser obligatorio correo electrónico'];
-        // if( !regularExps.email.test(correo_electronico)) return ['El correo electrónico no es correcto.'];
-        // if( !password ) return ['Debe ser obligatorio password o clave'];
-        // if( password.length < 6) return ['La contraseña debe ser mayor a 6 carecteres']
-        // if( !telefono ) return ['Debe ser obligatorio un telefono'];
-
-        return [undefined, new RegistroUsuarioDto(id,username, nombres,apellidos,nit,nombre_empresa,telefono,celular,correo_electronico,password,estado,created_at, update_at,createdById,updatedById,correo_validado,roleId,parentId)]
-
+        return [undefined, new RegistroUsuarioDto(
+            id, username, nombres, apellidos, nit, nombre_empresa, telefono, celular,
+            correo_electronico, password, estado, created_at, update_at, createdById,
+            updatedById, correo_validado, roleId, parentId
+            
+        )];
     }
 }

@@ -7,6 +7,7 @@ export class RegistroUsuarioHijoDto {
 
 
     constructor(
+        
         public readonly id: number,
         public readonly username: string,
         public readonly nombres: string,
@@ -20,10 +21,10 @@ export class RegistroUsuarioHijoDto {
         public  estado: boolean,
         public  created_at: Date,
         public  update_at: Date,
-        public  createdById: number,
-        public  upddateByid: number,
+        public  created_by: number,
+        public  update_by: number,
         public  correo_validado: boolean,
-        public roleId: number,
+        public rolId: number,
         public parentId: number
 
     ){}

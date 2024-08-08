@@ -527,6 +527,12 @@ enum Roles {
   @@map("roles")
 }
 
+model RoleAssignment {
+  id         Int    @id @default(autoincrement())
+  role       String @unique
+  isAssigned Boolean @default(false)
+}
+
 
 
 //! ↓↓↓ Aca esta el modelo de la otra base de datos original ↓↓↓
@@ -546,21 +552,21 @@ model Empresa {
 }
 
 model Usuario {
-  id                  Int                      @id @default(autoincrement())
+  id                  Int                     @id @default(autoincrement())
   username            String                  @db.VarChar(30)
   password            String                  @db.VarChar(500)
   nit                 String                  @db.VarChar(12)
-  nombre_empresa      String?                  @db.VarChar(50)
+  nombre_empresa      String?                 @db.VarChar(50)
   correo_electronico  String                  @db.VarChar(75)
   nombres             String                  @db.VarChar(50)
   apellidos           String                  @db.VarChar(50)
   telefono            String                  @db.VarChar(12)
   celular             String                  @db.VarChar(12)
   estado              Boolean                 @db.Boolean
-  created_at           DateTime @default(now())
-  update_at            DateTime @default(now())
-  created_by           Int?
-  update_by            Int? 
+  created_at          DateTime @default(now())
+  update_at           DateTime @default(now())
+  created_by          Int?
+  update_by           Int? 
   roll      Roll     @relation(fields: [rollId], references: [id])
   rollId    Int
   children  Usuario[]   @relation("ParentChildren")

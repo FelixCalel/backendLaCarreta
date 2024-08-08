@@ -24,7 +24,7 @@ export class ActivarUsuarioHijoDto {
         public  created_at: Date,
         public  update_at: Date,
         public  createdById: number,
-        public  upddateByid: number,
+        public  update_by: number,
         public  correo_validado: boolean,
         public roleId: number,
         public parentId: number

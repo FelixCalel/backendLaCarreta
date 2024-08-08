@@ -10,7 +10,6 @@ import { UsuarioDataSourceImpl } from "../../infrastructure/datasource/usuario.d
 
 
 
-
 export class UsuarioRoutes {
 
 
@@ -21,6 +20,7 @@ static get routes() : Router{
          envs.MAILER_SERVICE,
          envs.MAILER_EMAIL,
          envs.MAILER_SECRET_KEY,
+         
         );
         const usuarioDataSource  = new UsuarioDataSourceImpl();
         const usuarioRepositoryImpl = new UsuarioRepositoryImpl(usuarioDataSource);

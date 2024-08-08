@@ -6,8 +6,7 @@ import { bcrypAdapter } from "../../config/bcrypt.adapter";
 import { LoginUsuarioDto } from "../../domain/dtos/socios/auth_externos/login-usuario.dto";
 import { envs } from "../../config";
 import { EmailService } from "../services/email.services";
-import { usuarioRepository } from "../../domain/repositories/usuario.repository";
-import { Usuario } from "../../domain/entities/usuarios.entity";
+
 
 import { UsuarioRepositoryImpl } from "../../infrastructure/repositories/usuario.repository.impl";
 import { log } from "console";
@@ -22,18 +21,17 @@ export class AuthExternoService {
 
     constructor(
         readonly emailServices: EmailService,
-         readonly repository: UsuarioRepositoryImpl,
+        readonly repository: UsuarioRepositoryImpl,                
     ){}
 
-     
-
+    
    
     public async registroUsuario(registroUsuarioDto: RegistroUsuarioDto) {
         registroUsuarioDto.estado = false
         registroUsuarioDto.correo_validado = false
         registroUsuarioDto.created_at = new Date()
         registroUsuarioDto.update_at = new Date()
-        registroUsuarioDto.roleId = 1
+        registroUsuarioDto.rollId = 1
         const existUsuario = await prisma.usuario.findFirst({ where: { correo_electronico: registroUsuarioDto.correo_electronico}})
           if(existUsuario) return CustomError.badRequest('El correo ya existe')
 

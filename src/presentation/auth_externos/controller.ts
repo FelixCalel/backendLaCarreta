@@ -15,11 +15,13 @@ export class UsuarioController {
 
 
    constructor(
+      
     public readonly authExternoService: AuthExternoService,
 
    ){}
 
    private handleError = (error: unknown, res: Response)=>{
+
       console.log(error)
       if (error instanceof CustomError){
         
@@ -27,6 +29,7 @@ export class UsuarioController {
       }
       console.log(`${error}`)
       return res.status(500).json({ error: 'Internal server error'})
+
    }
 
 
