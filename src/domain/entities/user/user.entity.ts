@@ -23,9 +23,9 @@ export class UserEntity {
     public cateCreatedBy: string[],
     public descImgCreated: string[],
     public prodructCreated: string[],
-    public AllPriceList: string[],
-    public userWithRoute: string[],
-    public createdOrderDetailBy: string[],
+    public AllPriceList: string[], 
+    public userWithRoute: string[], 
+    public createdOrderDetailBy: string[], 
     public img?: string,
   ) {}
 

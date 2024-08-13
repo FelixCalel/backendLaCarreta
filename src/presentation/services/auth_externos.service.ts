@@ -43,7 +43,7 @@ export class AuthExternoService {
             console.log(registroUsuarioDto);
             //registroUsuarioDto.role = 1
             const nombreCmpleto = registroUsuarioDto.nombres + ' ' + registroUsuarioDto.apellidos
-            // console.log(nombreCmpleto)
+            // console.log(nombreCmpleto) 
             // Email de confirmacion 
             console.log("inserta usuario")
             
@@ -300,7 +300,7 @@ export class AuthExternoService {
         const token = await JwtAdapter.generateToken( { email });
         if ( !token ) throw CustomError.internalServer('Error en configuracion de token')
 
-        const link = `${ envs.FORNTEND_URL}/auth/activar_usuario_hijo/${ token }/${ email}/${nombre}/${apellidos}`;
+        const link = `${ envs.FRONTEND_URL}/auth/activar_usuario_hijo/${ token }/${ email}/${nombre}/${apellidos}`;
         const html = `
         <!DOCTYPE html>
         <html>
@@ -411,7 +411,7 @@ export class AuthExternoService {
         const token = await JwtAdapter.generateToken( {correo});
         if ( !token ) throw CustomError.internalServer('Error en configuracion de token')
 
-        const link = `${ envs.FORNTEND_URL}/auth/cambiar_clave/${ token }/${existUsuario.correo_electronico}`;
+        const link = `${ envs.FRONTEND_URL}/auth/cambiar_clave/${ token }/${existUsuario.correo_electronico}`;
         const html = `
         <!DOCTYPE html>
         <html>

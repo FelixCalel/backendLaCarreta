@@ -42,21 +42,21 @@ export class AuthController {
   public loginHandler = (
     req: Request, 
     res: Response, 
-    next: NextFunction
+    next: NextFunction 
   ) => {
     const [error, loginDto] = LoginUserDto.access(req.body);
     if (error) return res.status(400).json({ error });
 
-    this.authService
-      .loginUser(loginDto!, res)
-      .then((user) => res.json(user))
+    this.authService 
+      .loginUser(loginDto!, res) 
+      .then((user) => res.json(user)) 
       .catch((error) => this.handleError(error, res));
-  };
+  }; 
 
-  public refreshAccessTokenHandler = (
-    req: Request, 
-    res: Response, 
-    next: NextFunction
+  public refreshAccessTokenHandler = ( 
+    req: Request,  
+    res: Response,  
+    next: NextFunction 
   ) => {
     this.authService.refreshAccess(req, res, next);
   }

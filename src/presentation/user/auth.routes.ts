@@ -17,16 +17,16 @@ class authRouter {
         
         const emailServices = new EmailService(
 
-            envs.MAILER_HOST,
-            envs.MAILER_PORT,
-            envs.MAILER_USER,
+            envs.MAILER_HOST, 
+            envs.MAILER_PORT, 
+            envs.MAILER_USER, 
             envs.MAILER_SECRET_KEY,
             envs.SEND_EMAIL
             
         );
         
-        const authService = new AuthService(emailServices);
-        const controller = new AuthController(authService); // Pasa ambos argumentos aquí
+        const authService = new AuthService(emailServices); 
+        const controller = new AuthController(authService); 
         
         router.post(authRoute.login, controller.loginHandler);
         

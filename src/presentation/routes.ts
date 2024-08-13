@@ -18,7 +18,6 @@ import { authPaths } from "./auth/eAuthPaths";
 import authRouter from "./user/auth.routes"; 
 // import UserRouter from "./user/user.routes";
 
-
 export class AppRoutes {
 
     static get routers(): Router{

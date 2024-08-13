@@ -10,7 +10,6 @@ export class AuthMicrosfot365Controller {
 
     }
 
-
     public signin = async ( req: Request, res: Response) => {
         try {
             const url = await getAuthUrl();
@@ -78,9 +77,6 @@ export class AuthMicrosfot365Controller {
                res.redirect('/')
               }
          
-    
-
-    
 }
 
 public logout = async (req: Request, res: Response) => {

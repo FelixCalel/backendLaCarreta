@@ -105,7 +105,7 @@ export class AuthService {
       existUser.password,
     );
 
-    if (!isMatch) throw CustomError.badRequest('Password not valid');
+    if (!isMatch) throw CustomError.badRequest('La contraseña no es valida');
 
     const { password, ...userProperties } = UserEntity.fromObject(existUser);
 

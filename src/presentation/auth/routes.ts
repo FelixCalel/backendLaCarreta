@@ -2,8 +2,6 @@ import { Router } from "express";
 import { AuthMicrosfot365Controller } from "./controller";
 
 
-
-
 export class AuthMicrosfot365Routes {
 
 

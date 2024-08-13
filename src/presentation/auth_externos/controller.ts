@@ -1,12 +1,9 @@
 
-
 import { Request, Response } from 'express';
 import { RegistroUsuarioDto } from '../../domain/dtos/socios/auth_externos/registro-usuario.dto';
 import { AuthExternoService } from '../services/auth_externos.service';
 import { CustomError } from '../../domain/errors/custom.error';
 import { LoginUsuarioDto } from '../../domain/dtos/socios/auth_externos/login-usuario.dto';
-import { usuarioRepository } from '../../domain/repositories/usuario.repository';
-import { RecuperarClaveDto } from '../../domain/dtos/socios/auth_externos/recuperar_clave.dto';
 import { RegistroUsuarioHijoDto } from '../../domain/dtos/socios/auth_externos/registro-usuario-hijo.dto';
 import { ActivarUsuarioHijoDto } from '../../domain/dtos/socios/auth_externos/activar-usuario-hijo.dto';
 
