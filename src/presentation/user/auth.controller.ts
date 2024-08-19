@@ -1,110 +1,125 @@
-import { NextFunction, Request, Response, CookieOptions } from 'express';
-import passport from 'passport';
+import { Request, Response } from 'express';
+import { RegistroUsuarioDto } from '../../domain/dtos/socios/auth_externos/registro-usuario.dto';
+import { AuthExternoService } from '../services/auth_externos.service';
 import { CustomError } from '../../domain/errors/custom.error';
-import { AuthService } from '../services/auth.service';
-import { SiginUserDto } from '../../domain/dtos/auth/sigin-user.dto';
-import { LoginUserDto } from '../../domain/dtos/auth/login-user.dto';
+import { LoginUsuarioDto } from '../../domain/dtos/socios/auth_externos/login-usuario.dto';
+import { RegistroUsuarioHijoDto } from '../../domain/dtos/socios/auth_externos/registro-usuario-hijo.dto';
+import { ActivarUsuarioHijoDto } from '../../domain/dtos/socios/auth_externos/activar-usuario-hijo.dto';
+import { RecuperarClaveDto } from '../../domain/dtos/socios/auth_externos/recuperar_clave.dto';
 
 export class AuthController {
+    constructor(
+        public readonly authExternoService: AuthExternoService,
+    ) {}
 
-  constructor(public readonly authService: AuthService) {}
-
-  private handleError = (error: unknown, res: Response) => {
-    if (error instanceof CustomError) {
-      return res.status(error.statusCode).json({ error: error.message });
+    // Manejo de errores
+    private handleError = (error: unknown, res: Response) => {
+        if (error instanceof CustomError) {
+            return res.status(error.statusCode).json({ error: error.message });
+        }
+        console.error(error);
+        return res.status(500).json({ error: 'Internal server error' });
     }
-    return res.status(500).json({ error: 'Internal Server Error' });
-  };
 
-  static logout = (res: Response) => {
-    res.cookie('access_token', '', { maxAge: 1 });
-    res.cookie('refresh_token', '', { maxAge: 1 });
-    res.cookie('logged_in', '', {
-      maxAge: 1,
-    });
-  };
+    // Registro de usuario principal
+    public registro = async (req: Request, res: Response) => {
+        const [error, registroUsuarioDto] = RegistroUsuarioDto.crear(req.body);
+        if (error) return res.status(400).json({ error });
 
-  public registerHandler = (
-    req: Request, 
-    res: Response,
-    next: NextFunction
-  ) => {
-    const [error, registerDto] = SiginUserDto.create(req.body);
-
-    if (error) return res.status(400).json({ error });
-
-    this.authService
-      .registerUser(registerDto!, next)
-      .then((user) => res.json(user))
-      .catch((error) => this.handleError(error, res));
-  };
-
-  public loginHandler = (
-    req: Request, 
-    res: Response, 
-    next: NextFunction 
-  ) => {
-    const [error, loginDto] = LoginUserDto.access(req.body);
-    if (error) return res.status(400).json({ error });
-
-    this.authService 
-      .loginUser(loginDto!, res) 
-      .then((user) => res.json(user)) 
-      .catch((error) => this.handleError(error, res));
-  }; 
-
-  public refreshAccessTokenHandler = ( 
-    req: Request,  
-    res: Response,  
-    next: NextFunction 
-  ) => {
-    this.authService.refreshAccess(req, res, next);
-  }
-
-  public microsoft = () => {
-    console.log('---- this is microsoft ----');
-    return passport.authenticate('auth-microsoft', {
-      prompt: 'select_account',
-      session: false,
-    });
-  };
-
-  public microsoftCallback = (req: Request, res: Response) => {
-    console.log('---- this is microsoft callback ----');
-    return (
-      passport.authenticate('auth-microsoft', {
-        failureRedirect: '/auth/microsoft',
-        session: false,
-      }),
-      () => {
-        return res.json(req.user);
-      }
-    );
-  };
-
-  public emailTokenValidation = (req: Request, res: Response, next: NextFunction) => {
-    const { token } = req.params;
-
-    this.authService
-      .validateEmail(token)
-      .then(() => res.json('Email validated'))
-      .catch((error) => this.handleError(error, res));
-  };
-
-  public checkStatus = (req: Request, res: Response, next: NextFunction) => {
-    // const [error, loginUserDto] = LoginUserDto.access()
-  };
-
-  public logoutHandler = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) => {
-    try {
-      AuthController.logout(res);
-      return res.status(200).json({ status: 'success' });
-    } catch (err: any) {
-      next(err);
+        try {
+            const usuario = await this.authExternoService.registroUsuario(registroUsuarioDto!);
+            res.status(201).json(usuario);
+        } catch (error) {
+            this.handleError(error, res);
+        }
     }
-  };
+
+    // Registro de usuario hijo
+    public crearUsuarioHijo = async (req: Request, res: Response) => {
+        const [error, registroUsuarioHijoDto] = RegistroUsuarioHijoDto.crear(req.body);
+        if (error) return res.status(400).json({ error });
+
+        try {
+            const usuario = await this.authExternoService.registroUsuarioHijo(registroUsuarioHijoDto!);
+            res.status(201).json(usuario);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    }
+
+    // Activación de usuario hijo
+    public activarUsuarioHijo = async (req: Request, res: Response) => {
+        const [error, activarUsuarioHijoDto] = ActivarUsuarioHijoDto.actualizar(req.body);
+        if (error) return res.status(400).json({ error });
+
+        try {
+            const usuario = await this.authExternoService.activarUsuarioHijo(activarUsuarioHijoDto!);
+            res.status(201).json(usuario);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    }
+
+    // Inicio de sesión
+    public login = async (req: Request, res: Response) => {
+        const [error, loginUsuarioDto] = LoginUsuarioDto.login(req.body);
+        if (error) return res.status(400).json({ error });
+
+        try {
+            const usuario = await this.authExternoService.login(loginUsuarioDto!);
+            res.status(200).json(usuario);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    }
+
+    // Validación de correo electrónico (desde un enlace de verificación)
+    public validateEmail = async (req: Request, res: Response) => {
+        const { token } = req.params;
+
+        try {
+            await this.authExternoService.validateEmail(token);
+            res.status(200).json('El correo fue validado correctamente.');
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    }
+
+    // Solicitud de restablecimiento de clave
+    public recuperarClaveEmail = async (req: Request, res: Response) => {
+        const { correo_electronico } = req.body;
+
+        try {
+            await this.authExternoService.cambio_clave_email({ correo_electronico });
+            res.status(200).json('Se ha enviado un correo para restablecer la contraseña.');
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    }
+
+    // Restablecimiento de clave usando el token
+    public cambiarClave = async (req: Request, res: Response) => {
+        const { correo_electronico, clave, token } = req.body;
+
+        try {
+            const result = await this.authExternoService.cambio_clave({ correo_electronico, clave, token });
+            if (!result) throw CustomError.badRequest('No fue posible cambiar la contraseña.');
+            res.status(200).json('La contraseña fue cambiada satisfactoriamente.');
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    }
+
+    // Listado de usuarios hijos
+    public lista = async (req: Request, res: Response) => {
+        const id = parseInt(req.params.id);
+        if (isNaN(id)) return res.status(400).json({ error: "Es necesario un identificador válido" });
+
+        try {
+            const result = await this.authExternoService.lista_usuarios(id);
+            res.status(200).json(result);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    }
 }

@@ -25,14 +25,15 @@ export class RegistroUsuarioHijoDto {
         public  update_by: number,
         public  correo_validado: boolean,
         public rolId: number,
-        public parentId: number
+        public parentId: number,
+        public firebase_uid: string | null
 
     ){}
 
     static crear( object: { [key:string]: any}): [string?, RegistroUsuarioHijoDto?]  {
         
 
-        const {id,username, nombres, apellidos,nit,nombre_empresa,telefono,celular,correo_electronico,password,estado,created_at, update_at,createdById,updatedById,correo_validado,roleId,parentId} = object
+        const {id,username, nombres, apellidos,nit,nombre_empresa,telefono,celular,correo_electronico,password,estado,created_at, update_at,createdById,updatedById,correo_validado,roleId,parentId, firebase_id} = object
 
         // if( !username ) return ['Debe ser obligatorio en usuario'];
         // if( !nombres ) return ['Debe ser obligatorio el primer nombre'];
@@ -45,7 +46,7 @@ export class RegistroUsuarioHijoDto {
         // if( password.length < 6) return ['La contraseña debe ser mayor a 6 carecteres']
         // if( !telefono ) return ['Debe ser obligatorio un telefono'];
 
-        return [undefined, new RegistroUsuarioHijoDto(id,username, nombres,apellidos,nit,nombre_empresa,telefono,celular,correo_electronico,password,estado,created_at, update_at,createdById,updatedById,correo_validado,roleId,parentId)]
+        return [undefined, new RegistroUsuarioHijoDto(id,username, nombres,apellidos,nit,nombre_empresa,telefono,celular,correo_electronico,password,estado,created_at, update_at,createdById,updatedById,correo_validado,roleId,parentId, firebase_id)]
 
     }
 }

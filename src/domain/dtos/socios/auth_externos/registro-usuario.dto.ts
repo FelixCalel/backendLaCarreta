@@ -20,7 +20,8 @@ export class RegistroUsuarioDto {
         public update_by: number,
         public correo_validado: boolean,
         public rollId: number,
-        public parentId: number
+        public parentId: number,
+        public firebase_uid: string | null
 
     ) {}
 
@@ -28,7 +29,7 @@ export class RegistroUsuarioDto {
         const {
             id, username, nombres, apellidos, nit, nombre_empresa, telefono, celular,
             correo_electronico, password, estado, created_at, update_at, createdById,
-            updatedById, correo_validado, roleId, parentId
+            updatedById, correo_validado, roleId, parentId, firebase_uid
         } = object;
 
         if (!username) return ['Debe ser obligatorio el nombre de usuario'];
@@ -45,7 +46,7 @@ export class RegistroUsuarioDto {
         return [undefined, new RegistroUsuarioDto(
             id, username, nombres, apellidos, nit, nombre_empresa, telefono, celular,
             correo_electronico, password, estado, created_at, update_at, createdById,
-            updatedById, correo_validado, roleId, parentId
+            updatedById, correo_validado, roleId, parentId, firebase_uid
             
         )];
     }
