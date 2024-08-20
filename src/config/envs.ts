@@ -47,4 +47,11 @@ export const envs = {
     FIREBASE_AUTH_PROVIDER_CERT_URL: get('FIREBASE_AUTH_PROVIDER_CERT_URL').required().asString(),
     FIREBASE_CLIENT_CERT_URL: get('FIREBASE_CLIENT_CERT_URL').required().asString(),
 
+    // Configuración del SMTP
+    SMTP_HOST: get('SMTP_HOST').required().asString(),
+    SMTP_PORT: get('SMTP_PORT').required().asPortNumber(),
+    SMTP_USER: get('SMTP_USER').required().asString(),
+    SMTP_PASS: get('SMTP_PASS').required().asString(),
+    SMTP_SECURE: get('SMTP_SECURE').default('false').asBool(), // Por defecto TLS
+    SMTP_MAIL: get('SMTP_MAIL').required().asEmailString(),
 };

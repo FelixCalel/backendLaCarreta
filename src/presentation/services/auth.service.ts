@@ -13,7 +13,7 @@ import { prisma } from "../../data/postgres";
 import { PrismaClient } from "@prisma/client";
 import { UserEntity } from '../../domain/entities/user/user.entity';
 import { EmailService } from '../services/email.service';
-
+import { bcrypAdapter } from '../../config/bcrypt.adapter';
 
 const prismadb = PrismaClient;
 
@@ -34,43 +34,39 @@ export class AuthService {
     sameSite: 'lax',
   };
 
-  public registerUser = async (
-    registerUserDto: SiginUserDto,
-    next: NextFunction,
-  ) => {
+  public async registerUser(registerUserDto: SiginUserDto, next: NextFunction) {
     try {
       const emailExist = await prisma.users.findFirst({
         where: {
           email: registerUserDto.email,
         },
       });
-      console.log("El usuario es..." + emailExist);
+
       const userNameExist = await prisma.users.findFirst({
         where: {
           userName: registerUserDto.userName,
         },
       });
 
-      // if (emailExist != null) throw CustomError.badRequest('User Email already exist');
-      // if (userNameExist)
-      //   throw CustomError.badRequest('User Name already exist');
+      if (emailExist) throw CustomError.badRequest('User Email already exists');
+      if (userNameExist) throw CustomError.badRequest('User Name already exists');
 
-      const user = registerUserDto;
+      // Usar el bcrypAdapter para encriptar la contraseña antes de guardarla en la base de datos
+      const hashedPassword = bcrypAdapter.hash(registerUserDto.password);
 
-      user.password = bcryptAdpter.hash(registerUserDto.password);
-
+      // Guardar el usuario en la base de datos
       const newUser = await prisma.users.create({
         data: {
-          userName: user.userName,
-          email: user.email,
-          password: user.password,
-          roleId: user.roleId,
+          userName: registerUserDto.userName,
+          email: registerUserDto.email,
+          password: hashedPassword, // Guardar la contraseña encriptada
+          roleId: registerUserDto.roleId,
         },
       });
 
-      const { password, ...rest } = UserEntity.fromObject(newUser);
+      const { password, ...rest } = newUser;
 
-      const { access_token, refresh_token } = await signToken(rest);
+      const { access_token } = await signToken(rest);
 
       if (!access_token)
         throw CustomError.internalServer('Error while creating JWT');
@@ -84,9 +80,7 @@ export class AuthService {
       throw CustomError.internalServer(`${error}`);
       next(error);
     }
-  };
-
-  
+  }
 
   public loginUser = async (loginUserDto: LoginUserDto, res: Response) => {
     const existUser = await prisma.users.findFirst({
@@ -105,10 +99,9 @@ export class AuthService {
       existUser.password,
     );
 
-    if (!isMatch) throw CustomError.badRequest('La contraseña no es valida');
+    if (!isMatch) throw CustomError.badRequest('La contraseña no es válida');
 
     const { password, ...userProperties } = UserEntity.fromObject(existUser);
-
     const { access_token, refresh_token } = await signToken(existUser);
 
     res.cookie(
@@ -137,7 +130,7 @@ export class AuthService {
   };
 
   private sendEmailValidationLink = async (email: string) => {
-    const { access_token, refresh_token } = await signToken({
+    const { access_token } = await signToken({
       email,
     });
 
@@ -172,6 +165,45 @@ export class AuthService {
 
     return true;
   };
+
+  private async sendWelcomeEmail(email: string, userName: string) {
+    const subject = 'Welcome to our platform!';
+    const htmlBody = `
+      <h1>Welcome, ${userName}!</h1>
+      <p>Thank you for signing up to our platform. We're excited to have you on board!</p>
+    `;
+
+    const optionsToSendEmail = {
+      from: envs.MAILER_USER,
+      to: email,
+      subject,
+      htmlBody,
+    };
+
+    const isSent = await this.emailService.sendEmail(optionsToSendEmail);
+
+    if (!isSent) {
+      console.error('Error sending welcome email');
+      throw CustomError.internalServer('Error sending welcome email');
+    }
+  }
+
+  public async signToken(user: any) {
+    const access_token = await JWTGenerator.generateToken(
+      { id: user.id, email: user.email },
+      'accessToken',
+      { expiresIn: `${envs.ACCESS_TOKEN_EXPIRES_IN}m` },
+    );
+
+    const refresh_token = await JWTGenerator.generateToken(
+      { id: user.id, email: user.email },
+      'refreshToken',
+      { expiresIn: `${envs.REFRESH_TOKEN_EXPIRES_IN}m` },
+    );
+
+    return { access_token, refresh_token };
+  }
+
 
   public validateEmail = async (token: string) => {
     const decoded = await JWTGenerator.validateToken<{

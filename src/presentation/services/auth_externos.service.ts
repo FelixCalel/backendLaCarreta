@@ -21,25 +21,36 @@ export class AuthExternoService {
         if(existUsuario) return CustomError.badRequest('El correo ya existe');
     
         try {
+            // 1. Crear el usuario en Firebase
             const userRecord = await firebaseAdmin.auth().createUser({
                 email: registroUsuarioDto.correo_electronico,
                 password: registroUsuarioDto.password,
                 displayName: `${registroUsuarioDto.nombres} ${registroUsuarioDto.apellidos}`,
             });
     
-            // Envía el correo de verificación
-            await this.enviarCorreoVerificacion(userRecord.email!);
+            try {
+                // 2. Envía el correo de verificación
+                await this.enviarCorreoVerificacion(userRecord.email!);
+            } catch (emailError) {
+                console.error('Error al enviar el correo de verificación:', emailError);
+                // No interrumpir el flujo de registro si el correo falla
+            }
     
-            // Guarda el usuario en la base de datos
-            registroUsuarioDto.firebase_uid = userRecord.uid;
-            const usuario = await prisma.usuario.create({
-                data: registroUsuarioDto as any,
-            });
+            // 3. Guarda el usuario en la base de datos
+            try {
+                registroUsuarioDto.firebase_uid = userRecord.uid;
+                const usuario = await prisma.usuario.create({
+                    data: registroUsuarioDto as any,
+                });
     
-            const { password, ...rest } = usuario;
-            return { usuario: rest, token: "" };
-        } catch (error) {
-            console.error('Error al registrar el usuario:', error); // Registra el error completo
+                const { password, ...rest } = usuario;
+                return { usuario: rest, token: "" };
+            } catch (dbError) {
+                console.error('Error al guardar el usuario en la base de datos:', dbError);
+                throw CustomError.internalServer('Error al registrar el usuario.');
+            }
+        } catch (firebaseError) {
+            console.error('Error al crear el usuario en Firebase:', firebaseError);
             throw CustomError.internalServer('Error al registrar el usuario.');
         }
     }
