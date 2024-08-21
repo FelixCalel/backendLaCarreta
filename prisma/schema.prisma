@@ -563,22 +563,22 @@ model Usuario {
   telefono            String                  @db.VarChar(12)
   celular             String                  @db.VarChar(12)
   estado              Boolean                 @db.Boolean
-  created_at          DateTime @default(now())
-  update_at           DateTime @default(now())
+  created_at          DateTime                @default(now())
+  update_at           DateTime                @default(now())
   created_by          Int?
   update_by           Int? 
-  roll      Roll     @relation(fields: [rollId], references: [id])
-  rollId    Int
-  children  Usuario[]   @relation("ParentChildren")
-  parent    Usuario?    @relation("ParentChildren", fields: [parentId], references: [id])
-  parentId  Int? 
-  sociosNegociosCreados   SocioNegocio[] @relation("CreatedBy")
-  sociosNegociosActualizados SocioNegocio[] @relation("UpdatedBy")
-  com_documento_clientes com_documento_clientes[]
-  correo_validado      Boolean               @db.Boolean
+  roll                Roll?                   @relation(fields: [rollId], references: [id]) // Hacer opcional la relación
+  rollId              Int?                    // Hacer opcional el rollId
+  children            Usuario[]               @relation("ParentChildren")
+  parent              Usuario?                @relation("ParentChildren", fields: [parentId], references: [id])
+  parentId            Int?
+  sociosNegociosCreados   SocioNegocio[]      @relation("CreatedBy")
+  sociosNegociosActualizados SocioNegocio[]   @relation("UpdatedBy")
+  com_documento_clientes    com_documento_clientes[]
+  correo_validado      Boolean                @db.Boolean
   firebase_uid        String?                 @unique           
-  
 }
+
 
 model Roll {
   id        Int      @id @default(autoincrement())

@@ -8,6 +8,7 @@ import { UsuarioRepositoryImpl } from "../../infrastructure/repositories/usuario
 import { RegistroUsuarioHijoDto } from "../../domain/dtos/socios/auth_externos/registro-usuario-hijo.dto";
 import { ActivarUsuarioHijoDto } from "../../domain/dtos/socios/auth_externos/activar-usuario-hijo.dto";
 import { prisma } from "../../data/postgres";
+import { bcrypAdapter } from '../../config/bcrypt.adapter';
 
 export class AuthExternoService {
     constructor(
@@ -16,44 +17,50 @@ export class AuthExternoService {
     ) {}
 
     // Registro de usuario principal
-    public async registroUsuario(registroUsuarioDto: RegistroUsuarioDto) {
-        const existUsuario = await prisma.usuario.findFirst({ where: { correo_electronico: registroUsuarioDto.correo_electronico}});
-        if(existUsuario) return CustomError.badRequest('El correo ya existe');
-    
+// Registro de usuario
+public async registroUsuario(registroUsuarioDto: RegistroUsuarioDto) {
+    const existUsuario = await prisma.usuario.findFirst({ where: { correo_electronico: registroUsuarioDto.correo_electronico}});
+    if(existUsuario) return CustomError.badRequest('El correo ya existe');
+
+    try {
+        // 1. Crear el usuario en Firebase
+        const userRecord = await firebaseAdmin.auth().createUser({
+            email: registroUsuarioDto.correo_electronico,
+            password: registroUsuarioDto.password,
+            displayName: `${registroUsuarioDto.nombres} ${registroUsuarioDto.apellidos}`,
+        });
+
         try {
-            // 1. Crear el usuario en Firebase
-            const userRecord = await firebaseAdmin.auth().createUser({
-                email: registroUsuarioDto.correo_electronico,
-                password: registroUsuarioDto.password,
-                displayName: `${registroUsuarioDto.nombres} ${registroUsuarioDto.apellidos}`,
+            // 2. Envía el correo de verificación
+            await this.enviarCorreoVerificacion(userRecord.email!);
+        } catch (emailError) {
+            console.error('Error al enviar el correo de verificación:', emailError);
+            // No interrumpir el flujo de registro si el correo falla
+        }
+
+        // Encriptar la contraseña antes de guardar en la base de datos
+        registroUsuarioDto.password = bcrypAdapter.hash(registroUsuarioDto.password);
+
+        // 3. Guarda el usuario en la base de datos
+        try {
+            registroUsuarioDto.firebase_uid = userRecord.uid;
+            const usuario = await prisma.usuario.create({
+                data: registroUsuarioDto as any,
             });
-    
-            try {
-                // 2. Envía el correo de verificación
-                await this.enviarCorreoVerificacion(userRecord.email!);
-            } catch (emailError) {
-                console.error('Error al enviar el correo de verificación:', emailError);
-                // No interrumpir el flujo de registro si el correo falla
-            }
-    
-            // 3. Guarda el usuario en la base de datos
-            try {
-                registroUsuarioDto.firebase_uid = userRecord.uid;
-                const usuario = await prisma.usuario.create({
-                    data: registroUsuarioDto as any,
-                });
-    
-                const { password, ...rest } = usuario;
-                return { usuario: rest, token: "" };
-            } catch (dbError) {
-                console.error('Error al guardar el usuario en la base de datos:', dbError);
-                throw CustomError.internalServer('Error al registrar el usuario.');
-            }
-        } catch (firebaseError) {
-            console.error('Error al crear el usuario en Firebase:', firebaseError);
+
+            const { password, ...rest } = usuario;
+            return { usuario: rest, token: "" };
+        } catch (dbError) {
+            console.error('Error al guardar el usuario en la base de datos:', dbError);
             throw CustomError.internalServer('Error al registrar el usuario.');
         }
+    } catch (firebaseError) {
+        console.error('Error al crear el usuario en Firebase:', firebaseError);
+        throw CustomError.internalServer('Error al registrar el usuario.');
     }
+}
+
+    
     
 
     // Registro de usuario hijo
@@ -120,24 +127,54 @@ public async activarUsuarioHijo(activarUsuarioHijoDto: ActivarUsuarioHijoDto) {
 
 
     // Inicio de sesión
-    public async login(loginUsuarioDto: LoginUsuarioDto) {
-        try {
-            const userRecord = await firebaseAdmin.auth().getUserByEmail(loginUsuarioDto.correo_electronico);
-            if (!userRecord.emailVerified) {
-                throw CustomError.badRequest('Por favor verifica tu correo electrónico antes de iniciar sesión.');
-            }
+// Inicio de sesión
+// Inicio de sesión
+public async login(loginUsuarioDto: LoginUsuarioDto) {
+    try {
+        console.log('Intentando obtener usuario en Firebase con el email:', loginUsuarioDto.correo_electronico);
+        const userRecord = await firebaseAdmin.auth().getUserByEmail(loginUsuarioDto.correo_electronico);
 
-            const usuario = await prisma.usuario.findFirst({ where: { firebase_uid: userRecord.uid }});
-            if (!usuario) throw CustomError.badRequest('El usuario no está registrado en el sistema.');
-
-            // Generar un custom token en Firebase
-            const token = await firebaseAdmin.auth().createCustomToken(userRecord.uid);
-            const { password, ...usuarioDatos } = usuario;
-            return { usuario: usuarioDatos, token };
-        } catch (error) {
-            throw CustomError.badRequest('Error al iniciar sesión.');
+        if (!userRecord.emailVerified) {
+            console.log('El usuario no ha verificado el correo electrónico');
+            throw CustomError.badRequest('Por favor verifica tu correo electrónico antes de iniciar sesión.');
         }
+
+        console.log('Usuario encontrado en Firebase:', userRecord.uid);
+        const usuario = await prisma.usuario.findFirst({ where: { firebase_uid: userRecord.uid }});
+        
+        if (!usuario) {
+            console.log('El usuario no está registrado en el sistema.');
+            throw CustomError.badRequest('El usuario no está registrado en el sistema.');
+        }
+
+        // Agrega logs para depuración
+        console.log('Contraseña ingresada:', loginUsuarioDto.password);
+        console.log('Contraseña almacenada en base de datos:', usuario.password);
+
+        // Comparar la contraseña ingresada con la almacenada
+        const isMatch = bcrypAdapter.compare(
+            loginUsuarioDto.password,
+            usuario.password, // Suponiendo que la contraseña está almacenada en `usuario.password`
+        );
+
+        if (!isMatch) {
+            console.log('La contraseña no es válida');
+            throw CustomError.badRequest('La contraseña no es válida');
+        }
+
+        // Generar un custom token en Firebase
+        const token = await firebaseAdmin.auth().createCustomToken(userRecord.uid);
+        console.log('Token generado:', token);
+        const { password, ...usuarioDatos } = usuario;
+        return { usuario: usuarioDatos, token };
+    } catch (error) {
+        console.error('Error durante el inicio de sesión:', error);
+        throw CustomError.badRequest('Error al iniciar sesión.');
     }
+}
+
+
+    
 
     // Cambio de clave a través de correo electrónico
     public async cambio_clave_email(recuperarClaveDto: RecuperarClaveDto) {

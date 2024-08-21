@@ -41,19 +41,21 @@ export class AuthService {
           email: registerUserDto.email,
         },
       });
-
+  
       const userNameExist = await prisma.users.findFirst({
         where: {
           userName: registerUserDto.userName,
         },
       });
-
+  
       if (emailExist) throw CustomError.badRequest('User Email already exists');
       if (userNameExist) throw CustomError.badRequest('User Name already exists');
-
+  
       // Usar el bcrypAdapter para encriptar la contraseña antes de guardarla en la base de datos
+      console.log('Contraseña original:', registerUserDto.password);
       const hashedPassword = bcrypAdapter.hash(registerUserDto.password);
-
+      console.log('Contraseña encriptada (hash):', hashedPassword);
+  
       // Guardar el usuario en la base de datos
       const newUser = await prisma.users.create({
         data: {
@@ -63,14 +65,14 @@ export class AuthService {
           roleId: registerUserDto.roleId,
         },
       });
-
+  
       const { password, ...rest } = newUser;
-
+  
       const { access_token } = await signToken(rest);
-
+  
       if (!access_token)
         throw CustomError.internalServer('Error while creating JWT');
-
+  
       return {
         status: 'success',
         user: { ...rest },
@@ -81,8 +83,11 @@ export class AuthService {
       next(error);
     }
   }
+  
+  
 
   public loginUser = async (loginUserDto: LoginUserDto, res: Response) => {
+    // Buscar si el usuario existe en la base de datos por su correo electrónico
     const existUser = await prisma.users.findFirst({
       where: {
         email: loginUserDto.email,
@@ -91,19 +96,28 @@ export class AuthService {
         role: true,
       },
     });
-
+  
+    // Verificar si el usuario no existe
     if (!existUser) throw CustomError.badRequest('User does not exist here!');
-
-    const isMatch = bcryptAdpter.compare(
+  
+    // Aquí es donde debes agregar los logs de depuración
+    console.log('Contraseña ingresada:', loginUserDto.password);
+    console.log('Contraseña almacenada (hash):', existUser.password);
+  
+    // Comparar la contraseña ingresada con la contraseña almacenada en la base de datos
+    const isMatch = bcrypAdapter.compare(
       loginUserDto.password,
       existUser.password,
     );
-
+  
+    console.log('Resultado de la comparación:', isMatch);
+  
+    // Verificar si las contraseñas no coinciden
     if (!isMatch) throw CustomError.badRequest('La contraseña no es válida');
-
+  
     const { password, ...userProperties } = UserEntity.fromObject(existUser);
     const { access_token, refresh_token } = await signToken(existUser);
-
+  
     res.cookie(
       'access_token',
       access_token,
@@ -118,16 +132,17 @@ export class AuthService {
       ...AuthService.accessTokenCookieOptions,
       httpOnly: false,
     });
-
+  
     if (!access_token)
       throw CustomError.internalServer('Error while creating JWT');
-
+  
     return {
       status: 'success',
       user: userProperties,
       token: access_token,
     };
   };
+  
 
   private sendEmailValidationLink = async (email: string) => {
     const { access_token } = await signToken({
