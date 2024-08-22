@@ -25,7 +25,4 @@ export class LoginUserDto {
 
     } 
 
-    // checkStatusToken(){
-
-    // } 
 }
