@@ -24,7 +24,7 @@ export class UsuarioRoutes {
         router.post('/registro', controller.registro); 
         router.post('/login', controller.login); 
         router.get('/validate-email/:token', controller.validateToken); 
-        router.post('/recuperar_clave_email', controller.recuperarClaveEmail); 
+        router.post('/recuperar_clave_email', controller.recuperarClaveEmail);
         router.post('/recuperar-clave', controller.cambarClave); 
         router.get('/lista/:id', controller.lista); 
         router.post('/registro_usuario_hijo', controller.crearUsuarioHijo); 

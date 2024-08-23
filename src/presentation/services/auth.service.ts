@@ -6,7 +6,6 @@ import { CustomError } from '../../domain/errors/custom.error';
 import { envs } from '../../config/envs';
 import { SiginUserDto } from '../../domain/dtos/auth/sigin-user.dto';
 import { LoginUserDto } from '../../domain/dtos/auth/login-user.dto';
-import { bcryptAdpter } from '../../config/bcryp.adapter';
 import { JWTGenerator } from '../../config/jwt.adapter';
 import { authPaths } from '../../ts/paths/sap/auth/eAuthPaths';
 import { prisma } from "../../data/postgres";

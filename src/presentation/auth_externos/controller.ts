@@ -6,6 +6,7 @@ import { CustomError } from '../../domain/errors/custom.error';
 import { LoginUsuarioDto } from '../../domain/dtos/socios/auth_externos/login-usuario.dto';
 import { RegistroUsuarioHijoDto } from '../../domain/dtos/socios/auth_externos/registro-usuario-hijo.dto';
 import { ActivarUsuarioHijoDto } from '../../domain/dtos/socios/auth_externos/activar-usuario-hijo.dto';
+import { RecuperarClaveDto } from '../../domain/dtos/socios/auth_externos/recuperar_clave.dto';
 
 
 export class UsuarioController {
@@ -69,16 +70,22 @@ export class UsuarioController {
   
     }
 
-    public recuperarClaveEmail = async (req: Request, res: Response) =>{
-      const {correo_electronico} = req.body
-      this.authExternoService.cambio_clave_email(correo_electronico)
-      .then( () =>{ 
-                     
-         res.status(201).json('El correo fue validado correctamente.')
-        } )
-      .catch( error => this.handleError(error, res) );
-
-   }
+    public recuperarClaveEmail = async (req: Request, res: Response) => {
+      try {
+          const { correo_electronico } = req.body;
+          
+          // Creación del DTO para recuperación de clave
+          const recuperarClaveDto = new RecuperarClaveDto(correo_electronico);
+  
+          await this.authExternoService.cambio_clave_email(recuperarClaveDto);
+  
+          res.status(201).json('El correo de restablecimiento fue enviado correctamente.');
+      } catch (error) {
+          this.handleError(error, res);
+      }
+  }
+  
+  
 
    public cambarClave = async (req: Request, res: Response) => {
       const {correo_electronico, clave, token} = req.body

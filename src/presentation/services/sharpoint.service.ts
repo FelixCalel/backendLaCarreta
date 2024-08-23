@@ -375,10 +375,7 @@ export const spInsSocio = async (): Promise<string> => {
                 "DPI": socios[i].dpi,
                 "NombreTransferencia":socios[i].nombre_transferencia,
                 "NombreCheque": socios[i].nombre_cheque
-                
-
-                             
-                
+                 
             };
 
             try {

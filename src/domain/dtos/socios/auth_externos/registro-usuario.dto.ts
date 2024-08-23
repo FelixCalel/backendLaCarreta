@@ -1,4 +1,4 @@
-import { regularExps } from "../../../../config";
+import { regularExps } from "../../../../config/fnc_regular_expresiones";
 
 export class RegistroUsuarioDto {
     constructor(
@@ -14,8 +14,8 @@ export class RegistroUsuarioDto {
         public readonly correo_electronico: string,
         public password: string,
         public estado: boolean,
-        public created_at: Date,
-        public update_at: Date,
+        public created_at: Date = new Date(),  // Asignar la fecha y hora actual automáticamente
+        public update_at: Date = new Date(),   // Asignar la fecha y hora actual automáticamente
         public created_by: number,
         public update_by: number,
         public correo_validado: boolean,
@@ -28,7 +28,7 @@ export class RegistroUsuarioDto {
     static crear(object: { [key: string]: any }): [string?, RegistroUsuarioDto?] {
         const {
             id, username, nombres, apellidos, nit, nombre_empresa, telefono, celular,
-            correo_electronico, password, estado, created_at, update_at, createdById,
+            correo_electronico, password, estado, createdById,
             updatedById, correo_validado, roleId, parentId, firebase_uid
         } = object;
 
@@ -45,9 +45,8 @@ export class RegistroUsuarioDto {
 
         return [undefined, new RegistroUsuarioDto(
             id, username, nombres, apellidos, nit, nombre_empresa, telefono, celular,
-            correo_electronico, password, estado, created_at, update_at, createdById,
+            correo_electronico, password, estado, new Date(), new Date(), createdById,
             updatedById, correo_validado, roleId, parentId, firebase_uid
-            
         )];
     }
 }

@@ -9,6 +9,7 @@ import { RegistroUsuarioHijoDto } from "../../domain/dtos/socios/auth_externos/r
 import { ActivarUsuarioHijoDto } from "../../domain/dtos/socios/auth_externos/activar-usuario-hijo.dto";
 import { prisma } from "../../data/postgres";
 import { bcrypAdapter } from '../../config/bcrypt.adapter';
+import { regularExps } from '../../config/fnc_regular_expresiones';
 
 export class AuthExternoService {
     constructor(
@@ -126,9 +127,6 @@ public async activarUsuarioHijo(activarUsuarioHijoDto: ActivarUsuarioHijoDto) {
 }
 
 
-    // Inicio de sesión
-// Inicio de sesión
-// Inicio de sesión
 public async login(loginUsuarioDto: LoginUsuarioDto) {
     try {
       console.log('Intentando obtener usuario en Firebase con el email:', loginUsuarioDto.correo_electronico);
@@ -176,66 +174,96 @@ public async login(loginUsuarioDto: LoginUsuarioDto) {
   
 
     // Cambio de clave a través de correo electrónico
-    public async cambio_clave_email(recuperarClaveDto: RecuperarClaveDto) {
+// Cambio de clave a través de correo electrónico
+public async cambio_clave_email(recuperarClaveDto: RecuperarClaveDto) {
+    try {
+        console.log('Correo electrónico recibido:', recuperarClaveDto.correo_electronico);
+
+        console.log('Iniciando proceso de recuperación de contraseña para:', recuperarClaveDto.correo_electronico);
+
+        if (!recuperarClaveDto.correo_electronico || !regularExps.email.test(recuperarClaveDto.correo_electronico)) {
+            throw CustomError.badRequest('Correo electrónico no proporcionado o mal formateado.');
+        }
+
         const existUsuario = await prisma.usuario.findFirst({ where: { correo_electronico: recuperarClaveDto.correo_electronico }});
-        if(!existUsuario) throw CustomError.badRequest('El correo no existe.');
+        if (!existUsuario) {
+            throw CustomError.badRequest('El correo no existe.');
+        }
+
+        const link = await firebaseAdmin.auth().generatePasswordResetLink(recuperarClaveDto.correo_electronico);
+        console.log('Enlace de restablecimiento generado:', link);
+
+        await prisma.usuario.update({
+            where: { id: existUsuario.id }, 
+            data: { update_at: new Date() },
+        });
+
+        const html = `
+            <p>Hola,</p>
+            <p>Recibimos una solicitud para restablecer tu contraseña. Haz clic en el siguiente enlace para restablecerla:</p>
+            <p><a href="${link}">Restablecer Contraseña</a></p>
+            <p>Si no solicitaste este cambio, puedes ignorar este correo.</p>
+        `;
+        await this.emailServices.sendEmail({
+            to: recuperarClaveDto.correo_electronico,
+            subject: 'Restablecimiento de Contraseña',
+            htmlBody: html,
+        });
+
+        console.log('Correo de restablecimiento de contraseña enviado.');
+        return true;
+    } catch (error) {
+        console.error('Error al enviar el correo de restablecimiento de contraseña:', error);
+        throw CustomError.internalServer('Error al enviar el correo de restablecimiento de contraseña.');
+    }
+}
     
+    // Cambio de clave
+    public async cambio_clave({ correo_electronico, clave, token }: { correo_electronico: string; clave: string; token: string }) {
+        if (!token) {
+            throw CustomError.badRequest('Token no proporcionado.');
+        }
+
+        if (!clave || clave.length < 6) {
+            throw CustomError.badRequest('La nueva contraseña debe tener al menos 6 caracteres.');
+        }
+
         try {
-            const link = await firebaseAdmin.auth().generatePasswordResetLink(recuperarClaveDto.correo_electronico);
-            const html = `
-                <p>Hola,</p>
-                <p>Recibimos una solicitud para restablecer tu contraseña. Haz clic en el siguiente enlace para restablecerla:</p>
-                <p><a href="${link}">Restablecer Contraseña</a></p>
-                <p>Si no solicitaste este cambio, puedes ignorar este correo.</p>
-            `;
-            await this.emailServices.sendEmail({
-                to: recuperarClaveDto.correo_electronico,
-                subject: 'Restablecimiento de Contraseña',
-                htmlBody: html,
+            // Verificar el token de Firebase para obtener el UID del usuario.
+            const decodedToken = await firebaseAdmin.auth().verifyIdToken(token);
+            const uid = decodedToken.uid;
+
+            // Obtener el usuario en Firebase para asegurarse de que existe.
+            const userRecord = await firebaseAdmin.auth().getUser(uid);
+            if (!userRecord) {
+                throw CustomError.badRequest('Usuario no encontrado en Firebase.');
+            }
+
+            // Actualizar la contraseña en Firebase.
+            await firebaseAdmin.auth().updateUser(uid, {
+                password: clave,
             });
-    
+
+            // Hashear la nueva contraseña antes de guardarla en PostgreSQL.
+            const hashedPassword = bcrypAdapter.hash(clave);
+
+            // Actualizar la contraseña en la base de datos.
+            await prisma.usuario.update({
+                where: { firebase_uid: uid },
+                data: { 
+                    password: hashedPassword,  // Actualizar la contraseña en PostgreSQL.
+                    update_at: new Date(),      // Actualizar la fecha de la última modificación.
+                },
+            });
+
+            console.log('Contraseña cambiada exitosamente para el usuario con UID:', uid);
+
             return true;
         } catch (error) {
-            throw CustomError.internalServer('Error al enviar el correo de restablecimiento de contraseña.');
+            console.error('Error al cambiar la contraseña:', error);
+            throw CustomError.internalServer('Error al cambiar la contraseña.');
         }
     }
-    
-
-    // Cambio de clave
-    public async cambio_clave(recuperarClaveDto: RecuperarClaveDto) {
-        const token = recuperarClaveDto.token ?? ''; // Valor por defecto
-        const clave = recuperarClaveDto.clave ?? ''; // Valor por defecto
-    
-        // Verificar si el token no está vacío
-        if (!token) {
-          throw CustomError.badRequest('Token no proporcionado.');
-        }
-    
-        try {
-          // Verificar el ID token de Firebase
-          const user = await firebaseAdmin.auth().verifyIdToken(token);
-          if (!user) {
-            throw CustomError.badRequest('Token inválido.');
-          }
-    
-          // Cambiar la contraseña del usuario en Firebase
-          await firebaseAdmin.auth().updateUser(user.uid, {
-            password: clave,
-          });
-    
-          // Actualizar la fecha de actualización en tu base de datos
-          await prisma.usuario.update({
-            where: { firebase_uid: user.uid },
-            data: { update_at: new Date() },
-          });
-    
-          return true;
-        } catch (error) {
-          console.error('Error al cambiar la contraseña:', error);
-          throw CustomError.internalServer('Error al cambiar la contraseña.');
-        }
-      }
-    
     
 
     // Listado de usuarios
