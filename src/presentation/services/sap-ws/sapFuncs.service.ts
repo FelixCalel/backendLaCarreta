@@ -26,7 +26,7 @@ export class SapFunctionsService {
             }));
             
             for (const deu of mapClients) {
-                const deuExist = await prisma.deu.findFirst({
+                const deuExist = await prisma.deudor.findFirst({
                     where: {
                         correlativo: deu.correlativo,
                         companyId: deu.companyId
@@ -34,7 +34,7 @@ export class SapFunctionsService {
                 });
 
                 if (!deuExist) {
-                    await prisma.deu.create({
+                    await prisma.deudor.create({
                         data: deu
                     });
                     console.log(`Cliente creado con correlativo: ${deu.correlativo}`);

@@ -1,28 +1,24 @@
 import { regularExps } from "../../../../config";
 
-
-
 export class ValidateUsuarioDto {
+    constructor(
+        public readonly id: number,  
+        public readonly correo: string, 
+        public actualizadoEl: Date = new Date(), 
+        public estaActivo: boolean = true, 
+        public correoValidado: boolean = false 
+    ){}
 
-constructor(
-    public id: number,
-    public readonly correo_electronico: string,
-    public  update_at: Date,
-    public  estado: boolean,
-    public  correo_validado: boolean
-){}
+    static validarAlta(object: { [key: string]: any }): [string?, ValidateUsuarioDto?] {
+        const { id, correo, estaActivo, actualizadoEl, correoValidado } = object;
 
+        if (!correo) return ['Debe ingresar un correo electrónico'];
+        if (!regularExps.email.test(correo)) return ['El correo electrónico no es correcto'];
 
-static validarAlta( object: { [key:string]: any}): [string?, ValidateUsuarioDto?]  {
+        // Actualización automática de los campos de estado y fecha de actualización
+        object.actualizadoEl = new Date();
+        object.estaActivo = true;
 
-    const  {id,correo_electronico,estado, update_at,correo_validado} = object
-    if(!correo_electronico) return ['Debe ingrsar un correo electornico'];
-    if( !regularExps.email.test(correo_electronico)) return ['El correo electrónico no es correcto.'];
-    let newUpdateAt = new Date();
-    object.update_at = newUpdateAt;
-    object.estado = true
-
-    return [undefined,new ValidateUsuarioDto(id,correo_electronico,estado,update_at,correo_validado)];
-}
-
+        return [undefined, new ValidateUsuarioDto(id, correo, actualizadoEl, estaActivo, correoValidado)];
+    }
 }

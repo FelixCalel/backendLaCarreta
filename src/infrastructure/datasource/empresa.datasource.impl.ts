@@ -1,6 +1,5 @@
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 import { prisma } from "../../data/postgres";
-import { ActualizarSocioDto } from "../../domain/dtos/socios/update-socio.dto";
 import { Empresa } from "../../domain/entities/empresas.entity";
 import { empresaDataSource } from "../../domain/datasources/empresa.datasource";
 import { CrearEmpresaDto } from "../../domain/dtos/empresas/crear-empresa.dto";

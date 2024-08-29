@@ -19,7 +19,7 @@ export class paisRoute{
         router.get('/todos',paisController.getAll)
         // Para actualizar un Pais
         router.put('/actualizar/:id',paisController.updatePaisById)
-        // Para Eliminar un pais
+        // Para Eliminar un Pais
         router.delete('/eliminar/:id',paisController.deleteById)
         // Para cambiar el estado activo o inactivo
         router.patch('/actualizar-estado/:id', paisController.updateEstadoPaisById)

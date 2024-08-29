@@ -17,7 +17,12 @@ export class PaisDataSourceImpl implements PaisDatasource {
                 throw CustomError.badRequest("El Pais ya existe");
             }
     
-            const newDoc = await prisma.pais.create({ data: createPaisDto as any });
+            const newDoc = await prisma.pais.create({ data: {
+                nombre: createPaisDto.nombre,
+                estaActivo: createPaisDto.estaActivo,
+                creadoEl: createPaisDto.creadoEl,
+                actualizadoEl: createPaisDto.actualizadoEl
+            }});
             console.log('Pais creado exitosamente');
             return Pais.fromObject(newDoc);
         } catch (error) {
@@ -31,7 +36,7 @@ export class PaisDataSourceImpl implements PaisDatasource {
     }
     
     async updatedById(updatePaisDto: UpdatePaisDto): Promise<Pais> {
-        const { id, nombre, isActive } = updatePaisDto;
+        const { id, nombre, estaActivo } = updatePaisDto;  // Cambiado de isActive a estaActivo
     
         const cleanUpdateData: any = {};
         Object.keys(updatePaisDto).forEach(key => {
@@ -47,7 +52,7 @@ export class PaisDataSourceImpl implements PaisDatasource {
                     AND: [
                         { id: { not: id } },
                         { nombre },
-                        { isActive: true }
+                        { estaActivo: true }  // Cambiado de isActive a estaActivo
                     ]
                 }
             });
@@ -72,9 +77,9 @@ export class PaisDataSourceImpl implements PaisDatasource {
     
     async getById(findOnePaisDto: FindOnePaisDto): Promise<Pais> {
         const { id } = findOnePaisDto;
-        const getOneData = await prisma.pais.findFirst({ where: { id, isActive: true } });
+        const getOneData = await prisma.pais.findFirst({ where: { id, estaActivo: true } });  // Cambiado de isActive a estaActivo
     
-        if (getOneData?.isActive === false) throw CustomError.badRequest('Datos no disponibles revisar documentos en la DB');
+        if (getOneData?.estaActivo === false) throw CustomError.badRequest('Datos no disponibles revisar documentos en la DB');
         if (!getOneData) throw CustomError.badRequest('Datos no encontrados o no existen en la db :C');
     
         return Pais.fromObject(getOneData);

@@ -1,692 +1,396 @@
-
-generator client {
-  provider = "prisma-client-js"
+generator cliente {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
 }
-
+ 
 datasource db {
   provider = "postgresql"
   url      = env("POSTGRES_URL")
 }
-
-
-
-
-
+ 
 model Pais {
-  id        Int       @id @default(autoincrement())
-  nombre    String
-  isActive  Boolean @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  companies Company[]
+  id         Int        @id @default(autoincrement())
+  nombre     String
+  creadoEl   DateTime   @default(now())
+  actualizadoEl DateTime @updatedAt
+  estaActivo Boolean    @default(true)
+  empresas   Empresa[]   @relation("PaisEmpresa")
 }
-
-model Company {
-
-  id          Int           @id @default(autoincrement())
-  name        String
-  alias       String
-  nit         String        
-  db          String
-  ipdb        String
-  isActive    Boolean
-  createAt    DateTime       @default(now())
-  updateAt    DateTime       @updatedAt
-  deu         Deu[]          @relation("CompaniesToDeus")
-  orderDetail OrderDetail[]  @relation("CompanyToOrder")
-  paisId      Int?           // Clave foránea que referencia a Pais
-  pais        Pais?          @relation(fields: [paisId], references: [id])
-  
-}
-
-model Deu {
-  id                  Int                  @id @default(autoincrement())
+ 
+model Deudor {
+  id                  Int                 @id @default(autoincrement())
   correlativo         String
   nit                 String
-  name                String
-  address             String
-  phoneNumber         String
-  email               String
-  deliveryAddress     String
-  creditTerm          Int
-  mainPriceList       String?
-  updateAt            DateTime             @updatedAt
-  isActive            Boolean              @default(true)
-  companyId           Int?
-  company             Company?             @relation("CompaniesToDeus", fields: [companyId], references: [id])
-  priceListOnProducts PriceListOnProducts? @relation("ListPriceToDeu", fields: [mainPriceList], references: [priceListId])
-  store               Store[]              @relation("DeuToStores")
-
-  @@unique([id, mainPriceList])
+  nombre              String
+  direccion           String
+  telefono            String
+  correo              String
+  direccionEntrega    String
+  plazoCredito        Int
+  listaPrecioPrincipal Int?
+  actualizadoEl       DateTime             @updatedAt
+  estaActivo          Boolean              @default(true)
+  empresaId           Int?
+  paisId              Int?
+  // empresa             Empresa?             @relation("EmpresasDeudores", fields: [empresaId], references: [id])
+  // pais                Pais?                @relation("PaisDeudores", fields: [paisId], references: [id])
+  // preciosEnProductos  PrecioProducto?      @relation("PrecioListaDeudor", fields: [listaPrecioPrincipal], references: [id])
+  // tiendas             Tienda[]             @relation("DeudorTiendas")
+ 
+  @@unique([id, listaPrecioPrincipal])
   @@index([correlativo, id])
-  @@map("deu")
+  @@map("deudores")
 }
-
-model Store {
+ 
+model Empresa {
+  id          Int          @id @default(autoincrement())
+  nombre      String
+  alias       String
+  nit         String
+  baseDatos   String
+  ipBaseDatos String
+  estaActivo  Boolean       @default(true)
+  creadoEl    DateTime      @default(now()) @map("creadoEl")
+  actualizadoEl DateTime    @updatedAt
+  pais        Pais              @relation("PaisEmpresa", fields: [paisId], references: [id])
+  paisId      Int       
+  // deudores    Deudor[]      @relation("EmpresasDeudores")
+  // detallesOrden DetalleOrden[] @relation("EmpresaOrden")
+}
+ 
+ 
+model Tienda {
   id             Int       @id @default(autoincrement())
-  deuId          Int
-  userIdToCraete Int?
-  userIdToUpdate Int?
-  userIdToDelete Int?
-  name           String
-  desc           String?
-  img            String?
-  isActive       Boolean   @default(true)
-  createAt       DateTime  @default(now())
-  updateAt       DateTime  @updatedAt
-  address        Address[] @relation("AddressToStore")
-  deu            Deu       @relation("DeuToStores", fields: [deuId], references: [id])
-  createdStoreBy Users?    @relation("CreatedStoreByUser", fields: [userIdToCraete], references: [id])
-  deletedStoreBy Users?    @relation("DeletedStoreBy", fields: [userIdToDelete], references: [id])
-  updatedStoreBy Users?    @relation("UpdatedStoreBy", fields: [userIdToUpdate], references: [id])
-  route          Route[]   @relation("RouteToStore")
-
-  @@unique([id, userIdToCraete, deuId])
-  @@index([id, name])
-  @@map("store")
+  deudorId       Int
+  usuarioCreacionId Int?
+  usuarioActualizacionId Int?
+  usuarioEliminacionId Int?
+  nombre         String
+  descripcion    String?
+  imagen         String?
+  estaActivo     Boolean   @default(true)
+  creadoEl       DateTime  @default(now())
+  actualizadoEl  DateTime  @updatedAt
+  direccion      Direccion[] @relation("DireccionTienda")
+  // deudor         Deudor       @relation("DeudorTiendas", fields: [deudorId], references: [id])
+  // creadoPor      Usuario?    @relation("CreadoPorUsuarioTienda", fields: [usuarioCreacionId], references: [id])
+  // eliminadoPor   Usuario?    @relation("EliminadoPorUsuarioTienda", fields: [usuarioEliminacionId], references: [id])
+  // actualizadoPor Usuario?    @relation("ActualizadoPorUsuarioTienda", fields: [usuarioActualizacionId], references: [id])
+  rutas          Ruta[]   @relation("RutaTienda")
+ 
+  @@unique([id, usuarioCreacionId, deudorId])
+  @@index([id, nombre])
+  @@map("tiendas")
 }
-
-model MonthlySale {
-  id          Int       @id @default(autoincrement())
-  productId   Int
-  customerId  Int
-  month       String
-  dateTime    DateTime
-  revenue     Decimal   @db.Decimal(10, 2)
-  revenueRank Int
-  isActive    Boolean   @default(true)
-  createAt    DateTime  @default(now())
-  updateAt    DateTime  @updatedAt
-  customer    Users     @relation(fields: [customerId], references: [id])
-  product     Products  @relation(fields: [productId], references: [id])
-
-  @@index([customerId, productId])
-  @@map("monthlysale")
-}
-
-model TopSale {
-  id          Int       @id @default(autoincrement())
-  customerId  Int
-  productId   Int
-  month       DateTime
-  revenue     Decimal
-  revenueRank Int
-  isActive    Boolean   @default(true)
-  createAt    DateTime  @default(now())
-  updateAt    DateTime  @updatedAt
-  customer    Users     @relation(fields: [customerId], references: [id])
-  product     Products  @relation("bestSaleProduct", fields: [productId], references: [id])
-
-  @@index([customerId, productId])
-  @@map("topsale")
-}
-
-model Route {
+ 
+ 
+model Ruta {
   id            Int       @id @default(autoincrement())
-  userId        Int
-  name          String
-  isActive      Boolean   @default(true)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  userWithRoute Users     @relation("RouteToUser", fields: [userId], references: [id])
-  store         Store[]   @relation("RouteToStore")
-
-  @@unique([id, userId])
-  @@index([id, name])
-  @@map("route")
+  usuarioId     Int
+  nombre        String
+  estaActivo    Boolean  @default(true)
+  creadoEl      DateTime @default(now())
+  actualizadoEl DateTime @updatedAt
+  // usuarioConRuta Usuario  @relation("RutaUsuario", fields: [usuarioId], references: [id])
+  tiendas       Tienda[]  @relation("RutaTienda")
+ 
+  @@unique([id, usuarioId])
+  @@index([id, nombre])
+  @@map("rutas")
 }
-
-model DocumentCategory {
-  id               Int       @id @default(autoincrement())
-  userId           Int?
-  userIdToUpdate   Int?
-  userIdToDelete   Int?
-  name             String    @unique
-  createAt         DateTime  @default(now())
-  updateAt         DateTime  @updatedAt
-  isActive         Boolean   @default(true)
-  deletedDocCateBy Users?    @relation("DeletedDocCategoryByUser", fields: [userIdToDelete], references: [id])
-  updatedDocCateBy Users?    @relation("UpdatedDocCategoryByUser", fields: [userIdToUpdate], references: [id])
-  createdDocCateBy Users?    @relation("CreatedDocCategoryByUser", fields: [userId], references: [id])
-  document         Document[] @relation("CotegoriesToDocument")
-
-  @@index([name])
-  @@map("documentcategories")
-}
-
-model Document {
-  id                Int       @id @default(autoincrement())
-  userId            Int?
-  userIdToUpdate    Int?
-  userIdToDelete    Int?
-  title             String    @unique
-  text              String
-  createAt          DateTime  @default(now())
-  updateAt          DateTime  @updatedAt
-  isActive          Boolean   @default(true)
-  deletedDocumentBy Users?    @relation("DeletedDocumentByUser", fields: [userIdToDelete], references: [id])
-  updatedDocumentBy Users?    @relation("UpdatedDocumentByUser", fields: [userIdToUpdate], references: [id])
-  createdDocumentBy Users?    @relation("CreatedDocumentByUser", fields: [userId], references: [id])
-  docCate           DocumentCategory[] @relation("CotegoriesToDocument")
-  desc              DescriptionsDocumentation[] @relation("DescToDocument")
-
-  @@index([title, userId])
-  @@map("documentations")
-}
-
-model DescriptionsDocumentation {
-  id               Int       @id @default(autoincrement())
-  userId           Int?
-  userIdToUpdate   Int?
-  userIdToDelete   Int?
-  subTitle         String
-  text             String
-  img              String?
-  img2             String?
-  createAt         DateTime  @default(now())
-  updateAt         DateTime  @updatedAt
-  isActive         Boolean   @default(true)
-  deletedDescDocBy Users?    @relation("deletedDescDocByUser", fields: [userIdToDelete], references: [id])
-  updatedDescDocBy Users?    @relation("updatedDescDocByUser", fields: [userIdToUpdate], references: [id])
-  createdDescDocBy Users?    @relation("createdDescDocByUser", fields: [userId], references: [id])
-  doc              Document[] @relation("DescToDocument")
-
-  @@index([id, subTitle])
-  @@map("descriptionsdocumentations")
-}
-
-model ContactInformation {
+ 
+model InformacionContacto {
   id        Int           @id @default(autoincrement())
-  userId    Int
-  firstName String
-  lastName  String?
-  isActive  Boolean       @default(true)
-  createAt  DateTime      @default(now())
-  updateAt  DateTime      @updatedAt
-  address   Address[]     @relation("AddressToUser")
-  user      Users         @relation("contactInfo", fields: [userId], references: [id])
-  phone     PhoneNumber[] @relation("phone")
-
-  @@unique([id, userId])
-  @@index([userId])
-  @@map("contactinformation")
+  usuarioId Int
+  nombre    String
+  apellido  String?
+  estaActivo Boolean      @default(true)
+  creadoEl  DateTime      @default(now())
+  actualizadoEl DateTime  @updatedAt
+  direcciones Direccion[] @relation("DireccionUsuario")
+  // usuario   Usuario       @relation("informacionContacto", fields: [usuarioId], references: [id])
+  telefonos Telefono[]    @relation("telefono")
+ 
+  @@unique([id, usuarioId])
+  @@index([usuarioId])
+  @@map("informacion_contacto")
 }
-
-model PhoneNumber {
-  id                 Int                @id @default(autoincrement())
-  contactId          Int
-  phoneNumber        Int                @unique
-  isActive           Boolean            @default(true)
-  createAt           DateTime           @default(now())
-  updateAt           DateTime           @updatedAt
-  contactInformation ContactInformation @relation("phone", fields: [contactId], references: [id])
-
-  @@index([contactId])
-  @@map("phonenumber")
+ 
+model Telefono {
+  id                 Int               @id @default(autoincrement())
+  contactoId         Int
+  numeroTelefono     Int                @unique
+  estaActivo         Boolean            @default(true)
+  creadoEl           DateTime           @default(now())
+  actualizadoEl      DateTime           @updatedAt
+  contacto           InformacionContacto @relation("telefono", fields: [contactoId], references: [id])
+ 
+  @@index([contactoId])
+  @@map("telefonos")
 }
-
-model Address {
-  id                 Int                @id @default(autoincrement())
-  contactId          Int?
-  storeId            Int?
-  townId             Int
-  addressLine1       String
-  addressLine2       String?
-  addressLine3       String?
-  latitude           Float?
-  longitude          Float?
-  zipCode            Int?
-  isActive           Boolean            @default(true)
-  createAt           DateTime           @default(now())
-  updateAt           DateTime           @updatedAt
-  contactInformation ContactInformation? @relation("AddressToUser", fields: [contactId], references: [id])
-  store              Store?             @relation("AddressToStore", fields: [storeId], references: [id])
-  town               Town               @relation("AddressToTowns", fields: [townId], references: [id])
-
-  @@unique([id, contactId, storeId, townId])
-  @@index([id, createAt])
-  @@map("address")
+ 
+model Direccion {
+  id                 Int               @id @default(autoincrement())
+  contactoId         Int?
+  tiendaId           Int?
+  ciudadId           Int
+  direccionLinea1    String
+  direccionLinea2    String?
+  direccionLinea3    String?
+  latitud            Float?
+  longitud           Float?
+  codigoPostal       Int?
+  estaActivo         Boolean            @default(true)
+  creadoEl           DateTime           @default(now())
+  actualizadoEl      DateTime           @updatedAt
+  contacto           InformacionContacto? @relation("DireccionUsuario", fields: [contactoId], references: [id])
+  tienda             Tienda?             @relation("DireccionTienda", fields: [tiendaId], references: [id])
+  ciudad             Ciudad              @relation("DireccionCiudad", fields: [ciudadId], references: [id])
+ 
+  @@unique([id, contactoId, tiendaId, ciudadId])
+  @@index([id, creadoEl])
+  @@map("direcciones")
 }
-
-model TypeState {
+ 
+model Estado {
   id       Int       @id @default(autoincrement())
-  name     String
-  isActive Boolean   @default(true)
-  createAt DateTime  @default(now())
-  updateAt DateTime  @updatedAt
-  town     Town[]    @relation("TownsToState")
-
-  @@unique([id, name])
-  @@map("typestate")
+  nombre   String
+  estaActivo Boolean  @default(true)
+  creadoEl DateTime @default(now())
+  actualizadoEl DateTime @updatedAt
+  ciudades Ciudad[]   @relation("CiudadEstado")
+ 
+  @@unique([id, nombre])
+  @@map("estados")
 }
-
-model Town {
+ 
+model Ciudad {
   id           Int       @id @default(autoincrement())
-  idState      Int
-  name         String
-  isActive     Boolean   @default(true)
-  createAt     DateTime  @default(now())
-  updateAt     DateTime  @updatedAt
-  addressStore Address[] @relation("AddressToTowns")
-  state        TypeState @relation("TownsToState", fields: [idState], references: [id])
-
-  @@unique([id, idState, name])
-  @@index([id, name])
-  @@map("town")
+  estadoId     Int
+  nombre       String
+  estaActivo   Boolean   @default(true)
+  creadoEl     DateTime  @default(now())
+  actualizadoEl DateTime @updatedAt
+  direcciones  Direccion[] @relation("DireccionCiudad")
+  estado       Estado    @relation("CiudadEstado", fields: [estadoId], references: [id])
+ 
+  @@unique([id, estadoId, nombre])
+  @@index([id, nombre])
+  @@map("ciudades")
 }
-
-model Orders {
-  idOrders     Int           @id @default(autoincrement())
-  userId       Int?
-  createUserId Int
-  orderDate    DateTime       @default(now())
-  totalAmout   Decimal        @db.Decimal(10, 2)
-  status       String
-  isActive     Boolean        @default(true)
-  createAt     DateTime       @default(now())
-  updateAt     DateTime       @updatedAt
-  orderDetail  OrderDetail[]
-  userOrder    Users[]        @relation("OrdersToUsers")
-
-  @@index([userId])
-  @@map("orders")
-}
-
-model OrderDetail {
-  id                   Int       @id @default(autoincrement())
-  orderId              Int
-  productId            Int
-  quantity             Int
-  price                Decimal   @db.Decimal(10, 2)
-  isActive             Boolean   @default(true)
-  createAt             DateTime  @default(now())
-  updateAt             DateTime  @updatedAt
-  companyId            Int?
-  phaseId              Int?
-  userIdToAccept       Int?
-  userIdToCreate       Int?
-  userIdToDelete       Int?
-  userIdToUpdate       Int?
-  deleteAt             DateTime  @updatedAt
-  company              Company?  @relation("CompanyToOrder", fields: [companyId], references: [id])
-  order                Orders    @relation(fields: [orderId], references: [idOrders])
-  progress             Progress? @relation("ProgressToOrderDetail", fields: [phaseId], references: [id])
-  product              Products  @relation("OrderToProduct", fields: [productId], references: [id])
-  aceptedOrderDetailBy Users?    @relation("AceptedOrderDetailByUser", fields: [userIdToAccept], references: [id])
-  createdOrderDetailBy Users?    @relation("CreatedOrderDetailByUser", fields: [userIdToCreate], references: [id])
-  deletedOrderDetailBy Users?    @relation("DeletedOrderDetailByUser", fields: [userIdToDelete], references: [id])
-  updatedOrderDetailBy Users?    @relation("UpdatedOrderDetailByUser", fields: [userIdToUpdate], references: [id])
-
-  @@index([orderId, productId])
-  @@map("orderitems")
-}
-
-model Progress {
-  id          Int       @id @default(autoincrement())
-  phase       String
-  doc         String
-  comment     String
-  isActive    Boolean   @default(true)
-  createAt    DateTime  @default(now())
-  updateAt    DateTime  @updatedAt
-  OrderDetail OrderDetail[] @relation("ProgressToOrderDetail")
-
-  @@index([id])
-  @@map("progress")
-}
-
-model AllPriceList {
-  id                  Int                @id @default(autoincrement())
-  userId              Int?
-  idList              String             @unique
-  name                String
-  desc                String?
-  createAt            DateTime           @default(now())
-  updateAt            DateTime           @updatedAt
-  isActive            Boolean            @default(true)
-  createdBy           Users?             @relation("CreatedAllPricesByUser", fields: [userId], references: [id])
-  priceListOnProducts PriceListOnProducts?
-
-  @@index([idList, id])
-  @@map("allpricelist")
-}
-
-model PriceListOnProducts {
+ 
+model Pedido {
   id           Int           @id @default(autoincrement())
-  priceListId  String        @unique
-  productId    String        @unique
-  assignedAt   DateTime      @default(now())
-  assignedBy   Int?
-  price        Float
-  isActive     Boolean       @default(true)
-  deu          Deu[]         @relation("ListPriceToDeu")
-  allPriceList AllPriceList  @relation(fields: [priceListId], references: [idList])
-  products     Products      @relation(fields: [productId], references: [code])
-
-  @@index([priceListId, productId])
-  @@map("pricelistonproducts")
+  usuarioId    Int?
+  usuarioCreacionId Int
+  fechaPedido  DateTime      @default(now())
+  totalMonto   Decimal       @db.Decimal(10, 2)
+  estado       String
+  estaActivo   Boolean       @default(true)
+  creadoEl     DateTime      @default(now())
+  actualizadoEl DateTime     @updatedAt
+  detallesPedido DetalleOrden[]
+  // usuariosPedido Usuario[]   @relation("PedidosUsuarios")
+  @@index([usuarioId])
+  @@map("pedidos")
 }
-
-model Products {
-  id                  Int                  @id @default(autoincrement())
-  categoryId          Int?
-  userId              Int?
-  name                String
-  code                String               @unique
-  whsCode             String
-  imgMainProduct      String?
-  onHand              Int
-  frozenFor           Boolean
-  invntItem           Boolean
-  isActive            Boolean
-  createAt            DateTime             @default(now())
-  updateAt            DateTime             @updatedAt
-  description         DescriptionProduct[] @relation("ProductToDescription")
-  monthlySale         MonthlySale[]
-  orderItems          OrderDetail[]        @relation("OrderToProduct")
-  priceListOnProducts PriceListOnProducts?
-  category            Category?            @relation(fields: [categoryId], references: [id])
-  createdBy           Users?               @relation("CreatedProductByUser", fields: [userId], references: [id])
-  topSale             TopSale[]            @relation("bestSaleProduct")
-
-  @@unique([id, categoryId, userId, name])
-  @@index([categoryId, id])
-  @@map("products")
+ 
+model DetalleOrden {
+  id                   Int       @id @default(autoincrement())
+  pedidoId             Int
+  productoId           Int
+  cantidad             Int
+  precio               Decimal   @db.Decimal(10, 2)
+  estaActivo           Boolean   @default(true)
+  creadoEl             DateTime  @default(now())
+  actualizadoEl        DateTime  @updatedAt
+  empresaId            Int?
+  faseId               Int?
+  usuarioAceptacionId  Int?
+  usuarioCreacionId    Int?
+  usuarioEliminacionId Int?
+  usuarioActualizacionId Int?
+  eliminadoEn          DateTime  @updatedAt
+  // empresa              Empresa?  @relation("EmpresaOrden", fields: [empresaId], references: [id])
+  pedido               Pedido    @relation(fields: [pedidoId], references: [id])
+  progreso             Progreso? @relation("ProgresoDetalleOrden", fields: [faseId], references: [id])
+  producto             Producto  @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
+  // aceptadoPor          Usuario?  @relation("AceptadoPorUsuarioDetalleOrden", fields: [usuarioAceptacionId], references: [id])
+  // creadoPor            Usuario?  @relation("CreadoPorUsuarioDetalleOrden
+    // creadoPor            Usuario?  @relation("CreadoPorUsuarioDetalleOrden", fields: [usuarioCreacionId], references: [id])
+  // eliminadoPor         Usuario?  @relation("EliminadoPorUsuarioDetalleOrden", fields: [usuarioEliminacionId], references: [id])
+  // actualizadoPor       Usuario?  @relation("ActualizadoPorUsuarioDetalleOrden", fields: [usuarioActualizacionId], references: [id])
+ 
+  @@index([pedidoId, productoId])
+  @@map("detalles_orden")
 }
-
-model DescriptionProduct {
-  id        Int       @id @default(autoincrement())
-  productId Int
-  desc      String
-  desc1     String?
-  stock     Int       @default(0)
-  isActive  Boolean   @default(true)
-  createAt  DateTime  @default(now())
-  updateAt  DateTime  @updatedAt
-  product   Products  @relation("ProductToDescription", fields: [productId], references: [id])
-  descImg   DescImg[]
-
-  @@index([productId])
-  @@map("DescriptionProduct")
-}
-
-model DescImg {
-  id                   Int                 @id @default(autoincrement())
-  userId               Int
-  descriptionProductId Int
-  imgs                 String?
-  isActive             Boolean             @default(true)
-  createAt             DateTime            @default(now())
-  updateAt             DateTime            @updatedAt
-  descriptionProduct   DescriptionProduct  @relation(fields: [descriptionProductId], references: [id])
-  createdBy            Users               @relation("CreatedByUserDescription", fields: [userId], references: [id])
-
-  @@index([descriptionProductId, userId])
-  @@map("descimg")
-}
-
-model Category {
-  id        Int       @id @default(autoincrement())
-  userId    Int
-  isActive  Boolean   @default(true)
-  createAt  DateTime  @default(now())
-  updateAt  DateTime  @updatedAt
-  name      String
-  createdBy Users     @relation("CreatedByUserCategory", fields: [userId], references: [id])
-  product   Products[]
-
-  @@unique([id, name, userId])
-  @@map("category")
-}
-
-model Permission {
-  id        Int       @id @default(autoincrement())
-  name      String    @unique
-  userId    Int
-  createAt  DateTime  @default(now())
-  updateAt  DateTime  @updatedAt
-  isActive  Boolean   @default(true)
-  createdBy Users     @relation("CreatedPermissionByUser", fields: [userId], references: [id])
-  roles     Role[]    @relation("PermissionsToRole")
-
-  @@index([name])
-  @@map("permissions")
-}
-
-model Role {
+ 
+model Progreso {
   id          Int       @id @default(autoincrement())
-  nameRoles   Roles     @default(USER)
-  createAt    DateTime  @default(now())
-  updateAt    DateTime  @updatedAt
-  isActive    Boolean   @default(true)
-  users       Users[]   @relation("UserToRole")
-  permissions Permission[] @relation("PermissionsToRole")
-
-  @@index([nameRoles])
-  @@map("role")
+  fase        String
+  documento   String
+  comentario  String
+  estaActivo  Boolean       @default(true)
+  creadoEl    DateTime      @default(now())
+  actualizadoEl DateTime     @updatedAt
+  detallesOrden DetalleOrden[] @relation("ProgresoDetalleOrden")
+ 
+  @@index([id])
+  @@map("progresos")
 }
-
-model Users {
-  id                   Int                        @id @default(autoincrement())
-  cxId                 String                     @default(cuid())
-  roleId               Int
-  userName             String
-  email                String
-  password             String
-  img                  String?
-  google               Boolean                    @default(false)
-  microsoft            Boolean                    @default(false)
-  isActive             Boolean                    @default(true)
-  isValidated          Boolean                    @default(false)
-  createdAt            DateTime                   @default(now())
-  updatedAt            DateTime                   @updatedAt
-  allPrcCreatedBy      AllPriceList[]             @relation("CreatedAllPricesByUser")
-  cateCreatedBy        Category[]                 @relation("CreatedByUserCategory")
-  contactInfo          ContactInformation[]       @relation("contactInfo")
-  descImgCreated       DescImg[]                  @relation("CreatedByUserDescription")
-  deletedDescDocBy     DescriptionsDocumentation[] @relation("deletedDescDocByUser")
-  updatedDescDocBy     DescriptionsDocumentation[] @relation("updatedDescDocByUser")
-  createdDescDocBy     DescriptionsDocumentation[] @relation("createdDescDocByUser")
-  deletedDocBy         Document[]                 @relation("DeletedDocumentByUser")
-  updatedDocBy         Document[]                 @relation("UpdatedDocumentByUser")
-  createdDocVy         Document[]                 @relation("CreatedDocumentByUser")
-  deletedDocCateBy     DocumentCategory[]         @relation("DeletedDocCategoryByUser")
-  updatedDocCateBy     DocumentCategory[]         @relation("UpdatedDocCategoryByUser")
-  createdDocCateBy     DocumentCategory[]         @relation("CreatedDocCategoryByUser")
-  monthlySale          MonthlySale[]
-  aceptedOrderDetailBy OrderDetail[]              @relation("AceptedOrderDetailByUser")
-  createdOrderDetailBy OrderDetail[]              @relation("CreatedOrderDetailByUser")
-  deletedOrderDetailBy OrderDetail[]              @relation("DeletedOrderDetailByUser")
-  updatedOrderDetailBy OrderDetail[]              @relation("UpdatedOrderDetailByUser")
-  permssCreatedBy      Permission[]               @relation("CreatedPermissionByUser")
-  prodructCreated      Products[]                 @relation("CreatedProductByUser")
-  userWithRoute        Route[]                    @relation("RouteToUser")
-  createdStoreBy       Store[]                    @relation("CreatedStoreByUser")
-  deletedStoreBy       Store[]                    @relation("DeletedStoreBy")
-  updatedStoreBy       Store[]                    @relation("UpdatedStoreBy")
-  topSale              TopSale[]
-  role                 Role                       @relation("UserToRole", fields: [roleId], references: [id])
-  orders               Orders[]                   @relation("OrdersToUsers")
-
-  @@unique([id, cxId, userName, email])
-  @@index([roleId, cxId])
-  @@map("users")
+ 
+model ListaPrecios {
+  id                  Int                 @id @default(autoincrement())
+  usuarioId           Int?
+  idLista             String              @unique
+  nombre              String
+  descripcion         String?
+  creadoEl            DateTime            @default(now())
+  actualizadoEl       DateTime            @updatedAt
+  estaActivo          Boolean             @default(true)
+  // creadoPor           Usuario?             @relation("CreadoPorUsuarioListaPrecios", fields: [usuarioId], references: [id])
+  preciosEnProductos  PrecioProducto?
+ 
+  @@index([idLista, id])
+  @@map("listas_precios")
 }
-
-enum Roles {
-  USER
-  ADMIN
-  SELLER
-  BUYLLER
-  INVENTARY
-  PRODUCTION
-  QUALITY
-  DISPLAY
-  CLIENTS
-
+ 
+model PrecioProducto {
+  id           Int         @id @default(autoincrement())
+  listaPrecioId Int        @unique
+  productoId    Int        @unique
+  asignadoEn    DateTime   @default(now())
+  asignadoPor   String?
+  precio        Float
+  estaActivo    Boolean    @default(true)
+  // deudores      Deudor[]   @relation("PrecioListaDeudor")
+  listaPrecios  ListaPrecios @relation(fields: [listaPrecioId], references: [id])
+  productos     Producto   @relation(fields: [productoId], references: [id])
+ 
+  @@index([listaPrecioId, productoId])
+  @@map("precios_productos")
+}
+ 
+model Producto {
+  id                  Int        @id @default(autoincrement())
+  categoriaId         Int?
+  usuarioId           Int?
+  nombre              String
+  codigo              String     @unique
+  codigoAlmacen       String
+  imagenPrincipal     String?
+  cantidadDisponible  Int
+  congelado           Boolean
+  itemInventario      Boolean
+  estaActivo          Boolean
+  creadoEl            DateTime   @default(now())
+  actualizadoEl       DateTime   @updatedAt
+  descripciones       DescripcionProducto[] @relation("ProductoDescripcion")
+  detallesOrden       DetalleOrden[]        @relation("DetalleOrdenProducto")
+  preciosEnProductos  PrecioProducto?
+  categoria           Categoria?            @relation(fields: [categoriaId], references: [id])
+  // creadoPor           Usuario?              @relation("CreadoPorUsuarioProducto", fields: [usuarioId], references: [id])
+ 
+  @@unique([id, categoriaId, usuarioId, nombre])
+  @@index([categoriaId, id])
+  @@map("productos")
+}
+ 
+model DescripcionProducto {
+  id        Int       @id @default(autoincrement())
+  productoId Int
+  descripcion String
+  descripcion1 String?
+  stock     Int       @default(0)
+  estaActivo Boolean   @default(true)
+  creadoEl  DateTime  @default(now())
+  actualizadoEl DateTime  @updatedAt
+  producto  Producto  @relation("ProductoDescripcion", fields: [productoId], references: [id])
+  // imagenes  ImagenDescripcion[]
+ 
+  @@index([productoId])
+  @@map("descripciones_productos")
+}
+ 
+model Categoria {
+  id        Int       @id @default(autoincrement())
+  usuarioId Int
+  estaActivo Boolean   @default(true)
+  creadoEl  DateTime   @default(now())
+  actualizadoEl DateTime   @updatedAt
+  nombre    String
+  // creadoPor Usuario      @relation("CreadoPorUsuarioCategoria", fields: [usuarioId], references: [id])
+  productos Producto[]
+ 
+  @@unique([id, nombre, usuarioId])
+  @@map("categorias")
+}
+ 
+model Permiso {
+  id        Int       @id @default(autoincrement())
+  nombre    String    @unique
+  usuarioId Int
+  creadoEl  DateTime  @default(now())
+  actualizadoEl DateTime @updatedAt
+  estaActivo Boolean  @default(true)
+  // creadoPor  Usuario    @relation("CreadoPorUsuarioPermiso", fields: [usuarioId], references: [id])
+  // roles     Rol[]   @relation("PermisosRoles")
+ 
+  @@index([nombre])
+  @@map("permisos")
+}
+ 
+model Rol {
+  id          Int       @id @default(autoincrement())
+  creadoEl    DateTime  @default(now())
+  actualizadoEl DateTime @updatedAt
+  estaActivo  Boolean   @default(true)
+  // usuarios    Usuario[]    @relation("UsuariosRoles")
+  // permisos    Permiso[]    @relation("PermisosRoles")
+ 
   @@map("roles")
 }
-
-model RoleAssignment {
-  id         Int    @id @default(autoincrement())
-  role       String @unique
-  isAssigned Boolean @default(false)
-}
-
-
-
-//! ↓↓↓ Aca esta el modelo de la otra base de datos original ↓↓↓
-
-
-
-
-model Empresa {
-  id        Int      @id @default(autoincrement())
-  nombre    String
-  bdsap     String
-  ipsap     String
-  activo    Boolean
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  sociosNegocio SocioNegocio[]  // Define el nombre de la relación y el tipo de la relación
-}
-
+ 
+ 
 model Usuario {
-  id                  Int                     @id @default(autoincrement())
-  username            String                  @db.VarChar(30)
-  password            String                  @db.VarChar(500)
-  nit                 String                  @db.VarChar(12)
-  nombre_empresa      String?                 @db.VarChar(50)
-  correo_electronico  String                  @db.VarChar(75)
-  nombres             String                  @db.VarChar(50)
-  apellidos           String                  @db.VarChar(50)
-  telefono            String                  @db.VarChar(12)
-  celular             String                  @db.VarChar(12)
-  estado              Boolean                 @db.Boolean
-  created_at          DateTime                @default(now())
-  update_at           DateTime                @default(now())
-  created_by          Int?
-  update_by           Int? 
-  roll                Roll?                   @relation(fields: [rollId], references: [id]) // Hacer opcional la relación
-  rollId              Int?                    // Hacer opcional el rollId
-  children            Usuario[]               @relation("ParentChildren")
-  parent              Usuario?                @relation("ParentChildren", fields: [parentId], references: [id])
-  parentId            Int?
-  sociosNegociosCreados   SocioNegocio[]      @relation("CreatedBy")
-  sociosNegociosActualizados SocioNegocio[]   @relation("UpdatedBy")
-  com_documento_clientes    com_documento_clientes[]
-  correo_validado      Boolean                @db.Boolean
-  firebase_uid        String?                 @unique           
+  id                   Int       @id @default(autoincrement())
+  nombre               String
+  apellido             String
+  correo               String
+  contrasena           String
+  telefono             Int 
+  creadoEl             DateTime  @default(now())
+  actualizadoEl        DateTime  @updatedAt
+  firebase_uid         String    @unique
+  estaActivo           Boolean   @default(true)
+  correoValidado       Boolean   @default(false)
+  // listasPreciosCreado  ListaPrecios[]              @relation("CreadoPorUsuarioListaPrecios")
+  // categoriasCreado     Categoria[]                 @relation("CreadoPorUsuarioCategoria")
+  // informacionContacto  InformacionContacto[]       @relation("informacionContacto")
+  // detallesOrdenAceptado DetalleOrden[]               @relation("AceptadoPorUsuarioDetalleOrden")
+  // detallesOrdenCreado  DetalleOrden[]               @relation("CreadoPorUsuarioDetalleOrden")
+  // detallesOrdenEliminado DetalleOrden[]               @relation("EliminadoPorUsuarioDetalleOrden")
+  // detallesOrdenActualizado DetalleOrden[]               @relation("ActualizadoPorUsuarioDetalleOrden")
+  // permisosCreado       Permiso[]                @relation("CreadoPorUsuarioPermiso")
+  // productosCreado      Producto[]                  @relation("CreadoPorUsuarioProducto")
+  // rutasUsuario         Ruta[]                     @relation("RutaUsuario")
+  // tiendasCreado        Tienda[]                   @relation("CreadoPorUsuarioTienda")
+  // tiendasEliminado     Tienda[]                   @relation("EliminadoPorUsuarioTienda")
+  // tiendasActualizado   Tienda[]                   @relation("ActualizadoPorUsuarioTienda")
+  // pedidos              Pedido[]                    @relation("PedidosUsuarios")
+  @@unique([nombre, correo])
+  @@map("usuarios")
 }
-
-
-model Roll {
-  id        Int      @id @default(autoincrement())
-  nombre      String   @unique
-  estodo       Boolean
-  created_at           DateTime @default(now())
-  update_at            DateTime @default(now()) 
-  usuarios     Usuario[]
-  
-}
-
-model tipo_socios {
-  id             Int          @id @default(autoincrement())
-  nombres        String       @db.VarChar(100)
-  activo         Boolean
-  created_at     DateTime @default(now())
-  updated_at     DateTime @default(now())
-  sociosNegocio SocioNegocio[]
-
-}
-
-model SocioNegocio {
-  id                   Int                     @id @default(autoincrement())
-  nit                  String                  @db.VarChar(12)
-  nombre_alias         String                  @db.VarChar(50)
-  razon_social         String                  @db.VarChar(50)
-  correo_electronico   String                  @db.VarChar(60)
-  direccion_fisica     String                  @db.Text
-  telefono             String                  @db.VarChar(15)
-  telefono_empresa     String                  @db.VarChar(15)
-  direccion_entrega    String                  @db.Text
-  correlativo          String                  @db.VarChar(12)
-  conf_country_id         Int?
-  conf_depatamento_id  Int?
-  conf_municipio_id    Int?
-  conf_comunidad_id     Int?
-  com_vendedor_id      Int?
-  com_plazo_credito_id Int?
-  com_lista_precio_id  Int?
-  com_puesto_id        Int?
-  empresa_id           Int
-  estado               Boolean? 
-  tipo_cliente_id      Int?
-  geopocision          String?                 @db.VarChar(100)
-  vendedor_cod_sap     Int?
-  sync                 Boolean?
-  documentos           com_documento_clientes[] // Esto establece la relación inversa
-  created_at           DateTime @default(now())
-  update_at            DateTime @default(now())
-  created_by           Usuario?  @relation("CreatedBy", fields: [createdById], references: [id])
-  updated_by           Usuario?  @relation("UpdatedBy", fields: [updatedById], references: [id])
-  createdById          Int?
-  updatedById          Int?
-  empresa              Empresa               @relation(fields: [empresa_id], references: [id])
-  origen               String
-  dpi                  String
-  nombre_solicitante   String
-  nombre_transferencia String 
-  nombre_cheque        String 
-  numero_cuenta        String 
-  tipo_socios_id       Int
-  tipo_socios        tipo_socios              @relation(fields: [tipo_socios_id], references: [id])
-  
-
-
-
-
-}
-
-model com_documento_clientes {
-  id              Int          @id @default(autoincrement())
-  socioNegocioId  Int          // Esto conecta con SocioNegocio
-  socioNegocio    SocioNegocio @relation(fields: [socioNegocioId], references: [id])
-  path            String       @db.VarChar(150)
-  nombre          String 
-  created_at      DateTime @default(now())
-  update_at       DateTime @default(now())
-  created_by         Usuario[]
-  update_by            Int? 
-  sync                 Boolean?
-}
-
-
-
-model tipo_moneda {
-  id            Int         @id @default(autoincrement())
-  nombre        String 
-  abreviatura   String
-  simbolo       String 
-  activo        Boolean
-  created_at    DateTime @default(now())
-  update_at     DateTime @default(now())
-}
-
-model Country {
-  id            Int       @id @default(autoincrement())
-  nombre        String 
-  codigo        String 
-  activo        Boolean
-  created_at    DateTime @default(now())
-  updated_at    DateTime @default(now())
-  bancos        Banco[]
-}
-
-model Banco {
-  id          Int      @id @default(autoincrement())
-  nombre      String 
-  activo      Boolean
-  country     Country     @relation(fields: [countryId], references: [id])
-  countryId   Int
-}
+ 
+// enum TipoDeRoles {
+//   USUARIO
+//   ADMINISTRADOR
+//   VENDEDOR
+//   COMPRADOR
+//   INVENTARIO
+//   PRODUCCION
+//   CALIDAD
+//   CLIENTE
+ 
+//   @@map("tipo_de_roles")
+// }

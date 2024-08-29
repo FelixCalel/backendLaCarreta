@@ -17,7 +17,6 @@ export class EmpresaRoutes{
         router.get('/:empresaId',empresaController.getId)
         router.post('/crearEmpresa',empresaController.crear)
         router.put('/update',empresaController.actualizar)
-        router.post('/sp_ins_empresa',empresaController.insertarEmpresaSP)
         
         return router;
     }

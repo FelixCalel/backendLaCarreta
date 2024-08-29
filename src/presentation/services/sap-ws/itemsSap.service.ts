@@ -24,7 +24,7 @@ export class ItemsSapService {
       }));
 
       if (mapItems.length > 0) {
-        await prisma.products.createMany({
+        await prisma.producto.createMany({
           data: mapItems,
           skipDuplicates: true,
         });

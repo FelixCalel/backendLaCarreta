@@ -5,7 +5,6 @@ import { GetEmpresa } from '../case-use/empresas/get-empresas';
 import { CrearEmpresa } from '../../domain/use-case/empresa/crear-empresa';
 import { ActualizarEmpresaDto } from '../../domain/dtos/empresas/update-empresa.dto';
 import { ActualzarEmpresa } from '../case-use/empresas/update-empresas';
-import { spInsEmpresas } from '../services/sharpoint.service';
 
 
 export class EmpresaController {
@@ -60,11 +59,6 @@ export class EmpresaController {
         
     }
 
-    public insertarEmpresaSP = async (req: Request, res: Response)=> {
-        const resultado = await spInsEmpresas();
-
-        return res.status(200).json({"resultado:":resultado})
-    }
 
 
 }

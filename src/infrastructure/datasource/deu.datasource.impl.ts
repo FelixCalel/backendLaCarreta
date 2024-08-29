@@ -10,13 +10,13 @@ export class DeusDataSourceImpl implements DeuDatasource {
     async create(createDeuDto: CreateDeuDto): Promise<DeuEntity> {
         try {
             const { correlativo } = createDeuDto;
-            const dataExist = await prisma.deu.findFirst({ where: { correlativo } });
+            const dataExist = await prisma.deudor.findFirst({ where: { correlativo } });
 
             if (dataExist) {
                 throw CustomError.badRequest("La Sección Deu ya existe");
             }
 
-            const newDoc = await prisma.deu.create({ data: createDeuDto as any });
+            const newDoc = await prisma.deudor.create({ data: createDeuDto as any });
             console.log('Deu creado exitosamente');
             return DeuEntity.fromObject(newDoc);
         } catch (error) {
@@ -30,44 +30,44 @@ export class DeusDataSourceImpl implements DeuDatasource {
     }
 
     async getAll(): Promise<DeuEntity[]> {
-        const deuDB = await prisma.deu.findMany();
+        const deuDB = await prisma.deudor.findMany();
         return deuDB.map(data => DeuEntity.fromObject(data));
     }
 
     async findById(findOneDeuDto: FindOneDeuDto): Promise<DeuEntity> {
         const { id } = findOneDeuDto;
-        const getOneData = await prisma.deu.findFirst({ where: { id, isActive: true } });
+        const getOneData = await prisma.deudor.findFirst({ where: { id, estaActivo: true } });
 
-        if (getOneData?.isActive === false) throw CustomError.badRequest('Datos no disponibles revisar documentos en la DB');
+        if (getOneData?.estaActivo === false) throw CustomError.badRequest('Datos no disponibles revisar documentos en la DB');
         if (!getOneData) throw CustomError.badRequest('Datos no encontrados o no existen en la db :C');
 
         return DeuEntity.fromObject(getOneData);
     }
 
     async getAllActives(): Promise<DeuEntity[]> {
-        const getData = await prisma.deu.findMany({ where: { isActive: true } });
+        const getData = await prisma.deudor.findMany({ where: { estaActivo: true } });
         return getData.map(data => DeuEntity.fromObject(data));
     }
 
     async getAllInactives(): Promise<DeuEntity[]> {
-        const getData = await prisma.deu.findMany({ where: { isActive: false } });
+        const getData = await prisma.deudor.findMany({ where: { estaActivo: false } });
         return getData.map(data => DeuEntity.fromObject(data));
     }
 
     async delete(id: number): Promise<void> {
-        const existingDoc = await prisma.deu.findFirst({ where: { id } });
+        const existingDoc = await prisma.deudor.findFirst({ where: { id } });
 
         if (!existingDoc) {
             throw CustomError.badRequest('Datos no encontrados o no existen en la db');
         }
 
-        if (existingDoc.isActive === false) {
+        if (existingDoc.estaActivo === false) {
             throw CustomError.badRequest('Este Deu ya está inactivo');
         }
 
-        await prisma.deu.update({
+        await prisma.deudor.update({
             where: { id },
-            data: { isActive: false }
+            data: { estaActivo: false }
         });
     }
 
@@ -83,7 +83,7 @@ export class DeusDataSourceImpl implements DeuDatasource {
             }
         });
 
-        const updatedDoc = await prisma.deu.update({
+        const updatedDoc = await prisma.deudor.update({
             where: { id },
             data: cleanUpdateData,
         });

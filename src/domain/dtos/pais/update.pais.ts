@@ -3,18 +3,18 @@ export class UpdatePaisDto {
     constructor(
         public id: number,
         public nombre?: string,
-        public isActive?: boolean,
-        public createdAt?: Date,
-        public updatedAt?: Date
+        public estaActivo?: boolean, 
+        public creadoEl?: Date,      
+        public actualizadoEl?: Date  
     ) { }
 
     get values() {
         const returnObj: { [key: string]: any } = {}
         if (this.id) returnObj.id = this.id;
         if (this.nombre) returnObj.nombre = this.nombre;
-        if (this.isActive !== undefined) returnObj.isActive = this.isActive;
-        if (this.createdAt) returnObj.createdAt = this.createdAt;
-        if (this.updatedAt) returnObj.updatedAt = this.updatedAt;
+        if (this.estaActivo !== undefined) returnObj.estaActivo = this.estaActivo; 
+        if (this.creadoEl) returnObj.creadoEl = this.creadoEl;                    
+        if (this.actualizadoEl) returnObj.actualizadoEl = this.actualizadoEl;     
 
         return returnObj;
     }
@@ -23,13 +23,13 @@ export class UpdatePaisDto {
         const {
             id,
             nombre,
-            isActive,
-            createdAt,
-            updatedAt
+            estaActivo,   
+            creadoEl,     
+            actualizadoEl 
         } = props
 
         let newUpdatedAt = new Date();
-        props.updatedAt = newUpdatedAt;
+        props.actualizadoEl = newUpdatedAt; 
 
         console.log(props);
         if (!id || isNaN(Number(id))) {
@@ -37,6 +37,6 @@ export class UpdatePaisDto {
         }
 
         return [undefined, new UpdatePaisDto(
-            id, nombre, isActive, createdAt, updatedAt)];
+            id, nombre, estaActivo, creadoEl, actualizadoEl)];
     }
 }

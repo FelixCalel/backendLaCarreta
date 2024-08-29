@@ -2,22 +2,22 @@ import { regularExps } from "../../../../config/fnc_regular_expresiones";
 
 export class RecuperarClaveDto {
     constructor(
-        public correo_electronico: string,
-        public clave?: string, // Clave opcional
-        public token?: string   // Token opcional
+        public readonly correo: string,
+        public readonly clave?: string,
+        public readonly token?: string  
     ){}
 
-    static recuperar_clave(object: { [key: string]: any }): [string?, RecuperarClaveDto?] {
-        const { correo_electronico, clave, token } = object;
+    static recuperarClave(object: { [key: string]: any }): [string?, RecuperarClaveDto?] {
+        const { correo, clave, token } = object;
     
-        if (!correo_electronico) return ['Debe ingresar un correo electrónico'];
-        if (!regularExps.email.test(correo_electronico)) return ['El correo electrónico no es correcto.'];
+        if (!correo) return ['Debe ingresar un correo electrónico'];
+        if (!regularExps.email.test(correo)) return ['El correo electrónico no es correcto'];
     
+        // Actualización de propiedades adicionales si fuera necesario en el futuro
         let newUpdateAt = new Date();
         object.update_at = newUpdateAt;
         object.estado = true;
     
-        return [undefined, new RecuperarClaveDto(correo_electronico, clave, token)];
+        return [undefined, new RecuperarClaveDto(correo, clave, token)];
     }
-    
 }

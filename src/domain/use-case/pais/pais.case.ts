@@ -4,7 +4,6 @@ import { UpdatePaisDto } from "../../dtos/pais/update.pais";
 import { Pais } from "../../entities/pais.entity";
 
 
-
 export interface CreatePaisUseCase {
     execute(dto: CreatePaisDto): Promise<Pais>;
 }

@@ -1,20 +1,20 @@
 export class Pais {
     id: number;
     nombre: string;
-    isActive: boolean;
-    createdAt: Date;
-    updatedAt: Date;
+    estaActivo: boolean; 
+    creadoEl: Date;      
+    actualizadoEl: Date; 
    
-    constructor({ id, nombre, isActive, createdAt, updatedAt }: Partial<Pais>) {
-        if (id === undefined || nombre === undefined || isActive === undefined || createdAt === undefined || updatedAt === undefined) {
+    constructor({ id, nombre, estaActivo, creadoEl, actualizadoEl }: Partial<Pais>) {
+        if (id === undefined || nombre === undefined || estaActivo === undefined || creadoEl === undefined || actualizadoEl === undefined) {
             throw new Error("Faltan algunos campos requeridos");
         }
     
         this.id = id;
         this.nombre = nombre;
-        this.isActive = isActive;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
+        this.estaActivo = estaActivo;
+        this.creadoEl = creadoEl;
+        this.actualizadoEl = actualizadoEl;
     }    
    
     static fromJson(json: Partial<Pais>): Pais {
@@ -25,11 +25,11 @@ export class Pais {
         const {
             id,
             nombre,
-            isActive,
-            createdAt,
-            updatedAt
+            estaActivo,   
+            creadoEl,     
+            actualizadoEl 
         } = object;
    
-        return new Pais({ id, nombre,  isActive, createdAt, updatedAt });
+        return new Pais({ id, nombre, estaActivo, creadoEl, actualizadoEl });
     }
 }

@@ -1,10 +1,8 @@
 import { Request, Response } from 'express';
-
 import { CustomError } from '../../domain/errors';
 import { CreatePaisDto } from '../../domain/dtos/pais/create-pais';
 import { UpdatePaisDto } from '../../domain/dtos/pais/update.pais';
 import { PaisRepository } from '../../domain/repositories/pais.repository';
-import { Pais } from '../../domain/entities/pais.entity';
 import { GetAllPaisCase } from '../case-use/Pais/get-pais';
 import { CreatePaisCase } from '../case-use/Pais/create-pais';
 import { UpdatedPaisCase } from '../case-use/Pais/update-pais';
@@ -27,7 +25,7 @@ export class PaisController {
     public getAll = async (req: Request, res: Response) => {
         new GetAllPaisCase(this.paisRepository)
             .execute()
-            .then(Pais => res.json(Pais))
+            .then(paises => res.json(paises))
             .catch(error => this.handleError(error, res));
     }
 
@@ -90,8 +88,8 @@ export class PaisController {
 
     public updateEstadoPaisById = async (req: Request, res: Response) => {
         const { id } = req.params;
-        const { isActive } = req.body;
-        const [error, updatePaisDto] = UpdatePaisDto.create({ id: Number(id), isActive });
+        const { estaActivo } = req.body; // Cambiado de isActive a estaActivo
+        const [error, updatePaisDto] = UpdatePaisDto.create({ id: Number(id), estaActivo });
         if (error) {
             console.log('Error:', error);
             return res.status(400).json({ message: error });
