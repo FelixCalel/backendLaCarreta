@@ -7,6 +7,7 @@ import { EmailService } from "../services/email.services";
 import { UsuarioRepositoryImpl } from "../../infrastructure/repositories/usuario.repository.impl";
 import { prisma } from "../../data/postgres";
 import { bcrypAdapter } from '../../config/bcrypt.adapter';
+import { regularExps } from '../../config/fnc_regular_expresiones';
 
 export class AuthExternoService {
     constructor(
@@ -132,7 +133,19 @@ export class AuthExternoService {
         if (!user) throw CustomError.badRequest('Token inválido.');
 
         try {
-            await firebaseAdmin.auth().updateUser(user.uid, {
+            console.log('Verificando token de Firebase...');
+            const decodedToken = await firebaseAdmin.auth().verifyIdToken(token);
+            const uid = decodedToken.uid;
+            console.log('Token verificado. UID:', uid);
+    
+            const userRecord = await firebaseAdmin.auth().getUser(uid);
+            if (!userRecord) {
+                throw CustomError.badRequest('Usuario no encontrado en Firebase.');
+            }
+            console.log('Usuario encontrado en Firebase:', userRecord.uid);
+    
+            console.log('Actualizando contraseña en Firebase...');
+            await firebaseAdmin.auth().updateUser(uid, {
                 password: clave,
             });
 
@@ -143,6 +156,7 @@ export class AuthExternoService {
 
             return true;
         } catch (error) {
+            console.error('Error al cambiar la contraseña:', error);
             throw CustomError.internalServer('Error al cambiar la contraseña.');
         }
     }
