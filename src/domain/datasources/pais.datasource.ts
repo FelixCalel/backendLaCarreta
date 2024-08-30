@@ -11,6 +11,6 @@ export abstract class  PaisDatasource {
 
     abstract create(createDeuDto: CreatePaisDto): Promise<Pais>;
 
-    abstract updatedById(updateDeuDto: UpdatePaisDto): Promise<Pais>;  // Añade este método
+    abstract updatedById(updateDeuDto: UpdatePaisDto): Promise<Pais>; 
 
 }

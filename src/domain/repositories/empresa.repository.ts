@@ -1,17 +1,14 @@
-import { CrearEmpresaDto } from "../dtos/empresas/crear-empresa.dto";
-import { ActualizarEmpresaDto } from "../dtos/empresas/update-empresa.dto";
-import { Empresa } from "../entities/empresas.entity";
 
+import { Empresa } from "../../domain/entities/empresa.entity";
+import { CreateEmpresaDto } from "../dtos/empresas/crear-empresa.dto";
+import { UpdateEmpresaDto } from "../dtos/empresas/update-empresa.dto";
 
+export abstract class EmpresaRepository {
+  
+  abstract getAll(): Promise<Empresa[]>;
+  abstract create(createEmpresaDto: CreateEmpresaDto): Promise<Empresa>;
+  abstract updatedById(updateEmpresaDto: UpdateEmpresaDto): Promise<Empresa>;
+  abstract getById(id: number): Promise<Empresa | null>;
+  abstract delete(id: number): Promise<void>;
 
-export abstract class empresaRepository {
-
-    abstract getAll(): Promise<Empresa[]>;
-
-    abstract getId(id: number):  Promise<Empresa>;
-
-    abstract crear(crearEmpresaDto: CrearEmpresaDto ): Promise<Empresa>;
-
-    abstract update( dto: ActualizarEmpresaDto) : Promise<Empresa>;
-    
 }
