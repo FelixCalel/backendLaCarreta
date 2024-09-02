@@ -81,9 +81,14 @@ export class EmpresaDataSourceImpl implements EmpresaDatasource {
   }
 
   async getAll(): Promise<Empresa[]> {
-    const empresasDB = await prisma.empresa.findMany();
+    const empresasDB = await prisma.empresa.findMany({
+      include: {
+        pais: true, // Esto incluirá el país relacionado con cada empresa
+      },
+    });
     return empresasDB.map(data => Empresa.fromObject(data));
   }
+  
 
   async getById(id: number): Promise<Empresa | null> {
     const getOneData = await prisma.empresa.findFirst({ where: { id, estaActivo: true } });
