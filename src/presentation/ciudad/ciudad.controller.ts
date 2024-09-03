@@ -1,5 +1,13 @@
 import { Request, Response } from 'express';
 import { CustomError } from '../../domain/errors';
+import { CiudadRepository } from '../../domain/repositories/ciudad.repository';
+import { GetAllCiudadCase } from '../case-use/ciudad/get-ciudad';
+import { CreateCiudadDto } from '../../domain/dtos/ciudad/create-ciuad';
+import { CreateCiudadCase } from '../case-use/ciudad/create-ciudad';
+import { UpdateCiudadDto } from '../../domain/dtos/ciudad/update.ciudad';
+import { DeleteCiudadCase } from '../case-use/ciudad/delete-ciudad';
+import { UpdateEstadoCiudadCase } from '../case-use/ciudad/state-ciudad';
+import { UpdateCiudadCase } from '../case-use/ciudad/update-ciudad';
 
 
 export class CiudadController {
@@ -48,7 +56,7 @@ export class CiudadController {
         }
     
         try {
-            new UpdatedCiudadCase(this.ciudadRepository)
+            new UpdateCiudadCase(this.ciudadRepository)
                 .execute(updateCiudadDto!)
                 .then(() => res.status(200).json({ message: 'Ciudad actualizada exitosamente' }))
                 .catch((error) => this.handleError(error, res));

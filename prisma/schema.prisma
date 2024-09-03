@@ -9,12 +9,13 @@ datasource db {
 }
  
 model Pais {
-  id         Int        @id @default(autoincrement())
-  nombre     String
-  creadoEl   DateTime   @default(now())
-  actualizadoEl DateTime @updatedAt
-  estaActivo Boolean    @default(true)
-  empresas   Empresa[]   @relation("PaisEmpresa")
+  id          Int        @id @default(autoincrement())
+  nombre      String
+  creadoEl    DateTime    @default(now())
+  actualizadoEl DateTime  @updatedAt
+  estaActivo  Boolean     @default(true)
+  empresas    Empresa[]   @relation("PaisEmpresa")
+  ciudades    Ciudad[]    @relation("PaisCiudad")  // Relación directa con Ciudad
 }
  
 model Deudor {
@@ -152,29 +153,29 @@ model Direccion {
   @@map("direcciones")
 }
  
-model Estado {
-  id       Int       @id @default(autoincrement())
-  nombre   String
-  estaActivo Boolean  @default(true)
-  creadoEl DateTime @default(now())
-  actualizadoEl DateTime @updatedAt
-  ciudades Ciudad[]   @relation("CiudadEstado")
+// model Estado {
+//   id       Int       @id @default(autoincrement())
+//   nombre   String
+//   estaActivo Boolean  @default(true)
+//   creadoEl DateTime @default(now())
+//   actualizadoEl DateTime @updatedAt
+//   ciudades Ciudad[]   @relation("CiudadEstado")
  
-  @@unique([id, nombre])
-  @@map("estados")
-}
+//   @@unique([id, nombre])
+//   @@map("estados")
+// }
  
 model Ciudad {
-  id           Int       @id @default(autoincrement())
-  estadoId     Int
-  nombre       String
-  estaActivo   Boolean   @default(true)
-  creadoEl     DateTime  @default(now())
-  actualizadoEl DateTime @updatedAt
-  direcciones  Direccion[] @relation("DireccionCiudad")
-  estado       Estado    @relation("CiudadEstado", fields: [estadoId], references: [id])
- 
-  @@unique([id, estadoId, nombre])
+  id            Int       @id @default(autoincrement())
+  paisId        Int        
+  nombre        String        
+  estaActivo    Boolean    @default(true)
+  creadoEl      DateTime   @default(now())
+  actualizadoEl DateTime   @updatedAt
+  direcciones   Direccion[] @relation("DireccionCiudad")
+  pais          Pais       @relation("PaisCiudad", fields: [paisId], references: [id])  // Relación directa con Pais
+  
+  @@unique([id, paisId, nombre])
   @@index([id, nombre])
   @@map("ciudades")
 }
