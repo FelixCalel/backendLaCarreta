@@ -5,9 +5,8 @@ export class CreateCiudadDto {
         public estaActivo: boolean,  
         public creadoEl: Date,       
         public actualizadoEl: Date,
-        public direcciones: string,  
     ) {}
-    
+
     static create(props: { [key: string]: any }): [string?, CreateCiudadDto?] {
         let errores: string[] = [];
 
@@ -19,16 +18,16 @@ export class CreateCiudadDto {
             return [errores.join(', '), undefined];
         }
 
-        const { estadoId, nombre, estaActivo, direcciones } = props;
+        const { paisId, nombre, estaActivo } = props;
         const creadoEl = new Date();         
         const actualizadoEl = new Date();   
 
         return [undefined, new CreateCiudadDto(
-            estadoId, nombre, estaActivo, creadoEl, actualizadoEl, direcciones
+            paisId, nombre, estaActivo, creadoEl, actualizadoEl
         )];
     }
-    
 
+    
     toPlainObject() {
         return {
             paisId: this.paisId,
@@ -36,7 +35,6 @@ export class CreateCiudadDto {
             estaActivo: this.estaActivo,   
             creadoEl: this.creadoEl,        
             actualizadoEl: this.actualizadoEl,
-            direcciones: this.direcciones, 
         };
     }
 }

@@ -24,7 +24,7 @@ export class EmpresaDataSourceImpl implements EmpresaDatasource {
         data: {
           nombre: createEmpresaDto.nombre,
           alias: createEmpresaDto.alias,
-          nit: nit ?? '', // Si nit es undefined, asigna un string vacío o maneja como prefieras
+          nit: nit ?? '',
           baseDatos: createEmpresaDto.baseDatos,
           ipBaseDatos: createEmpresaDto.ipBaseDatos,
           estaActivo: createEmpresaDto.estaActivo,

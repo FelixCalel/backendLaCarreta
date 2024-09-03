@@ -40,6 +40,7 @@ CREATE TABLE "Empresa" (
     "estaActivo" BOOLEAN NOT NULL DEFAULT true,
     "creadoEl" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "actualizadoEl" TIMESTAMP(3) NOT NULL,
+    "paisId" INTEGER NOT NULL,
 
     CONSTRAINT "Empresa_pkey" PRIMARY KEY ("id")
 );
@@ -118,20 +119,9 @@ CREATE TABLE "direcciones" (
 );
 
 -- CreateTable
-CREATE TABLE "estados" (
-    "id" SERIAL NOT NULL,
-    "nombre" TEXT NOT NULL,
-    "estaActivo" BOOLEAN NOT NULL DEFAULT true,
-    "creadoEl" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "actualizadoEl" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "estados_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "ciudades" (
     "id" SERIAL NOT NULL,
-    "estadoId" INTEGER NOT NULL,
+    "paisId" INTEGER NOT NULL,
     "nombre" TEXT NOT NULL,
     "estaActivo" BOOLEAN NOT NULL DEFAULT true,
     "creadoEl" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -290,7 +280,7 @@ CREATE TABLE "usuarios" (
     "apellido" TEXT NOT NULL,
     "correo" TEXT NOT NULL,
     "contrasena" TEXT NOT NULL,
-    "telefono" TEXT NOT NULL,
+    "telefono" INTEGER NOT NULL,
     "creadoEl" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "actualizadoEl" TIMESTAMP(3) NOT NULL,
     "firebase_uid" TEXT NOT NULL,
@@ -343,13 +333,10 @@ CREATE INDEX "direcciones_id_creadoEl_idx" ON "direcciones"("id", "creadoEl");
 CREATE UNIQUE INDEX "direcciones_id_contactoId_tiendaId_ciudadId_key" ON "direcciones"("id", "contactoId", "tiendaId", "ciudadId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "estados_id_nombre_key" ON "estados"("id", "nombre");
-
--- CreateIndex
 CREATE INDEX "ciudades_id_nombre_idx" ON "ciudades"("id", "nombre");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "ciudades_id_estadoId_nombre_key" ON "ciudades"("id", "estadoId", "nombre");
+CREATE UNIQUE INDEX "ciudades_id_paisId_nombre_key" ON "ciudades"("id", "paisId", "nombre");
 
 -- CreateIndex
 CREATE INDEX "pedidos_usuarioId_idx" ON "pedidos"("usuarioId");
@@ -409,16 +396,7 @@ CREATE UNIQUE INDEX "_RutaTienda_AB_unique" ON "_RutaTienda"("A", "B");
 CREATE INDEX "_RutaTienda_B_index" ON "_RutaTienda"("B");
 
 -- AddForeignKey
-ALTER TABLE "deudores" ADD CONSTRAINT "deudores_empresaId_fkey" FOREIGN KEY ("empresaId") REFERENCES "Empresa"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "deudores" ADD CONSTRAINT "deudores_paisId_fkey" FOREIGN KEY ("paisId") REFERENCES "Pais"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "deudores" ADD CONSTRAINT "deudores_listaPrecioPrincipal_fkey" FOREIGN KEY ("listaPrecioPrincipal") REFERENCES "precios_productos"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "tiendas" ADD CONSTRAINT "tiendas_deudorId_fkey" FOREIGN KEY ("deudorId") REFERENCES "deudores"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Empresa" ADD CONSTRAINT "Empresa_paisId_fkey" FOREIGN KEY ("paisId") REFERENCES "Pais"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "telefonos" ADD CONSTRAINT "telefonos_contactoId_fkey" FOREIGN KEY ("contactoId") REFERENCES "informacion_contacto"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -433,10 +411,7 @@ ALTER TABLE "direcciones" ADD CONSTRAINT "direcciones_tiendaId_fkey" FOREIGN KEY
 ALTER TABLE "direcciones" ADD CONSTRAINT "direcciones_ciudadId_fkey" FOREIGN KEY ("ciudadId") REFERENCES "ciudades"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "ciudades" ADD CONSTRAINT "ciudades_estadoId_fkey" FOREIGN KEY ("estadoId") REFERENCES "estados"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "detalles_orden" ADD CONSTRAINT "detalles_orden_empresaId_fkey" FOREIGN KEY ("empresaId") REFERENCES "Empresa"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "ciudades" ADD CONSTRAINT "ciudades_paisId_fkey" FOREIGN KEY ("paisId") REFERENCES "Pais"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "detalles_orden" ADD CONSTRAINT "detalles_orden_pedidoId_fkey" FOREIGN KEY ("pedidoId") REFERENCES "pedidos"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

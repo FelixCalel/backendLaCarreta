@@ -30,20 +30,23 @@ export class CiudadController {
     }
 
     public create = async (req: Request, res: Response) => {
+        console.log('Cupero de la solicitud', req.body);
         const [error, createCiudadDto] = CreateCiudadDto.create(req.body);
         if (error) {
             console.log('Error:', error);
             return res.status(400).json({ message: error });
+            
         }
-
         try {
             new CreateCiudadCase(this.ciudadRepository)
+            
                 .execute(createCiudadDto!)
                 .then(() => res.status(201).json({ message: 'Ciudad creada exitosamente' }))
                 .catch((error) => this.handleError(error, res));
         } catch (error) {
             console.error('Unexpected Error:', error);
             res.status(500).json({ message: 'Error interno del servidor' });
+            
         }
     };
     

@@ -3,7 +3,6 @@ import { UpdateCiudadDto } from "../../domain/dtos/ciudad/update.ciudad";
 import { Ciudad } from "../../domain/entities/ciudad.entity";
 import { CustomError } from "../../domain/errors/custom.error";
 import { prisma } from "../../data/postgres";
-import { FindOneCiudadDto } from "../../domain/dtos/ciudad/buscar-ciudad";
 import { CreateCiudadDto } from "../../domain/dtos/ciudad/create-ciuad";
 import { CiudadDatasource } from "../../domain/datasources/ciudad.datasource";
 
@@ -11,39 +10,45 @@ export class CiudadDataSourceImpl implements CiudadDatasource {
 
     async create(createCiudadDto: CreateCiudadDto): Promise<Ciudad> {
         try {
-            const { nombre } = createCiudadDto;
-            const dataExist = await prisma.ciudad.findFirst({ where: { nombre } });
+            const { nombre, paisId } = createCiudadDto;
     
-            if (dataExist) {
-                throw CustomError.badRequest("La Ciudad ya existe");
+            // Verifica si el paisId es válido y no undefined
+            if (typeof paisId !== 'number' || isNaN(paisId)) {
+                throw new Error('El campo paisId es requerido y debe ser un número válido');
             }
-            console.log('paisId:', createCiudadDto.paisId);
-
+    
+            console.log('paisId:', paisId);
+    
             const pais = await prisma.pais.findUnique({
-                where: { id: createCiudadDto.paisId }
-              });
-              console.log(pais);
-              
+                where: { id: paisId },
+            });
+    
+            if (!pais) {
+                throw new Error('El país especificado no existe');
+            }
+    
             console.log('Datos recibidos:', createCiudadDto);
-
-            const newDoc = await prisma.ciudad.create({ data: {
-                paisId: createCiudadDto.paisId,
-                nombre: createCiudadDto.nombre,
-                estaActivo: createCiudadDto.estaActivo,
-                creadoEl: createCiudadDto.creadoEl,
-                actualizadoEl: createCiudadDto.actualizadoEl
-            }});
+    
+            const newDoc = await prisma.ciudad.create({ 
+                data: {
+                    paisId: createCiudadDto.paisId,
+                    nombre: createCiudadDto.nombre,
+                    estaActivo: createCiudadDto.estaActivo,
+                    creadoEl: createCiudadDto.creadoEl,
+                    actualizadoEl: createCiudadDto.actualizadoEl
+                }
+            });
+    
             console.log('Ciudad creada exitosamente');
             return Ciudad.fromObject(newDoc);
+    
         } catch (error) {
-            if (error instanceof CustomError) {
-                console.error(error.message);
-            } else {
-                console.error('Error al crear la Ciudad:', error);
-            }
+            console.error('Error al crear la Ciudad:', error);
             throw error;
         }
     }
+    
+    
     
     async updatedById(updateCiudadDto: UpdateCiudadDto): Promise<Ciudad> {
         const { id, nombre, estaActivo } = updateCiudadDto;
