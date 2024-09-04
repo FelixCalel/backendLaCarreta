@@ -51,7 +51,7 @@ export class CiudadDataSourceImpl implements CiudadDatasource {
     
     
     async updatedById(updateCiudadDto: UpdateCiudadDto): Promise<Ciudad> {
-        const { id, nombre, estaActivo } = updateCiudadDto;
+        const { id, estaActivo } = updateCiudadDto;  // Asegúrate de usar el id de la ciudad, no el paisId
     
         const cleanUpdateData: any = {};
         Object.keys(updateCiudadDto).forEach(key => {
@@ -61,29 +61,17 @@ export class CiudadDataSourceImpl implements CiudadDatasource {
             }
         });
     
-        if (nombre !== undefined) {
-            const duplicate = await prisma.ciudad.findFirst({
-                where: {
-                    AND: [
-                        { id: { not: id } },
-                        { nombre },
-                        { estaActivo: true }
-                    ]
-                }
-            });
-    
-            if (duplicate) {
-                throw CustomError.badRequest('Ya existe un registro con los mismos datos activos');
-            }
-        }
+        console.log('Datos a actualizar en la DB:', cleanUpdateData);
     
         const updatedDoc = await prisma.ciudad.update({
-            where: { id },
+            where: { id },  // Asegúrate de que actualizas por el id de la ciudad
             data: cleanUpdateData,
         });
     
         return Ciudad.fromObject(updatedDoc);
     }
+    
+    
     
     async getAll(): Promise<Ciudad[]> {
         const ciudadDB = await prisma.ciudad.findMany();

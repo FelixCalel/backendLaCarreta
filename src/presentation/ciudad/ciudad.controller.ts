@@ -91,12 +91,16 @@ export class CiudadController {
     public updateEstadoCiudadById = async (req: Request, res: Response) => {
         const { id } = req.params;
         const { estaActivo } = req.body;
+    
+        console.log('Valor de estaActivo recibido:', estaActivo);  // Verificar el valor
+    
+        // Crear el DTO con el id de la ciudad, no con paisId
         const [error, updateCiudadDto] = UpdateCiudadDto.create({ id: Number(id), estaActivo });
         if (error) {
             console.log('Error:', error);
             return res.status(400).json({ message: error });
         }
-
+    
         try {
             new UpdateEstadoCiudadCase(this.ciudadRepository)
                 .execute(updateCiudadDto!)
@@ -107,5 +111,7 @@ export class CiudadController {
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
+    
+    
 
 }
