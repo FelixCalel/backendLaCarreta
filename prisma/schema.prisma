@@ -37,7 +37,6 @@ model Deudor {
   // pais                Pais?                @relation("PaisDeudores", fields: [paisId], references: [id])
   // preciosEnProductos  PrecioProducto?      @relation("PrecioListaDeudor", fields: [listaPrecioPrincipal], references: [id])
   // tiendas             Tienda[]             @relation("DeudorTiendas")
- 
   @@unique([id, listaPrecioPrincipal])
   @@index([correlativo, id])
   @@map("deudores")
@@ -61,41 +60,36 @@ model Empresa {
  
  
 model Tienda {
-  id             Int       @id @default(autoincrement())
-  deudorId       Int
-  usuarioCreacionId Int?
-  usuarioActualizacionId Int?
-  usuarioEliminacionId Int?
-  nombre         String
-  descripcion    String?
-  imagen         String?
-  estaActivo     Boolean   @default(true)
-  creadoEl       DateTime  @default(now())
-  actualizadoEl  DateTime  @updatedAt
-  direccion      Direccion[] @relation("DireccionTienda")
-  // deudor         Deudor       @relation("DeudorTiendas", fields: [deudorId], references: [id])
-  // creadoPor      Usuario?    @relation("CreadoPorUsuarioTienda", fields: [usuarioCreacionId], references: [id])
-  // eliminadoPor   Usuario?    @relation("EliminadoPorUsuarioTienda", fields: [usuarioEliminacionId], references: [id])
-  // actualizadoPor Usuario?    @relation("ActualizadoPorUsuarioTienda", fields: [usuarioActualizacionId], references: [id])
-  rutas          Ruta[]   @relation("RutaTienda")
+  id                   Int        @id @default(autoincrement())
+  nombre               String
+  descuento            Decimal    @db.Decimal(10, 2)
+  estaActivo           Boolean    @default(true)
+  usuarioCreadoPorId    Int?
+  usuarioActualizadoPorId Int?
+  usuarioEliminadoPorId Int?
+  deudorId             Int
+  ciudadId             Int
+  rutaId               Int  // Relación con Ruta
+  creadoEl             DateTime   @default(now())
+  actualizadoEl        DateTime   @updatedAt
+  ciudad               Ciudad     @relation("CiudadTienda", fields: [ciudadId], references: [id])  // Relación uno a muchos con Ciudad
+  direccion            Direccion[] @relation("DireccionTienda")
+  ruta                 Ruta       @relation("RutaTienda", fields: [rutaId], references: [id])  // Relación uno a muchos con Ruta
  
-  @@unique([id, usuarioCreacionId, deudorId])
   @@index([id, nombre])
   @@map("tiendas")
 }
  
  
 model Ruta {
-  id            Int       @id @default(autoincrement())
+  id            Int        @id @default(autoincrement())
   usuarioId     Int
   nombre        String
-  estaActivo    Boolean  @default(true)
-  creadoEl      DateTime @default(now())
-  actualizadoEl DateTime @updatedAt
-  // usuarioConRuta Usuario  @relation("RutaUsuario", fields: [usuarioId], references: [id])
-  tiendas       Tienda[]  @relation("RutaTienda")
- 
-  @@unique([id, usuarioId])
+  estaActivo    Boolean   @default(true)
+  creadoEl      DateTime  @default(now())
+  actualizadoEl DateTime  @updatedAt
+  tiendas       Tienda[]  @relation("RutaTienda")  // Relación inversa: una ruta tiene varias tiendas
+  
   @@index([id, nombre])
   @@map("rutas")
 }
@@ -166,14 +160,15 @@ model Direccion {
 // }
  
 model Ciudad {
-  id            Int       @id @default(autoincrement())
+  id            Int        @id @default(autoincrement())
   paisId        Int        
   nombre        String        
-  estaActivo    Boolean    @default(true)
-  creadoEl      DateTime   @default(now())
-  actualizadoEl DateTime   @updatedAt
+  estaActivo    Boolean     @default(true)
+  creadoEl      DateTime    @default(now())
+  actualizadoEl DateTime    @updatedAt
   direcciones   Direccion[] @relation("DireccionCiudad")
-  pais          Pais       @relation("PaisCiudad", fields: [paisId], references: [id])  // Relación directa con Pais
+  pais          Pais        @relation("PaisCiudad", fields: [paisId], references: [id])  // Relación con Pais
+  tiendas       Tienda[]    @relation("CiudadTienda")  // Relación uno a muchos con Tienda
   
   @@unique([id, paisId, nombre])
   @@index([id, nombre])

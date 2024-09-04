@@ -11,6 +11,7 @@ import { paisRoute } from "./Paises/pais.routes";
 import { authPaths } from "./auth/eAuthPaths"; 
 import { EmpresaRoute } from "./Empresa/empresa.routes";
 import { ciudadRoute } from "./ciudad/ciudad.routes";
+import { tiendaRoute } from "./tienda/tienda.routes";
 // import authRouter from "./user/auth.routes"; 
 // import UserRouter from "./user/user.routes";
 
@@ -28,7 +29,7 @@ export class AppRoutes {
         // router.use( '/lacarreta/user', UserRouter.routes )
         // router.use( '/lacarreta/rol', roleRouter.routes  )
         // router.use( '/lacarreta/permission', permissionRouter.routes)
-        
+        router.use('/tienda', tiendaRoute.routes);
         router.use('/ciudad',ciudadRoute.routes);
         router.use('/pais',paisRoute.routes);
         // // // Conexion con SAP 
