@@ -1,13 +1,14 @@
-import { Usuario } from "@prisma/client";
 import { ValidateUsuarioDto } from "../dtos/socios/auth_externos/validate-usuario.dto";
 import { RecuperarClaveDto } from "../dtos/socios/auth_externos/recuperar_clave.dto";
+import { Usuario } from "../entities/usuarios.entity";
 
 
 
 
 
-export abstract class usuarioRepository {
+export abstract class UsuarioRepository {
 
+    abstract getAll(): Promise<Usuario[]>;
     abstract validarAlta(dto: ValidateUsuarioDto): Promise<boolean>
     abstract recuperar_clave(dto: RecuperarClaveDto): Promise<boolean>
 

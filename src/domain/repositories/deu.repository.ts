@@ -1,10 +1,10 @@
 import { FindOneDeuDto } from '../dtos/deu/buscar-deu.dto';
 import { CreateDeuDto } from '../dtos/deu/crear-deu.dto';
 import { UpdateDeuDto } from '../dtos/deu/update-deu.dto';
-import { DeuEntity } from '../entities/deu.entity';
+import { Deudor } from '../entities/deu.entity';
 
 export abstract class DeuRepository {
-    getAllInactives(): Promise<DeuEntity[]> {
+    getAllInactives(): Promise<Deudor[]> {
         throw new Error('Method not implemented.');
     }
     
@@ -13,14 +13,14 @@ export abstract class DeuRepository {
     }
 
 
-    abstract create(createDeuDto: CreateDeuDto): Promise<DeuEntity>;
+    abstract create(createDeuDto: CreateDeuDto): Promise<Deudor>;
 
-    abstract findById(findOneDeuDto: FindOneDeuDto): Promise<DeuEntity>;
+    abstract findById(findOneDeuDto: FindOneDeuDto): Promise<Deudor>;
 
-    abstract updatedById(updateDeuDto: UpdateDeuDto): Promise<DeuEntity>;
+    abstract updatedById(updateDeuDto: UpdateDeuDto): Promise<Deudor>;
 
-    abstract getAllActives(): Promise<DeuEntity[]>;
+    abstract getAllActives(): Promise<Deudor[]>;
 
-    abstract getAll(): Promise<DeuEntity[]>;
+    abstract getAll(): Promise<Deudor[]>;
     
 }

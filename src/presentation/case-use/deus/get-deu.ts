@@ -1,5 +1,5 @@
 import { FindOneDeuDto } from "../../../domain/dtos/deu/buscar-deu.dto";
-import { DeuEntity } from "../../../domain/entities/deu.entity";
+import { Deudor } from "../../../domain/entities/deu.entity";
 import { DeuRepository } from "../../../domain/repositories/deu.repository";
 import { GetDeuUseCase } from "../../../domain/use-case/deu/deu.case";
 
@@ -10,7 +10,7 @@ export class GetOneDeuCase implements GetDeuUseCase{
         public readonly repository: DeuRepository
     ){}
 
-    execute(id: FindOneDeuDto): Promise<DeuEntity | undefined> {
+    execute(id: FindOneDeuDto): Promise<Deudor | undefined> {
         return this.repository.findById( id )
     }
     

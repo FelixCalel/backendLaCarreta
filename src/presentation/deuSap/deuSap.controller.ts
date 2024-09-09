@@ -19,8 +19,7 @@ export class SapController {
     }
 
     public consultarClientes = async (req: Request, res: Response) => {
-  
-       
+
            const dbsap = req.body.dbsap 
            const ipsap = req.body.ipsap
            const companyId = req.body.compnayId

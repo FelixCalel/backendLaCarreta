@@ -3,6 +3,7 @@ import { RegistroUsuarioDto } from '../../domain/dtos/socios/auth_externos/regis
 import { AuthExternoService } from '../services/auth_externos.service';
 import { CustomError } from '../../domain/errors/custom.error';
 import { LoginUsuarioDto } from '../../domain/dtos/socios/auth_externos/login-usuario.dto';
+import { GetAllPaisCase } from '../case-use/Pais/get-pais';
 
 
 export class UsuarioController {
@@ -76,5 +77,12 @@ export class UsuarioController {
         } catch (error) {
             this.handleError(error, res);
         }
+    }
+
+    public getAll = async (req: Request, res: Response) => {
+        new GetAllPaisCase(this.authExternoService)
+            .execute()
+            .then(paises => res.json(paises))
+            .catch(error => this.handleError(error, res));
     }
    }

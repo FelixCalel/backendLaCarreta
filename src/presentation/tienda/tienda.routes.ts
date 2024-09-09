@@ -1,4 +1,7 @@
 import { Router } from "express";
+import { TiendaDataSourceImpl } from "../../infrastructure/datasource/tienda.datasource.iml";
+import { TiendaController } from "./tienda.controller";
+import { TiendaRepositoryImpl } from "../../infrastructure/repositories/tienda.repository.impl";
 
 
 export class tiendaRoute {

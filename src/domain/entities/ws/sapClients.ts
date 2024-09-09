@@ -7,8 +7,8 @@ export interface ClientWS {
     Telefono: string
     Correo: string
     Direccion_Entrega: string
-    Vendedor_id: string
-    Plazo_Credito: string
+    Vendedor_id: number
+    Plazo_Credito: number
     Lista_Precio: string
     Inactivo: string
     CodigoVendedor: string

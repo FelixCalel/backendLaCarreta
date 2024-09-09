@@ -11,25 +11,29 @@ export class SapFunctionsService {
             const data = await consultaClientesAsync(args);
             const objects = JSON.parse(data);
             console.log("Datos recibidos de SAP para clientes:", objects.length);
-
+            console.log('Datos en posicion 1' , objects[0]);
             const mapClients = objects.map((e: ClientWS) => ({
                 correlativo: e?.Correlativo || "",
                 nit: e?.NIT || '',
-                name: e?.Nombre || '',
-                address: e?.Direccion_Fiscal || '',
-                phoneNumber: e?.Telefono || '',
-                email: e?.Correo || '',
-                deliveryAddress: e?.Direccion_Entrega || '',
-                creditTerm: parseInt(e?.Plazo_Credito) || 999999,
-                isActive: e?.Inactivo === "Y" ? false : true,
-                companyId: companyId,
+                nombre: e?.Nombre || '',
+                direccion: e?.Direccion_Fiscal || '',
+                telefono: e?.Telefono || 0,
+                correo: e?.Correo || '', 
+                vendedorId: -1,
+                plazoCredito: e?.Plazo_Credito || 0,
+                listaPrecio: e?.Lista_Precio || '',
+                direccionEntrega: e?.Direccion_Entrega || '',
+                estaActivo: e?.Inactivo === "Y" ? false : true,
+                creditTerm: e?.Plazo_Credito || 999999,
+                codigoVendedor: e?.CodigoVendedor  || '',
+                nombreVendedor: e?.NombreVendedor || '',
+                validTo: e?.validTo || ''
             }));
             
             for (const deu of mapClients) {
                 const deuExist = await prisma.deudor.findFirst({
                     where: {
                         correlativo: deu.correlativo,
-                        companyId: deu.companyId
                     },
                 });
 

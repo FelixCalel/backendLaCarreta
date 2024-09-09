@@ -2,29 +2,29 @@ import { DeuDatasource } from "../../domain/datasources/deu.datasource";
 import { FindOneDeuDto } from "../../domain/dtos/deu/buscar-deu.dto";
 import { CreateDeuDto } from "../../domain/dtos/deu/crear-deu.dto";
 import { UpdateDeuDto } from "../../domain/dtos/deu/update-deu.dto";
-import { DeuEntity } from "../../domain/entities/deu.entity";
+import { Deudor } from "../../domain/entities/deu.entity";
 import { DeuRepository } from "../../domain/repositories/deu.repository";
 
 export class DeuRepositoryImpl implements DeuRepository {
     constructor(private readonly datasource: DeuDatasource) {}
 
-    getAllActives(): Promise<DeuEntity[]> {
+    getAllActives(): Promise<Deudor[]> {
         return this.datasource.getAllActives();
     }
 
-    create(createDeuDto: CreateDeuDto): Promise<DeuEntity> {
+    create(createDeuDto: CreateDeuDto): Promise<Deudor> {
         return this.datasource.create(createDeuDto);
     }
 
-    findById(findDeuDto: FindOneDeuDto): Promise<DeuEntity> {
+    findById(findDeuDto: FindOneDeuDto): Promise<Deudor> {
         return this.datasource.findById(findDeuDto);
     }
 
-    getAll(): Promise<DeuEntity[]> {
+    getAll(): Promise<Deudor[]> {
         return this.datasource.getAll();
     }
 
-    updatedById(updateDeuDto: UpdateDeuDto): Promise<DeuEntity> {
+    updatedById(updateDeuDto: UpdateDeuDto): Promise<Deudor> {
         return this.datasource.updatedById(updateDeuDto);
     }
 
@@ -32,7 +32,7 @@ export class DeuRepositoryImpl implements DeuRepository {
         return this.datasource.delete(id);
     }
 
-    getAllInactives(): Promise<DeuEntity[]> { // Añadir método getAllInactives
+    getAllInactives(): Promise<Deudor[]> { // Añadir método getAllInactives
         return this.datasource.getAllInactives();
     }
 }

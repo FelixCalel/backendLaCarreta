@@ -15,16 +15,17 @@ CREATE TABLE "deudores" (
     "correlativo" TEXT NOT NULL,
     "nit" TEXT NOT NULL,
     "nombre" TEXT NOT NULL,
-    "direccion" TEXT NOT NULL,
-    "telefono" TEXT NOT NULL,
+    "direccion" INTEGER NOT NULL,
+    "telefono" INTEGER NOT NULL,
     "correo" TEXT NOT NULL,
-    "direccionEntrega" TEXT NOT NULL,
+    "vendedorId" INTEGER NOT NULL,
     "plazoCredito" INTEGER NOT NULL,
-    "listaPrecioPrincipal" INTEGER,
-    "actualizadoEl" TIMESTAMP(3) NOT NULL,
-    "estaActivo" BOOLEAN NOT NULL DEFAULT true,
-    "empresaId" INTEGER,
-    "paisId" INTEGER,
+    "listaPrecio" INTEGER NOT NULL,
+    "direccionEntrega" TEXT NOT NULL,
+    "estaActivo" TEXT NOT NULL,
+    "codigoVendedor" TEXT NOT NULL,
+    "nombreVendedor" TEXT NOT NULL,
+    "validTo" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "deudores_pkey" PRIMARY KEY ("id")
 );
@@ -48,14 +49,15 @@ CREATE TABLE "Empresa" (
 -- CreateTable
 CREATE TABLE "tiendas" (
     "id" SERIAL NOT NULL,
-    "deudorId" INTEGER NOT NULL,
-    "usuarioCreacionId" INTEGER,
-    "usuarioActualizacionId" INTEGER,
-    "usuarioEliminacionId" INTEGER,
     "nombre" TEXT NOT NULL,
-    "descripcion" TEXT,
-    "imagen" TEXT,
+    "descuento" DECIMAL(10,2) NOT NULL,
     "estaActivo" BOOLEAN NOT NULL DEFAULT true,
+    "usuarioCreadoPorId" INTEGER,
+    "usuarioActualizadoPorId" INTEGER,
+    "usuarioEliminadoPorId" INTEGER,
+    "deudorId" INTEGER NOT NULL,
+    "ciudadId" INTEGER NOT NULL,
+    "rutaId" INTEGER NOT NULL,
     "creadoEl" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "actualizadoEl" TIMESTAMP(3) NOT NULL,
 
@@ -290,29 +292,17 @@ CREATE TABLE "usuarios" (
     CONSTRAINT "usuarios_pkey" PRIMARY KEY ("id")
 );
 
--- CreateTable
-CREATE TABLE "_RutaTienda" (
-    "A" INTEGER NOT NULL,
-    "B" INTEGER NOT NULL
-);
-
 -- CreateIndex
 CREATE INDEX "deudores_correlativo_id_idx" ON "deudores"("correlativo", "id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "deudores_id_listaPrecioPrincipal_key" ON "deudores"("id", "listaPrecioPrincipal");
+CREATE UNIQUE INDEX "deudores_id_key" ON "deudores"("id");
 
 -- CreateIndex
 CREATE INDEX "tiendas_id_nombre_idx" ON "tiendas"("id", "nombre");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "tiendas_id_usuarioCreacionId_deudorId_key" ON "tiendas"("id", "usuarioCreacionId", "deudorId");
-
--- CreateIndex
 CREATE INDEX "rutas_id_nombre_idx" ON "rutas"("id", "nombre");
-
--- CreateIndex
-CREATE UNIQUE INDEX "rutas_id_usuarioId_key" ON "rutas"("id", "usuarioId");
 
 -- CreateIndex
 CREATE INDEX "informacion_contacto_usuarioId_idx" ON "informacion_contacto"("usuarioId");
@@ -389,14 +379,14 @@ CREATE UNIQUE INDEX "usuarios_firebase_uid_key" ON "usuarios"("firebase_uid");
 -- CreateIndex
 CREATE UNIQUE INDEX "usuarios_nombre_correo_key" ON "usuarios"("nombre", "correo");
 
--- CreateIndex
-CREATE UNIQUE INDEX "_RutaTienda_AB_unique" ON "_RutaTienda"("A", "B");
-
--- CreateIndex
-CREATE INDEX "_RutaTienda_B_index" ON "_RutaTienda"("B");
-
 -- AddForeignKey
 ALTER TABLE "Empresa" ADD CONSTRAINT "Empresa_paisId_fkey" FOREIGN KEY ("paisId") REFERENCES "Pais"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "tiendas" ADD CONSTRAINT "tiendas_ciudadId_fkey" FOREIGN KEY ("ciudadId") REFERENCES "ciudades"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "tiendas" ADD CONSTRAINT "tiendas_rutaId_fkey" FOREIGN KEY ("rutaId") REFERENCES "rutas"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "telefonos" ADD CONSTRAINT "telefonos_contactoId_fkey" FOREIGN KEY ("contactoId") REFERENCES "informacion_contacto"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -433,9 +423,3 @@ ALTER TABLE "productos" ADD CONSTRAINT "productos_categoriaId_fkey" FOREIGN KEY 
 
 -- AddForeignKey
 ALTER TABLE "descripciones_productos" ADD CONSTRAINT "descripciones_productos_productoId_fkey" FOREIGN KEY ("productoId") REFERENCES "productos"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "_RutaTienda" ADD CONSTRAINT "_RutaTienda_A_fkey" FOREIGN KEY ("A") REFERENCES "rutas"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "_RutaTienda" ADD CONSTRAINT "_RutaTienda_B_fkey" FOREIGN KEY ("B") REFERENCES "tiendas"("id") ON DELETE CASCADE ON UPDATE CASCADE;
