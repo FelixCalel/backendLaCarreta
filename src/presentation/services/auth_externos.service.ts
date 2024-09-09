@@ -178,6 +178,7 @@ export class AuthExternoService {
             throw CustomError.badRequest('Error al obtener la lista de usuarios.');
         }
     }
+    
 
     // Método auxiliar para enviar correo de verificación
     private async enviarCorreoVerificacion(email: string) {

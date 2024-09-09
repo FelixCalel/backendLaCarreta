@@ -80,9 +80,13 @@ export class UsuarioController {
     }
 
     public getAll = async (req: Request, res: Response) => {
-        new GetAllPaisCase(this.authExternoService)
-            .execute()
-            .then(paises => res.json(paises))
-            .catch(error => this.handleError(error, res));
+        try {
+            // Llamamos al método lista_usuarios del servicio para obtener todos los usuarios
+            const usuarios = await this.authExternoService.lista_usuarios();
+            res.json(usuarios); // Enviamos la lista de usuarios como respuesta en formato JSON
+        } catch (error) {
+            this.handleError(error, res); // En caso de error, se maneja con la función de manejo de errores
+        }
     }
+    
    }

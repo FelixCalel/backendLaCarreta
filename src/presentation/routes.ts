@@ -18,8 +18,9 @@ export class AppRoutes {
         const router = Router(); 
         router.use('/sap/api', SapRoutes.routes) 
         router.use('/login', AuthMicrosfot365Routes.routes) 
-        // router.use('/usuarios', UsuarioRoutes.routes) 
-        router.use('/empresa', EmpresaRoute.routes) 
+        router.use('/usuarios', UsuarioRoutes.routes) 
+        router.use('/empresa', EmpresaRoute.routes)
+        router.use('/deus',DeuRouter.routes) 
 
         // router.use( '/lacarreta/rol', roleRouter.routes  )
         // router.use( '/lacarreta/permission', permissionRouter.routes)
