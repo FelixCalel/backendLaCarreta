@@ -3,45 +3,48 @@ import { RegistroUsuarioDto } from '../../domain/dtos/socios/auth_externos/regis
 import { AuthExternoService } from '../services/auth_externos.service';
 import { CustomError } from '../../domain/errors/custom.error';
 import { LoginUsuarioDto } from '../../domain/dtos/socios/auth_externos/login-usuario.dto';
-import { GetAllPaisCase } from '../case-use/Pais/get-pais';
-
+import { BuscarUsuariosDto } from '../../domain/dtos/socios/auth_externos/buscar-usuario.dto';
 
 export class UsuarioController {
     constructor(
         public readonly authExternoService: AuthExternoService,
     ) {}
 
-    private handleError = (error: unknown, res: Response) => {
-        console.error(error);
-        if (error instanceof CustomError) {
-            return res.status(error.statusCode).json({ error: error.message });
-        }
-        return res.status(500).json({ error: 'Internal server error' });
-    }
-
     public registro = async (req: Request, res: Response) => {
         const [error, registroUsuarioDto] = RegistroUsuarioDto.crear(req.body);
       
-        if (error) return res.status(400).json(error);
+        if (error) throw CustomError.badRequest(error);  // Lanzar badRequest si hay error en los datos de registro
 
         try {
             const usuario = await this.authExternoService.registroUsuario(registroUsuarioDto!);
-            res.json(usuario);
-        } catch (error) {
-            this.handleError(error, res);
+            res.status(201).json({ message: 'Usuario registrado exitosamente', usuario });
+        } catch (err) {
+            if (err instanceof Error) {
+                console.error('Error en registro:', err.message);  // Imprime el mensaje de error
+                throw CustomError.internalServer(`Error al registrar el usuario: ${err.message}`);
+            } else {
+                console.error('Error desconocido en registro:', err);
+                throw CustomError.internalServer('Error desconocido al registrar el usuario.');
+            }
         }
     }
 
     public login = async (req: Request, res: Response) => {
         const [error, loginUsuarioDto] = LoginUsuarioDto.login(req.body);
 
-        if (error) return res.status(400).json(error);
+        if (error) throw CustomError.badRequest(error);  // Lanzar badRequest si hay error en los datos de login
 
         try {
             const usuario = await this.authExternoService.login(loginUsuarioDto!);
-            res.json(usuario);
-        } catch (error) {
-            this.handleError(error, res);
+            res.status(200).json({ message: 'Inicio de sesión exitoso', usuario });
+        } catch (err) {
+            if (err instanceof Error) {
+                console.error('Error en login:', err.message);  // Imprime el mensaje de error
+                throw CustomError.unauthorized(`Error de autenticación: ${err.message}`);
+            } else {
+                console.error('Error desconocido en login:', err);
+                throw CustomError.internalServer('Error desconocido al iniciar sesión.');
+            }
         }
     }
 
@@ -50,9 +53,15 @@ export class UsuarioController {
 
         try {
             await this.authExternoService.validateEmail(token);
-            res.status(201).json('El correo fue validado correctamente.');
-        } catch (error) {
-            this.handleError(error, res);
+            res.status(200).json({ message: 'El correo fue validado correctamente.' });
+        } catch (err) {
+            if (err instanceof Error) {
+                console.error('Error en validateToken:', err.message);  // Imprime el mensaje de error
+                throw CustomError.forbidden(`Token inválido o expirado: ${err.message}`);
+            } else {
+                console.error('Error desconocido en validateToken:', err);
+                throw CustomError.internalServer('Error desconocido al validar el token.');
+            }
         }
     }
 
@@ -61,9 +70,15 @@ export class UsuarioController {
 
         try {
             await this.authExternoService.cambio_clave_email({ correo });
-            res.status(201).json('Se envió un correo para restablecer la clave.');
-        } catch (error) {
-            this.handleError(error, res);
+            res.status(200).json({ message: 'Se envió un correo para restablecer la clave.' });
+        } catch (err) {
+            if (err instanceof Error) {
+                console.error('Error en recuperarClaveEmail:', err.message);  // Imprime el mensaje de error
+                throw CustomError.internalServer(`Error al enviar el correo de restablecimiento de clave: ${err.message}`);
+            } else {
+                console.error('Error desconocido en recuperarClaveEmail:', err);
+                throw CustomError.internalServer('Error desconocido al enviar el correo de restablecimiento de clave.');
+            }
         }
     }
 
@@ -73,20 +88,45 @@ export class UsuarioController {
         try {
             const result = await this.authExternoService.cambio_clave({ correo, clave, token });
             if (!result) throw CustomError.badRequest('No fue posible cambiar la contraseña.');
-            res.status(201).json('La contraseña fue cambiada satisfactoriamente.');
-        } catch (error) {
-            this.handleError(error, res);
+            res.status(200).json({ message: 'La contraseña fue cambiada satisfactoriamente.' });
+        } catch (err) {
+            if (err instanceof Error) {
+                console.error('Error en cambiarClave:', err.message);  // Imprime el mensaje de error
+                throw CustomError.internalServer(`Error al cambiar la contraseña: ${err.message}`);
+            } else {
+                console.error('Error desconocido en cambiarClave:', err);
+                throw CustomError.internalServer('Error desconocido al cambiar la contraseña.');
+            }
         }
     }
 
     public getAll = async (req: Request, res: Response) => {
+        const [error, buscarUsuariosDto] = BuscarUsuariosDto.crear(req.body);
+        if (error) throw CustomError.badRequest(error);  // Lanzar badRequest si hay error en los filtros de búsqueda
+    
         try {
-            // Llamamos al método lista_usuarios del servicio para obtener todos los usuarios
-            const usuarios = await this.authExternoService.lista_usuarios();
-            res.json(usuarios); // Enviamos la lista de usuarios como respuesta en formato JSON
-        } catch (error) {
-            this.handleError(error, res); // En caso de error, se maneja con la función de manejo de errores
+            const { usuarios, total, page, limit } = await this.authExternoService.lista_usuarios(buscarUsuariosDto!);
+            
+            // Mostrar en la terminal un mensaje cuando se obtienen los usuarios exitosamente
+            console.log(`Lista de usuarios obtenida exitosamente: ${usuarios.length} usuarios`);
+    
+            // Enviar la respuesta sin duplicar el objeto `usuarios`
+            return res.status(200).json({
+                message: 'Lista de usuarios obtenida exitosamente',
+                usuarios,
+                total,
+                page,
+                limit
+            });
+        } catch (err) {
+            if (err instanceof Error) {
+                console.error('Error en getAll:', err.message);  // Imprime el mensaje de error
+                throw CustomError.internalServer(`Error al obtener la lista de usuarios: ${err.message}`);
+            } else {
+                console.error('Error desconocido en getAll:', err);
+                throw CustomError.internalServer('Error desconocido al obtener la lista de usuarios.');
+            }
         }
     }
     
-   }
+}

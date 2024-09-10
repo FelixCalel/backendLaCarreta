@@ -7,7 +7,7 @@ import { EmailService } from "../services/email.services";
 import { UsuarioRepositoryImpl } from "../../infrastructure/repositories/usuario.repository.impl";
 import { prisma } from "../../data/postgres";
 import { bcrypAdapter } from '../../config/bcrypt.adapter';
-import { regularExps } from '../../config/fnc_regular_expresiones';
+import { BuscarUsuariosDto } from '../../domain/dtos/socios/auth_externos/buscar-usuario.dto';
 
 export class AuthExternoService {
     constructor(
@@ -162,22 +162,63 @@ export class AuthExternoService {
     }
 
     // Listado de usuarios
-    public async lista_usuarios() {
+    public async lista_usuarios(buscarUsuariosDto: BuscarUsuariosDto) {
         try {
+            const { nombre, apellido, correo, estaActivo, page = 1, limit = 10 } = buscarUsuariosDto;
+    
+            const whereClause: any = {};
+    
+            if (nombre) {
+                whereClause.nombre = { contains: nombre };
+            }
+    
+            if (apellido) {
+                whereClause.apellido = { contains: apellido };
+            }
+    
+            if (correo) {
+                whereClause.correo = { contains: correo };
+            }
+    
+            if (estaActivo !== undefined) {
+                whereClause.estaActivo = estaActivo;
+            }
+    
             const usuarios = await prisma.usuario.findMany({
+                where: whereClause,
                 select: {
                     id: true,
                     correo: true,
                     nombre: true,
                     apellido: true,
                     estaActivo: true,
-                }
+                },
+                skip: (page - 1) * limit,
+                take: limit,
             });
-            return usuarios;
-        } catch (error) {
-            throw CustomError.badRequest('Error al obtener la lista de usuarios.');
+    
+            const totalUsuarios = await prisma.usuario.count({ where: whereClause });
+    
+            return {
+                usuarios,
+                total: totalUsuarios,
+                page,
+                limit,
+            };
+        } catch (err) {
+            // Verificamos si el error es una instancia de Error o si tiene una propiedad `message`
+            if (err instanceof Error) {
+                console.error('Error al obtener la lista de usuarios en lista_usuarios:', err.message);  // Imprime el mensaje de error
+                throw CustomError.internalServer(`Error al obtener la lista de usuarios: ${err.message}`);  // Añade el mensaje
+            } else {
+                console.error('Error desconocido al obtener la lista de usuarios en lista_usuarios:', err);
+                throw CustomError.internalServer('Error desconocido al obtener la lista de usuarios.');
+            }
         }
     }
+    
+    
+    
     
 
     // Método auxiliar para enviar correo de verificación
