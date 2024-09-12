@@ -35,4 +35,8 @@ export class DeuRepositoryImpl implements DeuRepository {
     getAllInactives(): Promise<Deudor[]> { // Añadir método getAllInactives
         return this.datasource.getAllInactives();
     }
+
+    findByCorrelativoOrNombre(correlativo?: string, nombre?: string): Promise<Deudor[]> {
+        return this.datasource.findByCorrelativoOrNombre(correlativo, nombre);
+    }
 }

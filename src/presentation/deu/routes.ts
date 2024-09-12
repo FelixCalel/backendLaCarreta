@@ -27,6 +27,8 @@ export class DeuRouter {
     router.get('/activos',controller.getAllActives);
     // Obtener los Deus Inactivos
     router.get('/inactivos',controller.getAllInactive);
+    // Obtener Deu por Nombre o Correlativo
+    router.get('/buscar', controller.findByCorrelativoOrNombre); 
 
     return router;
   }

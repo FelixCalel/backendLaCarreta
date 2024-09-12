@@ -1,3 +1,6 @@
+import { Ciudad } from "./ciudad.entity";
+import { Ruta } from "./ruta.entity";
+
 export class Tienda {
     id: number;
     nombre: string;
@@ -12,6 +15,12 @@ export class Tienda {
     creadoEl: Date;
     actualizadoEl: Date;
 
+    ciudad?: Ciudad;
+    ruta?: Ruta;
+
+    nombreCiudad?: string;
+    nombreRuta?: string;
+
     constructor({ 
         id, 
         nombre, 
@@ -24,7 +33,11 @@ export class Tienda {
         ciudadId, 
         rutaId, 
         creadoEl, 
-        actualizadoEl 
+        actualizadoEl ,
+        ciudad,
+        ruta,     
+        nombreCiudad,
+        nombreRuta
     }: Partial<Tienda>) {
 
         console.log('Validando campos:', { id, nombre, descuento, estaActivo, usuarioCreadoPorId, deudorId, ciudadId, rutaId, creadoEl, actualizadoEl });
@@ -50,11 +63,16 @@ export class Tienda {
         this.rutaId = rutaId;
         this.creadoEl = creadoEl;
         this.actualizadoEl = actualizadoEl;
+        // this.ciudad = ciudad ? Ciudad.fromObject(ciudad) : undefined;  // Inicializar la ciudad si existe
+        // this.ruta = ruta ? Ruta.fromObject(ruta) : undefined;
+        this.nombreCiudad = nombreCiudad;
+        this.nombreRuta = nombreRuta;
     }
 
     static fromObject(object: { [key: string]: any }): Tienda {
         console.log('Creando Tienda desde objeto:', object);
-        
+        (object as any).nombreCiudad = object.ciudad.nombre;
+        (object as any).nombreRuta = object.ruta.nombre;
         const { 
             id, 
             nombre, 
@@ -67,7 +85,11 @@ export class Tienda {
             ciudadId, 
             rutaId, 
             creadoEl, 
-            actualizadoEl 
+            actualizadoEl ,
+            ciudad,  // Añadir la ciudad a los parámetros
+            ruta ,
+            nombreCiudad,
+            nombreRuta    // Añadir la ruta a los parámetros
         } = object;
 
         return new Tienda({ 
@@ -82,7 +104,11 @@ export class Tienda {
             ciudadId, 
             rutaId, 
             creadoEl, 
-            actualizadoEl 
+            actualizadoEl ,
+            ciudad,  // Pasar la ciudad al constructor
+            ruta  ,
+            nombreCiudad,
+            nombreRuta   // Pasar la ruta al constructor
         });
     }
 }

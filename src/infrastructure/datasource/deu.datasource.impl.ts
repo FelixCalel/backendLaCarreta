@@ -90,4 +90,34 @@ export class DeusDataSourceImpl implements DeuDatasource {
 
         return Deudor.fromObject(updatedDoc);
     }
+
+    async findByCorrelativoOrNombre(correlativo?: string, nombre?: string): Promise<Deudor[]> {
+        let condition: any = {};
+    
+        if (correlativo && nombre) {
+            condition = {
+                OR: [
+                    { correlativo: { contains: correlativo, mode: 'insensitive' } },
+                    { nombre: { contains: nombre, mode: 'insensitive' } }
+                ]
+            };
+        } else if (correlativo) {
+            condition.correlativo = {
+                contains: correlativo,
+                mode: 'insensitive'
+            };
+        } else if (nombre) {
+            condition.nombre = {
+                contains: nombre,
+                mode: 'insensitive'
+            };
+        }
+    
+        const results = await prisma.deudor.findMany({ where: condition });
+    
+        return results.map(result => Deudor.fromObject(result));
+    }
+    
+    
+
 }

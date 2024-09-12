@@ -22,5 +22,5 @@ export abstract class DeuRepository {
     abstract getAllActives(): Promise<Deudor[]>;
 
     abstract getAll(): Promise<Deudor[]>;
-    
+    abstract findByCorrelativoOrNombre(correlativo?: string, nombre?: string): Promise<Deudor[]>;
 }

@@ -17,5 +17,7 @@ export abstract class DeuDatasource {
     abstract delete(id: number): Promise<void>;
 
     abstract getAllInactives(): Promise<Deudor[]>;
+
+    abstract findByCorrelativoOrNombre(correlativo?: string, nombre?: string): Promise<Deudor[]>;
     
 }

@@ -34,14 +34,15 @@ model Deudor {
   codigoVendedor      String
   nombreVendedor      String
   validTo             DateTime
-  // empresa             Empresa?             @relation("EmpresasDeudores", fields: [empresaId], references: [id])
-  // pais                Pais?                @relation("PaisDeudores", fields: [paisId], references: [id])
-  // preciosEnProductos  PrecioProducto?      @relation("PrecioListaDeudor", fields: [listaPrecioPrincipal], references: [id])
-  // tiendas             Tienda[]             @relation("DeudorTiendas")
+
+  // Relación recíproca con Tienda
+  tiendas             Tienda[]            @relation("DeudorTienda") // Esto crea la relación inversa con `Tienda`
+
   @@unique([id])
   @@index([correlativo, id])
   @@map("deudores")
 }
+
  
 model Empresa {
   id          Int          @id @default(autoincrement())
@@ -63,23 +64,31 @@ model Empresa {
 model Tienda {
   id                   Int        @id @default(autoincrement())
   nombre               String
-  descuento            Decimal    @db.Decimal(10, 2)
+  descuento            Decimal?    @db.Decimal(10, 2)
   estaActivo           Boolean    @default(true)
-  usuarioCreadoPorId    Int?
-  usuarioActualizadoPorId Int?
-  usuarioEliminadoPorId Int?
+  usuarioCreadoPorId    Int?       // Hacemos opcional el campo usuarioCreadoPorId
+  usuarioActualizadoPorId Int?     // Hacemos opcional también este campo
+  usuarioEliminadoPorId Int?       // Y este también si es necesario
   deudorId             Int
   ciudadId             Int
-  rutaId               Int  // Relación con Ruta
+  rutaId               Int  
   creadoEl             DateTime   @default(now())
   actualizadoEl        DateTime   @updatedAt
-  ciudad               Ciudad     @relation("CiudadTienda", fields: [ciudadId], references: [id])  // Relación uno a muchos con Ciudad
+  ciudad               Ciudad     @relation("CiudadTienda", fields: [ciudadId], references: [id])
   direccion            Direccion[] @relation("DireccionTienda")
-  ruta                 Ruta       @relation("RutaTienda", fields: [rutaId], references: [id])  // Relación uno a muchos con Ruta
- 
+  ruta                 Ruta       @relation("RutaTienda", fields: [rutaId], references: [id])
+  
+  // Relaciones con Usuario y Deudor (opcional)
+  deudor               Deudor     @relation("DeudorTienda", fields: [deudorId], references: [id])
+  usuarioCreadoPor     Usuario?   @relation("CreadoPorUsuarioTienda", fields: [usuarioCreadoPorId], references: [id])
+  usuarioActualizadoPor Usuario?  @relation("ActualizadoPorUsuarioTienda", fields: [usuarioActualizadoPorId], references: [id])
+  usuarioEliminadoPor  Usuario?   @relation("EliminadoPorUsuarioTienda", fields: [usuarioEliminadoPorId], references: [id])
+
   @@index([id, nombre])
   @@map("tiendas")
 }
+
+
  
  
 model Ruta {
@@ -360,23 +369,16 @@ model Usuario {
   firebase_uid         String    @unique
   estaActivo           Boolean   @default(true)
   correoValidado       Boolean   @default(false)
-  // listasPreciosCreado  ListaPrecios[]              @relation("CreadoPorUsuarioListaPrecios")
-  // categoriasCreado     Categoria[]                 @relation("CreadoPorUsuarioCategoria")
-  // informacionContacto  InformacionContacto[]       @relation("informacionContacto")
-  // detallesOrdenAceptado DetalleOrden[]               @relation("AceptadoPorUsuarioDetalleOrden")
-  // detallesOrdenCreado  DetalleOrden[]               @relation("CreadoPorUsuarioDetalleOrden")
-  // detallesOrdenEliminado DetalleOrden[]               @relation("EliminadoPorUsuarioDetalleOrden")
-  // detallesOrdenActualizado DetalleOrden[]               @relation("ActualizadoPorUsuarioDetalleOrden")
-  // permisosCreado       Permiso[]                @relation("CreadoPorUsuarioPermiso")
-  // productosCreado      Producto[]                  @relation("CreadoPorUsuarioProducto")
-  // rutasUsuario         Ruta[]                     @relation("RutaUsuario")
-  // tiendasCreado        Tienda[]                   @relation("CreadoPorUsuarioTienda")
-  // tiendasEliminado     Tienda[]                   @relation("EliminadoPorUsuarioTienda")
-  // tiendasActualizado   Tienda[]                   @relation("ActualizadoPorUsuarioTienda")
-  // pedidos              Pedido[]                    @relation("PedidosUsuarios")
+
+  // Relaciones inversas con Tienda
+  tiendasCreado        Tienda[]  @relation("CreadoPorUsuarioTienda")  // Tiendas creadas por este usuario
+  tiendasActualizado   Tienda[]  @relation("ActualizadoPorUsuarioTienda")  // Tiendas actualizadas por este usuario
+  tiendasEliminado     Tienda[]  @relation("EliminadoPorUsuarioTienda")  // Tiendas eliminadas por este usuario
+
   @@unique([nombre, correo])
   @@map("usuarios")
 }
+
  
 // enum TipoDeRoles {
 //   USUARIO

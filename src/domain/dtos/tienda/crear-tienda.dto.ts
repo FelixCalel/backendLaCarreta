@@ -1,18 +1,19 @@
 export class CreateTiendaDto {
     constructor(
         public nombre: string,
-        public descuento: number,
+        public descuento: number = 0,  // Valor por defecto de 0
         public estaActivo: boolean,
         public deudorId: number,
         public ciudadId: number,
         public rutaId: number,
-        public usuarioCreadoPorId: number,
+        public usuarioCreadoPorId?: number,
         public creadoEl: Date = new Date(), 
         public actualizadoEl: Date = new Date(),
-        public usuarioActualizadoPorId?: number,  // Hacer opcional
-        public usuarioEliminadoPorId?: number     // Hacer opcional
+        public usuarioActualizadoPorId?: number,  // Opcional
+        public usuarioEliminadoPorId?: number     // Opcional
     ) {
-        // Redondear el descuento a dos decimales
+        // Si el descuento es null o undefined, usar 0, y luego redondear a dos decimales
+        this.descuento = Number(this.descuento) || 0;
         this.descuento = parseFloat(this.descuento.toFixed(2));
     }
 
@@ -20,17 +21,18 @@ export class CreateTiendaDto {
         let errores: string[] = [];
   
         if (!props.nombre) errores.push('El nombre es obligatorio.');
-        if (props.descuento === undefined) errores.push('El descuento es obligatorio.');
+        if (props.descuento !== undefined && isNaN(Number(props.descuento))) {
+            errores.push('El descuento debe ser un número.');
+        }
         if (!props.deudorId) errores.push('El ID del deudor es obligatorio.');
         if (!props.ciudadId) errores.push('El ID de la ciudad es obligatorio.');
         if (!props.rutaId) errores.push('El ID de la ruta es obligatorio.');
-        if (!props.usuarioCreadoPorId) errores.push('El ID del usuario que crea es obligatorio.');
   
         if (errores.length > 0) {
             return [errores.join(', '), undefined];
         }
   
-        const { nombre, descuento, estaActivo, deudorId, ciudadId, rutaId, usuarioCreadoPorId } = props;
+        const { nombre, descuento = 0, estaActivo, deudorId, ciudadId, rutaId, usuarioCreadoPorId } = props;
         const creadoEl = new Date();
         const actualizadoEl = new Date();
   
