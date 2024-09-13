@@ -86,6 +86,7 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
             include: {
                 ciudad: true,
                 ruta: true,
+                deudor: true,
             },
             orderBy: { creadoEl: 'desc' },  // Ordena las tiendas por fecha de creación en orden descendente
             take: 10,  // Limita la cantidad de resultados a 10

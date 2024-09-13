@@ -14,9 +14,17 @@ model Pais {
   creadoEl    DateTime    @default(now())
   actualizadoEl DateTime  @updatedAt
   estaActivo  Boolean     @default(true)
+  
   empresas    Empresa[]   @relation("PaisEmpresa")
   ciudades    Ciudad[]    @relation("PaisCiudad")  // Relación directa con Ciudad
+  
+  // Relación inversa: un país tiene varias rutas
+  rutas       Ruta[]      @relation("PaisRuta")
 }
+
+
+
+
  
 model Deudor {
   id                  Int                 @id @default(autoincrement())        
@@ -93,16 +101,25 @@ model Tienda {
  
 model Ruta {
   id            Int        @id @default(autoincrement())
-  usuarioId     Int
   nombre        String
-  estaActivo    Boolean   @default(true)
-  creadoEl      DateTime  @default(now())
-  actualizadoEl DateTime  @updatedAt
-  tiendas       Tienda[]  @relation("RutaTienda")  // Relación inversa: una ruta tiene varias tiendas
+  paisId        Int        // Columna obligatoria, debe estar relacionada
+  estaActivo    Boolean     @default(true)
+  creadoEl      DateTime    @default(now())
+  actualizadoEl DateTime    @updatedAt
+
+  // Clave foránea a la tabla Pais con relación inversa definida, obligatoria
+  pais          Pais        @relation(fields: [paisId], references: [id], name: "PaisRuta")
+
+  tiendas       Tienda[]    @relation("RutaTienda")  // Relación inversa: una ruta tiene varias tiendas
   
   @@index([id, nombre])
   @@map("rutas")
 }
+
+
+
+
+
  
 model InformacionContacto {
   id        Int           @id @default(autoincrement())

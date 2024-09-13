@@ -1,4 +1,5 @@
 import { Ciudad } from "./ciudad.entity";
+import { Deudor } from "./deu.entity";
 import { Ruta } from "./ruta.entity";
 
 export class Tienda {
@@ -7,8 +8,8 @@ export class Tienda {
     descuento: number;
     estaActivo: boolean;
     usuarioCreadoPorId: number;
-    usuarioActualizadoPorId?: number | null;  // Aceptar null
-    usuarioEliminadoPorId?: number | null;  // Aceptar null
+    usuarioActualizadoPorId?: number | null; 
+    usuarioEliminadoPorId?: number | null;
     deudorId: number;
     ciudadId: number;
     rutaId: number;
@@ -17,27 +18,29 @@ export class Tienda {
 
     ciudad?: Ciudad;
     ruta?: Ruta;
+    deu?: Deudor;
 
     nombreCiudad?: string;
     nombreRuta?: string;
-
-    constructor({ 
-        id, 
-        nombre, 
-        descuento, 
-        estaActivo, 
-        usuarioCreadoPorId, 
-        usuarioActualizadoPorId = null,  // Valor predeterminado para null
-        usuarioEliminadoPorId = null,    // Valor predeterminado para null
-        deudorId, 
-        ciudadId, 
-        rutaId, 
-        creadoEl, 
-        actualizadoEl ,
+    nombreDeu?: string;
+    constructor({
+        id,
+        nombre,
+        descuento,
+        estaActivo,
+        usuarioCreadoPorId,
+        usuarioActualizadoPorId = null, 
+        usuarioEliminadoPorId = null,  
+        deudorId,
+        ciudadId,
+        rutaId,
+        creadoEl,
+        actualizadoEl,
         ciudad,
-        ruta,     
+        ruta,
         nombreCiudad,
-        nombreRuta
+        nombreRuta,
+        nombreDeu,
     }: Partial<Tienda>) {
 
         console.log('Validando campos:', { id, nombre, descuento, estaActivo, usuarioCreadoPorId, deudorId, ciudadId, rutaId, creadoEl, actualizadoEl });
@@ -45,7 +48,7 @@ export class Tienda {
         // Validación de campos obligatorios
         if (
             id === undefined || nombre === undefined || descuento === undefined || estaActivo === undefined || creadoEl === undefined
-            || deudorId === undefined || actualizadoEl === undefined || usuarioCreadoPorId === undefined || ciudadId === undefined 
+            || deudorId === undefined || actualizadoEl === undefined || usuarioCreadoPorId === undefined || ciudadId === undefined
             || rutaId === undefined
         ) {
             throw new Error("Faltan algunos campos requeridos");
@@ -56,8 +59,8 @@ export class Tienda {
         this.descuento = descuento;
         this.estaActivo = estaActivo;
         this.usuarioCreadoPorId = usuarioCreadoPorId;
-        this.usuarioActualizadoPorId = usuarioActualizadoPorId; 
-        this.usuarioEliminadoPorId = usuarioEliminadoPorId;  
+        this.usuarioActualizadoPorId = usuarioActualizadoPorId;
+        this.usuarioEliminadoPorId = usuarioEliminadoPorId;
         this.deudorId = deudorId;
         this.ciudadId = ciudadId;
         this.rutaId = rutaId;
@@ -67,48 +70,52 @@ export class Tienda {
         // this.ruta = ruta ? Ruta.fromObject(ruta) : undefined;
         this.nombreCiudad = nombreCiudad;
         this.nombreRuta = nombreRuta;
+        this.nombreDeu = nombreDeu;
     }
 
     static fromObject(object: { [key: string]: any }): Tienda {
         console.log('Creando Tienda desde objeto:', object);
         (object as any).nombreCiudad = object.ciudad.nombre;
         (object as any).nombreRuta = object.ruta.nombre;
-        const { 
-            id, 
-            nombre, 
-            descuento, 
-            estaActivo, 
-            usuarioCreadoPorId, 
-            usuarioActualizadoPorId, 
-            usuarioEliminadoPorId, 
-            deudorId, 
-            ciudadId, 
-            rutaId, 
-            creadoEl, 
-            actualizadoEl ,
-            ciudad,  // Añadir la ciudad a los parámetros
-            ruta ,
+        (object as any).nombreDeu = object.deudor.nombre;
+        const {
+            id,
+            nombre,
+            descuento,
+            estaActivo,
+            usuarioCreadoPorId,
+            usuarioActualizadoPorId,
+            usuarioEliminadoPorId,
+            deudorId,
+            ciudadId,
+            rutaId,
+            creadoEl,
+            actualizadoEl,
+            ciudad,
+            ruta,
             nombreCiudad,
-            nombreRuta    // Añadir la ruta a los parámetros
+            nombreRuta,
+            nombreDeu
         } = object;
 
-        return new Tienda({ 
-            id, 
-            nombre, 
-            descuento, 
-            estaActivo, 
-            usuarioCreadoPorId, 
+        return new Tienda({
+            id,
+            nombre,
+            descuento,
+            estaActivo,
+            usuarioCreadoPorId,
             usuarioActualizadoPorId: usuarioActualizadoPorId ?? null,  // Aceptar null
             usuarioEliminadoPorId: usuarioEliminadoPorId ?? null,  // Aceptar null
-            deudorId, 
-            ciudadId, 
-            rutaId, 
-            creadoEl, 
-            actualizadoEl ,
-            ciudad,  // Pasar la ciudad al constructor
-            ruta  ,
+            deudorId,
+            ciudadId,
+            rutaId,
+            creadoEl,
+            actualizadoEl,
+            ciudad, 
+            ruta,
             nombreCiudad,
-            nombreRuta   // Pasar la ruta al constructor
+            nombreRuta,
+            nombreDeu
         });
     }
 }

@@ -10,6 +10,8 @@ export class RutaDataSourceImpl implements RutaDatasource {
 
     async create(createRutaDto: CreateRutaDto): Promise<Ruta> {
         try {
+            console.log("nueva ruta");
+            console.log(createRutaDto);
             // Primero, verifica si ya existe una ruta con el mismo nombre
             const existingRuta = await prisma.ruta.findFirst({
                 where: {
@@ -26,9 +28,9 @@ export class RutaDataSourceImpl implements RutaDatasource {
                 data: {
                     nombre: createRutaDto.nombre,
                     estaActivo: createRutaDto.estaActivo,
-                    usuarioId: createRutaDto.usuarioId,
                     creadoEl: createRutaDto.creadoEl,
-                    actualizadoEl: createRutaDto.actualizadoEl
+                    actualizadoEl: createRutaDto.actualizadoEl,
+                    paisId: createRutaDto.paisId
                 }
             });
 
@@ -54,7 +56,7 @@ export class RutaDataSourceImpl implements RutaDatasource {
     }
     
     async updatedById(updateRutaDto: UpdateRutaDto): Promise<Ruta> {
-        const { id, estaActivo, nombre, usuarioId } = updateRutaDto;  // Campos según la entidad
+        const { id, estaActivo, nombre } = updateRutaDto;  // Campos según la entidad
     
         const cleanUpdateData: any = {};
         Object.keys(updateRutaDto).forEach(key => {
@@ -75,7 +77,15 @@ export class RutaDataSourceImpl implements RutaDatasource {
     }
     
     async getAll(): Promise<Ruta[]> {
-        const rutaDB = await prisma.ruta.findMany();
+        const rutaDB = await prisma.ruta.findMany({
+            include: {
+                pais: true,
+            },
+            orderBy: { creadoEl: 'desc' },  // Ordena las tiendas por fecha de creación en orden descendente
+            take: 10,  // Limita la cantidad de resultados a 10
+            skip: 0,  // No saltea resultados (puede ser usado para páginación)
+        })
+        ;
         return rutaDB.map(data => Ruta.fromObject(data));
     }
     
