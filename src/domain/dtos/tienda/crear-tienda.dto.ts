@@ -1,7 +1,7 @@
 export class CreateTiendaDto {
     constructor(
         public nombre: string,
-        public descuento: number = 0,  // Valor por defecto de 0
+        public descuento: number = 0, 
         public estaActivo: boolean,
         public deudorId: number,
         public ciudadId: number,
@@ -9,10 +9,9 @@ export class CreateTiendaDto {
         public usuarioCreadoPorId?: number,
         public creadoEl: Date = new Date(), 
         public actualizadoEl: Date = new Date(),
-        public usuarioActualizadoPorId?: number,  // Opcional
-        public usuarioEliminadoPorId?: number     // Opcional
+        public usuarioActualizadoPorId?: number,  
+        public usuarioEliminadoPorId?: number    
     ) {
-        // Si el descuento es null o undefined, usar 0, y luego redondear a dos decimales
         this.descuento = Number(this.descuento) || 0;
         this.descuento = parseFloat(this.descuento.toFixed(2));
     }

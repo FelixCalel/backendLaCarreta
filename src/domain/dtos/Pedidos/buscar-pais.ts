@@ -1,7 +1,7 @@
-export class FindOnePaisDto {
+export class FindOnePedidosDto {
     constructor(public readonly id: number) {}
 
-    static findOne(props: { [key: string]: any }): [string?, FindOnePaisDto?] {
+    static findOne(props: { [key: string]: any }): [string?, FindOnePedidosDto?] {
         const { id } = props;
 
         if (!id) {
@@ -12,6 +12,6 @@ export class FindOnePaisDto {
             return ['El ID debe ser un número', undefined];
         }
 
-        return [undefined, new FindOnePaisDto(Number(id))];
+        return [undefined, new FindOnePedidosDto(Number(id))];
     }
 }

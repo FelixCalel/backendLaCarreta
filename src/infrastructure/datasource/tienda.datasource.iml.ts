@@ -9,7 +9,6 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
 
     async create(createTiendaDto: CreateTiendaDto): Promise<Tienda> {
         try {
-            // Primero, verifica si ya existe una tienda con el mismo nombre
             const existingTienda = await prisma.tienda.findFirst({
                 where: {
                     nombre: createTiendaDto.nombre
@@ -20,15 +19,13 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
                 throw CustomError.badRequest(`La tienda con el nombre ${createTiendaDto.nombre} ya existe. Por favor, elige un nombre diferente.`);
             }
 
-            // Redondear el descuento a dos decimales antes de guardar en la base de datos
             createTiendaDto.descuento = parseFloat(createTiendaDto.descuento.toFixed(2));
 
-            // Crear la tienda si no existe
             const newDoc = await prisma.tienda.create({
                 data: {
                     nombre: createTiendaDto.nombre,
-                    descuento: createTiendaDto.descuento ?? 0, // Asegura que si no hay descuento, se coloque 0
-                    estaActivo: createTiendaDto.estaActivo, // Asegúrate de que es booleano
+                    descuento: createTiendaDto.descuento ?? 0,
+                    estaActivo: createTiendaDto.estaActivo,
                     ciudadId: createTiendaDto.ciudadId,
                     rutaId: createTiendaDto.rutaId,
                     deudorId: createTiendaDto.deudorId,
