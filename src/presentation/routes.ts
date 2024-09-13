@@ -10,6 +10,7 @@ import { EmpresaRoute } from "./Empresa/empresa.routes";
 import { ciudadRoute } from "./ciudad/ciudad.routes";
 import { tiendaRoute } from "./tienda/tienda.routes";
 import { rutaRoute } from "./ruta/ruta.routes";
+import { pedidosRoute } from "./Pedidos/pedidos.routes";
 
 export class AppRoutes {
 
@@ -21,17 +22,15 @@ export class AppRoutes {
         router.use('/usuarios', UsuarioRoutes.routes) 
         router.use('/empresa', EmpresaRoute.routes)
         router.use('/deus',DeuRouter.routes) 
-
+        router.use('/form/pedidos',pedidosRoute.routes)
         // router.use( '/lacarreta/rol', roleRouter.routes  )
         // router.use( '/lacarreta/permission', permissionRouter.routes)
         router.use('/ruta', rutaRoute.routes)
         router.use('/tienda', tiendaRoute.routes);
         router.use('/ciudad',ciudadRoute.routes);
         router.use('/pais',paisRoute.routes);
-        // // // Conexion con SAP 
         router.use('/sap/items',ItemsSapRoutes.routes);
         router.use('/sap/deus',DeuSapRoutes.routes);
-        // router.use('/sap/priceList',.routes);
 
         return router;
     }

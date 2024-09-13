@@ -23,8 +23,6 @@ model Pais {
 }
 
 
-
-
  
 model Deudor {
   id                  Int                 @id @default(autoincrement())        
@@ -42,10 +40,8 @@ model Deudor {
   codigoVendedor      String
   nombreVendedor      String
   validTo             DateTime
-
-  // Relación recíproca con Tienda
-  tiendas             Tienda[]            @relation("DeudorTienda") // Esto crea la relación inversa con `Tienda`
-
+  tiendas             Tienda[]            @relation("DeudorTienda")
+  pedidos             Pedido[]            @relation("DeudorPedido")
   @@unique([id])
   @@index([correlativo, id])
   @@map("deudores")
@@ -85,8 +81,6 @@ model Tienda {
   ciudad               Ciudad     @relation("CiudadTienda", fields: [ciudadId], references: [id])
   direccion            Direccion[] @relation("DireccionTienda")
   ruta                 Ruta       @relation("RutaTienda", fields: [rutaId], references: [id])
-  
-  // Relaciones con Usuario y Deudor (opcional)
   deudor               Deudor     @relation("DeudorTienda", fields: [deudorId], references: [id])
   usuarioCreadoPor     Usuario?   @relation("CreadoPorUsuarioTienda", fields: [usuarioCreadoPorId], references: [id])
   usuarioActualizadoPor Usuario?  @relation("ActualizadoPorUsuarioTienda", fields: [usuarioActualizadoPorId], references: [id])
@@ -174,17 +168,13 @@ model Direccion {
   @@map("direcciones")
 }
  
-// model Estado {
-//   id       Int       @id @default(autoincrement())
-//   nombre   String
-//   estaActivo Boolean  @default(true)
-//   creadoEl DateTime @default(now())
-//   actualizadoEl DateTime @updatedAt
-//   ciudades Ciudad[]   @relation("CiudadEstado")
- 
-//   @@unique([id, nombre])
-//   @@map("estados")
-// }
+model TipoEstado {
+  id              Int           @id @default(autoincrement())
+  nombre          String
+  descripcion     String?
+  pedidos         Pedido[]      @relation("EstadoPedido")      // Relación uno a muchos con pedidos
+  @@map("tipos_estado")
+}
  
 model Ciudad {
   id            Int        @id @default(autoincrement())
@@ -196,24 +186,28 @@ model Ciudad {
   direcciones   Direccion[] @relation("DireccionCiudad")
   pais          Pais        @relation("PaisCiudad", fields: [paisId], references: [id])  // Relación con Pais
   tiendas       Tienda[]    @relation("CiudadTienda")  // Relación uno a muchos con Tienda
-  
+  pedidos       Pedido[]    @relation("CiudadPedido")
   @@unique([id, paisId, nombre])
   @@index([id, nombre])
   @@map("ciudades")
 }
  
 model Pedido {
-  id           Int           @id @default(autoincrement())
-  usuarioId    Int?
-  usuarioCreacionId Int
-  fechaPedido  DateTime      @default(now())
-  totalMonto   Decimal       @db.Decimal(10, 2)
-  estado       String
-  estaActivo   Boolean       @default(true)
-  creadoEl     DateTime      @default(now())
-  actualizadoEl DateTime     @updatedAt
-  detallesPedido DetalleOrden[]
-  // usuariosPedido Usuario[]   @relation("PedidosUsuarios")
+  id              Int           @id @default(autoincrement())
+  ciudadId        Int
+  deudorId        Int
+  tiendaId        Int
+  usuarioId       Int?           
+  estadoId        Int
+  creadoEl        DateTime       @default(now())
+  fechaOrden      DateTime       @default(now())
+  actualizadoEl   DateTime       @updatedAt
+  detallesPedido  DetalleOrden[]
+  // Relación con usuario
+  ciudad          Ciudad         @relation("CiudadPedido", fields: [ciudadId], references: [id])
+  deudor          Deudor         @relation("DeudorPedido", fields: [deudorId], references: [id])
+  usuario         Usuario?       @relation("UsuarioPedido", fields: [usuarioId], references: [id])
+  tipoEstado      TipoEstado     @relation("EstadoPedido", fields: [estadoId], references: [id])
   @@index([usuarioId])
   @@map("pedidos")
 }
@@ -233,17 +227,11 @@ model DetalleOrden {
   usuarioCreacionId    Int?
   usuarioEliminacionId Int?
   usuarioActualizacionId Int?
-  eliminadoEn          DateTime  @updatedAt
-  // empresa              Empresa?  @relation("EmpresaOrden", fields: [empresaId], references: [id])
+  eliminadoEl          DateTime  @updatedAt
   pedido               Pedido    @relation(fields: [pedidoId], references: [id])
   progreso             Progreso? @relation("ProgresoDetalleOrden", fields: [faseId], references: [id])
   producto             Producto  @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
-  // aceptadoPor          Usuario?  @relation("AceptadoPorUsuarioDetalleOrden", fields: [usuarioAceptacionId], references: [id])
-  // creadoPor            Usuario?  @relation("CreadoPorUsuarioDetalleOrden
-    // creadoPor            Usuario?  @relation("CreadoPorUsuarioDetalleOrden", fields: [usuarioCreacionId], references: [id])
-  // eliminadoPor         Usuario?  @relation("EliminadoPorUsuarioDetalleOrden", fields: [usuarioEliminacionId], references: [id])
-  // actualizadoPor       Usuario?  @relation("ActualizadoPorUsuarioDetalleOrden", fields: [usuarioActualizacionId], references: [id])
- 
+
   @@index([pedidoId, productoId])
   @@map("detalles_orden")
 }
@@ -386,11 +374,13 @@ model Usuario {
   firebase_uid         String    @unique
   estaActivo           Boolean   @default(true)
   correoValidado       Boolean   @default(false)
-
   // Relaciones inversas con Tienda
   tiendasCreado        Tienda[]  @relation("CreadoPorUsuarioTienda")  // Tiendas creadas por este usuario
   tiendasActualizado   Tienda[]  @relation("ActualizadoPorUsuarioTienda")  // Tiendas actualizadas por este usuario
   tiendasEliminado     Tienda[]  @relation("EliminadoPorUsuarioTienda")  // Tiendas eliminadas por este usuario
+  // Relación con pedidos
+  pedidos              Pedido[]  @relation("UsuarioPedido")
+  
 
   @@unique([nombre, correo])
   @@map("usuarios")
