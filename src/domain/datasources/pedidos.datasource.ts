@@ -1,6 +1,6 @@
 import { Pedido } from "../../domain/entities/pedido.entity";
 import { CreatePedidosDto } from "../dtos/Pedidos/create-pais";
-import { UpdatePedidosDto } from "../dtos/pedidos/update.pedidos";
+import { UpdatePedidosDto } from "../dtos/Pedidos/update.pedidos";
 
 
 export abstract class PedidosDatasource {

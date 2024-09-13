@@ -1,12 +1,12 @@
 import { Request, Response } from 'express';
 import { CustomError } from '../../domain/errors';
-import { UpdatePedidosDto } from '../../domain/dtos/pedidos/update.pedidos';
 import { PedidosRepository } from '../../domain/repositories/pedidos.repository';
 import { GetAllPedidosCase } from '../case-use/pedidos/get-pedido';
 import { CreatePedidosDto } from '../../domain/dtos/Pedidos/create-pais';
 import { CreatePedidosCase } from '../case-use/pedidos/create-pedido';
 import { DeletePedidosCase } from '../case-use/pedidos/delete-pedido';
 import { UpdateEstadoPedidosCase } from '../case-use/pedidos/state-pedido';
+import { UpdatePedidosDto } from '../../domain/dtos/Pedidos/update.pedidos';
 
 
 export class PedidosController {

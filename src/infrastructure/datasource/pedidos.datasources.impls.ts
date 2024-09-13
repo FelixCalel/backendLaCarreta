@@ -2,8 +2,8 @@ import { Pedido } from "../../domain/entities/pedido.entity";
 import { CustomError } from "../../domain/errors/custom.error";
 import { prisma } from "../../data/postgres";
 import { CreatePedidosDto } from "../../domain/dtos/Pedidos/create-pais";
-import { UpdatePedidosDto } from "../../domain/dtos/pedidos/update.pedidos";
 import { PedidosDatasource } from "../../domain/datasources/pedidos.datasource";
+import { UpdatePedidosDto } from "../../domain/dtos/Pedidos/update.pedidos";
 
 
 export class PedidosDataSourceImpl implements PedidosDatasource {

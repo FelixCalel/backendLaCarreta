@@ -1,4 +1,4 @@
-import { UpdatePedidosDto } from "../../../domain/dtos/pedidos/update.pedidos";
+import { UpdatePedidosDto } from "../../../domain/dtos/Pedidos/update.pedidos";
 import { Pedido } from "../../../domain/entities/pedido.entity";
 import { PedidosRepository } from "../../../domain/repositories/pedidos.repository";
 import { UpdatePedidosUseCase } from "../../../domain/use-case/pedido/pedido.case";
