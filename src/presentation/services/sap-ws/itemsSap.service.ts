@@ -7,20 +7,21 @@ export class ItemsSapService {
 
   public async listItemsWS(args: object) {
     console.log("Iniciando la obtención de la lista de items desde WS con argumentos:", args);
-    
+
     try {
       const data = await ItemsResultClient(args);
       const objects = JSON.parse(data);
       console.log("Datos recibidos de SAP para items:", objects.length, "items procesados");
 
+      // Mapeamos los objetos a los campos definidos en tu modelo Prisma
       const mapItems = objects.map((e: ItemsResponse) => ({
-        code: e?.ItemCode || "",
-        name: e?.ItemName || "",
-        whsCode: e?.OnHand || "",
-        onHand: parseInt(e?.OnHand) || 0,
-        frozenFor: e?.frozenFor === 'Y',
-        isActive: e?.validFor === 'Y',
-        invntItem: e?.InvntItem === 'Y'
+        codigo: e?.ItemCode || "",                    // Coincide con "codigo" en Prisma
+        nombre: e?.ItemName || "",                    // Coincide con "nombre" en Prisma
+        codigoAlmacen: e?.WhsCode || "",              // Coincide con "codigoAlmacen" en Prisma
+        cantidadDisponible: parseInt(e?.OnHand) || 0, // Coincide con "cantidadDisponible" en Prisma
+        congelado: e?.frozenFor === 'Y',              // Coincide con "congelado" en Prisma
+        estaActivo: e?.validFor === 'Y',              // Coincide con "estaActivo" en Prisma
+        itemInventario: e?.InvntItem === 'Y',         // Coincide con "itemInventario" en Prisma
       }));
 
       if (mapItems.length > 0) {
@@ -36,7 +37,7 @@ export class ItemsSapService {
       return objects;
     } catch (error) {
       console.error("Error al procesar items desde SAP:", error);
-      throw error;  // Mantener la propagación del error para manejo externo.
+      throw error;
     }
   }
 }

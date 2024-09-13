@@ -1,5 +1,5 @@
 import { prisma } from '../../data/postgres';
-import { DeuEntity } from "../../domain/entities/deu.entity";
+import { Deudor } from "../../domain/entities/deu.entity";
 import { DeuDatasource } from "../../domain/datasources/deu.datasource";
 import { FindOneDeuDto } from "../../domain/dtos/deu/buscar-deu.dto";
 import { CreateDeuDto } from "../../domain/dtos/deu/crear-deu.dto";
@@ -7,7 +7,7 @@ import { UpdateDeuDto } from "../../domain/dtos/deu/update-deu.dto";
 import { CustomError } from "../../domain/errors";
 
 export class DeusDataSourceImpl implements DeuDatasource {
-    async create(createDeuDto: CreateDeuDto): Promise<DeuEntity> {
+    async create(createDeuDto: CreateDeuDto): Promise<Deudor> {
         try {
             const { correlativo } = createDeuDto;
             const dataExist = await prisma.deudor.findFirst({ where: { correlativo } });
@@ -18,7 +18,7 @@ export class DeusDataSourceImpl implements DeuDatasource {
 
             const newDoc = await prisma.deudor.create({ data: createDeuDto as any });
             console.log('Deu creado exitosamente');
-            return DeuEntity.fromObject(newDoc);
+            return Deudor.fromObject(newDoc);
         } catch (error) {
             if (error instanceof CustomError) {
                 console.error(error.message);
@@ -29,29 +29,29 @@ export class DeusDataSourceImpl implements DeuDatasource {
         }
     }
 
-    async getAll(): Promise<DeuEntity[]> {
+    async getAll(): Promise<Deudor[]> {
         const deuDB = await prisma.deudor.findMany();
-        return deuDB.map(data => DeuEntity.fromObject(data));
+        return deuDB.map(data => Deudor.fromObject(data));
     }
 
-    async findById(findOneDeuDto: FindOneDeuDto): Promise<DeuEntity> {
+    async findById(findOneDeuDto: FindOneDeuDto): Promise<Deudor> {
         const { id } = findOneDeuDto;
-        const getOneData = await prisma.deudor.findFirst({ where: { id, estaActivo: true } });
+        const getOneData = await prisma.deudor.findFirst({ where: { id, estaActivo: 'Y' } });
 
-        if (getOneData?.estaActivo === false) throw CustomError.badRequest('Datos no disponibles revisar documentos en la DB');
+        if (getOneData?.estaActivo === 'N') throw CustomError.badRequest('Datos no disponibles revisar documentos en la DB');
         if (!getOneData) throw CustomError.badRequest('Datos no encontrados o no existen en la db :C');
 
-        return DeuEntity.fromObject(getOneData);
+        return Deudor.fromObject(getOneData);
     }
 
-    async getAllActives(): Promise<DeuEntity[]> {
-        const getData = await prisma.deudor.findMany({ where: { estaActivo: true } });
-        return getData.map(data => DeuEntity.fromObject(data));
+    async getAllActives(): Promise<Deudor[]> {
+        const getData = await prisma.deudor.findMany({ where: { estaActivo: 'Y' } });
+        return getData.map(data => Deudor.fromObject(data));
     }
 
-    async getAllInactives(): Promise<DeuEntity[]> {
-        const getData = await prisma.deudor.findMany({ where: { estaActivo: false } });
-        return getData.map(data => DeuEntity.fromObject(data));
+    async getAllInactives(): Promise<Deudor[]> {
+        const getData = await prisma.deudor.findMany({ where: { estaActivo: 'N' } });
+        return getData.map(data => Deudor.fromObject(data));
     }
 
     async delete(id: number): Promise<void> {
@@ -61,17 +61,17 @@ export class DeusDataSourceImpl implements DeuDatasource {
             throw CustomError.badRequest('Datos no encontrados o no existen en la db');
         }
 
-        if (existingDoc.estaActivo === false) {
+        if (existingDoc.estaActivo === 'N') {
             throw CustomError.badRequest('Este Deu ya está inactivo');
         }
 
         await prisma.deudor.update({
             where: { id },
-            data: { estaActivo: false }
+            data: { estaActivo: 'N' }
         });
     }
 
-    async updatedById(updateDeuDto: UpdateDeuDto): Promise<DeuEntity> {
+    async updatedById(updateDeuDto: UpdateDeuDto): Promise<Deudor> {
         const { id, ...updateData } = updateDeuDto;
 
         // Filtrar propiedades `undefined`
@@ -88,6 +88,36 @@ export class DeusDataSourceImpl implements DeuDatasource {
             data: cleanUpdateData,
         });
 
-        return DeuEntity.fromObject(updatedDoc);
+        return Deudor.fromObject(updatedDoc);
     }
+
+    async findByCorrelativoOrNombre(correlativo?: string, nombre?: string): Promise<Deudor[]> {
+        let condition: any = {};
+    
+        if (correlativo && nombre) {
+            condition = {
+                OR: [
+                    { correlativo: { contains: correlativo, mode: 'insensitive' } },
+                    { nombre: { contains: nombre, mode: 'insensitive' } }
+                ]
+            };
+        } else if (correlativo) {
+            condition.correlativo = {
+                contains: correlativo,
+                mode: 'insensitive'
+            };
+        } else if (nombre) {
+            condition.nombre = {
+                contains: nombre,
+                mode: 'insensitive'
+            };
+        }
+    
+        const results = await prisma.deudor.findMany({ where: condition });
+    
+        return results.map(result => Deudor.fromObject(result));
+    }
+    
+    
+
 }

@@ -4,16 +4,15 @@ export class CreateDeuDto{
         // public readonly id: number,
         public readonly correlativo:string,
         public readonly nit: string,
-        public readonly name: string,
-        public readonly address: string,
-        public readonly phoneNumber: number,
-        public readonly email: string,
-        public readonly deliveryAddress: string,
-        public readonly creditTerm: number,
+        public readonly nombre: string,
+        public readonly direccion: string,
+        public readonly telefono: string,
+        public readonly correo: string,
+        public readonly direccionEntrega: string,
+        public readonly plazoCredito: number,
         // public readonly updateAt: string,
         // public readonly store: string[],
         // public readonly Lista_Precio: string | undefined,
-        public readonly companyId: number | undefined,
     ){}
 
     static create(
@@ -22,23 +21,21 @@ export class CreateDeuDto{
         string?, CreateDeuDto?
     ]{
         const {
-            // id,
             correlativo,
             nit,
-            name,
-            address,
-            phoneNumber,
-            email,
-            deliveryAddress,
-            creditTerm,
+            nombre,
+            direccion,
+            telefono,
+            correo,
+            direccionEntrega,
+            plazoCredito,
             // updateAt,
             // store,
             // Lista_Precio,
-            companyId,
         } = props
 
         if( !correlativo ) return ['El correlativo es requerido', undefined]
-        if( !name ) return ['Nombre es requerido', undefined]
+        if( !nombre ) return ['Nombre es requerido', undefined]
 
         return [
             undefined,
@@ -46,16 +43,15 @@ export class CreateDeuDto{
                 // id,
                 correlativo,
                 nit,
-                name,
-                address,
-                phoneNumber,
-                email,
-                deliveryAddress,
-                creditTerm,
+                nombre,
+                direccion,
+                telefono,
+                correo,
+                direccionEntrega,
+                plazoCredito,
                 // updateAt,
                 // store,
                 // Lista_Precio,
-                companyId
             )
         ]
 

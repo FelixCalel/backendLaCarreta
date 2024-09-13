@@ -1,4 +1,5 @@
 export interface ItemsResponse {
+
     ItemCode: string
     ItemName: string
     WhsCode: string
@@ -6,6 +7,7 @@ export interface ItemsResponse {
     frozenFor: string
     validFor: string
     InvntItem: string
+    
 }
 
 // frozenFor : Este campo indica si el artículo está "congelado" o no. En el contexto de SAP B1, "congelar" un artículo generalmente significa que el artículo está temporalmente inactivo o no disponible para transacciones. Si frozenFor es "Y", significa que el artículo está congelado (true), y si es "N", el artículo no está congelado (false).

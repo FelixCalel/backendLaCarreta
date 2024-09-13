@@ -1,0 +1,12 @@
+import { Pedido } from "../../domain/entities/pedido.entity";
+import { CreatePedidosDto } from "../dtos/Pedidos/create-pais";
+import { UpdatePedidosDto } from "../dtos/pedidos/update.pedidos";
+
+
+export abstract class PedidosDatasource {
+  abstract create(createPedidosDto: CreatePedidosDto): Promise<Pedido>;
+  abstract updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido>;
+  abstract getAll(): Promise<Pedido[]>;
+  abstract getById(id: number): Promise<Pedido | null>;
+  abstract delete(id: number): Promise<void>;
+}

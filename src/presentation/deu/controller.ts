@@ -8,6 +8,8 @@ import { UpdateDeuDto } from '../../domain/dtos/deu/update-deu.dto';
 import { UpdateDeuCase } from '../case-use/deus/update-deu';
 import { DeleteDeuCase } from '../case-use/deus/delete-deu';
 import { GetAllInactivosDeuCase } from '../case-use/deus/inactivos-deu';
+import { GetOneDeuByCorrelativoOrNombreCase } from '../case-use/deus/buscar-deuNombre.Correlativo';
+import { FindDeuByCorrelativoOrNombreDto } from '../../domain/dtos/deu/search-deu.dto';
 
 export class DeuController {
     constructor(private readonly deuRepository: DeuRepository) {}
@@ -116,6 +118,29 @@ export class DeuController {
         } catch (error) {
             console.error('Unexpected Error:', error);
             res.status(500).json({ message: 'Error interno del servidor' });
+        }
+    };
+
+    public findByCorrelativoOrNombre = async (req: Request, res: Response) => {
+        const { correlativo, nombre } = req.query;  // Capturar los parámetros de búsqueda
+
+        // Validar y crear el DTO
+        const [error, findDeuDto] = FindDeuByCorrelativoOrNombreDto.create({
+            correlativo: correlativo as string,
+            nombre: nombre as string
+        });
+
+        if (error) {
+            return res.status(400).json({ error });
+        }
+
+        try {
+            const results = await new GetOneDeuByCorrelativoOrNombreCase(this.deuRepository)
+                .execute(findDeuDto!);  // Pasar el DTO validado al caso de uso
+            
+            return res.json(results);  // Enviar resultados como sugerencias
+        } catch (error) {
+            this.handleError(error, res);
         }
     };
 }

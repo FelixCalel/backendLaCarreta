@@ -5,31 +5,46 @@ import { ClientWS } from "../../../domain/entities/ws/sapClients";
 export class SapFunctionsService {
     public readonly clientes: ClientWS[] = [];
 
+    parseDate = (dateString: string): Date => {
+        const parts = dateString.split('/');
+        if (parts.length === 3) {
+            const day = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10) - 1; // Los meses en JavaScript van de 0 a 11
+            const year = parseInt(parts[2].split(' ')[0], 10);
+            return new Date(year, month, day);
+        }
+        return new Date('1900-01-01'); // Fecha por defecto en caso de que la fecha sea inválida
+    };
     public async listarClientes(args: object, companyId: number) {
         console.log("Iniciando la obtención de datos de clientes de SAP con argumentos:", args);
         try {
             const data = await consultaClientesAsync(args);
             const objects = JSON.parse(data);
             console.log("Datos recibidos de SAP para clientes:", objects.length);
-
+            console.log('Datos en posicion 1' , objects[0]);
             const mapClients = objects.map((e: ClientWS) => ({
                 correlativo: e?.Correlativo || "",
                 nit: e?.NIT || '',
-                name: e?.Nombre || '',
-                address: e?.Direccion_Fiscal || '',
-                phoneNumber: e?.Telefono || '',
-                email: e?.Correo || '',
-                deliveryAddress: e?.Direccion_Entrega || '',
-                creditTerm: parseInt(e?.Plazo_Credito) || 999999,
-                isActive: e?.Inactivo === "Y" ? false : true,
-                companyId: companyId,
+                nombre: e?.Nombre || '',
+                direccion: e?.Direccion_Fiscal || '',
+                telefono: e?.Telefono || '',
+                correo: e?.Correo || '', 
+                vendedorId: e?.Vendedor_id && typeof e.Vendedor_id === 'string' ? parseInt(e.Vendedor_id, 10) : e.Vendedor_id || 0,
+                plazoCredito: e?.Plazo_Credito ? parseInt(e.Plazo_Credito, 10) : 0,
+                listaPrecio: e?.Lista_Precio ? parseInt(e.Lista_Precio, 10) : 0,
+                direccionEntrega: e?.Direccion_Entrega || '',
+                estaActivo: e?.Inactivo || '',
+                codigoVendedor: e?.CodigoVendedor || '',
+                nombreVendedor: e?.NombreVendedor || '',
+                validTo: this.parseDate(e?.validTo || '1900-01-01')
             }));
+            console.log('Datos que se van a insertar en Prisma:', mapClients);
+
             
             for (const deu of mapClients) {
                 const deuExist = await prisma.deudor.findFirst({
                     where: {
                         correlativo: deu.correlativo,
-                        companyId: deu.companyId
                     },
                 });
 
@@ -42,6 +57,7 @@ export class SapFunctionsService {
                     console.log(`Clientes ya existen y no se duplicará...`);
                     //break;
                 }
+
             }
             return objects;
         } catch (error) {
@@ -62,3 +78,7 @@ export class SapFunctionsService {
         }
     }
 }
+function extractNumbers(Telefono: string) {
+    throw new Error("Function not implemented.");
+}
+

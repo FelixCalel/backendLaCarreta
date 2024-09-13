@@ -1,5 +1,5 @@
 import { CreateDeuDto } from '../../../domain/dtos/deu/crear-deu.dto';
-import { DeuEntity } from '../../../domain/entities/deu.entity';
+import { Deudor } from '../../../domain/entities/deu.entity';
 import { DeuRepository } from '../../../domain/repositories/deu.repository';
 import { CreateDeuUseCase } from '../../../domain/use-case/deu/deu.case';
 
@@ -9,7 +9,7 @@ export class CreateDeuCase implements CreateDeuUseCase {
         private readonly repository: DeuRepository
     ){}
 
-    execute(dto: CreateDeuDto): Promise<DeuEntity>{
+    execute(dto: CreateDeuDto): Promise<Deudor>{
         // console.log(dto);
         const result = this.repository.create(dto);
         try{

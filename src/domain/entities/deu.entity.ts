@@ -1,61 +1,61 @@
-export class DeuEntity {
+export class Deudor {
 
     constructor(
         public id: number,
         public correlativo: string,
         public nit: string,
-        public name: string,
-        public address: string,
-        public phoneNumber: number,
-        public email: string,
-        public deliveryAddress: string,
-        public creditTerm: number,
-        public Lista_Precio: string | undefined,
-        public updateAt: Date,
-        public isActive: Boolean,
-        // public store: string[],
+        public nombre: string,
+        public direccion: string,
+        public telefono: string,
+        public correo: string,
+        public vendedorId: number,
+        public plazoCredito: number,
+        public listaPrecio: number,
+        public direccionEntrega: string,
+        public estaActivo: string,
+        public codigoVendedor: string,
+        public nombreVendedor: string,
+        public validTo: Date,
         // public listUniquePrices: string[] | undefined,
-        public companyId: number | undefined,
     ){}
 
     static fromObject(
         object:{ [ key: string ]:any }
     ){
-
         const {
             id,
             correlativo,
             nit,
-            name,
-            address,
-            phoneNumber,
-            email,
-            deliveryAddress,
-            creditTerm,
-            Lista_Precio,
-            updateAt,
-            isActive,
-            // store,
-            // listUniquePrices,
-            companyId,
+            nombre,
+            direccion,
+            telefono,
+            correo,
+            vendedorId,
+            plazoCredito,
+            listaPrecio,
+            direccionEntrega,
+            estaActivo,
+            codigoVendedor,
+            nombreVendedor,
+            validTo,
         } = object;
 
-        return new DeuEntity (
+        return new Deudor (
             id,
             correlativo,
             nit,
-            name,
-            address,
-            phoneNumber,
-            email,
-            deliveryAddress,
-            creditTerm,
-            Lista_Precio,
-            updateAt,
-            isActive,
-            // store,
-            // listUniquePrices,
-            companyId
+            nombre,
+            direccion,
+            telefono,
+            correo,
+            vendedorId,
+            plazoCredito,
+            listaPrecio,
+            direccionEntrega,
+            estaActivo,
+            codigoVendedor,
+            nombreVendedor,
+            validTo,
         )
 
     }
