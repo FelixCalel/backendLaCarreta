@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { PedidosController } from "./pedidos.controller";
-import { PedidosDataSourceImpl } from "../../infrastructure/datasource/pedidos.datasource.impl";
 import { PedidosRepositoryImpl } from "../../infrastructure/repositories/pedidos.repository.impl";
+import { PedidosDataSourceImpl } from "../../infrastructure/datasource/pedidos.datasources.impls";
 
 export class PedidosRoute {
     static get routes(): Router {
@@ -18,7 +18,7 @@ export class PedidosRoute {
         router.get('/todos', pedidosController.getAll);
         
         // Para actualizar un Pedido
-        router.put('/actualizar/:id', pedidosController.updatePedidosById);
+        // router.put('/actualizar/:id', pedidosController.updatePedidosById);
         
         // Para Eliminar un Pedido
         router.delete('/eliminar/:id', pedidosController.deleteById);

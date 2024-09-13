@@ -1,13 +1,13 @@
 import { Request, Response } from 'express';
 import { CustomError } from '../../domain/errors';
-import { CreatePedidosDto } from '../../domain/dtos/pedidos/create-pedidos';
 import { UpdatePedidosDto } from '../../domain/dtos/pedidos/update.pedidos';
 import { PedidosRepository } from '../../domain/repositories/pedidos.repository';
-import { GetAllPedidosCase } from '../case-use/Pedidos/get-pedidos';
-import { CreatePedidosCase } from '../case-use/Pedidos/create-pedidos';
-import { UpdatedPedidosCase } from '../case-use/Pedidos/update-pedidos';
-import { DeletePedidosCase } from '../case-use/Pedidos/delete-pedidos';
-import { UpdateEstadoPedidosCase } from '../case-use/Pedidos/state-pedidos';
+import { GetAllPedidosCase } from '../case-use/pedidos/get-pedido';
+import { CreatePedidosDto } from '../../domain/dtos/Pedidos/create-pais';
+import { CreatePedidosCase } from '../case-use/pedidos/create-pedido';
+import { DeletePedidosCase } from '../case-use/pedidos/delete-pedido';
+import { UpdateEstadoPedidosCase } from '../case-use/pedidos/state-pedido';
+
 
 export class PedidosController {
 
@@ -48,24 +48,24 @@ export class PedidosController {
         }
     };
     
-    public updatePedidosById = async (req: Request, res: Response) => {
-        const { id } = req.params;
-        const [error, updatePedidosDto] = UpdatePedidosDto.create({ ...req.body, id: Number(id) });
-        if (error) {
-            console.log('Error:', error);
-            return res.status(400).json({ message: error });
-        }
+    // public updatePedidosById = async (req: Request, res: Response) => {
+    //     const { id } = req.params;
+    //     const [error, updatePedidosDto] = UpdatePedidosDto.create({ ...req.body, id: Number(id) });
+        
+    //     if (error) {
+    //         console.log('Error:', error);
+    //         return res.status(400).json({ message: error });
+    //     }
     
-        try {
-            new UpdatedPedidosCase(this.pedidosRepository)
-                .execute(updatePedidosDto!)
-                .then(() => res.status(200).json({ message: 'Pedido actualizado exitosamente' }))
-                .catch((error) => this.handleError(error, res));
-        } catch (error) {
-            console.error('Error inesperado:', error);
-            res.status(500).json({ message: 'Error interno del servidor' });
-        }
-    };
+    //     try {
+    //         await new UpdatedPedidosCase(this.pedidosRepository).execute(updatePedidosDto!);
+    //         return res.status(200).json({ message: 'Pedido actualizado exitosamente' });
+    //     } catch (error) {
+    //         console.error('Error inesperado:', error);
+    //         return this.handleError(error, res);  // Llamar al manejador de errores
+    //     }
+    // };
+    
 
     public deleteById = async (req: Request, res: Response) => {
         const { id } = req.params;
