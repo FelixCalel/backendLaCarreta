@@ -1,5 +1,5 @@
 import { Pedido } from "../../domain/entities/pedido.entity";
-import { CreatePedidosDto } from "../dtos/Pedidos/create-pais";
+import { CreatePedidosDto } from "../dtos/Pedidos/create-pedido";
 import { UpdatePedidosDto } from "../dtos/Pedidos/update.pedidos";
 
 export abstract class PedidosRepository {

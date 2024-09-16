@@ -9,13 +9,8 @@ import { paisRoute } from "./Paises/pais.routes";
 import { EmpresaRoute } from "./Empresa/empresa.routes";
 import { ciudadRoute } from "./ciudad/ciudad.routes";
 import { tiendaRoute } from "./tienda/tienda.routes";
-<<<<<<< HEAD
-// import authRouter from "./user/auth.routes"; 
-// import UserRouter from "./user/user.routes";
-=======
 import { rutaRoute } from "./ruta/ruta.routes";
-import { pedidosRoute } from "./Pedidos/pedidos.routes";
->>>>>>> recuperar-cambios
+import { PedidosRoute } from "./Pedidos/pedidos.routes";
 
 export class AppRoutes {
 
@@ -27,13 +22,10 @@ export class AppRoutes {
         router.use('/usuarios', UsuarioRoutes.routes) 
         router.use('/empresa', EmpresaRoute.routes)
         router.use('/deus',DeuRouter.routes) 
-        router.use('/form/pedidos',pedidosRoute.routes)
+        router.use('/form/pedidos',PedidosRoute.routes)
         // router.use( '/lacarreta/rol', roleRouter.routes  )
         // router.use( '/lacarreta/permission', permissionRouter.routes)
-<<<<<<< HEAD
-=======
         router.use('/ruta', rutaRoute.routes)
->>>>>>> recuperar-cambios
         router.use('/tienda', tiendaRoute.routes);
         router.use('/ciudad',ciudadRoute.routes);
         router.use('/pais',paisRoute.routes);

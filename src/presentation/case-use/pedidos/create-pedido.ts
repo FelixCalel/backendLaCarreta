@@ -1,4 +1,4 @@
-import { CreatePedidosDto } from "../../../domain/dtos/Pedidos/create-pais";
+import { CreatePedidosDto } from "../../../domain/dtos/Pedidos/create-pedido";
 import { Pedido } from "../../../domain/entities/pedido.entity";
 import { PedidosRepository } from "../../../domain/repositories/pedidos.repository";
 import { CreatePedidosUseCase } from "../../../domain/use-case/pedido/pedido.case";

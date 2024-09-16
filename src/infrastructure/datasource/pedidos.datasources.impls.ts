@@ -1,7 +1,7 @@
 import { Pedido } from "../../domain/entities/pedido.entity";
 import { CustomError } from "../../domain/errors/custom.error";
 import { prisma } from "../../data/postgres";
-import { CreatePedidosDto } from "../../domain/dtos/Pedidos/create-pais";
+import { CreatePedidosDto } from "../../domain/dtos/Pedidos/create-pedido";
 import { PedidosDatasource } from "../../domain/datasources/pedidos.datasource";
 import { UpdatePedidosDto } from "../../domain/dtos/Pedidos/update.pedidos";
 
@@ -10,18 +10,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
     async create(createPedidosDto: CreatePedidosDto): Promise<Pedido> {
         try {
-            // Verificar si ya existe un pedido con el mismo ID, aunque en este caso no es necesario
-            // ya que el ID generalmente es autogenerado, pero puede ser necesario para otros casos
-            const existingPedido = await prisma.pedido.findFirst({
-                where: {
-                    id: createPedidosDto.id
-                }
-            });
-
-            if (existingPedido) {
-                throw CustomError.badRequest(`El pedido con el ID ${createPedidosDto.id} ya existe.`);
-            }
-
             // Crear el pedido
             const newDoc = await prisma.pedido.create({
                 data: {

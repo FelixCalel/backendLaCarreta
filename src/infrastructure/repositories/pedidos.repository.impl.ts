@@ -1,7 +1,7 @@
 
 
 import { PedidosDatasource } from "../../domain/datasources/pedidos.datasource";
-import { CreatePedidosDto } from "../../domain/dtos/Pedidos/create-pais";
+import { CreatePedidosDto } from "../../domain/dtos/Pedidos/create-pedido";
 import { UpdatePedidosDto } from "../../domain/dtos/Pedidos/update.pedidos";
 import { Pedido } from "../../domain/entities/pedido.entity";
 import { PedidosRepository } from "../../domain/repositories/pedidos.repository";

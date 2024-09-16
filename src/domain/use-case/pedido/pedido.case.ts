@@ -1,6 +1,6 @@
 
-import { FindOnePedidosDto } from "../../dtos/Pedidos/buscar-pais";
-import { CreatePedidosDto } from "../../dtos/Pedidos/create-pais";
+import { FindOnePedidosDto } from "../../dtos/Pedidos/buscar-pedido";
+import { CreatePedidosDto } from "../../dtos/Pedidos/create-pedido";
 import { UpdatePedidosDto } from "../../dtos/Pedidos/update.pedidos";
 import { Pedido } from "../../entities/pedido.entity";
 

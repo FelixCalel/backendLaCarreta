@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { CustomError } from '../../domain/errors';
 import { PedidosRepository } from '../../domain/repositories/pedidos.repository';
 import { GetAllPedidosCase } from '../case-use/pedidos/get-pedido';
-import { CreatePedidosDto } from '../../domain/dtos/Pedidos/create-pais';
+import { CreatePedidosDto } from '../../domain/dtos/Pedidos/create-pedido';
 import { CreatePedidosCase } from '../case-use/pedidos/create-pedido';
 import { DeletePedidosCase } from '../case-use/pedidos/delete-pedido';
 import { UpdateEstadoPedidosCase } from '../case-use/pedidos/state-pedido';

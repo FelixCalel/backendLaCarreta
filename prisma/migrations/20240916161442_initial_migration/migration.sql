@@ -15,14 +15,14 @@ CREATE TABLE "deudores" (
     "correlativo" TEXT NOT NULL,
     "nit" TEXT NOT NULL,
     "nombre" TEXT NOT NULL,
-    "direccion" INTEGER NOT NULL,
-    "telefono" INTEGER NOT NULL,
+    "direccion" TEXT NOT NULL,
+    "telefono" TEXT NOT NULL,
     "correo" TEXT NOT NULL,
     "vendedorId" INTEGER NOT NULL,
     "plazoCredito" INTEGER NOT NULL,
     "listaPrecio" INTEGER NOT NULL,
     "direccionEntrega" TEXT NOT NULL,
-    "estaActivo" TEXT NOT NULL,
+    "estaActivo" BOOLEAN NOT NULL DEFAULT true,
     "codigoVendedor" TEXT NOT NULL,
     "nombreVendedor" TEXT NOT NULL,
     "validTo" TIMESTAMP(3) NOT NULL,
@@ -50,7 +50,7 @@ CREATE TABLE "Empresa" (
 CREATE TABLE "tiendas" (
     "id" SERIAL NOT NULL,
     "nombre" TEXT NOT NULL,
-    "descuento" DECIMAL(10,2) NOT NULL,
+    "descuento" DECIMAL(10,2),
     "estaActivo" BOOLEAN NOT NULL DEFAULT true,
     "usuarioCreadoPorId" INTEGER,
     "usuarioActualizadoPorId" INTEGER,
@@ -67,8 +67,8 @@ CREATE TABLE "tiendas" (
 -- CreateTable
 CREATE TABLE "rutas" (
     "id" SERIAL NOT NULL,
-    "usuarioId" INTEGER NOT NULL,
     "nombre" TEXT NOT NULL,
+    "paisId" INTEGER NOT NULL,
     "estaActivo" BOOLEAN NOT NULL DEFAULT true,
     "creadoEl" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "actualizadoEl" TIMESTAMP(3) NOT NULL,
@@ -77,23 +77,9 @@ CREATE TABLE "rutas" (
 );
 
 -- CreateTable
-CREATE TABLE "informacion_contacto" (
-    "id" SERIAL NOT NULL,
-    "usuarioId" INTEGER NOT NULL,
-    "nombre" TEXT NOT NULL,
-    "apellido" TEXT,
-    "estaActivo" BOOLEAN NOT NULL DEFAULT true,
-    "creadoEl" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "actualizadoEl" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "informacion_contacto_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "telefonos" (
     "id" SERIAL NOT NULL,
-    "contactoId" INTEGER NOT NULL,
-    "numeroTelefono" INTEGER NOT NULL,
+    "numeroTelefono" TEXT NOT NULL,
     "estaActivo" BOOLEAN NOT NULL DEFAULT true,
     "creadoEl" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "actualizadoEl" TIMESTAMP(3) NOT NULL,
@@ -121,6 +107,15 @@ CREATE TABLE "direcciones" (
 );
 
 -- CreateTable
+CREATE TABLE "tipos_estado" (
+    "id" SERIAL NOT NULL,
+    "nombre" TEXT NOT NULL,
+    "descripcion" TEXT,
+
+    CONSTRAINT "tipos_estado_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "ciudades" (
     "id" SERIAL NOT NULL,
     "paisId" INTEGER NOT NULL,
@@ -135,13 +130,13 @@ CREATE TABLE "ciudades" (
 -- CreateTable
 CREATE TABLE "pedidos" (
     "id" SERIAL NOT NULL,
+    "ciudadId" INTEGER NOT NULL,
+    "deudorId" INTEGER NOT NULL,
+    "tiendaId" INTEGER NOT NULL,
     "usuarioId" INTEGER,
-    "usuarioCreacionId" INTEGER NOT NULL,
-    "fechaPedido" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "totalMonto" DECIMAL(10,2) NOT NULL,
-    "estado" TEXT NOT NULL,
-    "estaActivo" BOOLEAN NOT NULL DEFAULT true,
+    "estadoId" INTEGER NOT NULL,
     "creadoEl" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "fechaOrden" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "actualizadoEl" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "pedidos_pkey" PRIMARY KEY ("id")
@@ -163,7 +158,7 @@ CREATE TABLE "detalles_orden" (
     "usuarioCreacionId" INTEGER,
     "usuarioEliminacionId" INTEGER,
     "usuarioActualizacionId" INTEGER,
-    "eliminadoEn" TIMESTAMP(3) NOT NULL,
+    "eliminadoEl" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "detalles_orden_pkey" PRIMARY KEY ("id")
 );
@@ -212,7 +207,6 @@ CREATE TABLE "precios_productos" (
 CREATE TABLE "productos" (
     "id" SERIAL NOT NULL,
     "categoriaId" INTEGER,
-    "usuarioId" INTEGER,
     "nombre" TEXT NOT NULL,
     "codigo" TEXT NOT NULL,
     "codigoAlmacen" TEXT NOT NULL,
@@ -305,16 +299,7 @@ CREATE INDEX "tiendas_id_nombre_idx" ON "tiendas"("id", "nombre");
 CREATE INDEX "rutas_id_nombre_idx" ON "rutas"("id", "nombre");
 
 -- CreateIndex
-CREATE INDEX "informacion_contacto_usuarioId_idx" ON "informacion_contacto"("usuarioId");
-
--- CreateIndex
-CREATE UNIQUE INDEX "informacion_contacto_id_usuarioId_key" ON "informacion_contacto"("id", "usuarioId");
-
--- CreateIndex
 CREATE UNIQUE INDEX "telefonos_numeroTelefono_key" ON "telefonos"("numeroTelefono");
-
--- CreateIndex
-CREATE INDEX "telefonos_contactoId_idx" ON "telefonos"("contactoId");
 
 -- CreateIndex
 CREATE INDEX "direcciones_id_creadoEl_idx" ON "direcciones"("id", "creadoEl");
@@ -359,7 +344,7 @@ CREATE UNIQUE INDEX "productos_codigo_key" ON "productos"("codigo");
 CREATE INDEX "productos_categoriaId_id_idx" ON "productos"("categoriaId", "id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "productos_id_categoriaId_usuarioId_nombre_key" ON "productos"("id", "categoriaId", "usuarioId", "nombre");
+CREATE UNIQUE INDEX "productos_id_categoriaId_nombre_key" ON "productos"("id", "categoriaId", "nombre");
 
 -- CreateIndex
 CREATE INDEX "descripciones_productos_productoId_idx" ON "descripciones_productos"("productoId");
@@ -389,10 +374,19 @@ ALTER TABLE "tiendas" ADD CONSTRAINT "tiendas_ciudadId_fkey" FOREIGN KEY ("ciuda
 ALTER TABLE "tiendas" ADD CONSTRAINT "tiendas_rutaId_fkey" FOREIGN KEY ("rutaId") REFERENCES "rutas"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "telefonos" ADD CONSTRAINT "telefonos_contactoId_fkey" FOREIGN KEY ("contactoId") REFERENCES "informacion_contacto"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "tiendas" ADD CONSTRAINT "tiendas_deudorId_fkey" FOREIGN KEY ("deudorId") REFERENCES "deudores"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "direcciones" ADD CONSTRAINT "direcciones_contactoId_fkey" FOREIGN KEY ("contactoId") REFERENCES "informacion_contacto"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "tiendas" ADD CONSTRAINT "tiendas_usuarioCreadoPorId_fkey" FOREIGN KEY ("usuarioCreadoPorId") REFERENCES "usuarios"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "tiendas" ADD CONSTRAINT "tiendas_usuarioActualizadoPorId_fkey" FOREIGN KEY ("usuarioActualizadoPorId") REFERENCES "usuarios"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "tiendas" ADD CONSTRAINT "tiendas_usuarioEliminadoPorId_fkey" FOREIGN KEY ("usuarioEliminadoPorId") REFERENCES "usuarios"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "rutas" ADD CONSTRAINT "rutas_paisId_fkey" FOREIGN KEY ("paisId") REFERENCES "Pais"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "direcciones" ADD CONSTRAINT "direcciones_tiendaId_fkey" FOREIGN KEY ("tiendaId") REFERENCES "tiendas"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -402,6 +396,21 @@ ALTER TABLE "direcciones" ADD CONSTRAINT "direcciones_ciudadId_fkey" FOREIGN KEY
 
 -- AddForeignKey
 ALTER TABLE "ciudades" ADD CONSTRAINT "ciudades_paisId_fkey" FOREIGN KEY ("paisId") REFERENCES "Pais"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "pedidos" ADD CONSTRAINT "pedidos_ciudadId_fkey" FOREIGN KEY ("ciudadId") REFERENCES "ciudades"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "pedidos" ADD CONSTRAINT "pedidos_deudorId_fkey" FOREIGN KEY ("deudorId") REFERENCES "deudores"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "pedidos" ADD CONSTRAINT "pedidos_tiendaId_fkey" FOREIGN KEY ("tiendaId") REFERENCES "tiendas"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "pedidos" ADD CONSTRAINT "pedidos_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "usuarios"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "pedidos" ADD CONSTRAINT "pedidos_estadoId_fkey" FOREIGN KEY ("estadoId") REFERENCES "tipos_estado"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "detalles_orden" ADD CONSTRAINT "detalles_orden_pedidoId_fkey" FOREIGN KEY ("pedidoId") REFERENCES "pedidos"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

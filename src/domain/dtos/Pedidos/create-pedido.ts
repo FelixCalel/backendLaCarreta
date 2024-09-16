@@ -3,11 +3,9 @@ export class CreatePedidosDto {
         public ciudadId: number,
         public deudorId: number,
         public tiendaId: number,
-        public usuarioId?: number | null,  // Opcional
-        public estadoId?: number,
-        public creadoEl?: Date,
-        public fechaOrden?: Date,
-        public actualizadoEl?: Date
+        public usuarioId: number | null,  // Opcional
+        public estadoId: number,            // Ahora obligatorio
+        public fechaOrden: Date
     ) {}
 
     static create(props: { [key: string]: any }): [string?, CreatePedidosDto?] {
@@ -22,7 +20,7 @@ export class CreatePedidosDto {
         if (!props.tiendaId) {
             errores.push('El ID de la tienda es obligatorio.');
         }
-        if (!props.estadoId) {
+        if (props.estadoId === undefined || props.estadoId === null) {
             errores.push('El estado del pedido es obligatorio.');
         }
 
@@ -31,12 +29,10 @@ export class CreatePedidosDto {
         }
 
         const { ciudadId, deudorId, tiendaId, usuarioId, estadoId } = props;
-        const creadoEl = new Date();
-        const fechaOrden = new Date();
-        const actualizadoEl = new Date();
+        const fechaOrden = props.fechaOrden ?? new Date();
 
         return [undefined, new CreatePedidosDto(
-            ciudadId, deudorId, tiendaId, usuarioId ?? null, estadoId, creadoEl, fechaOrden, actualizadoEl
+            ciudadId, deudorId, tiendaId, usuarioId ?? null, estadoId, fechaOrden
         )];
     }
 
@@ -47,9 +43,7 @@ export class CreatePedidosDto {
             tiendaId: this.tiendaId,
             usuarioId: this.usuarioId,
             estadoId: this.estadoId,
-            creadoEl: this.creadoEl,
-            fechaOrden: this.fechaOrden,
-            actualizadoEl: this.actualizadoEl
+            fechaOrden: this.fechaOrden
         };
     }
 }
