@@ -1,0 +1,87 @@
+import { prisma } from "../../data/postgres";
+import { DetalleOrdenDatasource } from "../../domain/datasources/detalleOrden.datasource";
+import { UpdateDetalleOrdenDto } from "../../domain/dtos/DetalleOrden/actualizar-detalleOrden.dto";
+import { CreateDetalleOrdenDto } from "../../domain/dtos/DetalleOrden/create-detalleOrden.dto";
+import { DetalleOrden } from "../../domain/entities/DetalleOrden.entity";
+import { CustomError } from "../../domain/errors/custom.error";
+
+
+export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
+
+    // Crear un nuevo Detalle de Orden
+    async create(createDetalleOrdenDto: CreateDetalleOrdenDto): Promise<DetalleOrden> {
+        try {
+            const newDetalle = await prisma.detalleOrden.create({
+                data: {
+                    pedidoId: createDetalleOrdenDto.pedidoId,
+                    productoId: createDetalleOrdenDto.productoId,
+                    cantidad: createDetalleOrdenDto.cantidad,
+                    precio: createDetalleOrdenDto.precio,
+                },
+                include: {
+                    pedido: true,
+                    producto: true,
+                }
+            });
+
+            console.log('Detalle de Orden creado exitosamente:', newDetalle);
+            return DetalleOrden.fromObject(newDetalle);
+
+        } catch (error) {
+            if (error instanceof CustomError) {
+                console.error(`CustomError: ${error.message}`);
+                throw error;
+            } else if (error instanceof Error) {
+                console.error(`Error: ${error.message}`);
+                throw CustomError.internalServer('Error inesperado al crear el detalle de la orden.');
+            } else {
+                console.error('Error desconocido:', error);
+                throw CustomError.internalServer('Error desconocido al crear el detalle de la orden.');
+            }
+        }
+    }
+
+    // Obtener todos los Detalles de Orden
+    async getAll(): Promise<DetalleOrden[]> {
+        const detallesOrdenDB = await prisma.detalleOrden.findMany({
+            include: {
+                pedido: true,
+                producto: true
+            },
+            orderBy: { pedidoId: 'desc' },
+        });
+        return detallesOrdenDB.map(data => DetalleOrden.fromObject(data));
+    }
+
+    // Actualizar un Detalle de Orden por ID
+    async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
+        const { id, pedidoId, productoId, cantidad, precio} = updateDetalleOrdenDto;
+
+        const cleanUpdateData: any = {};
+        Object.keys(updateDetalleOrdenDto).forEach(key => {
+            const keyTyped = key as keyof typeof updateDetalleOrdenDto;
+            if (updateDetalleOrdenDto[keyTyped] !== undefined) {
+                cleanUpdateData[keyTyped] = updateDetalleOrdenDto[keyTyped];
+            }
+        });
+
+        console.log('Datos a actualizar en la DB:', cleanUpdateData);
+
+        const updatedDetalle = await prisma.detalleOrden.update({
+            where: { id },
+            data: cleanUpdateData,
+            include: {
+                pedido: true,
+                producto: true
+            }
+        });
+
+        return DetalleOrden.fromObject(updatedDetalle);
+    }
+
+    // Eliminar un Detalle de Orden por ID
+    async delete(id: number): Promise<void> {
+        await prisma.detalleOrden.delete({ where: { id } });
+        console.log('Detalle de Orden eliminado exitosamente');
+    }
+}

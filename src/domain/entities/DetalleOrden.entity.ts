@@ -7,11 +7,7 @@ export class DetalleOrden {
     productoId: number;
     cantidad: number;
     precio: number;
-    estaActivo: boolean;
-    creadoEl: Date;
-    actualizadoEl: Date;
     
-    // Relaciones
     pedido?: Pedido;
     producto?: Producto;
 
@@ -21,9 +17,6 @@ export class DetalleOrden {
         productoId,
         cantidad,
         precio,
-        estaActivo,
-        creadoEl,
-        actualizadoEl,
         pedido,
         producto
     }: Partial<DetalleOrden>) {
@@ -31,7 +24,7 @@ export class DetalleOrden {
         // Validación de campos obligatorios
         if (
             id === undefined || pedidoId === undefined || productoId === undefined || cantidad === undefined 
-            || precio === undefined || estaActivo === undefined || creadoEl === undefined || actualizadoEl === undefined
+            || precio === undefined
         ) {
             throw new Error("Faltan algunos campos requeridos");
         }
@@ -41,9 +34,6 @@ export class DetalleOrden {
         this.productoId = productoId;
         this.cantidad = cantidad;
         this.precio = precio;
-        this.estaActivo = estaActivo;
-        this.creadoEl = creadoEl;
-        this.actualizadoEl = actualizadoEl;
         this.pedido = pedido;
         this.producto = producto;
     }
@@ -55,9 +45,6 @@ export class DetalleOrden {
             productoId,
             cantidad,
             precio,
-            estaActivo,
-            creadoEl,
-            actualizadoEl,
             pedido,
             producto
         } = object;
@@ -68,9 +55,6 @@ export class DetalleOrden {
             productoId,
             cantidad,
             precio,
-            estaActivo,
-            creadoEl,
-            actualizadoEl,
             pedido,
             producto
         });

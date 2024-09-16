@@ -196,7 +196,6 @@ model Pedido {
   fechaOrden     DateTime     
   actualizadoEl  DateTime     @updatedAt
   detallesPedido DetalleOrden[]
-
   // Relaciones
   ciudad         Ciudad       @relation("CiudadPedido", fields: [ciudadId], references: [id])
   deudor         Deudor       @relation("DeudorPedido", fields: [deudorId], references: [id])
@@ -215,37 +214,26 @@ model DetalleOrden {
   productoId           Int
   cantidad             Int
   precio               Decimal   @db.Decimal(10, 2)
-  estaActivo           Boolean   @default(true)
-  creadoEl             DateTime  @default(now())
-  actualizadoEl        DateTime  @updatedAt
-  empresaId            Int?
-  faseId               Int?
-  usuarioAceptacionId  Int?
-  usuarioCreacionId    Int?
-  usuarioEliminacionId Int?
-  usuarioActualizacionId Int?
-  eliminadoEl          DateTime  @updatedAt
   pedido               Pedido    @relation(fields: [pedidoId], references: [id])
-  progreso             Progreso? @relation("ProgresoDetalleOrden", fields: [faseId], references: [id])
   producto             Producto  @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
 
   @@index([pedidoId, productoId])
   @@map("detalles_orden")
 }
  
-model Progreso {
-  id          Int       @id @default(autoincrement())
-  fase        String
-  documento   String
-  comentario  String
-  estaActivo  Boolean       @default(true)
-  creadoEl    DateTime      @default(now())
-  actualizadoEl DateTime     @updatedAt
-  detallesOrden DetalleOrden[] @relation("ProgresoDetalleOrden")
+// model Progreso {
+//   id          Int       @id @default(autoincrement())
+//   fase        String
+//   documento   String
+//   comentario  String
+//   estaActivo  Boolean       @default(true)
+//   creadoEl    DateTime      @default(now())
+//   actualizadoEl DateTime     @updatedAt
+//   detallesOrden DetalleOrden[] @relation("ProgresoDetalleOrden")
  
-  @@index([id])
-  @@map("progresos")
-}
+//   @@index([id])
+//   @@map("progresos")
+// }
  
 model ListaPrecios {
   id                  Int                 @id @default(autoincrement())
