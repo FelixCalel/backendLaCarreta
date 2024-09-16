@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "deudores" ALTER COLUMN "estaActivo" DROP DEFAULT,
+ALTER COLUMN "estaActivo" SET DATA TYPE TEXT;

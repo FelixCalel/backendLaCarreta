@@ -36,7 +36,7 @@ model Deudor {
   plazoCredito        Int
   listaPrecio         Int
   direccionEntrega    String
-  estaActivo          Boolean             @default(true)  // Cambiado de String a Boolean
+  estaActivo          String             
   codigoVendedor      String
   nombreVendedor      String
   validTo             DateTime
