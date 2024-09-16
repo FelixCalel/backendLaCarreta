@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { DetalleOrdenDataSourceImpl } from "../../infrastructure/datasource/detallOrden.datasource.impl";
+import { DetalleOrdenDataSourceImpl } from "../../infrastructure/datasource/detalleOrden.datasource.impl";
 import { DetalleOrdenRepositoryImpl } from "../../infrastructure/repositories/detalleOrden.repository.impl";
 import { DetalleOrdenController } from "./detalleOrden.controller";
 

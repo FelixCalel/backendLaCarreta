@@ -24,6 +24,16 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                 }
             });
 
+            const pedido = await prisma.pedido.findUnique({ where: { id: createDetalleOrdenDto.pedidoId } });
+            if (!pedido) {
+                throw CustomError.badRequest('El Pedido no existe');
+            }
+
+            const producto = await prisma.producto.findUnique({ where: { id: createDetalleOrdenDto.productoId } });
+            if (!producto) {
+                throw CustomError.badRequest('El Producto no existe');
+            }
+
             console.log('Detalle de Orden creado exitosamente:', newDetalle);
             return DetalleOrden.fromObject(newDetalle);
 
@@ -42,20 +52,25 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
     }
 
     // Obtener todos los Detalles de Orden
-    async getAll(): Promise<DetalleOrden[]> {
-        const detallesOrdenDB = await prisma.detalleOrden.findMany({
-            include: {
-                pedido: true,
-                producto: true
-            },
-            orderBy: { pedidoId: 'desc' },
-        });
-        return detallesOrdenDB.map(data => DetalleOrden.fromObject(data));
-    }
+// Obtener todos los Detalles de Orden
+async getAll(): Promise<DetalleOrden[]> {
+    const detallesOrdenDB = await prisma.detalleOrden.findMany({
+        include: {
+            producto: {
+                select: {
+                    nombre: true
+                }
+            }
+        },
+        orderBy: { pedidoId: 'desc' },
+    });
+    return detallesOrdenDB.map(data => DetalleOrden.fromObject(data));
+}
+
 
     // Actualizar un Detalle de Orden por ID
     async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
-        const { id, pedidoId, productoId, cantidad, precio} = updateDetalleOrdenDto;
+        const { id, pedidoId, productoId, cantidad, precio } = updateDetalleOrdenDto;
 
         const cleanUpdateData: any = {};
         Object.keys(updateDetalleOrdenDto).forEach(key => {
