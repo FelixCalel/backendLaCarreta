@@ -62,42 +62,58 @@ export class AuthExternoService {
     public async login(loginUsuarioDto: LoginUsuarioDto) {
         try {
             console.log('Intentando obtener usuario en Firebase con el email:', loginUsuarioDto.correo);
+            
+            // Obtener el usuario por correo
             const userRecord = await firebaseAdmin.auth().getUserByEmail(loginUsuarioDto.correo);
-
+    
             if (!userRecord.emailVerified) {
                 console.log('El usuario no ha verificado el correo electrónico');
                 throw CustomError.badRequest('Por favor verifica tu correo electrónico antes de iniciar sesión.');
             }
-
+    
             console.log('Usuario encontrado en Firebase:', userRecord.uid);
-            const usuario = await prisma.usuario.findFirst({ where: { firebase_uid: userRecord.uid }});
             
+            // Buscar el usuario en tu base de datos local
+            const usuario = await prisma.usuario.findFirst({ where: { firebase_uid: userRecord.uid }});
+    
             if (!usuario) {
                 console.log('El usuario no está registrado en el sistema.');
                 throw CustomError.badRequest('El usuario no está registrado en el sistema.');
             }
-
-
-            // Comparar la contraseña ingresada con la almacenada
-            const isMatch = bcrypAdapter.compare(
+    
+            // Comparar la contraseña ingresada con la almacenada, usar await correctamente
+            const isMatch = await bcrypAdapter.compare(
                 loginUsuarioDto.contrasena,
                 usuario.contrasena,
             );
-
+    
             if (!isMatch) {
                 console.log('La contraseña no es válida');
                 throw CustomError.badRequest('La contraseña no es válida');
             }
-
+    
             // Generar un custom token en Firebase
             const token = await firebaseAdmin.auth().createCustomToken(userRecord.uid);
-               const { contrasena, ...usuarioDatos } = usuario;
+    
+            // Excluir la contraseña del objeto usuario al devolverlo
+            const { contrasena, ...usuarioDatos } = usuario;
+    
+            // Devuelve el usuario y el token generado
             return { usuario: usuarioDatos, token };
+    
         } catch (error) {
             console.error('Error durante el inicio de sesión:', error);
+    
+            // Si el error es del tipo CustomError, lo lanzamos directamente
+            if (error instanceof CustomError) {
+                throw error;
+            }
+    
+            // Si es otro tipo de error, lanzamos un mensaje genérico
             throw CustomError.badRequest('Error al iniciar sesión.');
         }
     }
+    
 
     // Cambio de clave a través de correo electrónico
     public async cambio_clave_email(recuperarClaveDto: RecuperarClaveDto) {

@@ -31,22 +31,32 @@ export class UsuarioController {
 
     public login = async (req: Request, res: Response) => {
         const [error, loginUsuarioDto] = LoginUsuarioDto.login(req.body);
-
-        if (error) throw CustomError.badRequest(error);  // Lanzar badRequest si hay error en los datos de login
-
-        try {
-            const usuario = await this.authExternoService.login(loginUsuarioDto!);
-            res.status(200).json({ message: 'Inicio de sesión exitoso', usuario });
-        } catch (err) {
-            if (err instanceof Error) {
-                console.error('Error en login:', err.message);  // Imprime el mensaje de error
-                throw CustomError.unauthorized(`Error de autenticación: ${err.message}`);
-            } else {
-                console.error('Error desconocido en login:', err);
-                throw CustomError.internalServer('Error desconocido al iniciar sesión.');
-            }
+    
+        if (error) {
+            // Si hay un error en la validación de los datos de entrada, respondemos con un error 400
+            return res.status(400).json({ error: 'Datos inválidos en la solicitud de login.' });
         }
-    }
+    
+        try {
+            // Llamamos al servicio de autenticación y esperamos la respuesta
+            const usuario = await this.authExternoService.login(loginUsuarioDto!);
+            return res.status(200).json({ message: 'Inicio de sesión exitoso', usuario });
+        } catch (err) {
+            // Si hay un error de autenticación (por ejemplo, contraseña incorrecta)
+            if (err instanceof CustomError && err.statusCode === 400) {
+                return res.status(400).json({ error: err.message });
+            }
+            // Si es un error de autenticación (por ejemplo, usuario no encontrado o contraseña incorrecta)
+            if (err instanceof CustomError && err.statusCode === 401) {
+                return res.status(401).json({ error: 'Error de autenticación: ' + err.message });
+            }
+    
+            // Si es un error desconocido, devolvemos un error 500
+            console.error('Error desconocido en login:', err);
+            return res.status(500).json({ error: 'Error interno del servidor al iniciar sesión.' });
+        }
+    };
+    
 
     public validateToken = async (req: Request, res: Response) => {
         const { token } = req.params;
