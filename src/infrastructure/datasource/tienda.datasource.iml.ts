@@ -85,9 +85,9 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
                 ruta: true,
                 deudor: true,
             },
-            orderBy: { creadoEl: 'desc' },  // Ordena las tiendas por fecha de creación en orden descendente
-            take: 10,  // Limita la cantidad de resultados a 10
-            skip: 0,  // No saltea resultados (puede ser usado para páginación)
+            orderBy: { creadoEl: 'desc' }, 
+            take: 10,  
+            skip: 0, 
         });
         return tiendaDB.map(data => Tienda.fromObject(data));
     }

@@ -2,7 +2,7 @@ import { Router } from "express";
 import { SapRoutes } from "./enpointSap/routes"; 
 import { AuthMicrosfot365Routes } from "./auth/routes"; 
 import { UsuarioRoutes } from "./auth_externos/routes"; 
-import { DeuRouter } from "./deu/routes"; 
+import { DeuRouter } from "./deu/deu.routes"; 
 import ItemsSapRoutes from "./itemSap/itemsSap.routes"; 
 import DeuSapRoutes from "./deuSap/deuSap.routes"; 
 import { paisRoute } from "./Paises/pais.routes"; 
@@ -12,6 +12,7 @@ import { tiendaRoute } from "./tienda/tienda.routes";
 import { rutaRoute } from "./ruta/ruta.routes";
 import { PedidosRoute } from "./Pedidos/pedidos.routes";
 import { DetalleOrdenRoute } from "./detalleOrden/detallerOrdern.routes";
+import ItemRouter from "./items/item.routes";
 
 export class AppRoutes {
 
@@ -22,7 +23,8 @@ export class AppRoutes {
         router.use('/login', AuthMicrosfot365Routes.routes) 
         router.use('/usuarios', UsuarioRoutes.routes) 
         router.use('/empresa', EmpresaRoute.routes)
-        router.use('/deus',DeuRouter.routes) 
+        router.use('/deus',DeuRouter.routes)
+        router.use('/items', ItemRouter.routes) 
         router.use('/form/pedidos',PedidosRoute.routes)
         router.use('/detalle/pedido',DetalleOrdenRoute.routes)
         // router.use( '/lacarreta/rol', roleRouter.routes  )

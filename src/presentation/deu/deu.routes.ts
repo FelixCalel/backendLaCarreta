@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { DeuController } from './controller';
+import { DeuController } from './deu.controller';
 import { DeuRepositoryImpl } from '../../infrastructure/repositories/deu.repository.impl';
 import { DeusDataSourceImpl } from '../../infrastructure/datasource/deu.datasource.impl';
 
