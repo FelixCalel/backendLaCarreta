@@ -30,9 +30,14 @@ export class DeusDataSourceImpl implements DeuDatasource {
     }
 
     async getAll(): Promise<Deudor[]> {
-        const deuDB = await prisma.deudor.findMany();
+        const deuDB = await prisma.deudor.findMany({
+            where: {
+                estaActivo: 'Y' // Filtrar solo los deudores activos
+            }
+        });
         return deuDB.map(data => Deudor.fromObject(data));
     }
+    
 
     async findById(findOneDeuDto: FindOneDeuDto): Promise<Deudor> {
         const { id } = findOneDeuDto;
@@ -117,7 +122,6 @@ export class DeusDataSourceImpl implements DeuDatasource {
     
         return results.map(result => Deudor.fromObject(result));
     }
-    
     
 
 }

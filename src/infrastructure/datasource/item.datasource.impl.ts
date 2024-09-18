@@ -1,16 +1,13 @@
 import { prisma } from '../../data/postgres';
 import { ItemDatasource } from "../../domain/datasources/item.datasource";
 import { Item } from '../../domain/entities/items.entity';
-import { CustomError } from "../../domain/errors";
 
 export class ItemDataSourceImpl implements ItemDatasource {
-    // Obtener todos los items con filtros opcionales (activos, inactivos, nombre o código)
-    async getAll({ estaActivo, nombre, codigo }: { estaActivo?: string, nombre?: string, codigo?: string } = {}): Promise<Item[]> {
-        let condition: any = {};
+    async getAll({ nombre, codigo }: { nombre?: string, codigo?: string } = {}): Promise<Item[]> {
+        const condition: any = {
+            estaActivo: true // Siempre filtrar por items activos
+        };
 
-        if (estaActivo) {
-            condition.estaActivo = estaActivo;
-        }
         if (nombre) {
             condition.nombre = {
                 contains: nombre,
