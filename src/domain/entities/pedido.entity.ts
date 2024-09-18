@@ -5,7 +5,6 @@ import { Tienda } from "./tienda.entity";
 import { TipoEstado } from "./TipoEstado.entity";
 import { Usuario } from "./usuarios.entity";
 
-
 export class Pedido {
     id: number;
     ciudadId: number;
@@ -17,12 +16,10 @@ export class Pedido {
     fechaOrden: Date;
     actualizadoEl: Date;
 
-    ciudad?: Ciudad;
-    deudor?: Deudor;
-    tienda?: Tienda;
-    usuario?: Usuario;
-    tipoEstado?: TipoEstado;
-    detallesPedido?: DetalleOrden[];
+    // No necesitamos los objetos completos, sino solo los nombres
+    nombreCiudad?: string;
+    nombreTienda?: string;
+    nombreDeu?: string;
 
     constructor({
         id,
@@ -34,12 +31,9 @@ export class Pedido {
         creadoEl,
         fechaOrden,
         actualizadoEl,
-        ciudad,
-        deudor,
-        tienda,
-        usuario,
-        tipoEstado,
-        detallesPedido
+        nombreCiudad,
+        nombreTienda,
+        nombreDeu,
     }: Partial<Pedido>) {
         if (
             id === undefined || ciudadId === undefined || deudorId === undefined || tiendaId === undefined || estadoId === undefined
@@ -57,12 +51,9 @@ export class Pedido {
         this.creadoEl = creadoEl;
         this.fechaOrden = fechaOrden;
         this.actualizadoEl = actualizadoEl;
-        this.ciudad = ciudad;
-        this.deudor = deudor;
-        this.tienda = tienda;
-        this.usuario = usuario;
-        this.tipoEstado = tipoEstado;
-        this.detallesPedido = detallesPedido;
+        this.nombreCiudad = nombreCiudad;
+        this.nombreTienda = nombreTienda;
+        this.nombreDeu = nombreDeu;
     }
 
     static fromObject(object: { [key: string]: any }): Pedido {
@@ -76,12 +67,9 @@ export class Pedido {
             creadoEl,
             fechaOrden,
             actualizadoEl,
-            ciudad,
-            deudor,
-            tienda,
-            usuario,
-            tipoEstado,
-            detallesPedido
+            nombreCiudad,
+            nombreTienda,
+            nombreDeu
         } = object;
 
         return new Pedido({
@@ -94,12 +82,9 @@ export class Pedido {
             creadoEl,
             fechaOrden,
             actualizadoEl,
-            ciudad,
-            deudor,
-            tienda,
-            usuario,
-            tipoEstado,
-            detallesPedido
+            nombreCiudad,
+            nombreTienda,
+            nombreDeu,
         });
     }
 }

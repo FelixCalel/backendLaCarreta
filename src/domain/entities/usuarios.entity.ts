@@ -6,11 +6,14 @@ export class Usuario {
   contrasena: string;
   creadoEl: Date;
   actualizadoEl: Date;
+  paisId: number;
   telefono: number;
   firebase_uid: string;
   estaActivo: boolean;
   estaValidado: boolean;
 
+  nombrePais?: string;
+  
   constructor({
       id,
       nombre,
@@ -21,6 +24,8 @@ export class Usuario {
       firebase_uid,
       estaActivo = true,
       estaValidado = false,
+      paisId,
+      nombrePais
   }: Partial<Usuario>) {
       this.id = id!;
       this.nombre = nombre!;
@@ -33,6 +38,8 @@ export class Usuario {
       this.firebase_uid = firebase_uid!;
       this.estaActivo = estaActivo!;
       this.estaValidado = estaValidado!;
+      this.paisId = paisId!;
+      this.nombrePais = nombrePais;
   }
 
   static fromJson(json: Partial<Usuario>): Usuario {
@@ -40,7 +47,8 @@ export class Usuario {
   }
 
   public static fromObject(object: { [key: string]: any }): Usuario {
-      const {
+    (object as any).nombrePais = object.pais.nombre;
+    const {
           id,
           nombre,
           apellido,
@@ -50,6 +58,8 @@ export class Usuario {
           firebase_uid,
           estaActivo,
           estaValidado,
+          paisId,
+          nombrePais
       } = object;
 
       return new Usuario({
@@ -62,6 +72,8 @@ export class Usuario {
           firebase_uid,
           estaActivo,
           estaValidado,
+          paisId,
+          nombrePais
       });
   }
 }

@@ -67,21 +67,29 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         const pedidosDB = await prisma.pedido.findMany({
             include: {
                 ciudad: {
-                    select: { nombre: true }
+                    select: { nombre: true },  // Solo seleccionamos el nombre de la ciudad
                 },
                 deudor: {
-                    select: { nombre: true }
+                    select: { nombre: true },  // Solo seleccionamos el nombre del deudor
                 },
                 tienda: {
-                    select: { nombre: true }
+                    select: { nombre: true },  // Solo seleccionamos el nombre de la tienda
                 }
             },
-            orderBy: { creadoEl: 'desc' },  // Ordena los pedidos por fecha de creación en orden descendente
-            take: 10,  // Limita la cantidad de resultados a 10
-            skip: 0,  // No saltea resultados (puede ser usado para páginación)
+            orderBy: { creadoEl: 'desc' },  // Ordenar por la fecha de creación
+            take: 10,  // Limitar a 10 resultados
+            skip: 0,  // No saltar resultados (para paginación)
         });
-        return pedidosDB.map(data => Pedido.fromObject(data));
+    
+        // Crear una instancia de Pedido solo con los nombres que necesitamos
+        return pedidosDB.map(data => Pedido.fromObject({
+            ...data,
+            nombreCiudad: data.ciudad?.nombre,  // Extraemos el nombre de la ciudad
+            nombreDeu: data.deudor?.nombre,     // Extraemos el nombre del deudor
+            nombreTienda: data.tienda?.nombre,  // Extraemos el nombre de la tienda
+        }));
     }
+    
 
     async getById(id: number): Promise<Pedido> {
         const getOneData = await prisma.pedido.findFirst({

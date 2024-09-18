@@ -12,7 +12,8 @@ export class RegistroUsuarioDto {
         public creadoEl: Date = new Date(),
         public actualizadoEl: Date = new Date(),  
         public correoValidado: boolean = false,
-        public firebase_uid: string
+        public firebase_uid: string,
+        public paisId: number
     ) {}
 
     static crear(object: { [key: string]: any }): [string?, RegistroUsuarioDto?] {
@@ -26,6 +27,7 @@ export class RegistroUsuarioDto {
             estaActivo = true,
             correoValidado = false,
             firebase_uid,
+            paisId,
             creadoEl = new Date(), 
             actualizadoEl = new Date()  
         } = object;
@@ -45,6 +47,7 @@ export class RegistroUsuarioDto {
             contrasena,
             telefono,
             estaActivo,
+            paisId,
             creadoEl,  
             actualizadoEl,  
             correoValidado,

@@ -208,6 +208,7 @@ export class AuthExternoService {
                     nombre: true,
                     apellido: true,
                     estaActivo: true,
+                    pais: true
                 },
                 skip: (page - 1) * limit,
                 take: limit,

@@ -56,13 +56,10 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
 async getAll(): Promise<DetalleOrden[]> {
     const detallesOrdenDB = await prisma.detalleOrden.findMany({
         include: {
-            producto: {
-                select: {
-                    nombre: true
-                }
-            }
+            producto: true,
         },
-        orderBy: { pedidoId: 'desc' },
+        take: 10,  
+        skip: 0, 
     });
     return detallesOrdenDB.map(data => DetalleOrden.fromObject(data));
 }
