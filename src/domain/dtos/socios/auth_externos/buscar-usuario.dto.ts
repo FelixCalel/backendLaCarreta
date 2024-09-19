@@ -7,10 +7,12 @@ export class BuscarUsuariosDto {
         public correo: string,
         public telefono: number,
         public estaActivo: boolean = true,
-        public page: number = 1,            // Página actual para la paginación
-        public limit: number = 10,           // Límite de resultados por página
-        public creadoEl?: Date,             // Fecha de creación (opcional)
-        public actualizadoEl?: Date         // Fecha de última actualización (opcional)
+        public correoValidado: boolean = false,  
+        public paisId: number,
+        public page: number = 1,                 
+        public limit: number = 10,               
+        public creadoEl?: Date,                  
+        public actualizadoEl?: Date              
     ) {}
 
     static crear(object: { [key: string]: any }): [string?, BuscarUsuariosDto?] {
@@ -20,22 +22,33 @@ export class BuscarUsuariosDto {
             correo,
             telefono,
             estaActivo = true,
+            correoValidado = false, 
+            paisId,
             page = 1,
             limit = 10,
             creadoEl,
             actualizadoEl
         } = object;
 
-        // Validación opcional del correo electrónico, si se proporciona
+        // Validaciones
         if (correo && !regularExps.email.test(correo)) {
             return ['El correo electrónico no es correcto'];
         }
 
-        // Validar que page y limit sean números positivos
         if (page <= 0) return ['El número de página debe ser mayor a 0'];
         if (limit <= 0) return ['El límite de resultados debe ser mayor a 0'];
 
-        // Validar que si se pasan las fechas, sean objetos de tipo Date
+        // Validación para telefono solo si se proporciona
+        if (telefono && isNaN(telefono)) {
+            return ['El teléfono debe ser un número válido'];
+        }
+
+        // Validación para paisId solo si se proporciona
+        if (paisId && isNaN(paisId)) {
+            return ['El ID de país debe ser un número válido'];
+        }
+
+        // Validación de fechas
         if (creadoEl && isNaN(Date.parse(creadoEl))) {
             return ['La fecha de creación no es válida'];
         }
@@ -44,12 +57,15 @@ export class BuscarUsuariosDto {
             return ['La fecha de actualización no es válida'];
         }
 
+        // Creación del DTO con valores válidos
         return [undefined, new BuscarUsuariosDto(
             nombre,
             apellido,
             correo,
             telefono,
             estaActivo,
+            correoValidado,         
+            paisId,                  
             page,
             limit,
             creadoEl ? new Date(creadoEl) : undefined,

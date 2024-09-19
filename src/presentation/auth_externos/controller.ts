@@ -4,6 +4,7 @@ import { AuthExternoService } from '../services/auth_externos.service';
 import { CustomError } from '../../domain/errors/custom.error';
 import { LoginUsuarioDto } from '../../domain/dtos/socios/auth_externos/login-usuario.dto';
 import { BuscarUsuariosDto } from '../../domain/dtos/socios/auth_externos/buscar-usuario.dto';
+import { usuarioDataSource } from '../../domain/datasources/usuario.datasource';
 
 export class UsuarioController {
     constructor(
@@ -12,22 +13,27 @@ export class UsuarioController {
 
     public registro = async (req: Request, res: Response) => {
         const [error, registroUsuarioDto] = RegistroUsuarioDto.crear(req.body);
-      
-        if (error) throw CustomError.badRequest(error);  // Lanzar badRequest si hay error en los datos de registro
-
+        
+        console.log('Datos de registro recibidos:', registroUsuarioDto);
+    
+        if (error) {
+            return res.status(400).json({ message: error });
+        }
+    
         try {
             const usuario = await this.authExternoService.registroUsuario(registroUsuarioDto!);
             res.status(201).json({ message: 'Usuario registrado exitosamente', usuario });
         } catch (err) {
             if (err instanceof Error) {
-                console.error('Error en registro:', err.message);  // Imprime el mensaje de error
-                throw CustomError.internalServer(`Error al registrar el usuario: ${err.message}`);
+                console.error('Error en registro:', err.message);
+                return res.status(500).json({ message: `Error al registrar el usuario: ${err.message}` });
             } else {
                 console.error('Error desconocido en registro:', err);
-                throw CustomError.internalServer('Error desconocido al registrar el usuario.');
+                return res.status(500).json({ message: 'Error desconocido al registrar el usuario.' });
             }
         }
     }
+    
 
     public login = async (req: Request, res: Response) => {
         const [error, loginUsuarioDto] = LoginUsuarioDto.login(req.body);
@@ -115,12 +121,13 @@ export class UsuarioController {
         if (error) throw CustomError.badRequest(error);  // Lanzar badRequest si hay error en los filtros de búsqueda
     
         try {
+            // Asegúrate de desestructurar el objeto con las propiedades correctas
             const { usuarios, total, page, limit } = await this.authExternoService.lista_usuarios(buscarUsuariosDto!);
             
             // Mostrar en la terminal un mensaje cuando se obtienen los usuarios exitosamente
             console.log(`Lista de usuarios obtenida exitosamente: ${usuarios.length} usuarios`);
     
-            // Enviar la respuesta sin duplicar el objeto `usuarios`
+            // Enviar la respuesta con usuarios, total, page y limit
             return res.status(200).json({
                 message: 'Lista de usuarios obtenida exitosamente',
                 usuarios,
@@ -137,6 +144,7 @@ export class UsuarioController {
                 throw CustomError.internalServer('Error desconocido al obtener la lista de usuarios.');
             }
         }
-    }
+    };
+    
     
 }

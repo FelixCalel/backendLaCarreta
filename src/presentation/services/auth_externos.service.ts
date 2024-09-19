@@ -8,6 +8,7 @@ import { UsuarioRepositoryImpl } from "../../infrastructure/repositories/usuario
 import { prisma } from "../../data/postgres";
 import { bcrypAdapter } from '../../config/bcrypt.adapter';
 import { BuscarUsuariosDto } from '../../domain/dtos/socios/auth_externos/buscar-usuario.dto';
+import { Usuario } from '../../domain/entities/usuarios.entity';
 
 export class AuthExternoService {
     constructor(
@@ -17,35 +18,53 @@ export class AuthExternoService {
 
     // Registro de usuario principal
     public async registroUsuario(registroUsuarioDto: RegistroUsuarioDto) {
-        const existUsuario = await prisma.usuario.findFirst({ where: { correo: registroUsuarioDto.correo }});
+        console.log('RegistroUsuarioDto recibido en el servicio:', registroUsuarioDto);
+    
+        if (!registroUsuarioDto.paisId) {
+            throw CustomError.badRequest('El campo paisId es requerido.');
+        }
+    
+        const existUsuario = await prisma.usuario.findFirst({ where: { correo: registroUsuarioDto.correo } });
         if (existUsuario) return CustomError.badRequest('El correo ya existe');
-
+    
         try {
-            // 1. Crear el usuario en Firebase
+            // Crear el usuario en Firebase
             const userRecord = await firebaseAdmin.auth().createUser({
                 email: registroUsuarioDto.correo,
                 password: registroUsuarioDto.contrasena,
                 displayName: `${registroUsuarioDto.nombre} ${registroUsuarioDto.apellido}`,
             });
-
+    
             try {
-                // 2. Envía el correo de verificación
+                // Enviar correo de verificación
                 await this.enviarCorreoVerificacion(userRecord.email!);
             } catch (emailError) {
                 console.error('Error al enviar el correo de verificación:', emailError);
-                // No interrumpir el flujo de registro si el correo falla
             }
-
+    
             // Encriptar la contraseña antes de guardar en la base de datos
             registroUsuarioDto.contrasena = bcrypAdapter.hash(registroUsuarioDto.contrasena);
-
-            // 3. Guarda el usuario en la base de datos
+    
+            // Guarda el usuario en la base de datos
             try {
                 registroUsuarioDto.firebase_uid = userRecord.uid;
+    
                 const usuario = await prisma.usuario.create({
-                    data: registroUsuarioDto as any,
+                    data: {
+                        nombre: registroUsuarioDto.nombre,
+                        apellido: registroUsuarioDto.apellido,
+                        correo: registroUsuarioDto.correo,
+                        contrasena: registroUsuarioDto.contrasena,
+                        telefono: registroUsuarioDto.telefono,
+                        estaActivo: registroUsuarioDto.estaActivo,
+                        creadoEl: new Date(),
+                        actualizadoEl: new Date(),
+                        correoValidado: registroUsuarioDto.correoValidado,
+                        firebase_uid: registroUsuarioDto.firebase_uid,
+                        paisId: registroUsuarioDto.paisId, 
+                    },
                 });
-
+    
                 const { contrasena, ...rest } = usuario;
                 return { usuario: rest, token: "" };
             } catch (dbError) {
@@ -57,6 +76,10 @@ export class AuthExternoService {
             throw CustomError.internalServer('Error al registrar el usuario.');
         }
     }
+    
+    
+    
+    
 
     // Inicio de sesión
     public async login(loginUsuarioDto: LoginUsuarioDto) {
@@ -179,60 +202,19 @@ export class AuthExternoService {
 
     // Listado de usuarios
     public async lista_usuarios(buscarUsuariosDto: BuscarUsuariosDto) {
-        try {
-            const { nombre, apellido, correo, estaActivo, page = 1, limit = 10 } = buscarUsuariosDto;
+        const usuarios = await prisma.usuario.findMany({
+            where: { /* condiciones según buscarUsuariosDto */ },
+            skip: (buscarUsuariosDto.page - 1) * buscarUsuariosDto.limit,
+            take: buscarUsuariosDto.limit,
+        });
     
-            const whereClause: any = {};
+        const total = await prisma.usuario.count({ where: { /* condiciones según buscarUsuariosDto */ } });
+        const page = buscarUsuariosDto.page;
+        const limit = buscarUsuariosDto.limit;
     
-            if (nombre) {
-                whereClause.nombre = { contains: nombre };
-            }
-    
-            if (apellido) {
-                whereClause.apellido = { contains: apellido };
-            }
-    
-            if (correo) {
-                whereClause.correo = { contains: correo };
-            }
-    
-            if (estaActivo !== undefined) {
-                whereClause.estaActivo = estaActivo;
-            }
-    
-            const usuarios = await prisma.usuario.findMany({
-                where: whereClause,
-                select: {
-                    id: true,
-                    correo: true,
-                    nombre: true,
-                    apellido: true,
-                    estaActivo: true,
-                    pais: true
-                },
-                skip: (page - 1) * limit,
-                take: limit,
-            });
-    
-            const totalUsuarios = await prisma.usuario.count({ where: whereClause });
-    
-            return {
-                usuarios,
-                total: totalUsuarios,
-                page,
-                limit,
-            };
-        } catch (err) {
-            // Verificamos si el error es una instancia de Error o si tiene una propiedad `message`
-            if (err instanceof Error) {
-                console.error('Error al obtener la lista de usuarios en lista_usuarios:', err.message);  // Imprime el mensaje de error
-                throw CustomError.internalServer(`Error al obtener la lista de usuarios: ${err.message}`);  // Añade el mensaje
-            } else {
-                console.error('Error desconocido al obtener la lista de usuarios en lista_usuarios:', err);
-                throw CustomError.internalServer('Error desconocido al obtener la lista de usuarios.');
-            }
-        }
+        return { usuarios, total, page, limit };
     }
+    
     
     
     

@@ -1,5 +1,3 @@
-import { regularExps } from "../../../../config/fnc_regular_expresiones";
-
 export class RegistroUsuarioDto {
     constructor(
         public id: number,
@@ -13,7 +11,7 @@ export class RegistroUsuarioDto {
         public actualizadoEl: Date = new Date(),  
         public correoValidado: boolean = false,
         public firebase_uid: string,
-        public paisId: number
+        public paisId: number, // Asegúrate de que paisId sea un número
     ) {}
 
     static crear(object: { [key: string]: any }): [string?, RegistroUsuarioDto?] {
@@ -27,17 +25,15 @@ export class RegistroUsuarioDto {
             estaActivo = true,
             correoValidado = false,
             firebase_uid,
-            paisId,
+            paisId, // Verifica que paisId se está recibiendo
             creadoEl = new Date(), 
             actualizadoEl = new Date()  
         } = object;
 
-        if (!nombre) return ['Debe ser obligatorio el primer nombre'];
-        if (!apellido) return ['Debe ser obligatorio los apellidos'];
-        if (!correo) return ['Debe ser obligatorio el correo electrónico'];
-        if (!regularExps.email.test(correo)) return ['El correo electrónico no es correcto'];
-        if (!contrasena) return ['Debe ser obligatorio la contraseña'];
-        if (contrasena.length < 6) return ['La contraseña debe ser mayor a 6 caracteres'];
+        // Verifica si paisId está presente y es válido
+        if (!paisId || isNaN(paisId)) {
+            return ['El campo paisId es requerido y debe ser un número válido.'];
+        }
 
         return [undefined, new RegistroUsuarioDto(
             id,
@@ -47,11 +43,11 @@ export class RegistroUsuarioDto {
             contrasena,
             telefono,
             estaActivo,
-            paisId,
             creadoEl,  
             actualizadoEl,  
             correoValidado,
-            firebase_uid
+            firebase_uid,
+            paisId, // Asegúrate de que paisId se pasa correctamente
         )];
     }
 }
