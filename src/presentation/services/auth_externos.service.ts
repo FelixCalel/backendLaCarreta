@@ -8,7 +8,6 @@ import { UsuarioRepositoryImpl } from "../../infrastructure/repositories/usuario
 import { prisma } from "../../data/postgres";
 import { bcrypAdapter } from '../../config/bcrypt.adapter';
 import { BuscarUsuariosDto } from '../../domain/dtos/socios/auth_externos/buscar-usuario.dto';
-import { Usuario } from '../../domain/entities/usuarios.entity';
 
 export class AuthExternoService {
     constructor(
@@ -163,6 +162,62 @@ export class AuthExternoService {
         }
     }
 
+    public async asignarRutasAUsuario(userId: number, rutaId: number[]) {
+        try {
+          // Verificar si el usuario existe
+          const usuarioExiste = await prisma.usuario.findUnique({ where: { id: userId } });
+          if (!usuarioExiste) {
+            throw new Error('El usuario no existe');
+          }
+      
+          // Conectar el usuario con las rutas utilizando Prisma
+          const usuarioActualizado = await prisma.usuario.update({
+            where: { id: userId },
+            data: {
+              rutas: {
+                connect: rutaId.map((rutaId) => ({ id: rutaId })), // Conectar múltiples rutas
+              },
+            },
+            include: { rutas: true },  // Incluir las rutas en la respuesta
+          });
+      
+          return usuarioActualizado;
+        } catch (error) {
+          console.error('Error al asignar las rutas al usuario:', error);
+          throw new Error('Error al asignar las rutas al usuario.');
+        }
+      }
+
+
+      public async desasignarRutasDeUsuario(userId: number, rutaId: number[]) {
+        try {
+            // Verificar si el usuario existe
+            const usuarioExiste = await prisma.usuario.findUnique({ where: { id: userId } });
+            if (!usuarioExiste) {
+                throw new Error('El usuario no existe');
+            }
+    
+            // Desconectar el usuario de las rutas utilizando Prisma
+            const usuarioActualizado = await prisma.usuario.update({
+                where: { id: userId },
+                data: {
+                    rutas: {
+                        disconnect: rutaId.map((id) => ({ id })), // Desconectar las rutas especificadas
+                    },
+                },
+                include: { rutas: true },  // Incluir las rutas en la respuesta
+            });
+    
+            return usuarioActualizado;
+        } catch (error) {
+            console.error('Error al desasignar las rutas al usuario:', error);
+            throw new Error('Error al desasignar las rutas al usuario.');
+        }
+    }
+    
+      
+      
+
     // Cambio de clave
     public async cambio_clave(recuperarClaveDto: RecuperarClaveDto) {
         const token = recuperarClaveDto.token ?? '';
@@ -206,6 +261,9 @@ export class AuthExternoService {
             where: { /* condiciones según buscarUsuariosDto */ },
             skip: (buscarUsuariosDto.page - 1) * buscarUsuariosDto.limit,
             take: buscarUsuariosDto.limit,
+            include: {
+                rutas: true, // Incluir las rutas asignadas a cada usuario
+            },
         });
     
         const total = await prisma.usuario.count({ where: { /* condiciones según buscarUsuariosDto */ } });
@@ -214,6 +272,7 @@ export class AuthExternoService {
     
         return { usuarios, total, page, limit };
     }
+    
     
     
     

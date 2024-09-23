@@ -4,7 +4,6 @@ import { AuthExternoService } from '../services/auth_externos.service';
 import { CustomError } from '../../domain/errors/custom.error';
 import { LoginUsuarioDto } from '../../domain/dtos/socios/auth_externos/login-usuario.dto';
 import { BuscarUsuariosDto } from '../../domain/dtos/socios/auth_externos/buscar-usuario.dto';
-import { usuarioDataSource } from '../../domain/datasources/usuario.datasource';
 
 export class UsuarioController {
     constructor(
@@ -115,6 +114,56 @@ export class UsuarioController {
             }
         }
     }
+
+    public asignarRutas = async (req: Request, res: Response) => {
+        const userId = parseInt(req.params.id, 10);  // Obtener el id del usuario desde los parámetros
+        const { rutaId } = req.body;  // Obtener el arreglo de rutas desde el cuerpo de la solicitud
+        
+        if (!rutaId || !Array.isArray(rutaId)) {
+          return res.status(400).json({ message: 'El campo rutaId es requerido y debe ser un arreglo de IDs.' });
+        }
+      
+        try {
+          // Llamar al servicio para asignar las rutas
+          const usuarioActualizado = await this.authExternoService.asignarRutasAUsuario(userId, rutaId);
+          
+          // Devolver el usuario con las rutas asignadas
+          res.status(200).json({
+            message: 'Rutas asignadas con éxito al usuario.',
+            usuario: usuarioActualizado,
+          });
+        } catch (error) {
+          console.error('Error al asignar las rutas:', error);
+          res.status(500).json({ message: 'Error al asignar las rutas.' });
+        }
+      }
+
+
+      public desasignarRutas = async (req: Request, res: Response) => {
+        const userId = parseInt(req.params.id, 10);  // Obtener el id del usuario desde los parámetros
+        const { rutaId } = req.body;  // Obtener el arreglo de rutas desde el cuerpo de la solicitud
+        
+        if (!rutaId || !Array.isArray(rutaId)) {
+          return res.status(400).json({ message: 'El campo rutaId es requerido y debe ser un arreglo de IDs.' });
+        }
+      
+        try {
+          // Llamar al servicio para desasignar las rutas
+          const usuarioActualizado = await this.authExternoService.desasignarRutasDeUsuario(userId, rutaId);
+          
+          // Devolver el usuario con las rutas desasignadas
+          res.status(200).json({
+            message: 'Rutas desasignadas con éxito al usuario.',
+            usuario: usuarioActualizado,
+          });
+        } catch (error) {
+          console.error('Error al desasignar las rutas:', error);
+          res.status(500).json({ message: 'Error al desasignar las rutas.' });
+        }
+    }
+    
+      
+
 
     public getAll = async (req: Request, res: Response) => {
         const [error, buscarUsuariosDto] = BuscarUsuariosDto.crear(req.body);

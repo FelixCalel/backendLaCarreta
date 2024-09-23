@@ -23,6 +23,8 @@ export class UsuarioRoutes {
         router.post('/recuperar_clave_email', usuarioController.recuperarClaveEmail);
         router.post('/recuperar-clave', usuarioController.cambiarClave);
         router.get('/todos', usuarioController.getAll);
+        router.post('/:id/asignar-ruta', usuarioController.asignarRutas);
+        router.post('/:id/desasignar-ruta', usuarioController.desasignarRutas);
 
         return router;
     }
