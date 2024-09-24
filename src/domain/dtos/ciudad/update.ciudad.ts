@@ -1,51 +1,37 @@
 export class UpdateCiudadDto {
-
-    constructor(
-        public id: number,               // Este debe ser el ID de la ciudad
-        public paisId?: number,          // El paisId debería ser opcional si no es necesario
-        public nombre?: string,
-        public estaActivo?: boolean, 
-        public creadoEl?: Date,      
-        public actualizadoEl?: Date  
-    ) { }
-
-    get values() {
-        const returnObj: { [key: string]: any } = {};
-        if (this.id) returnObj.id = this.id;                     // Actualizar el id correctamente
-        if (this.nombre) returnObj.nombre = this.nombre;
-        if (this.estaActivo !== undefined) returnObj.estaActivo = this.estaActivo; 
-        if (this.creadoEl) returnObj.creadoEl = this.creadoEl;
-        if (this.actualizadoEl) returnObj.actualizadoEl = this.actualizadoEl;
-
-        return returnObj;
+    public readonly id: number;
+    public readonly nombre?: string;
+    public readonly estaActivo?: boolean;
+    public readonly paisId?: number;  // Asegúrate de que paisId esté aquí
+    public readonly actualizadoEl?: Date;
+  
+    private constructor(
+      id: number,
+      nombre?: string,
+      estaActivo?: boolean,
+      paisId?: number,
+      actualizadoEl?: Date
+    ) {
+      this.id = id;
+      this.nombre = nombre;
+      this.estaActivo = estaActivo;
+      this.paisId = paisId; // Aquí incluimos paisId
+      this.actualizadoEl = actualizadoEl;
     }
-
-    static create(props: { [key: string]: any }): [string?, UpdateCiudadDto?] {
-        const {
-            id,           
-            nombre,
-            estaActivo,   
-            creadoEl,     
-            actualizadoEl 
-        } = props;
-
-        let newUpdatedAt = new Date();
-        props.actualizadoEl = newUpdatedAt; 
-
-        console.log(props); 
-
-        if (!id || isNaN(Number(id))) {
-            return ['El ID de la ciudad no es un número válido.'];
-        }
-
-    
-        return [undefined, new UpdateCiudadDto(
-            id,      
-            undefined,  
-            nombre,
-            estaActivo,  
-            creadoEl, 
-            actualizadoEl
-        )];
+  
+    public static create(input: any): [string | null, UpdateCiudadDto | null] {
+      const { id, nombre, estaActivo, paisId } = input;
+  
+      if (!id) {
+        return ['ID es requerido', null];
+      }
+  
+      // Valida que `paisId` sea un número si está presente
+      if (paisId && isNaN(Number(paisId))) {
+        return ['paisId debe ser un número válido', null];
+      }
+  
+      return [null, new UpdateCiudadDto(id, nombre, estaActivo, paisId, new Date())];
     }
-}
+  }
+  

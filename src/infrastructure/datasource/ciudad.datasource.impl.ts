@@ -48,23 +48,19 @@ export class CiudadDataSourceImpl implements CiudadDatasource {
         }
     }
     
-    
-    
     async updatedById(updateCiudadDto: UpdateCiudadDto): Promise<Ciudad> {
-        const { id, estaActivo } = updateCiudadDto;  // Asegúrate de usar el id de la ciudad, no el paisId
+        const { id, nombre, estaActivo, paisId } = updateCiudadDto;  
     
         const cleanUpdateData: any = {};
-        Object.keys(updateCiudadDto).forEach(key => {
-            const keyTyped = key as keyof typeof updateCiudadDto;
-            if (updateCiudadDto[keyTyped] !== undefined) {
-                cleanUpdateData[keyTyped] = updateCiudadDto[keyTyped];
-            }
-        });
+        
+        if (nombre) cleanUpdateData.nombre = nombre;
+        if (typeof estaActivo !== 'undefined') cleanUpdateData.estaActivo = estaActivo;
+        if (paisId) cleanUpdateData.paisId = paisId;  
     
         console.log('Datos a actualizar en la DB:', cleanUpdateData);
     
         const updatedDoc = await prisma.ciudad.update({
-            where: { id },  // Asegúrate de que actualizas por el id de la ciudad
+            where: { id },
             data: cleanUpdateData,
         });
     
@@ -73,12 +69,14 @@ export class CiudadDataSourceImpl implements CiudadDatasource {
     
     
     
+    
+    
     async getAll(): Promise<Ciudad[]> {
         const ciudadDB = await prisma.ciudad.findMany();
         return ciudadDB.map(data => Ciudad.fromObject(data));
     }
     
-    async getById(id: number): Promise<Ciudad> {  // Cambiado para aceptar un number
+    async getById(id: number): Promise<Ciudad> { 
         const getOneData = await prisma.ciudad.findFirst({ where: { id, estaActivo: true } });
     
         if (getOneData?.estaActivo === false) throw CustomError.badRequest('Datos no disponibles revisar documentos en la DB');

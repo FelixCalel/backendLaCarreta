@@ -1,9 +1,3 @@
-import { Ciudad } from "./ciudad.entity";
-import { DetalleOrden } from "./DetalleOrden.entity";
-import { Deudor } from "./deu.entity";
-import { Tienda } from "./tienda.entity";
-import { TipoEstado } from "./TipoEstado.entity";
-import { Usuario } from "./usuarios.entity";
 
 export class Pedido {
     id: number;

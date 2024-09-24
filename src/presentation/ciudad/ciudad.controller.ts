@@ -52,7 +52,12 @@ export class CiudadController {
     
     public updateCiudadById = async (req: Request, res: Response) => {
         const { id } = req.params;
+        
+        // Incluir paisId desde el cuerpo de la solicitud si está presente
         const [error, updateCiudadDto] = UpdateCiudadDto.create({ ...req.body, id: Number(id) });
+        
+        console.log('Datos recibidos para actualizar la ciudad:', updateCiudadDto);  // Agregar este console.log para verificar
+    
         if (error) {
             console.log('Error:', error);
             return res.status(400).json({ message: error });
@@ -68,6 +73,8 @@ export class CiudadController {
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
+    
+    
 
     public deleteById = async (req: Request, res: Response) => {
         const { id } = req.params;
