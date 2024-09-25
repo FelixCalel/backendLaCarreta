@@ -4,8 +4,8 @@ import { DetalleOrdenRepository } from '../../domain/repositories/detalleOrden.r
 import { GetAllDetalleOrdenCase } from '../case-use/detalleOrden/get-detalleOrden';
 import { CreateDetalleOrdenDto } from '../../domain/dtos/DetalleOrden/create-detalleOrden.dto';
 import { CreateDetalleOrdenCase } from '../case-use/detalleOrden/create-detalleOrden';
-import { UpdateDetalleOrdenDto } from '../../domain/dtos/DetalleOrden/actualizar-detalleOrden.dto';
 import { DeleteDetalleOrdenCase } from '../case-use/detalleOrden/delete-detalleOrden';
+import { GetDetallesByPedidoIdCase } from '../case-use/detalleOrden/buscar-detalleOrden';
 
 
 export class DetalleOrdenController {
@@ -68,4 +68,23 @@ export class DetalleOrdenController {
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
+
+
+    // Dentro del archivo DetalleOrdenController
+
+// Obtener los detalles de un pedido específico por pedidoId
+public getByPedidoId = async (req: Request, res: Response) => {
+    const { pedidoId } = req.params;
+
+    try {
+        new GetDetallesByPedidoIdCase(this.detalleOrdenRepository)
+            .execute(Number(pedidoId))
+            .then(detallesOrden => res.json(detallesOrden))
+            .catch((error) => this.handleError(error, res));
+    } catch (error) {
+        console.error('Error inesperado:', error);
+        res.status(500).json({ message: 'Error interno del servidor' });
+    }
+};
+
 }

@@ -91,6 +91,21 @@ async getAll(): Promise<DetalleOrden[]> {
         return DetalleOrden.fromObject(updatedDetalle);
     }
 
+    async getByPedidoId(pedidoId: number): Promise<DetalleOrden[]> {
+        const detallesOrdenDB = await prisma.detalleOrden.findMany({
+          where: { pedidoId }, // Filtrar por pedidoId
+          include: {
+            producto: true,  // Incluir los detalles del producto
+          },
+        });
+    
+        if (!detallesOrdenDB || detallesOrdenDB.length === 0) {
+          throw CustomError.notFound('No se encontraron detalles para este pedido');
+        }
+    
+        return detallesOrdenDB.map(data => DetalleOrden.fromObject(data));
+      }
+
     // Eliminar un Detalle de Orden por ID
     async delete(id: number): Promise<void> {
         await prisma.detalleOrden.delete({ where: { id } });

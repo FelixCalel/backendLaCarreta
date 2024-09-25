@@ -4,21 +4,31 @@ import { CreateDetalleOrdenDto } from "../../domain/dtos/DetalleOrden/create-det
 import { DetalleOrden } from "../../domain/entities/DetalleOrden.entity";
 import { DetalleOrdenRepository } from "../../domain/repositories/detalleOrden.repository";
 
-
-
 export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
     constructor(private readonly datasource: DetalleOrdenDatasource) { }
 
+    // Obtener todos los detalles de pedido
     getAll(): Promise<DetalleOrden[]> {
         return this.datasource.getAll();
     }
 
+    // Crear un nuevo detalle de pedido
     async create(createDetalleOrdenDto: CreateDetalleOrdenDto): Promise<DetalleOrden> {
         return await this.datasource.create(createDetalleOrdenDto);
     }
 
-    
+    // Eliminar un detalle de pedido por ID
     async delete(id: number): Promise<void> {
         return this.datasource.delete(id);
+    }
+
+    // Implementación faltante: Obtener detalles por pedidoId
+    async getByPedidoId(pedidoId: number): Promise<DetalleOrden[]> {
+        return await this.datasource.getByPedidoId(pedidoId);  // Llamar al método del datasource
+    }
+
+    // Implementación faltante: Actualizar un detalle de pedido
+    async update(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
+        return await this.datasource.updatedById(updateDetalleOrdenDto);  // Llamar al método del datasource
     }
 }

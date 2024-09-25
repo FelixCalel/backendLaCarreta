@@ -3,9 +3,17 @@ import { CreateDetalleOrdenDto } from "../dtos/DetalleOrden/create-detalleOrden.
 import { DetalleOrden } from "../entities/DetalleOrden.entity";
 
 export abstract class DetalleOrdenRepository {
-  
+
   abstract getAll(): Promise<DetalleOrden[]>;
+  
   abstract create(createDetalleOrdenDto: CreateDetalleOrdenDto): Promise<DetalleOrden>;
+
   abstract delete(id: number): Promise<void>;
+
+  // Nuevo método: Obtener detalles por pedidoId
+  abstract getByPedidoId(pedidoId: number): Promise<DetalleOrden[]>;
+
+  // Nuevo método: Actualizar un detalle de pedido
+  abstract update(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden>;
 
 }

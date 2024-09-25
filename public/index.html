@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Portal de Proveedores</title>
+    <title>La Carreta - Frutas y Verduras</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         body {
@@ -12,7 +12,7 @@
             box-sizing: border-box;
         }
         .header {
-            background-color: #007bff;
+            background-color: #28a745;
             color: #ffffff;
             padding: 20px;
             text-align: center;
@@ -31,7 +31,8 @@
 <body>
 
 <div class="header">
-    <h1>Portal de Proveedores</h1>
+    <h1>La Carreta - Riquisimo, fresco y saludable</h1>
+    <p>Seguimiento de ventas mensuales</p>
 </div>
 
 <div class="container">
@@ -41,19 +42,19 @@
 <script>
     var ctx = document.getElementById('myChart').getContext('2d');
     var myChart = new Chart(ctx, {
-        type: 'bar', // Cambia esto por 'line', 'pie', etc., según necesites
+        type: 'bar', // Puedes cambiar esto por 'line', 'pie', etc., según necesites
         data: {
             labels: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio'],
             datasets: [{
-                label: '# de Transacciones',
-                data: [12, 19, 3, 5, 2, 3],
+                label: 'Ventas de Frutas (kg)',
+                data: [500, 700, 800, 600, 650, 700],
                 backgroundColor: [
-                    'rgba(255, 99, 132, 0.2)',
-                    'rgba(54, 162, 235, 0.2)',
-                    'rgba(255, 206, 86, 0.2)',
-                    'rgba(75, 192, 192, 0.2)',
-                    'rgba(153, 102, 255, 0.2)',
-                    'rgba(255, 159, 64, 0.2)'
+                    'rgba(255, 99, 132, 0.2)', // Manzanas
+                    'rgba(54, 162, 235, 0.2)', // Naranjas
+                    'rgba(255, 206, 86, 0.2)', // Plátanos
+                    'rgba(75, 192, 192, 0.2)', // Uvas
+                    'rgba(153, 102, 255, 0.2)', // Mangos
+                    'rgba(255, 159, 64, 0.2)'   // Piñas
                 ],
                 borderColor: [
                     'rgba(255, 99, 132, 1)',
@@ -62,6 +63,26 @@
                     'rgba(75, 192, 192, 1)',
                     'rgba(153, 102, 255, 1)',
                     'rgba(255, 159, 64, 1)'
+                ],
+                borderWidth: 1
+            }, {
+                label: 'Ventas de Verduras (kg)',
+                data: [300, 450, 500, 550, 500, 600],
+                backgroundColor: [
+                    'rgba(99, 255, 132, 0.2)',  // Lechuga
+                    'rgba(162, 235, 54, 0.2)',  // Tomates
+                    'rgba(206, 255, 86, 0.2)',  // Zanahorias
+                    'rgba(192, 75, 192, 0.2)',  // Pepinos
+                    'rgba(102, 153, 255, 0.2)', // Cebollas
+                    'rgba(159, 255, 64, 0.2)'   // Pimientos
+                ],
+                borderColor: [
+                    'rgba(99, 255, 132, 1)',
+                    'rgba(162, 235, 54, 1)',
+                    'rgba(206, 255, 86, 1)',
+                    'rgba(192, 75, 192, 1)',
+                    'rgba(102, 153, 255, 1)',
+                    'rgba(159, 255, 64, 1)'
                 ],
                 borderWidth: 1
             }]

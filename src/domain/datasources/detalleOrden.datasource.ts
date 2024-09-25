@@ -2,9 +2,20 @@ import { UpdateDetalleOrdenDto } from "../dtos/DetalleOrden/actualizar-detalleOr
 import { CreateDetalleOrdenDto } from "../dtos/DetalleOrden/create-detalleOrden.dto";
 import { DetalleOrden } from "../entities/DetalleOrden.entity";
 
-
 export abstract class DetalleOrdenDatasource {
+  
+  // Método para crear un nuevo detalle de pedido
   abstract create(createDetalleOrdenDto: CreateDetalleOrdenDto): Promise<DetalleOrden>;
+  
+  // Método para obtener todos los detalles de pedido
   abstract getAll(): Promise<DetalleOrden[]>;
+
+  // Método para obtener detalles de pedido por pedidoId
+  abstract getByPedidoId(pedidoId: number): Promise<DetalleOrden[]>;
+
+  // Método para actualizar un detalle de pedido
+  abstract updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden>;
+
+  // Método para eliminar un detalle de pedido por ID
   abstract delete(id: number): Promise<void>;
 }

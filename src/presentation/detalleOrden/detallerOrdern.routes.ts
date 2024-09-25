@@ -14,6 +14,8 @@ export class DetalleOrdenRoute {
     router.post('/create', detalleOrdenController.create);
     router.get('/todos', detalleOrdenController.getAll);  
     router.delete('/eliminar/:id', detalleOrdenController.deleteById); 
+    // Nueva ruta: Obtener detalles por pedidoId
+    router.get('/listar/:pedidoId', detalleOrdenController.getByPedidoId);
 
     return router;
   }
