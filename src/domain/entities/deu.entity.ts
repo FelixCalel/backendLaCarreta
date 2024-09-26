@@ -16,7 +16,6 @@ export class Deudor {
         public codigoVendedor: string,
         public nombreVendedor: string,
         public validTo: Date,
-        // public listUniquePrices: string[] | undefined,
     ){}
 
     static fromObject(

@@ -15,7 +15,7 @@ export class SapFunctionsService {
         }
         return new Date('1900-01-01'); // Fecha por defecto en caso de que la fecha sea inválida
     };
-    public async listarClientes(args: object, companyId: number) {
+    public async listarClientes(args: object, empresaId: number) {
         console.log("Iniciando la obtención de datos de clientes de SAP con argumentos:", args);
         try {
             const data = await consultaClientesAsync(args);
@@ -36,7 +36,8 @@ export class SapFunctionsService {
                 estaActivo: e?.Inactivo || '',
                 codigoVendedor: e?.CodigoVendedor || '',
                 nombreVendedor: e?.NombreVendedor || '',
-                validTo: this.parseDate(e?.validTo || '1900-01-01')
+                validTo: this.parseDate(e?.validTo || '1900-01-01'),
+                empresaId: empresaId || 0
             }));
             console.log('Datos que se van a insertar en Prisma:', mapClients);
 

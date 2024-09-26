@@ -40,12 +40,10 @@ model Deudor {
   codigoVendedor      String
   nombreVendedor      String
   validTo             DateTime
+  empresaId           Int
   tiendas             Tienda[]            @relation("DeudorTienda")
   pedidos             Pedido[]            @relation("DeudorPedido")
   usuarios            Usuario[]           @relation("UsuarioDeudores")
-  
-  // Nueva columna para la relación con Empresa
-  empresaId           Int
   empresa             Empresa             @relation(fields: [empresaId], references: [id])
 
   @@unique([id])

@@ -22,9 +22,9 @@ export class SapController {
 
            const dbsap = req.body.dbsap 
            const ipsap = req.body.ipsap
-           const companyId = req.body.compnayId
+           const empresaId = req.body.empresaId
            try {
-                const data  =  await this.clientes.listarClientes({"dbsap":dbsap, "ipsap":ipsap}, companyId)
+                const data  =  await this.clientes.listarClientes({"dbsap":dbsap, "ipsap":ipsap}, empresaId)
     
                 res.status(200).json(data);
            }

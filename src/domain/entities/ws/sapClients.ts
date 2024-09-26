@@ -14,6 +14,7 @@ export interface ClientWS {
     CodigoVendedor: string
     NombreVendedor: string
     validTo: string
+    empresaId: number
       
 }
 
@@ -29,5 +30,5 @@ export interface ClientEntry {
     creditTerm: number;
     mainPriceList: string;
     isActive: boolean;
-    compnayId: number;
+    companyId: number;
 }
