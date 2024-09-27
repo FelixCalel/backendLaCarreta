@@ -9,11 +9,11 @@ export class SapFunctionsService {
         const parts = dateString.split('/');
         if (parts.length === 3) {
             const day = parseInt(parts[0], 10);
-            const month = parseInt(parts[1], 10) - 1; // Los meses en JavaScript van de 0 a 11
+            const month = parseInt(parts[1], 10) - 1; 
             const year = parseInt(parts[2].split(' ')[0], 10);
             return new Date(year, month, day);
         }
-        return new Date('1900-01-01'); // Fecha por defecto en caso de que la fecha sea inválida
+        return new Date('1900-01-01'); 
     };
     public async listarClientes(args: object, empresaId: number) {
         console.log("Iniciando la obtención de datos de clientes de SAP con argumentos:", args);
