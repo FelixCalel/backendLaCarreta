@@ -13,6 +13,7 @@ import { rutaRoute } from "./ruta/ruta.routes";
 import { PedidosRoute } from "./Pedidos/pedidos.routes";
 import { DetalleOrdenRoute } from "./detalleOrden/detallerOrdern.routes";
 import ItemRouter from "./items/item.routes";
+import { tipoEstadoRoute } from "./tipoEstado/tipoEstado.routes";
 
 export class AppRoutes {
 
@@ -27,6 +28,7 @@ export class AppRoutes {
         router.use('/items', ItemRouter.routes) 
         router.use('/form/pedidos',PedidosRoute.routes)
         router.use('/detalle/pedido',DetalleOrdenRoute.routes)
+        router.use('pedido/tipoEstado', tipoEstadoRoute.routes)
         // router.use( '/lacarreta/rol', roleRouter.routes  )
         // router.use( '/lacarreta/permission', permissionRouter.routes)
         router.use('/ruta', rutaRoute.routes)
