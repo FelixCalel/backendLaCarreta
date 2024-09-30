@@ -100,9 +100,6 @@ model Tienda {
   @@map("tiendas")
 }
 
-
-
- 
  
 model Ruta {
   id            Int        @id @default(autoincrement())

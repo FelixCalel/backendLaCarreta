@@ -23,14 +23,14 @@ export class AppRoutes {
         router.use('/sap/api', SapRoutes.routes) 
         router.use('/login', AuthMicrosfot365Routes.routes) 
         router.use('/usuarios', UsuarioRoutes.routes) 
-        router.use('/empresa', EmpresaRoute.routes)
+        router.use('/empresa', EmpresaRoute.routes) 
         router.use('/deus',DeuRouter.routes)
         router.use('/items', ItemRouter.routes) 
         router.use('/form/pedidos',PedidosRoute.routes)
         router.use('/detalle/pedido',DetalleOrdenRoute.routes)
         router.use('pedido/tipoEstado', tipoEstadoRoute.routes)
         // router.use( '/lacarreta/rol', roleRouter.routes  )
-        // router.use( '/lacarreta/permission', permissionRouter.routes)
+        // router.use( '/lacarreta/permission', permissionRouter.routes )
         router.use('/ruta', rutaRoute.routes)
         router.use('/tienda', tiendaRoute.routes);
         router.use('/ciudad',ciudadRoute.routes);
