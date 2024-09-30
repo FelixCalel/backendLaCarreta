@@ -3,8 +3,8 @@ export class CreatePedidosDto {
         public ciudadId: number,
         public deudorId: number,
         public tiendaId: number,
-        public usuarioId: number | null,  // Opcional
-        public estadoId: number,            // Ahora obligatorio
+        public usuarioId: number | null, 
+        public estadoId: number,            
         public fechaOrden: Date
     ) {}
 
