@@ -5,11 +5,12 @@ Este repositorio contiene el backend del proyecto de comercio electrónico "La C
 ## Tecnologías Principales
 Node.js
 Express.js
-MongoDB (o cualquier base de datos configurada)
+PostgreSQL (o cualquier base de datos configurada)
 JWT para autenticación
 Mongoose (si se utiliza MongoDB)
 Nodemailer para gestión de correos
 dotenv para gestión de variables de entorno
+Prisma (generar modelos para las tablas de la DB)
 
 ## Instalación y Configuración
 Sigue los pasos a continuación para instalar y ejecutar el backend en tu entorno local.
