@@ -1,23 +1,39 @@
-# Aplicación Node.js con Arquitectura Limpia y Patrones de Adaptadores
+# La Carreta - E-commerce Backend
 
-## Descripción
-Esta aplicación está desarrollada en Node.js, siguiendo los principios de la Arquitectura Limpia y utilizando patrones de adaptadores. Está diseñada para comunicarse con un ambiente de SAP a través de SOAP, lo cual requiere la instalación y configuración adecuada para su correcto funcionamiento.
+Este repositorio contiene el backend del proyecto de comercio electrónico "La Carreta", desarrollado con Node.js y utilizando Express.js como framework principal. Este backend maneja las API necesarias para el funcionamiento del frontend, gestionando la lógica del negocio, la autenticación y el acceso a la base de datos.
 
-## Requisitos Previos
-Para que la aplicación funcione correctamente, es necesario validar que el soporte para SOAP esté instalado en el entorno donde se ejecutará la aplicación. Esto es crucial para la comunicación con el ambiente de SAP.
+## Tecnologías Principales
+Node.js
+Express.js
+MongoDB (o cualquier base de datos configurada)
+JWT para autenticación
+Mongoose (si se utiliza MongoDB)
+Nodemailer para gestión de correos
+dotenv para gestión de variables de entorno
 
-## Configuración
-Dentro del proyecto, se proporciona una plantilla de archivo de configuración `.env` llamada `.env.plantilla`. Este archivo contiene parámetros esenciales para acceder al ambiente de pruebas de SAP consumiendo servicios SOAP.
+## Instalación y Configuración
+Sigue los pasos a continuación para instalar y ejecutar el backend en tu entorno local.
 
-Para configurar la aplicación:
-1. Renombra `.env.plantilla` a `.env`.
-2. Edita el archivo `.env` y ajusta los parámetros según tu entorno de pruebas de SAP.
+1. Clonar el repositorio
+Clona este repositorio en tu máquina local usando el siguiente comando:
 
-## Primeros Pasos
-Para comenzar a utilizar el proyecto, sigue estos pasos en la consola o terminal:
+git clone http://10.111.102.10:3000/desa05/Backend_La_Carreta
 
-1. **Instalar Dependencias**
-   Para instalar todas las dependencias necesarias del proyecto, ejecuta:
-   ```bash
-   npm i -Y  
-   npm run dev 
+2. Instalar dependencias
+Ejecuta el siguiente comando para instalar todas las dependencias necesarias:
+
+npm install
+
+3. Configurar variables de entorno
+Copia el archivo .env.template y renómbralo a .env. Llena las variables necesarias, como las claves de acceso a la base de datos y las claves secretas para JWT, correos, entre otras.
+
+4. Ejecutar el servidor
+Una vez configurado, ejecuta el siguiente comando para levantar el servidor:
+
+npm run dev
+
+El servidor estará disponible en http://localhost:3000.
+
+5. Scripts disponibles
+npm run dev: Levanta el servidor en modo de desarrollo.
+npm start: Levanta el servidor en modo de producción.
