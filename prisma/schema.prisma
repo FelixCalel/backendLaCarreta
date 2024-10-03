@@ -376,8 +376,99 @@ model Usuario {
 
   @@unique([nombre, correo])
   @@map("usuarios")
+  Role Role[]
 }
 
+
+model modulo {
+      id           Int @id @default(autoincrement())
+      nombre       String @unique
+      descripcion  String 
+      ruta         String 
+      icono        String 
+      estado       Boolean
+      created_at   DateTime @default(now())
+      updated_at   DateTime @default(now()) 
+      created_by   Int 
+      updated_by   Int
+      asignar_opcion_modulo asignar_opcion_modulo[]
+      asignar_role_modulo_opcion_permiso asignar_role_modulo_opcion_permiso[]
+}
+
+
+model Role {
+  id           Int      @id @default(autoincrement())
+  nombre       String   @unique
+  estado       Boolean
+  created_at   DateTime @default(now())
+  updated_at   DateTime @default(now()) 
+  created_by   Int 
+  updated_by   Int
+  usuarios     Usuario[] 
+  asignar_role_modulo_opcion_permiso asignar_role_modulo_opcion_permiso[]
+}
+
+
+model opcion {
+     id           Int @id @default(autoincrement())
+     nombre       String @unique
+     descripcion  String 
+     ruta         String 
+     icono        String 
+     estado       Boolean
+     created_at   DateTime @default(now())
+     updated_at    DateTime @default(now()) 
+     created_by   Int 
+     updated_by   Int
+     asignar_opcion_modulo asignar_opcion_modulo[]
+     asignar_role_modulo_opcion_permiso asignar_role_modulo_opcion_permiso[]
+     
+}
+
+
+model permiso {
+    id           Int @id @default(autoincrement())
+    nombre       String @unique
+    descripcion  String 
+    estado       Boolean
+    created_at   DateTime @default(now())
+    updated_at    DateTime @default(now()) 
+    created_by   Int 
+    updated_by   Int
+    asignar_role_modulo_opcion_permiso asignar_role_modulo_opcion_permiso[]
+
+}
+
+
+model asignar_opcion_modulo {
+  id            Int @id @default(autoincrement())
+  modulo_id     Int 
+  opcion_id     Int 
+  created_at    DateTime @default(now())
+  updated_at    DateTime @default(now()) 
+  created_by    Int 
+  updated_by    Int
+  modulo        modulo @relation(fields: [modulo_id], references: [id])
+  opcion        opcion @relation(fields: [opcion_id], references: [id])
+}
+
+
+model asignar_role_modulo_opcion_permiso {
+  id             Int     @id @default(autoincrement())
+  role_id        Int 
+  modulo_id      Int
+  opcion_id      Int 
+  permiso_id     Int 
+  created_at     DateTime @default(now())
+  updated_at     DateTime @default(now())
+  created_by     Int 
+  updated_by     Int
+  Role           Role   @relation(fields: [role_id], references: [id])
+  modulo         modulo @relation(fields: [modulo_id], references: [id])
+  opcion         opcion @relation(fields: [opcion_id], references: [id])
+  permiso        permiso @relation(fields: [permiso_id], references: [id])
+
+}
 
 
 
