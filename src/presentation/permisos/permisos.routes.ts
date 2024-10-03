@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { PermisoController } from "./controller";
+import { PermisoController } from "./permisos.controller";
 import { PermisoDataSourceImpl } from "../../infrastructure/datasource/permiso.datasource.impl";
 import { PermisoRepositoryImpl } from "../../infrastructure/repositories/permiso.repository.impl";
 

@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { OpcionController } from "./controller";
+import { OpcionController } from "./opciones.controller";
 import { OpcionDataSourceImpl } from "../../infrastructure/datasource/opcion.datasource.impl";
 import { OpcionRepositoryImpl } from "../../infrastructure/repositories/opcion.repository.impl";
 

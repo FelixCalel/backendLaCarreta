@@ -14,9 +14,10 @@ import { PedidosRoute } from "./Pedidos/pedidos.routes";
 import { DetalleOrdenRoute } from "./detalleOrden/detallerOrdern.routes";
 import ItemRouter from "./items/item.routes";
 import { tipoEstadoRoute } from "./tipoEstado/tipoEstado.routes";
-import { ModuloRoutes } from "./modulos/routes";
-import { OpcionRoutes } from "./opciones/router";
-import { PermisoRoutes } from "./permisos/routes";
+import { ModuloRoutes } from "./modulos/modulos.routes";
+import { PermisoRoutes } from "./permisos/permisos.routes";
+import { AsignarMORoutes } from "./asignarMO/asignarMO.routes";
+import { OpcionRoutes } from "./opciones/opciones.routes";
 
 export class AppRoutes {
 
@@ -42,8 +43,8 @@ export class AppRoutes {
         router.use('/api/opciones',OpcionRoutes.routes);
         router.use('/api/permisos',PermisoRoutes.routes);
 
-        
-        // router.use('/api/asignacionMO',AsignarMORoutes.routes);
+
+        router.use('/api/asignacionMO',AsignarMORoutes.routes);
         // router.use('/api/asignarRMOP',AsignarMORoutes.routes);
 
         return router;

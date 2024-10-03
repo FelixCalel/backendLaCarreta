@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { ModuloController } from "./controller";
+import { ModuloController } from "./modulos.controller";
 import { ModuloDataSourceImpl } from "../../infrastructure/datasource/modulo.datasource.impl";
 import { ModuloRepositoryImpl } from "../../infrastructure/repositories/modulo.repository.impl";
 
