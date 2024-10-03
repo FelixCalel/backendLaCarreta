@@ -40,6 +40,7 @@ export class AppRoutes {
         router.use('/pais', paisRoute.routes);
         router.use('/sap/items', ItemsSapRoutes.routes);
         router.use('/sap/deus', DeuSapRoutes.routes);
+        //Apis para separar los permisos y roles.
         router.use('/api/modulos', ModuloRoutes.routes);
         router.use('/api/opciones',OpcionRoutes.routes);
         router.use('/api/permisos',PermisoRoutes.routes);
@@ -48,6 +49,5 @@ export class AppRoutes {
 
         return router;
     }
-
 
 }

@@ -343,6 +343,7 @@ model Permiso {
  
 model Rol {
   id          Int       @id @default(autoincrement())
+  nombre      String 
   creadoEl    DateTime  @default(now())
   actualizadoEl DateTime @updatedAt
   estaActivo  Boolean   @default(true)
