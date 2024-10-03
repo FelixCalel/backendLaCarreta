@@ -1,0 +1,73 @@
+import { Request, Response } from 'express';
+import { CrearAsignacionRMOPDto } from "../../domain/dtos/AsignarRoleModuloOpcionesPermisos/crear-asignacionRMOP.dto"
+import { ActualizarAsignarRMOPDto } from "../../domain/dtos/AsignarRoleModuloOpcionesPermisos/update-asignacionRMOP.dto"
+import { GetAsignacionRMOP } from "../../domain/use-case/asignacionRMOP/get-asignacionRMOP"
+import { ActualizarAsignarRMOP } from '../../domain/use-case/asignacionRMOP/update-asignacionRMOP';
+import { CrearAsignacionRMOP } from '../../domain/use-case/asignacionRMOP/crear-asignacionRMOP';
+import { AsignarRMOPRepositoryImpl } from '../../infrastructure/repositories/asignarRMOP.repository.impl';
+
+
+
+
+
+export class AsignarRMOPController {
+   
+
+    constructor(
+        private readonly asignarRMOPRepository: AsignarRMOPRepositoryImpl
+    ){}
+
+
+    public listar = async (req: Request, res: Response) => {
+        
+        new GetAsignacionRMOP( this.asignarRMOPRepository)
+        .execute()
+        .then(asignarRMOP => res.json(asignarRMOP))
+        .catch( error => res.status(400).json({error}))
+        
+     
+    }
+
+
+    
+    public getId = async (req: Request, res: Response) => {
+
+        const jsonresp  = { data: 'Muestra asignarRMOP'}
+        
+        
+        
+        return    res.json(jsonresp)
+    }
+
+
+    
+    public crear = async (req: Request, res: Response) => {
+
+        const asingar = CrearAsignacionRMOPDto.create(req.body);
+        if (asingar[0] !== 'SUCCESS'){
+            return res.status(400).json({ error: asingar[0] });
+        }
+        
+        new CrearAsignacionRMOP(this.asignarRMOPRepository)
+              .execute(asingar[1] as any)
+              .then((sync) => res.status(200).json(sync))
+              .catch((error) => res.status(400).json({ error: error.message }));
+          };
+    
+
+    
+    public actualizar = async (req: Request, res: Response) => {
+
+ 
+
+        const [error,actualizarAsignarMODto] = ActualizarAsignarRMOPDto.create( {...req.body})
+        if (error) return res.status(400).json({ error })
+        
+        new ActualizarAsignarRMOP(this.asignarRMOPRepository)
+        .execute( actualizarAsignarMODto!)
+        .then( opcion => res.status(200).json( opcion))
+        .catch (error => res.status(400).json( {error }))
+        
+       
+    }
+}
