@@ -15,6 +15,7 @@ import { DetalleOrdenRoute } from "./detalleOrden/detallerOrdern.routes";
 import ItemRouter from "./items/item.routes";
 import { tipoEstadoRoute } from "./tipoEstado/tipoEstado.routes";
 import { ModuloRoutes } from "./modulos/routes";
+import { OpcionRoutes } from "./opciones/router";
 
 export class AppRoutes {
 
@@ -37,8 +38,8 @@ export class AppRoutes {
         router.use('/sap/items', ItemsSapRoutes.routes);
         router.use('/sap/deus', DeuSapRoutes.routes);
         router.use('/api/modulos', ModuloRoutes.routes);
-        
-        // router.use('/api/opciones',OpcionRoutes.routes);
+
+        router.use('/api/opciones',OpcionRoutes.routes);
         // router.use('/api/permisos',PermisoRoutes.routes);
         // router.use('/api/asignacionMO',AsignarMORoutes.routes);
         // router.use('/api/asignarRMOP',AsignarMORoutes.routes);
