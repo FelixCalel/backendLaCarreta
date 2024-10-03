@@ -9,11 +9,14 @@ export class Pedido {
     creadoEl: Date;
     fechaOrden: Date;
     actualizadoEl: Date;
+    
 
     // No necesitamos los objetos completos, sino solo los nombres
     nombreCiudad?: string;
     nombreTienda?: string;
     nombreDeu?: string;
+    nombreCorrelativo?: string;
+    nombreUsuario?: string;
 
     constructor({
         id,
@@ -28,6 +31,8 @@ export class Pedido {
         nombreCiudad,
         nombreTienda,
         nombreDeu,
+        nombreCorrelativo,
+        nombreUsuario
     }: Partial<Pedido>) {
         if (
             id === undefined || ciudadId === undefined || deudorId === undefined || tiendaId === undefined || estadoId === undefined
@@ -48,6 +53,8 @@ export class Pedido {
         this.nombreCiudad = nombreCiudad;
         this.nombreTienda = nombreTienda;
         this.nombreDeu = nombreDeu;
+        this.nombreCorrelativo = nombreCorrelativo;
+        this.nombreUsuario = nombreUsuario;
     }
 
     static fromObject(object: { [key: string]: any }): Pedido {
@@ -63,7 +70,9 @@ export class Pedido {
             actualizadoEl,
             nombreCiudad,
             nombreTienda,
-            nombreDeu
+            nombreDeu,
+            nombreCorrelativo,
+            nombreUsuario,
         } = object;
 
         return new Pedido({
@@ -79,6 +88,8 @@ export class Pedido {
             nombreCiudad,
             nombreTienda,
             nombreDeu,
+            nombreCorrelativo,
+            nombreUsuario,
         });
     }
 }

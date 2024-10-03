@@ -83,12 +83,18 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
             include: {
                 ciudad: true,
                 ruta: true,
-                deudor: true,
+                deudor: {
+                    select: {
+                        correlativo: true,
+                        nombre: true, 
+                    }
+                },
             },
-            orderBy: { creadoEl: 'desc' }, 
-            take: 10,  
-            skip: 0, 
+            orderBy: { creadoEl: 'desc' },
+            take: 10,
+            skip: 0,
         });
+        
         return tiendaDB.map(data => Tienda.fromObject(data));
     }
 

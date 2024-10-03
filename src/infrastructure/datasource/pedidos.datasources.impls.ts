@@ -70,10 +70,16 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     select: { nombre: true },  // Solo seleccionamos el nombre de la ciudad
                 },
                 deudor: {
-                    select: { nombre: true },  // Solo seleccionamos el nombre del deudor
+                    select: {
+                        correlativo: true,
+                        nombre: true, 
+                    }
                 },
                 tienda: {
                     select: { nombre: true },  // Solo seleccionamos el nombre de la tienda
+                },
+                usuario: {
+                    select: { nombre: true }  // Seleccionamos el nombre del usuario
                 }
             },
             orderBy: { creadoEl: 'desc' },  // Ordenar por la fecha de creación
@@ -87,6 +93,8 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             nombreCiudad: data.ciudad?.nombre,  // Extraemos el nombre de la ciudad
             nombreDeu: data.deudor?.nombre,     // Extraemos el nombre del deudor
             nombreTienda: data.tienda?.nombre,  // Extraemos el nombre de la tienda
+            nombreCorrelativo: data.deudor.correlativo,
+            nombreUsuario: data.usuario?.nombre  // Extraemos el nombre del usuario
         }));
     }
     

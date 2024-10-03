@@ -16,6 +16,7 @@ export class Tienda {
     nombreCiudad?: string;
     nombreRuta?: string;
     nombreDeu?: string;
+    nombreCorrelativo?: string;
     constructor({
         id,
         nombre,
@@ -32,6 +33,7 @@ export class Tienda {
         nombreCiudad,
         nombreRuta,
         nombreDeu,
+        nombreCorrelativo
     }: Partial<Tienda>) {
 
         console.log('Validando campos:', { id, nombre, descuento, estaActivo, usuarioCreadoPorId, deudorId, ciudadId, rutaId, creadoEl, actualizadoEl });
@@ -59,6 +61,7 @@ export class Tienda {
         this.nombreCiudad = nombreCiudad;
         this.nombreRuta = nombreRuta;
         this.nombreDeu = nombreDeu;
+        this.nombreCorrelativo = nombreCorrelativo;
     }
 
     static fromObject(object: { [key: string]: any }): Tienda {
@@ -66,6 +69,7 @@ export class Tienda {
         (object as any).nombreCiudad = object.ciudad.nombre;
         (object as any).nombreRuta = object.ruta.nombre;
         (object as any).nombreDeu = object.deudor.nombre;
+        (object as any).nombreCorrelativo = object.deudor.correlativo;
         const {
             id,
             nombre,
@@ -83,7 +87,8 @@ export class Tienda {
             ruta,
             nombreCiudad,
             nombreRuta,
-            nombreDeu
+            nombreDeu,
+            nombreCorrelativo
         } = object;
 
         return new Tienda({
@@ -101,7 +106,8 @@ export class Tienda {
             actualizadoEl,
             nombreCiudad,
             nombreRuta,
-            nombreDeu
+            nombreDeu,
+            nombreCorrelativo
         });
     }
 }

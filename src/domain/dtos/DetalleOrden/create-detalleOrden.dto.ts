@@ -18,9 +18,6 @@ export class CreateDetalleOrdenDto {
         if (!props.cantidad || props.cantidad <= 0) {
             errores.push('La cantidad debe ser mayor que cero.');
         }
-        if (!props.precio || props.precio <= 0) {
-            errores.push('El precio debe ser mayor que cero.');
-        }
 
         if (errores.length > 0) {
             return [errores.join(', '), undefined];
