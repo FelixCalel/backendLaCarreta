@@ -12,6 +12,7 @@ export abstract class  asignarRMOPDataSource {
     abstract getId(id : number) : Promise<AsignarRoleOpcionPermiso>;
     abstract crear( crearEmpresaDto : CrearAsignacionRMOPDto): Promise<AsignarRoleOpcionPermiso>;
     abstract update( dto: ActualizarAsignarRMOPDto): Promise<AsignarRoleOpcionPermiso>;
+    abstract getAsignacionPermisoRMOP(id : number) : Promise<AsignarRoleOpcionPermiso[]>;
 
 
 

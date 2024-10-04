@@ -367,6 +367,7 @@ model Usuario {
   estaActivo           Boolean   @default(true)
   correoValidado       Boolean   @default(false)
   paisId               Int
+  roleId                Int?
   pais                 Pais      @relation("PaisUsuario", fields: [paisId], references: [id])
   tiendasCreado        Tienda[]  @relation("CreadoPorUsuarioTienda")
   tiendasActualizado   Tienda[]  @relation("ActualizadoPorUsuarioTienda")

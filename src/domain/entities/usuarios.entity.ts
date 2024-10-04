@@ -11,6 +11,7 @@ export class Usuario {
   firebase_uid: string;
   estaActivo: boolean;
   estaValidado: boolean;
+  roleId? : number;
 
   nombrePais?: string;
   
@@ -25,7 +26,8 @@ export class Usuario {
       estaActivo = true,
       estaValidado = false,
       paisId,
-      nombrePais
+      nombrePais,
+      roleId
   }: Partial<Usuario>) {
       this.id = id!;
       this.nombre = nombre!;
@@ -40,6 +42,7 @@ export class Usuario {
       this.estaValidado = estaValidado!;
       this.paisId = paisId!;
       this.nombrePais = nombrePais;
+      this.roleId = roleId;
   }
 
   static fromJson(json: Partial<Usuario>): Usuario {
@@ -59,7 +62,8 @@ export class Usuario {
           estaActivo,
           estaValidado,
           paisId,
-          nombrePais
+          nombrePais,
+          roleId
       } = object;
 
       return new Usuario({
@@ -73,7 +77,8 @@ export class Usuario {
           estaActivo,
           estaValidado,
           paisId,
-          nombrePais
+          nombrePais,
+          roleId
       });
   }
 }

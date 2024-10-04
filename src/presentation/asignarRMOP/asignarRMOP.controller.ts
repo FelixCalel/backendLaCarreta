@@ -5,6 +5,7 @@ import { GetAsignacionRMOP } from "../../domain/use-case/asignacionRMOP/get-asig
 import { ActualizarAsignarRMOP } from '../../domain/use-case/asignacionRMOP/update-asignacionRMOP';
 import { CrearAsignacionRMOP } from '../../domain/use-case/asignacionRMOP/crear-asignacionRMOP';
 import { AsignarRMOPRepositoryImpl } from '../../infrastructure/repositories/asignarRMOP.repository.impl';
+import { GetAsignacionPermisoRMOP } from '../../domain/use-case/asignacionRMOP/getPemisos-asignacionRMOP';
 
 
 
@@ -27,7 +28,6 @@ export class AsignarRMOPController {
         
      
     }
-
 
     
     public getId = async (req: Request, res: Response) => {
@@ -70,4 +70,14 @@ export class AsignarRMOPController {
         
        
     }
+
+    public listarmodulosId = async (req: Request, res: Response)=>{
+
+        const  id = parseInt(req.params.id);
+        new GetAsignacionPermisoRMOP(this.asignarRMOPRepository)
+            .execute(id)
+            .then((permiso) => res.status(200).json(permiso))
+            .catch((error) => res.status(400).json({ error }));
+    }
+
 }
