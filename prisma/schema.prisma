@@ -341,17 +341,17 @@ model Permiso {
   @@map("permisos")
 }
  
-model Rol {
-  id          Int       @id @default(autoincrement())
-  nombre      String 
-  creadoEl    DateTime  @default(now())
-  actualizadoEl DateTime @updatedAt
-  estaActivo  Boolean   @default(true)
-  // usuarios    Usuario[]    @relation("UsuariosRoles")
-  // permisos    Permiso[]    @relation("PermisosRoles")
+// model Rol {
+//   id          Int       @id @default(autoincrement())
+//   nombre      String 
+//   creadoEl    DateTime  @default(now())
+//   actualizadoEl DateTime @updatedAt
+//   estaActivo  Boolean   @default(true)
+//   // usuarios    Usuario[]    @relation("UsuariosRoles")
+//   // permisos    Permiso[]    @relation("PermisosRoles")
  
-  @@map("roles")
-}
+//   @@map("roles")
+// }
  
 
 model Usuario {
@@ -395,6 +395,7 @@ model modulo {
       asignar_opcion_modulo asignar_opcion_modulo[]
       asignar_role_modulo_opcion_permiso asignar_role_modulo_opcion_permiso[]
 }
+
 
 
 model Role {

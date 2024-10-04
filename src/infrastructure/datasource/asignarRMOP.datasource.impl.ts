@@ -65,13 +65,23 @@ export class AsignarRMOPDataSourceImpl implements AsignarRMOPDataSourceImpl{
   
       async listar(): Promise<AsignarRoleOpcionPermiso[]>{
   
-          const asignacionmOBD = await prisma.asignar_role_modulo_opcion_permiso.findMany();
-  
-          const datos = asignacionmOBD.map((AsignarRoleModuloOpcionesPermisos: { [key: string]: any; }) => AsignarRoleModuloOpcionesPermisos.fromObject(AsignarRoleOpcionPermiso));
-          console.log(datos);
-         
-          return datos;
-      }
+        const datosBD = await prisma.asignar_role_modulo_opcion_permiso.findMany({
+          include: {
+              Role: true,
+              modulo: true,
+              opcion: true,
+              permiso: true,
+          }
+        });
+        console.log("bd: ",datosBD);
+        const datos = datosBD.map((asigarPermisos: { [key: string]: any; }) => AsignarRoleOpcionPermiso.fromObject(asigarPermisos));
+        console.log("datos: ",datos);
+       
+        return datos;
+    }
+
+
+
       async getId(id: number): Promise<AsignarRoleOpcionPermiso>{
   
           const modulo = await prisma.asignar_role_modulo_opcion_permiso.findMany({

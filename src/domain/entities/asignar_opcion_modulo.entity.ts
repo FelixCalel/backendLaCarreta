@@ -1,5 +1,8 @@
 
 
+
+
+
 export class AsignarOpcionModulo {
     public id: number;
     public modulo_id: number;

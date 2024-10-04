@@ -5,8 +5,6 @@ import { AsignarMORepositoryImpl } from "../../infrastructure/repositories/asign
 
 
 
-
-
 export class AsignarMORoutes{
 
     static get routes(): Router{

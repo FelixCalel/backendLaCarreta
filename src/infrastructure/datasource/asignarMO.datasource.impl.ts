@@ -7,6 +7,7 @@ import { AsignarOpcionModulo } from "../../domain/entities/asignar_opcion_modulo
 
 
 
+
 export class AsignarMODataSourceImpl implements AsignarMODataSourceImpl{
 
 
@@ -67,13 +68,20 @@ export class AsignarMODataSourceImpl implements AsignarMODataSourceImpl{
   
       async listar(): Promise<AsignarOpcionModulo[]>{
   
-          const asignacionmOBD = await prisma.asignar_opcion_modulo.findMany();
-  
-          const datos = asignacionmOBD.map((AsignarOpcionModulo: { [key: string]: any; }) => AsignarOpcionModulo.fromObject(AsignarOpcionModulo));
-          console.log(datos);
-         
-          return datos;
-      }
+        const asignacionmOBD = await prisma.asignar_opcion_modulo.findMany({
+          include: {
+              modulo: true,
+              opcion: true
+          }
+    });
+    
+        const datos = asignacionmOBD.map((asignacion: { [key: string]: any; }) => AsignarOpcionModulo.fromObject(asignacion));
+      
+       
+        return datos;
+    }
+
+    
       async getId(id: number): Promise<AsignarOpcionModulo>{
   
           const modulo = await prisma.asignar_opcion_modulo.findMany({

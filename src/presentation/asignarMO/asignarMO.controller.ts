@@ -9,8 +9,6 @@ import { AsignarMORepositoryImpl } from '../../infrastructure/repositories/asign
 
 
 
-
-
 export class AsignarMOController {
 
     constructor(
@@ -19,7 +17,7 @@ export class AsignarMOController {
 
 
     public listar = async (req: Request, res: Response) => {
-        
+  
         new GetAsignacionMO( this.asignarMORepository)
         .execute()
         .then(asignarMO => res.json(asignarMO))
