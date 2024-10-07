@@ -367,7 +367,7 @@ model Usuario {
   estaActivo           Boolean   @default(true)
   correoValidado       Boolean   @default(false)
   paisId               Int
-  roleId                Int?
+  roleId               Int
   pais                 Pais      @relation("PaisUsuario", fields: [paisId], references: [id])
   tiendasCreado        Tienda[]  @relation("CreadoPorUsuarioTienda")
   tiendasActualizado   Tienda[]  @relation("ActualizadoPorUsuarioTienda")
@@ -375,10 +375,11 @@ model Usuario {
   pedidos              Pedido[]  @relation("UsuarioPedido")
   rutas                Ruta[]    @relation("UsuarioRutas")
   deudores             Deudor[]  @relation("UsuarioDeudores")
+  roles                Role    @relation("RoleUsuario", fields: [roleId], references: [id])
+
 
   @@unique([nombre, correo])
   @@map("usuarios")
-  Role Role[]
 }
 
 
@@ -407,7 +408,7 @@ model Role {
   updated_at   DateTime @default(now()) 
   created_by   Int 
   updated_by   Int
-  usuarios     Usuario[] 
+  usuarios     Usuario[] @relation("RoleUsuario") 
   asignar_role_modulo_opcion_permiso asignar_role_modulo_opcion_permiso[]
 }
 
