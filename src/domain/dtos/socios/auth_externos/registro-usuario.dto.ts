@@ -12,6 +12,7 @@ export class RegistroUsuarioDto {
         public correoValidado: boolean = false,
         public firebase_uid: string,
         public paisId: number, // Asegúrate de que paisId sea un número
+        public roleId: number,
     ) {}
 
     static crear(object: { [key: string]: any }): [string?, RegistroUsuarioDto?] {
@@ -27,7 +28,8 @@ export class RegistroUsuarioDto {
             firebase_uid,
             paisId, // Verifica que paisId se está recibiendo
             creadoEl = new Date(), 
-            actualizadoEl = new Date()  
+            actualizadoEl = new Date(),
+            roleId  
         } = object;
 
         // Verifica si paisId está presente y es válido
@@ -47,7 +49,8 @@ export class RegistroUsuarioDto {
             actualizadoEl,  
             correoValidado,
             firebase_uid,
-            paisId, // Asegúrate de que paisId se pasa correctamente
+            paisId,
+            roleId,
         )];
     }
 }

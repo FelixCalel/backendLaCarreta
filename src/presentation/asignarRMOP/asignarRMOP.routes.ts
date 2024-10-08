@@ -19,8 +19,6 @@ export class AsignarRMOPRoutes{
         router.put('/update',asignarRMOPController.actualizar)
         router.get('/modulosPermisos/:id',asignarRMOPController.listarmodulosId)
 
-
-
         return router;
     }
 

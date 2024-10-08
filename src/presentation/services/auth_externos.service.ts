@@ -60,7 +60,8 @@ export class AuthExternoService {
                         actualizadoEl: new Date(),
                         correoValidado: registroUsuarioDto.correoValidado,
                         firebase_uid: registroUsuarioDto.firebase_uid,
-                        paisId: registroUsuarioDto.paisId, 
+                        paisId: registroUsuarioDto.paisId,
+                        roleId: registroUsuarioDto.roleId, 
                     },
                 });
     

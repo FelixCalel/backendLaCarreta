@@ -1,45 +1,45 @@
-import { prisma } from "../../data/postgres"; 
+import { prisma } from "../../data/postgres";
 import { CrearAsignacionRMOPDto } from "../../domain/dtos/AsignarRoleModuloOpcionesPermisos/crear-asignacionRMOP.dto";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
-import { ActualizarAsignarRMOPDto } from "../../domain/dtos/AsignarRoleModuloOpcionesPermisos/update-asignacionRMOP.dto";
 import { AsignarRoleOpcionPermiso } from "../../domain/entities/asignar_role_modulo_opcion_permiso.entity";
-
-
+import { ActualizarAsignarRMOPDto } from "../../domain/dtos/AsignarRoleModuloOpcionesPermisos/update-asignacionRMOP.dto";
+ 
+ 
 export class AsignarRMOPDataSourceImpl implements AsignarRMOPDataSourceImpl{
-
-
+ 
+ 
     async   crear(crearAsignarRMOPDto: CrearAsignacionRMOPDto): Promise<AsignarRoleOpcionPermiso> {
-          
+         
       try {
-  
+ 
           const asignarmO = await prisma.asignar_role_modulo_opcion_permiso.create({
               data: crearAsignarRMOPDto as any,
-           }) 
-  
+           })
+ 
            console.log(asignarmO)
-        
-      return AsignarRoleOpcionPermiso.fromObject(asignarmO);       
-          
+       
+      return AsignarRoleOpcionPermiso.fromObject(asignarmO);      
+         
       } catch (error) {
-  
+ 
           console.error(error);
           throw new Error(`No se pudo crear la asignacion de modulo opcion permisos: ${error}`);
-          
+         
       }
-          
-          
-          
+         
+         
+         
       }
-  
+ 
       public async update(dto: ActualizarAsignarRMOPDto): Promise<AsignarRoleOpcionPermiso> {
           console.log(dto.id);
-      
+     
           try {
               const updateasingarmO = await prisma.asignar_role_modulo_opcion_permiso.update({
                   where: { id: dto.id },
                   data: dto.values
               });
-      
+     
               console.log(updateasingarmO);
               return AsignarRoleOpcionPermiso.fromObject(updateasingarmO);
           } catch (error) {
@@ -61,10 +61,10 @@ export class AsignarRMOPDataSourceImpl implements AsignarRMOPDataSourceImpl{
               throw error; // O manejar de otra manera
           }
       }
-  
-  
+ 
+ 
       async listar(): Promise<AsignarRoleOpcionPermiso[]>{
-  
+ 
           const datosBD = await prisma.asignar_role_modulo_opcion_permiso.findMany({
             include: {
                 Role: true,
@@ -80,34 +80,33 @@ export class AsignarRMOPDataSourceImpl implements AsignarRMOPDataSourceImpl{
           return datos;
       }
       async getId(id: number): Promise<AsignarRoleOpcionPermiso>{
-  
+ 
           const modulo = await prisma.asignar_role_modulo_opcion_permiso.findMany({
-  
+ 
               where: {
                   id
               }
           });
           return AsignarRoleOpcionPermiso.fromObject(modulo);
-  
+ 
       }
-    
-
-      async getAsignacionPermisoRMOP(id: number): Promise<AsignarRoleOpcionPermiso[]> {
-
-        // Buscar role de usuario
+   
+ 
+    async getAsignacionPermisoRMOP(id: number): Promise<AsignarRoleOpcionPermiso[]>{
+ 
+        /** buscar role de usuario */
         const usuario = await prisma.usuario.findMany({
             where: {
                 id
             },
+           
         });
-    
-        if (!usuario[0].roleId) {
-            throw new Error("El usuario no tiene asignado un rol.");
-        }
-    
+       
+       
         const modulo = await prisma.asignar_role_modulo_opcion_permiso.findMany({
+ 
             where: {
-                role_id: usuario[0].roleId as number, // Aquí ya estamos seguros de que no es null
+                role_id: usuario[0].roleId
             },
             include: {
                 Role: true,
@@ -116,10 +115,10 @@ export class AsignarRMOPDataSourceImpl implements AsignarRMOPDataSourceImpl{
                 permiso: true,
             }
         });
-    
+ 
         const datos = modulo.map((md: { [key: string]: any; }) => AsignarRoleOpcionPermiso.fromObject(md));
-    
+         
         return datos;
+ 
     }
-    
   }
