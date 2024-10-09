@@ -327,7 +327,7 @@ model Categoria {
   @@map("categorias")
 }
  
-model Permiso {
+model listar {
   id        Int       @id @default(autoincrement())
   nombre    String    @unique
   usuarioId Int
@@ -375,7 +375,7 @@ model Usuario {
   pedidos              Pedido[]  @relation("UsuarioPedido")
   rutas                Ruta[]    @relation("UsuarioRutas")
   deudores             Deudor[]  @relation("UsuarioDeudores")
-  roles                Role    @relation("RoleUsuario", fields: [roleId], references: [id])
+  roles                role    @relation("RoleUsuario", fields: [roleId], references: [id])
 
 
   @@unique([nombre, correo])
@@ -400,7 +400,7 @@ model modulo {
 
 
 
-model Role {
+model role {
   id           Int      @id @default(autoincrement())
   nombre       String   @unique
   estado       Boolean
@@ -467,7 +467,7 @@ model asignar_role_modulo_opcion_permiso {
   updated_at     DateTime @default(now())
   created_by     Int 
   updated_by     Int
-  Role           Role   @relation(fields: [role_id], references: [id])
+  rol            role   @relation(fields: [role_id], references: [id])
   modulo         modulo @relation(fields: [modulo_id], references: [id])
   opcion         opcion @relation(fields: [opcion_id], references: [id])
   permiso        permiso @relation(fields: [permiso_id], references: [id])

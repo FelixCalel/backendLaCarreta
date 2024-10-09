@@ -15,13 +15,17 @@ export class SapFunctionsService {
         }
         return new Date('1900-01-01'); 
     };
+
     public async listarClientes(args: object, empresaId: number) {
         console.log("Iniciando la obtención de datos de clientes de SAP con argumentos:", args);
         try {
+            // Obtener los clientes de SAP
             const data = await consultaClientesAsync(args);
             const objects = JSON.parse(data);
             console.log("Datos recibidos de SAP para clientes:", objects.length);
-            console.log('Datos en posicion 1' , objects[0]);
+            console.log('Datos en posición 1', objects[0]);
+    
+            // Mapeamos los clientes que vienen de SAP
             const mapClients = objects.map((e: ClientWS) => ({
                 correlativo: e?.Correlativo || "",
                 nit: e?.NIT || '',
@@ -39,33 +43,56 @@ export class SapFunctionsService {
                 validTo: this.parseDate(e?.validTo || '1900-01-01'),
                 empresaId: empresaId || 0
             }));
-            console.log('Datos que se van a insertar en Prisma:', mapClients);
-
-            
+    
+            console.log('Datos que se van a insertar o actualizar en Prisma:', mapClients);
+    
             for (const deu of mapClients) {
                 const deuExist = await prisma.deudor.findFirst({
                     where: {
                         correlativo: deu.correlativo,
+                        empresaId: deu.empresaId,
                     },
                 });
-
+    
                 if (!deuExist) {
+                    // Si no existe, creamos un nuevo registro
                     await prisma.deudor.create({
                         data: deu
                     });
-                    console.log(`Cliente creado con correlativo: ${deu.correlativo}`);
+                    console.log(`Cliente creado con correlativo: ${deu.correlativo} y empresaId: ${deu.empresaId}`);
                 } else {
-                    console.log(`Clientes ya existen y no se duplicará...`);
-                    //break;
+                    // Si ya existe, lo actualizamos
+                    await prisma.deudor.update({
+                        where: { id: deuExist.id },
+                        data: {
+                            nit: deu.nit,
+                            nombre: deu.nombre,
+                            direccion: deu.direccion,
+                            telefono: deu.telefono,
+                            correo: deu.correo,
+                            vendedorId: deu.vendedorId,
+                            plazoCredito: deu.plazoCredito,
+                            listaPrecio: deu.listaPrecio,
+                            direccionEntrega: deu.direccionEntrega,
+                            estaActivo: deu.estaActivo,
+                            codigoVendedor: deu.codigoVendedor,
+                            nombreVendedor: deu.nombreVendedor,
+                            validTo: deu.validTo,
+                        }
+                    });
+                    console.log(`Cliente actualizado con correlativo: ${deu.correlativo} y empresaId: ${deu.empresaId}`);
                 }
-
             }
+    
             return objects;
         } catch (error) {
             console.error("Error al procesar clientes de SAP:", error);
             throw error;
         }
     }
+    
+    
+    
 
     public async listarCatalogoSap() {
         console.log("Iniciando la solicitud del catálogo de SAP...");
@@ -79,7 +106,3 @@ export class SapFunctionsService {
         }
     }
 }
-function extractNumbers(Telefono: string) {
-    throw new Error("Function not implemented.");
-}
-
