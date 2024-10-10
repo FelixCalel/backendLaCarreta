@@ -44,7 +44,7 @@ model Deudor {
   tiendas             Tienda[]            @relation("DeudorTienda")
   pedidos             Pedido[]            @relation("DeudorPedido")
   usuarios            Usuario[]           @relation("UsuarioDeudores")
-  empresa             Empresa             @relation(fields: [empresaId], references: [id])
+  empresa             Empresa             @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
   @@unique([id])
   @@index([correlativo, id])
@@ -220,7 +220,7 @@ model DetalleOrden {
   productoId           Int
   cantidad             Int
   precio               Decimal   @db.Decimal(10, 2)
-  pedido               Pedido    @relation(fields: [pedidoId], references: [id])
+  pedido               Pedido    @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   producto             Producto  @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
 
   @@index([pedidoId, productoId])
@@ -375,7 +375,7 @@ model Usuario {
   pedidos              Pedido[]  @relation("UsuarioPedido")
   rutas                Ruta[]    @relation("UsuarioRutas")
   deudores             Deudor[]  @relation("UsuarioDeudores")
-  roles                role    @relation("RoleUsuario", fields: [roleId], references: [id])
+  roles                Role    @relation("RoleUsuario", fields: [roleId], references: [id])
 
 
   @@unique([nombre, correo])
@@ -400,7 +400,7 @@ model modulo {
 
 
 
-model role {
+model Role {
   id           Int      @id @default(autoincrement())
   nombre       String   @unique
   estado       Boolean
@@ -467,7 +467,7 @@ model asignar_role_modulo_opcion_permiso {
   updated_at     DateTime @default(now())
   created_by     Int 
   updated_by     Int
-  rol            role   @relation(fields: [role_id], references: [id])
+  Role           Role   @relation(fields: [role_id], references: [id])
   modulo         modulo @relation(fields: [modulo_id], references: [id])
   opcion         opcion @relation(fields: [opcion_id], references: [id])
   permiso        permiso @relation(fields: [permiso_id], references: [id])
