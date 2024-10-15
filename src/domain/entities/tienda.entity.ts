@@ -12,11 +12,13 @@ export class Tienda {
     creadoEl: Date;
     actualizadoEl: Date;
 
-
+    // Nuevos campos opcionales
     nombreCiudad?: string;
     nombreRuta?: string;
     nombreDeu?: string;
     nombreCorrelativo?: string;
+    empresaId?: number; // Nuevo campo opcional para mantener la relación con la empresa
+
     constructor({
         id,
         nombre,
@@ -33,7 +35,8 @@ export class Tienda {
         nombreCiudad,
         nombreRuta,
         nombreDeu,
-        nombreCorrelativo
+        nombreCorrelativo,
+        empresaId // Nuevo campo opcional
     }: Partial<Tienda>) {
 
         console.log('Validando campos:', { id, nombre, descuento, estaActivo, usuarioCreadoPorId, deudorId, ciudadId, rutaId, creadoEl, actualizadoEl });
@@ -62,6 +65,7 @@ export class Tienda {
         this.nombreRuta = nombreRuta;
         this.nombreDeu = nombreDeu;
         this.nombreCorrelativo = nombreCorrelativo;
+        this.empresaId = empresaId; // Asignar empresaId opcionalmente
     }
 
     static fromObject(object: { [key: string]: any }): Tienda {
@@ -70,6 +74,10 @@ export class Tienda {
         (object as any).nombreRuta = object.ruta.nombre;
         (object as any).nombreDeu = object.deudor.nombre;
         (object as any).nombreCorrelativo = object.deudor.correlativo;
+        
+        // Aquí obtenemos el empresaId de la ciudad, que está vinculada al país y la empresa
+        const empresaId = object.ciudad?.pais?.empresa?.id || null; // Manejar si no existe la relación correctamente
+
         const {
             id,
             nombre,
@@ -83,8 +91,6 @@ export class Tienda {
             rutaId,
             creadoEl,
             actualizadoEl,
-            ciudad,
-            ruta,
             nombreCiudad,
             nombreRuta,
             nombreDeu,
@@ -107,7 +113,8 @@ export class Tienda {
             nombreCiudad,
             nombreRuta,
             nombreDeu,
-            nombreCorrelativo
+            nombreCorrelativo,
+            empresaId // Asignar empresaId desde la relación
         });
     }
 }

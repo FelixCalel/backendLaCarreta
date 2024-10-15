@@ -1,5 +1,4 @@
 export class Deudor {
-
     constructor(
         public id: number,
         public correlativo: string,
@@ -16,11 +15,12 @@ export class Deudor {
         public codigoVendedor: string,
         public nombreVendedor: string,
         public validTo: Date,
-    ){}
+        public empresaId: number, 
+        public ciudadId?: number,  
+        public paisId?: number    
+    ) {}
 
-    static fromObject(
-        object:{ [ key: string ]:any }
-    ){
+    static fromObject(object: { [key: string]: any }) {
         const {
             id,
             correlativo,
@@ -37,9 +37,12 @@ export class Deudor {
             codigoVendedor,
             nombreVendedor,
             validTo,
+            empresaId, 
+            ciudadId, 
+            paisId    
         } = object;
 
-        return new Deudor (
+        return new Deudor(
             id,
             correlativo,
             nit,
@@ -55,8 +58,9 @@ export class Deudor {
             codigoVendedor,
             nombreVendedor,
             validTo,
-        )
-
+            empresaId, 
+            ciudadId,  
+            paisId      
+        );
     }
-
 }

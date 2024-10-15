@@ -9,18 +9,43 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
 
     async create(createTiendaDto: CreateTiendaDto): Promise<Tienda> {
         try {
+            // Verificar si ya existe una tienda con el mismo nombre
             const existingTienda = await prisma.tienda.findFirst({
                 where: {
                     nombre: createTiendaDto.nombre
                 }
             });
-
+    
             if (existingTienda) {
                 throw CustomError.badRequest(`La tienda con el nombre ${createTiendaDto.nombre} ya existe. Por favor, elige un nombre diferente.`);
             }
-
+    
+            // Validar que la ciudad pertenece a una empresa vinculada a través de un país
+            const ciudad = await prisma.ciudad.findUnique({
+                where: { id: createTiendaDto.ciudadId },
+                include: {
+                    pais: {
+                        include: {
+                            empresas: true,  // Incluimos las empresas vinculadas al país
+                        }
+                    }
+                }
+            });
+    
+            if (!ciudad || !ciudad.pais || ciudad.pais.empresas.length === 0) {
+                throw CustomError.badRequest('La ciudad seleccionada no está vinculada a ninguna empresa.');
+            }
+    
+            // Si hay varias empresas, deberías definir una lógica para elegir una
+            const empresa = ciudad.pais.empresas[0];  // Selecciona la primera empresa (ajusta esto según tu lógica)
+    
+            if (!empresa) {
+                throw CustomError.badRequest('No se pudo identificar una empresa para la ciudad seleccionada.');
+            }
+    
+            // Asignar valores y crear la tienda
             createTiendaDto.descuento = parseFloat(createTiendaDto.descuento.toFixed(2));
-
+    
             const newDoc = await prisma.tienda.create({
                 data: {
                     nombre: createTiendaDto.nombre,
@@ -31,31 +56,30 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
                     deudorId: createTiendaDto.deudorId,
                     usuarioCreadoPorId: createTiendaDto.usuarioCreadoPorId,
                     creadoEl: new Date(),
-                    actualizadoEl: new Date()
+                    actualizadoEl: new Date(),
+                    // Aquí podrías asignar el `empresaId` si fuera necesario
+                    // empresaId: empresa.id
                 }
             });
-
-
+    
             console.log('Tienda creada exitosamente:', newDoc);
             return Tienda.fromObject(newDoc);
-
+    
         } catch (error) {
             // Verificación del tipo de error
             if (error instanceof CustomError) {
-                // Es un CustomError, lo manejamos
                 console.error(`CustomError: ${error.message}`);
                 throw error;  // Re-lanzamos el error para manejarlo a nivel del controlador
             } else if (error instanceof Error) {
-                // Error genérico (no es CustomError)
                 console.error(`Error: ${error.message}`);
                 throw CustomError.internalServer('Error inesperado al crear la tienda.');
             } else {
-                // Para cualquier otro tipo de error desconocido
                 console.error('Error desconocido:', error);
                 throw CustomError.internalServer('Error desconocido al crear la tienda.');
             }
         }
     }
+    
 
     async updatedById(updateTiendaDto: UpdateTiendaDto): Promise<Tienda> {
         const { id, estaActivo, nombre, descuento, ciudadId, rutaId, deudorId, usuarioActualizadoPorId } = updateTiendaDto;  // Campos según la entidad
@@ -81,13 +105,21 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
     async getAll(): Promise<Tienda[]> {
         const tiendaDB = await prisma.tienda.findMany({
             include: {
-                ciudad: true,
+                ciudad: {
+                    include: {
+                        pais: {
+                            include: {
+                                empresas: true, // Aquí corriges el nombre según tu relación real en el schema.prisma
+                            },
+                        },
+                    },
+                },
                 ruta: true,
                 deudor: {
                     select: {
                         correlativo: true,
                         nombre: true, 
-                    }
+                    },
                 },
             },
             orderBy: { creadoEl: 'desc' },
@@ -97,6 +129,8 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
         
         return tiendaDB.map(data => Tienda.fromObject(data));
     }
+    
+    
 
     async getById(id: number): Promise<Tienda> {
         const getOneData = await prisma.tienda.findFirst({ where: { id, estaActivo: true } });

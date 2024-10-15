@@ -33,10 +33,31 @@ export class DeusDataSourceImpl implements DeuDatasource {
         const deuDB = await prisma.deudor.findMany({
             where: {
                 estaActivo: 'Y' // Filtrar solo los deudores activos
+            },
+            include: {
+                empresa: {
+                    include: {
+                        pais: true // Incluir la relación con el país
+                    }
+                },
+                tiendas: {
+                    include: {
+                        ciudad: true // Incluir la relación con la ciudad de la tienda
+                    }
+                }
             }
         });
-        return deuDB.map(data => Deudor.fromObject(data));
+    
+        // Mapear los datos para incluir ciudadId, paisId y empresaId
+        return deuDB.map(data => Deudor.fromObject({
+            ...data,
+            empresaId: data.empresaId,              // Obtener el ID de la empresa directamente
+            ciudadId: data.tiendas[0]?.ciudad?.id,  // Obtener el ID de la ciudad desde la tienda
+            paisId: data.empresa?.pais?.id          // Obtener el ID del país desde la empresa
+        }));
     }
+    
+    
     
 
     async findById(findOneDeuDto: FindOneDeuDto): Promise<Deudor> {

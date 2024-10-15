@@ -22,11 +22,16 @@ export class DeuController {
     }
 
     public getAll = async (req: Request, res: Response) => {
+        const { ciudadId, empresaId, paisId } = req.query;
+    
+        console.log("Filtros recibidos:", { ciudadId, empresaId, paisId });
+    
         new GetAllDeuCase(this.deuRepository)
             .execute()
             .then(deus => res.json(deus))
             .catch(error => this.handleError(error, res));
     }
+    
 
     public findById = async (req: Request, res: Response) => {
         const { id } = req.params;
