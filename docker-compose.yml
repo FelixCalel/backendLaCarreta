@@ -1,11 +1,11 @@
-version: '3.6'
+
 
 services:
   db:
-    image: postgres:13
+    image: postgres:16
     restart: always
     ports:
-      - "5432:5432" 
+      - "5432:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -20,11 +20,11 @@ services:
       context: .
       dockerfile: Dockerfile
     environment:
-      POSTGRES_URL: ${POSTGRES_DB}
-      PUBLIC_PATH: ${PUBLIC_PATH}
-      HOST: ${HOST}
-      HOSTAPI: ${HOSTAPI}
-      WSDLURL: ${WSDLURL}
+      PORT: 3000
+      PUBLIC_PATH: public
+      HOST: '0.0.0.0'
+      HOSTAPI: 'http://localhost:3000/api'
+      WSDLURL: 'http://10.111.110.10:8080/ConsultaSAP.asmx?WSDL'
       NODE_ENV: ${NODE_ENV}
       JWT_SEED: ${JWT_SEED}
       CLIENT_ID: ${CLIENT_ID}
@@ -52,6 +52,19 @@ services:
       - app-network
     depends_on:
       - db
+
+  frontend:
+    build:
+      context: ../Frontend_La_Carreta
+      dockerfile: Dockerfile
+      target: frontend-${FRONTEND_ENV}  # Usa variable para seleccionar la etapa
+    environment:
+      VITE_API_URL: ${VITE_API_URL}  # Configura la API a la que se conectará el frontend
+    ports:
+      - "5173:5173"   # Si estás en desarrollo
+      # - "80:80"     # Si estás en producción
+    networks:
+      - app-network
 
 volumes:
   postgres_data:
