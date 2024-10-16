@@ -1,15 +1,13 @@
-
-
 services:
   db:
-    image: postgres:16
-    restart: always
-    ports:
-      - "5432:5432"
+    image: postgres:16.3
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -19,35 +17,68 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: backend-dev
     environment:
-      PORT: 3000
-      PUBLIC_PATH: public
-      HOST: '0.0.0.0'
-      HOSTAPI: 'http://localhost:3000/api'
-      WSDLURL: 'http://10.111.110.10:8080/ConsultaSAP.asmx?WSDL'
+      PORT: ${PORT}
+      PUBLIC_PATH: ${PUBLIC_PATH}
+      HOST: ${HOST}
+      HOSTAPI: ${HOSTAPI}
+      WSDLURL: ${WSDLURL}
       NODE_ENV: ${NODE_ENV}
+      FRONTEND_ENV: ${FRONTEND_ENV}
+      VITE_API_URL: ${VITE_API_URL}
       JWT_SEED: ${JWT_SEED}
+      ACCESS_TOKEN_EXPIRES_IN: ${ACCESS_TOKEN_EXPIRES_IN}
+      REFRESH_TOKEN_EXPIRES_IN: ${REFRESH_TOKEN_EXPIRES_IN}
       CLIENT_ID: ${CLIENT_ID}
       CLIENT_SECRET: ${CLIENT_SECRET}
       REDIRECT_URI: ${REDIRECT_URI}
       TOKEN_URL: ${TOKEN_URL}
-      POSTGRES_HOST: db
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      ACCESS_TOKEN_PRIVATE_KEY: ${ACCESS_TOKEN_PRIVATE_KEY}
+      ACCESS_TOKEN_PUBLIC_KEY: ${ACCESS_TOKEN_PUBLIC_KEY}
+      REFRESH_TOKEN_PRIVATE_KEY: ${REFRESH_TOKEN_PRIVATE_KEY}
+      REFRESH_TOKEN_PUBLIC_KEY: ${REFRESH_TOKEN_PUBLIC_KEY}
+      COOKIE_SECRET: ${COOKIE_SECRET}
+      SECRETORPRIVATEKEY: ${SECRETORPRIVATEKEY}
+      POSTGRES_URL: ${POSTGRES_URL}
       MAILER_SERVICE: ${MAILER_SERVICE}
       MAILER_EMAIL: ${MAILER_EMAIL}
       MAILER_SECRET_KEY: ${MAILER_SECRET_KEY}
+      MAILER_SERVICE_SECRET_KEY: ${MAILER_SERVICE_SECRET_KEY}
+      SEND_EMAIL: ${SEND_EMAIL}
+      MAILER_HOST: ${MAILER_HOST}
+      MAILER_PORT: ${MAILER_PORT}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD}
+      WEBSERVICE_URL: ${WEBSERVICE_URL}
+      FRONTEND_URL: ${FRONTEND_URL}
+      SERVER_NAME: ${SERVER_NAME}
+      API_VERSION: ${API_VERSION}
       TOKEN_URL_SP: ${TOKEN_URL_SP}
       CLIENT_ID_SP: ${CLIENT_ID_SP}
       CLIENT_SECRET_SP: ${CLIENT_SECRET_SP}
       CLIENT_ID_SP_PRO: ${CLIENT_ID_SP_PRO}
       CLIENT_SECRET_SP_PRO: ${CLIENT_SECRET_SP_PRO}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID}
+      FIREBASE_PRIVATE_KEY_ID: ${FIREBASE_PRIVATE_KEY_ID}
+      FIREBASE_PRIVATE_KEY: ${FIREBASE_PRIVATE_KEY}
+      FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL}
+      FIREBASE_CLIENT_ID: ${FIREBASE_CLIENT_ID}
+      FIREBASE_AUTH_URI: ${FIREBASE_AUTH_URI}
+      FIREBASE_TOKEN_URI: ${FIREBASE_TOKEN_URI}
+      FIREBASE_AUTH_PROVIDER_CERT_URL: ${FIREBASE_AUTH_PROVIDER_CERT_URL}
+      FIREBASE_CLIENT_CERT_URL: ${FIREBASE_CLIENT_CERT_URL}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+      SMTP_SECURE: ${SMTP_SECURE}
+      SMTP_MAIL: ${SMTP_MAIL}
     ports:
       - "3000:3000"
     volumes:
       - .:/app
       - /app/node_modules
+      - ./backend_laCarreta/prisma:/app/prisma
     networks:
       - app-network
     depends_on:
@@ -55,16 +86,26 @@ services:
 
   frontend:
     build:
-      context: ../Frontend_La_Carreta
+      context: ../Fronted_La_Carreta
       dockerfile: Dockerfile
-      target: frontend-${FRONTEND_ENV}  # Usa variable para seleccionar la etapa
+      target: frontend-dev
     environment:
-      VITE_API_URL: ${VITE_API_URL}  # Configura la API a la que se conectará el frontend
+      NODE_ENV: ${NODE_ENV}
+      PUBLIC_PATH: ${PUBLIC_PATH}
+      HOST: ${HOST}
+      HOSTAPI: ${HOSTAPI}
+      FRONTEND_ENV: ${FRONTEND_ENV}
+      VITE_API_URL: ${VITE_API_URL}
+      CHOKIDAR_USEPOLLING: "true" # Para mostrar los cambios en tiempo real
     ports:
-      - "5173:5173"   # Si estás en desarrollo
-      # - "80:80"     # Si estás en producción
+      - "5173:5173"
+    volumes:
+      - ../Fronted_La_Carreta:/app
+      - /app/node_modules
     networks:
       - app-network
+    depends_on:
+      - backend
 
 volumes:
   postgres_data:
