@@ -28,11 +28,16 @@ export class AsignarRMOPDataSourceImpl implements AsignarRMOPDataSourceImpl{
       }
 
 
-      async getValidarUsuario(id: number, ruta: string): Promise<boolean> {
+      async getValidarUsuario(id: number, rutaId: string): Promise<boolean> {
         try {
             const usuario = await prisma.usuario.findUnique({
                 where: { id },
                 select: { roleId: true },
+            });
+
+            const role = await prisma.role.findUnique({ 
+
+                where: { id: usuario?.roleId },
             });
     
             if (!usuario || !usuario.roleId) {
@@ -41,13 +46,13 @@ export class AsignarRMOPDataSourceImpl implements AsignarRMOPDataSourceImpl{
     
             const asignacion = await prisma.asignar_role_modulo_opcion_permiso.findFirst({
                 where: {
-                    role_id: usuario.roleId,
+                    role_id: role?.id,
+                    opcion_id: parseInt(rutaId),
                     opcion: {
-                        ruta: ruta,
                     },
                 },
             });
-    
+            
             return !!asignacion;
         } catch (error: any) {
             console.error(`Error al validar la ruta: ${error.message}`);
