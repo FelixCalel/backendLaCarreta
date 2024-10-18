@@ -4,11 +4,9 @@ import { ActualizarAsignarRMOPDto } from "../../domain/dtos/AsignarRoleModuloOpc
 import { GetAsignacionRMOP } from "../../domain/use-case/asignacionRMOP/get-asignacionRMOP"
 import { ActualizarAsignarRMOP } from '../../domain/use-case/asignacionRMOP/update-asignacionRMOP';
 import { CrearAsignacionRMOP } from '../../domain/use-case/asignacionRMOP/crear-asignacionRMOP';
-import { AsignarRMOPRepositoryImpl } from '../../infrastructure/repositories/asignarRMOP.repository.impl';
 import { GetAsignacionPermisoRMOP } from '../../domain/use-case/asignacionRMOP/getPemisos-asignacionRMOP';
-
-
-
+import { GetValidarUsuario } from '../../domain/use-case/asignacionRMOP/getValidarUsuario';
+import { AsignarRMOPRepositoryImpl } from '../../infrastructure/repositories/asignarRMOP.repository.impl';
 
 
 export class AsignarRMOPController {
@@ -33,9 +31,6 @@ export class AsignarRMOPController {
     public getId = async (req: Request, res: Response) => {
 
         const jsonresp  = { data: 'Muestra asignarRMOP'}
-        
-        
-        
         return    res.json(jsonresp)
     }
 
@@ -57,9 +52,6 @@ export class AsignarRMOPController {
 
     
     public actualizar = async (req: Request, res: Response) => {
-
- 
-
         const [error,actualizarAsignarMODto] = ActualizarAsignarRMOPDto.create( {...req.body})
         if (error) return res.status(400).json({ error })
         
@@ -80,4 +72,17 @@ export class AsignarRMOPController {
             .catch((error) => res.status(400).json({ error }));
     }
 
+    public validarUsuarioRuta = async (req: Request, res: Response) => {
+        const id = parseInt(req.params.id);
+        const ruta = req.params.ruta;
+    
+        try {
+            const tieneAcceso = await new GetValidarUsuario(this.asignarRMOPRepository).execute(id, ruta);
+            res.status(200).json({ acceso: tieneAcceso });
+        } catch (error: any) {
+            res.status(400).json({ error: error.message });
+        }
+    }
+    
+    
 }

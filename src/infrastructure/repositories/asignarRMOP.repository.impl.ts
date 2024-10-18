@@ -6,7 +6,6 @@ import { AsignarRoleOpcionPermiso } from "../../domain/entities/asignar_role_mod
 
 export class AsignarRMOPRepositoryImpl implements AsignarRMOPRepositoryImpl {
 
-
     constructor(
         private readonly datasoruce: asignarRMOPDataSource
     ){}
@@ -15,22 +14,23 @@ export class AsignarRMOPRepositoryImpl implements AsignarRMOPRepositoryImpl {
         return  this.datasoruce.listar();
     }
 
-   async  getId(id: number): Promise<AsignarRoleOpcionPermiso>{
+    async  getId(id: number): Promise<AsignarRoleOpcionPermiso>{
         return await this.datasoruce.getId(id);
     }
 
     async crear(crearAsignacionRMOPDto: CrearAsignacionRMOPDto): Promise<AsignarRoleOpcionPermiso>{
         return await this.datasoruce.crear(crearAsignacionRMOPDto);
-
     }
 
     async update(dto: ActualizarAsignarRMOPDto): Promise<AsignarRoleOpcionPermiso>{
         return await this.datasoruce.update(dto);
-
     }
 
-    async getAsignacionPermisosRMOP(id:number): Promise<AsignarRoleOpcionPermiso[]>{
-        
-        return await this.datasoruce. getAsignacionPermisoRMOP(id);
+    async getValidarUsuario(id: number, ruta: string): Promise<boolean> {
+        return await this.datasoruce.getValidarUsuario(id, ruta);
+    }
+
+    async getAsignacionPermisosRMOP(id: number): Promise<AsignarRoleOpcionPermiso[]> {
+        return await this.datasoruce.getAsignacionPermisosRMOP(id);
     }
 }

@@ -23,14 +23,39 @@ export class AsignarRMOPDataSourceImpl implements AsignarRMOPDataSourceImpl{
       } catch (error) {
  
           console.error(error);
-          throw new Error(`No se pudo crear la asignacion de modulo opcion permisos: ${error}`);
-         
+          throw new Error(`No se pudo crear la asignacion de modulo opcion permisos: ${error}`); 
+      } 
       }
-         
-         
-         
-      }
- 
+
+
+      async getValidarUsuario(id: number, ruta: string): Promise<boolean> {
+        try {
+            const usuario = await prisma.usuario.findUnique({
+                where: { id },
+                select: { roleId: true },
+            });
+    
+            if (!usuario || !usuario.roleId) {
+                throw new Error(`Usuario con ID ${id} no encontrado o sin rol asignado.`);
+            }
+    
+            const asignacion = await prisma.asignar_role_modulo_opcion_permiso.findFirst({
+                where: {
+                    role_id: usuario.roleId,
+                    opcion: {
+                        ruta: ruta,
+                    },
+                },
+            });
+    
+            return !!asignacion;
+        } catch (error: any) {
+            console.error(`Error al validar la ruta: ${error.message}`);
+            throw new Error(`Error al validar la ruta: ${error.message}`);
+        }
+    }
+    
+      
       public async update(dto: ActualizarAsignarRMOPDto): Promise<AsignarRoleOpcionPermiso> {
           console.log(dto.id);
      
@@ -120,5 +145,30 @@ export class AsignarRMOPDataSourceImpl implements AsignarRMOPDataSourceImpl{
          
         return datos;
  
+    }
+
+    async getAsignacionPermisosRMOP(id: number): Promise<AsignarRoleOpcionPermiso[]> {
+        const usuario = await prisma.usuario.findUnique({
+            where: { id },
+            select: { roleId: true },
+        });
+
+        if (!usuario || !usuario.roleId) {
+            throw new Error(`Usuario con ID ${id} no encontrado o sin rol asignado.`);
+        }
+
+        const asignaciones = await prisma.asignar_role_modulo_opcion_permiso.findMany({
+            where: {
+                role_id: usuario.roleId
+            },
+            include: {
+                Role: true,
+                modulo: true,
+                opcion: true,
+                permiso: true,
+            }
+        });
+
+        return asignaciones.map((asignacion: { [key: string]: any; }) => AsignarRoleOpcionPermiso.fromObject(asignacion));
     }
   }

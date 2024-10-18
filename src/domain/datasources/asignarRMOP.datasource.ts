@@ -5,15 +5,11 @@ import { AsignarRoleOpcionPermiso } from "../entities/asignar_role_modulo_opcion
 
 
 
-export abstract class  asignarRMOPDataSource {
-
-
-    abstract listar() : Promise<AsignarRoleOpcionPermiso[]>;
-    abstract getId(id : number) : Promise<AsignarRoleOpcionPermiso>;
-    abstract crear( crearEmpresaDto : CrearAsignacionRMOPDto): Promise<AsignarRoleOpcionPermiso>;
-    abstract update( dto: ActualizarAsignarRMOPDto): Promise<AsignarRoleOpcionPermiso>;
-    abstract getAsignacionPermisoRMOP(id : number) : Promise<AsignarRoleOpcionPermiso[]>;
-
-
-
+export abstract class asignarRMOPDataSource {
+    abstract listar(): Promise<AsignarRoleOpcionPermiso[]>;
+    abstract getId(id: number): Promise<AsignarRoleOpcionPermiso>;
+    abstract crear(crearEmpresaDto: CrearAsignacionRMOPDto): Promise<AsignarRoleOpcionPermiso>;
+    abstract update(dto: ActualizarAsignarRMOPDto): Promise<AsignarRoleOpcionPermiso>;
+    abstract getAsignacionPermisosRMOP(id: number): Promise<AsignarRoleOpcionPermiso[]>;  // Este método es necesario
+    abstract getValidarUsuario(id: number, ruta: string): Promise<boolean>;
 }

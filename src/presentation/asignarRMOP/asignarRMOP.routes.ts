@@ -18,6 +18,8 @@ export class AsignarRMOPRoutes{
         router.post('/crear',asignarRMOPController.crear)
         router.put('/update',asignarRMOPController.actualizar)
         router.get('/modulosPermisos/:id',asignarRMOPController.listarmodulosId)
+        router.get('/validarUsuario/:id/:ruta', asignarRMOPController.validarUsuarioRuta);
+
 
         return router;
     }

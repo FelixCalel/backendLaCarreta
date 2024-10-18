@@ -48,6 +48,7 @@ export class AppRoutes {
 
         router.use('/api/asignacionMO',AsignarMORoutes.routes);
         router.use('/api/asignarRMOP',AsignarRMOPRoutes.routes);
+        // router.use('/permisos', permisosRoutes.routes);
   
 
 

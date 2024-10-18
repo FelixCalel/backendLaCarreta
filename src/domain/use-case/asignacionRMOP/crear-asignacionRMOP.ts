@@ -1,6 +1,6 @@
+import { AsignarRMOPRepositoryImpl } from "../../../infrastructure/repositories/asignarRMOP.repository.impl";
 import { CrearAsignacionRMOPDto } from "../../dtos/AsignarRoleModuloOpcionesPermisos/crear-asignacionRMOP.dto";
 import { AsignarRoleOpcionPermiso } from "../../entities/asignar_role_modulo_opcion_permiso.entity";
-import { asignarRMOPRepository } from "../../repositories/asignarRMOP.repository";
 
 
 
@@ -14,7 +14,7 @@ export interface CreateAsingacionRMOPUseCase {
 export class CrearAsignacionRMOP implements CreateAsingacionRMOPUseCase {
 
     constructor(
-        private readonly repository: asignarRMOPRepository
+        private readonly repository: AsignarRMOPRepositoryImpl
     ){}
     execute(dto: CrearAsignacionRMOPDto): Promise<AsignarRoleOpcionPermiso> {
   

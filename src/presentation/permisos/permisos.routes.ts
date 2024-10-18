@@ -18,7 +18,6 @@ export class PermisoRoutes{
         router.post('/crear',permisoController.crear)
         router.put('/update',permisoController.actualizar)
 
-
         return router;
     }
 

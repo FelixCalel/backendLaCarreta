@@ -32,6 +32,8 @@ export class PermisoDataSourceImpl implements PermisoDataSourceImpl{
           
           
       }
+
+      
   
       public async update(dto: ActualizarPermisoDto): Promise<Permiso> {
           console.log(dto.id);

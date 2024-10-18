@@ -1,5 +1,5 @@
 {
-"include": ["src/**/*.ts", "src/domain/dto/users/delete-user.dto.ts"],
+"include": ["src/**/*.ts", "src/domain/dto/users/delete-user.dto.ts", "src/domain/use-case/permisos/get-modulos-permisos"],
   "exclude": [
     "node_modules",
     "dist",
