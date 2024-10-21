@@ -24,6 +24,7 @@ export class SapFunctionsService {
             const objects = JSON.parse(data);
             console.log("Datos recibidos de SAP para clientes:", objects.length);
             console.log('Datos en posición 1', objects[0]);
+            // console.log('Datos recibidos: ', data);
     
             // Mapeamos los clientes que vienen de SAP
             const mapClients = objects.map((e: ClientWS) => ({
@@ -37,13 +38,14 @@ export class SapFunctionsService {
                 plazoCredito: e?.Plazo_Credito ? parseInt(e.Plazo_Credito, 10) : 0,
                 listaPrecio: e?.Lista_Precio ? parseInt(e.Lista_Precio, 10) : 0,
                 direccionEntrega: e?.Direccion_Entrega || '',
-                estaActivo: e?.Inactivo || '',
+                estaActivo: e?.Inactivo === 'Y' ? 'N' : 'Y',
                 codigoVendedor: e?.CodigoVendedor || '',
                 nombreVendedor: e?.NombreVendedor || '',
                 validTo: this.parseDate(e?.validTo || '1900-01-01'),
                 empresaId: empresaId || 0
             }));
-    
+            // console.log("Esta activo:", mapClients);
+
             console.log('Datos que se van a insertar o actualizar en Prisma:', mapClients);
     
             for (const deu of mapClients) {

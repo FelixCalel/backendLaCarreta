@@ -10,7 +10,7 @@ export interface ClientWS {
     Vendedor_id: number
     Plazo_Credito: string
     Lista_Precio: string
-    Inactivo: boolean
+    Inactivo: string
     CodigoVendedor: string
     NombreVendedor: string
     validTo: string
