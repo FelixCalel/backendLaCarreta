@@ -29,6 +29,6 @@ export interface ClientEntry {
     deliveryAddress: string;
     creditTerm: number;
     mainPriceList: string;
-    isActive: boolean;
+    isActive: string;
     companyId: number;
 }
