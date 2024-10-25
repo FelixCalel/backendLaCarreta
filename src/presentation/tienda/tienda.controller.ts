@@ -106,4 +106,29 @@ export class TiendaController {
         }
     };
 
+        // Obtener tiendas por rutaId
+        public getByRuta = async (req: Request, res: Response) => {
+            const { rutaId } = req.params;
+            try {
+                const tiendas = await this.tiendaRepository.getByRuta(Number(rutaId));
+                res.status(200).json(tiendas);
+            } catch (error) {
+                this.handleError(error, res);
+            }
+        };
+    
+        // Obtener tiendas por paisId
+        public getByPais = async (req: Request, res: Response) => {
+            const { paisId } = req.params;
+            try {
+                const tiendas = await this.tiendaRepository.getByPais(Number(paisId));
+                res.status(200).json(tiendas);
+            } catch (error) {
+                this.handleError(error, res);
+            }
+        };
+
+
+        
+
 }

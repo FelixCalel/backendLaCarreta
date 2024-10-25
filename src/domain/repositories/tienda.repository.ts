@@ -10,5 +10,7 @@ export abstract class TiendaRepository {
   abstract updatedById(updateTiendaDto: UpdateTiendaDto): Promise<Tienda>;
   abstract getById(id: number): Promise<Tienda | null>;
   abstract delete(id: number): Promise<void>;
+  abstract getByRuta(rutaId: number): Promise<Tienda[]>;  // Nuevo método
+  abstract getByPais(paisId: number): Promise<Tienda[]>;
 
 }

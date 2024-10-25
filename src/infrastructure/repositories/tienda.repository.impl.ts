@@ -28,4 +28,13 @@ export class TiendaRepositoryImpl implements TiendaRepository {
     async delete(id: number): Promise<void> {
         return this.datasource.delete(id);
     }
+
+    async getByRuta(rutaId: number): Promise<Tienda[]> {
+        return this.datasource.getByRuta(rutaId);  // Delegamos la tarea a la fuente de datos
+    }
+
+    async getByPais(paisId: number): Promise<Tienda[]> {
+        return this.datasource.getByPais(paisId);  // Delegamos la tarea a la fuente de datos
+    }
+
 }
