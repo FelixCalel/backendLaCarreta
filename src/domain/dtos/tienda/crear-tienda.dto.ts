@@ -10,7 +10,8 @@ export class CreateTiendaDto {
         public creadoEl: Date = new Date(), 
         public actualizadoEl: Date = new Date(),
         public usuarioActualizadoPorId?: number,  
-        public usuarioEliminadoPorId?: number    
+        public usuarioEliminadoPorId?: number,
+        public zona?: string    
     ) {
         this.descuento = Number(this.descuento) || 0;
         this.descuento = parseFloat(this.descuento.toFixed(2));
@@ -31,10 +32,10 @@ export class CreateTiendaDto {
             return [errores.join(', '), undefined];
         }
   
-        const { nombre, descuento = 0, estaActivo, deudorId, ciudadId, rutaId, usuarioCreadoPorId } = props;
+        const { nombre, descuento = 0, estaActivo, deudorId, ciudadId, rutaId, usuarioCreadoPorId, zona } = props;
         const creadoEl = new Date();
         const actualizadoEl = new Date();
   
-        return [undefined, new CreateTiendaDto(nombre, descuento, estaActivo, deudorId, ciudadId, rutaId, usuarioCreadoPorId, creadoEl, actualizadoEl)];
+        return [undefined, new CreateTiendaDto(nombre, descuento, estaActivo, deudorId, ciudadId, rutaId, usuarioCreadoPorId, creadoEl, actualizadoEl, zona)];
     }
 }

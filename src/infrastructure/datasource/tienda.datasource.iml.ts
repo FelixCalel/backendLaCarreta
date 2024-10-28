@@ -57,6 +57,7 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
                     usuarioCreadoPorId: createTiendaDto.usuarioCreadoPorId,
                     creadoEl: new Date(),
                     actualizadoEl: new Date(),
+                    zona: createTiendaDto.zona,
                     // Aquí podrías asignar el `empresaId` si fuera necesario
                     // empresaId: empresa.id
                 }
