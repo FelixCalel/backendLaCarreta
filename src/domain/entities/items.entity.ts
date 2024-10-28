@@ -16,6 +16,7 @@ export class Item {
         public actualizadoEl: Date,
         public descripciones?: string[],
         public detallesPedido?: string[],
+        public empresaId?: number,
     ) {}
 
     static fromObject(
@@ -36,7 +37,8 @@ export class Item {
             creadoEl,
             actualizadoEl,
             descripciones,
-            detallesPedido
+            detallesPedido,
+            empresaId,
         } = object;
 
         return new Item(
@@ -54,7 +56,8 @@ export class Item {
             creadoEl,
             actualizadoEl,
             descripciones,
-            detallesPedido
+            detallesPedido,
+            empresaId,
         );
     }
 }

@@ -12,6 +12,7 @@ export class Producto {
     estaActivo: boolean;
     creadoEl: Date;
     actualizadoEl: Date;
+    empresaId?: number;
 
     constructor({
         id,
@@ -26,6 +27,7 @@ export class Producto {
         estaActivo,
         creadoEl,
         actualizadoEl,
+        empresaId,
 
     }: Partial<Producto>) {
         if (
@@ -48,6 +50,7 @@ export class Producto {
         this.estaActivo = estaActivo;
         this.creadoEl = creadoEl;
         this.actualizadoEl = actualizadoEl;
+        this.empresaId = empresaId;
     }
 
     static fromObject(object: { [key: string]: any }): Producto {
@@ -64,6 +67,7 @@ export class Producto {
             estaActivo,
             creadoEl,
             actualizadoEl,
+            empresaId,
         } = object;
 
         return new Producto({
@@ -79,6 +83,7 @@ export class Producto {
             estaActivo,
             creadoEl,
             actualizadoEl,
+            empresaId,
         });
     }
 }

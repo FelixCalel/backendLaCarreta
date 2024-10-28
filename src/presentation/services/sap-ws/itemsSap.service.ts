@@ -15,13 +15,14 @@ export class ItemsSapService {
 
       // Mapeamos los objetos a los campos definidos en tu modelo Prisma
       const mapItems = objects.map((e: ItemsResponse) => ({
-        codigo: e?.ItemCode || "",                    // Coincide con "codigo" en Prisma
-        nombre: e?.ItemName || "",                    // Coincide con "nombre" en Prisma
-        codigoAlmacen: e?.WhsCode || "",              // Coincide con "codigoAlmacen" en Prisma
-        cantidadDisponible: parseInt(e?.OnHand) || 0, // Coincide con "cantidadDisponible" en Prisma
-        congelado: e?.frozenFor === 'Y',              // Coincide con "congelado" en Prisma
-        estaActivo: e?.validFor === 'Y',              // Coincide con "estaActivo" en Prisma
-        itemInventario: e?.InvntItem === 'Y',         // Coincide con "itemInventario" en Prisma
+        codigo: e?.ItemCode || "",                   
+        nombre: e?.ItemName || "",                    
+        codigoAlmacen: e?.WhsCode || "",              
+        cantidadDisponible: parseInt(e?.OnHand) || 0, 
+        congelado: e?.frozenFor === 'Y',              
+        estaActivo: e?.validFor === 'Y',              
+        itemInventario: e?.InvntItem === 'Y',         
+        empresaId: e?.empresaId === 0,
       }));
 
       if (mapItems.length > 0) {

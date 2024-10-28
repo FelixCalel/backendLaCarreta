@@ -9,8 +9,8 @@ export class UpdateTiendaDto {
     public usuarioEliminadoPorId?: number,
     public deudorId?: number,
     public ciudadId?: number,
+    public zona?: string,
     public rutaId?: number,
-    public creadoEl?: Date,
     public actualizadoEl?: Date
   ) {}
 
@@ -25,8 +25,8 @@ export class UpdateTiendaDto {
     if (this.usuarioEliminadoPorId) returnObj.usuarioEliminadoPorId = this.usuarioEliminadoPorId;
     if (this.deudorId) returnObj.deudorId = this.deudorId;
     if (this.ciudadId) returnObj.ciudadId = this.ciudadId;
+    if (this.zona) returnObj.zona = this.zona;
     if (this.rutaId) returnObj.rutaId = this.rutaId;
-    if (this.creadoEl) returnObj.creadoEl = this.creadoEl;
     if (this.actualizadoEl) returnObj.actualizadoEl = this.actualizadoEl;
 
     return returnObj;
@@ -43,8 +43,8 @@ export class UpdateTiendaDto {
       usuarioEliminadoPorId, 
       deudorId, 
       ciudadId, 
+      zona,
       rutaId, 
-      creadoEl, 
       actualizadoEl 
     } = props;
 
@@ -65,8 +65,8 @@ export class UpdateTiendaDto {
       usuarioEliminadoPorId, 
       deudorId, 
       ciudadId, 
+      zona,
       rutaId, 
-      creadoEl, 
       actualizadoEl
     )];
   }

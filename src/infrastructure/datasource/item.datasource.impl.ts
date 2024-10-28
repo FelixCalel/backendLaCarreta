@@ -8,6 +8,9 @@ export class ItemDataSourceImpl implements ItemDatasource {
             estaActivo: true // Siempre filtrar por items activos
         };
 
+        if (nombre || codigo) {
+            condition.$or = [{ nombre: { contains: nombre, mode: 'insensitive' } }, { codigo: { contains: codigo, mode: 'insensitive' } }];
+        }
         if (nombre) {
             condition.nombre = {
                 contains: nombre,
