@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
 import { ItemsSapService } from '../services/sap-ws/itemsSap.service';
-// HERE WE BUILD THE MUESTRE DE MATERIA PRIMA
 
 export class ItemsSapController {
 
@@ -8,25 +7,23 @@ export class ItemsSapController {
     private readonly items = new ItemsSapService()
   ) {}
 
-  public queryItems = async (
-    req: Request,
-    res: Response,
-  ) => {
-    const warehouses = req.body.warehouses; // needs to by an strings of strings
+  public queryItems = async (req: Request, res: Response ) => {
+    // Obtén los valores dinámicamente del cuerpo de la solicitud
+    const warehouses = req.body.warehouses; // Debe ser un array o string de códigos de almacén
     const dbsap = req.body.dbsap;
     const ipsap = req.body.ipsap;
-
+    const empresaId = req.body.empresaId;
+  
     try {
       const data = await this.items.listItemsWS(
-        //   {  "warehouses": warehouses, "dbsap":dbsap, "ipsap":ipsap }
         {
-          warehouses:
-            "'CA-0300','CA-0100','CA-0102','CA-0103','CA-0104','CA-0105','CA-01008'",
+          warehouses: warehouses,
           dbsap: dbsap,
           ipsap: ipsap,
         },
+        empresaId
       );
-
+  
       res.status(200).json(data);
     } catch (error) {
       res.status(400).send({
@@ -35,4 +32,5 @@ export class ItemsSapController {
       });
     }
   };
+  
 }

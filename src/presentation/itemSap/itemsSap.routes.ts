@@ -12,7 +12,7 @@ class ItemsSapRoutes {
         const controller = new ItemsSapController()
 
         // Para obtener todos los items de SAP 
-        router.post('/',controller.queryItems);
+        router.post('/sincronizarItems',controller.queryItems);
 
         return router
      }

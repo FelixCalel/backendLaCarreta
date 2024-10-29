@@ -83,7 +83,7 @@ model Tienda {
   direccion               Direccion[] @relation("DireccionTienda")
   pedidos                 Pedido[]    @relation("TiendaPedido")
   ciudad                  Ciudad      @relation("CiudadTienda", fields: [ciudadId], references: [id])
-  deudor                  Deudor      @relation("DeudorTienda", fields: [deudorId], references: [id])       
+  deudor                  Deudor      @relation("DeudorTienda", fields: [deudorId], references: [id])
   ruta                    Ruta        @relation("RutaTienda", fields: [rutaId], references: [id])
   usuarioActualizadoPor   Usuario?    @relation("ActualizadoPorUsuarioTienda", fields: [usuarioActualizadoPorId], references: [id])
   usuarioCreadoPor        Usuario?    @relation("CreadoPorUsuarioTienda", fields: [usuarioCreadoPorId], references: [id])
@@ -234,7 +234,7 @@ model Producto {
   id                 Int                   @id @default(autoincrement())
   categoriaId        Int?
   nombre             String
-  codigo             String                @unique
+  codigo             String                
   codigoAlmacen      String
   imagenPrincipal    String?
   cantidadDisponible Int
@@ -243,17 +243,18 @@ model Producto {
   estaActivo         Boolean
   creadoEl           DateTime              @default(now())
   actualizadoEl      DateTime              @updatedAt
-  empresaid          Int?
+  empresaId          Int?
   descripciones      DescripcionProducto[] @relation("ProductoDescripcion")
   detallesOrden      DetalleOrden[]        @relation("DetalleOrdenProducto")
   preciosEnProductos PrecioProducto?
-  empresas           Empresa?              @relation(fields: [empresaid], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_empresa")
   categoria          Categoria?            @relation(fields: [categoriaId], references: [id])
+  empresas           Empresa?              @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
-  @@unique([id, categoriaId, nombre])
+  @@unique([codigo, empresaId])
   @@index([categoriaId, id])
   @@map("productos")
 }
+
 
 model DescripcionProducto {
   id            Int      @id @default(autoincrement())

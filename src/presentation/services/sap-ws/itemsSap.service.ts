@@ -5,11 +5,12 @@ import { ItemsResponse } from '../../../domain/interfaces/iServices/iItems';
 export class ItemsSapService {
   public readonly items = [];
 
-  public async listItemsWS(args: object) {
+  public async listItemsWS(args: object, empresaId: number) {
     console.log("Iniciando la obtención de la lista de items desde WS con argumentos:", args);
 
     try {
       const data = await ItemsResultClient(args);
+      console.log("Datos brutos recibidos:", data);
       const objects = JSON.parse(data);
       console.log("Datos recibidos de SAP para items:", objects.length, "items procesados");
 
@@ -22,17 +23,27 @@ export class ItemsSapService {
         congelado: e?.frozenFor === 'Y',              
         estaActivo: e?.validFor === 'Y',              
         itemInventario: e?.InvntItem === 'Y',         
-        empresaId: e?.empresaId === 0,
+        empresaId: empresaId || 0,
       }));
 
-      if (mapItems.length > 0) {
-        await prisma.producto.createMany({
-          data: mapItems,
-          skipDuplicates: true,
+      for (const item of mapItems) {
+        // Verifica si existe un registro con la misma combinación de codigo y empresaId
+        const itemExistente = await prisma.producto.findFirst({
+          where: {
+            codigo: item.codigo,
+            empresaId: item.empresaId,
+          },
         });
-        console.log("Items insertados/actualizados exitosamente:", mapItems.length);
-      } else {
-        console.log("No se encontraron items para procesar.");
+
+        if (!itemExistente) {
+          // Si no existe para esa empresa, crea el nuevo registro
+          await prisma.producto.create({
+            data: item,
+          });
+          console.log(`Item creado con código: ${item.codigo} y empresaId: ${item.empresaId}`);
+        } else {
+          console.log(`El item con código: ${item.codigo} ya existe para la empresaId: ${item.empresaId}, no se crea un duplicado.`);
+        }
       }
 
       return objects;
