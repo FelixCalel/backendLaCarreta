@@ -9,12 +9,22 @@ export class ItemsSapService {
     console.log("Iniciando la obtención de la lista de items desde WS con argumentos:", args);
 
     try {
+      // Verifica si el empresaId existe
+      const empresaExiste = await prisma.empresa.findUnique({
+        where: {
+          id: empresaId,
+        },
+      });
+
+      if (!empresaExiste) {
+        throw new Error(`El empresaId ${empresaId} no existe en la tabla empresa.`);
+      }
+
       const data = await ItemsResultClient(args);
       console.log("Datos brutos recibidos:", data);
       const objects = JSON.parse(data);
       console.log("Datos recibidos de SAP para items:", objects.length, "items procesados");
 
-      // Mapeamos los objetos a los campos definidos en tu modelo Prisma
       const mapItems = objects.map((e: ItemsResponse) => ({
         codigo: e?.ItemCode || "",                   
         nombre: e?.ItemName || "",                    
@@ -27,7 +37,6 @@ export class ItemsSapService {
       }));
 
       for (const item of mapItems) {
-        // Verifica si existe un registro con la misma combinación de codigo y empresaId
         const itemExistente = await prisma.producto.findFirst({
           where: {
             codigo: item.codigo,
@@ -36,7 +45,6 @@ export class ItemsSapService {
         });
 
         if (!itemExistente) {
-          // Si no existe para esa empresa, crea el nuevo registro
           await prisma.producto.create({
             data: item,
           });
@@ -46,7 +54,7 @@ export class ItemsSapService {
         }
       }
 
-      return objects;
+      return mapItems;
     } catch (error) {
       console.error("Error al procesar items desde SAP:", error);
       throw error;
