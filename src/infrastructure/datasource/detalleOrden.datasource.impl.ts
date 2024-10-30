@@ -111,4 +111,45 @@ async getAll(): Promise<DetalleOrden[]> {
         await prisma.detalleOrden.delete({ where: { id } });
         console.log('Detalle de Orden eliminado exitosamente');
     }
+
+
+// En DetalleOrdenDataSourceImpl
+async getCommonProductsByUserId(usuarioId: number): Promise<any[]> {
+    // Paso 1: Usar groupBy para obtener los IDs de los productos más comunes
+    const productosComunes = await prisma.detalleOrden.groupBy({
+        by: ['productoId'],
+        where: {
+            pedido: {
+                usuarioId: usuarioId
+            }
+        },
+        _sum: {
+            cantidad: true
+        },
+        orderBy: {
+            _sum: {
+                cantidad: 'desc'
+            }
+        },
+        take: 10, // Limitar a los 10 productos más comunes
+    });
+
+    // Paso 2: Obtener los detalles de cada producto en productosComunes
+    const detallesConNombre = await Promise.all(
+        productosComunes.map(async (detalle) => {
+            const producto = await prisma.producto.findUnique({
+                where: { id: detalle.productoId }
+            });
+
+            return {
+                productoId: detalle.productoId,
+                nombreProducto: producto?.nombre || "Producto desconocido",
+                cantidad: detalle._sum.cantidad,
+            };
+        })
+    );
+
+    return detallesConNombre;
+}
+
 }

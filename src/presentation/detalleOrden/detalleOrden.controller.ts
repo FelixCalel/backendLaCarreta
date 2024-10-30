@@ -6,12 +6,13 @@ import { CreateDetalleOrdenDto } from '../../domain/dtos/DetalleOrden/create-det
 import { CreateDetalleOrdenCase } from '../case-use/detalleOrden/create-detalleOrden';
 import { DeleteDetalleOrdenCase } from '../case-use/detalleOrden/delete-detalleOrden';
 import { GetDetallesByPedidoIdCase } from '../case-use/detalleOrden/buscar-detalleOrden';
+import { GetCommonProductsByUserCase } from '../case-use/detalleOrden/get-pedidoComun';
 
 
 export class DetalleOrdenController {
 
     constructor(
-        private readonly detalleOrdenRepository: DetalleOrdenRepository){}
+        private readonly detalleOrdenRepository: DetalleOrdenRepository) { }
 
     private handleError = (error: unknown, res: Response) => {
         if (error instanceof CustomError) {
@@ -47,12 +48,10 @@ export class DetalleOrdenController {
         }
     };
 
-    // Actualizar Detalle de Orden por ID
-
     // Eliminar Detalle de Orden por ID
     public deleteById = async (req: Request, res: Response) => {
         const { id } = req.params;
-    
+
         try {
             new DeleteDetalleOrdenCase(this.detalleOrdenRepository)
                 .execute(Number(id))
@@ -72,19 +71,31 @@ export class DetalleOrdenController {
 
     // Dentro del archivo DetalleOrdenController
 
-// Obtener los detalles de un pedido específico por pedidoId
-public getByPedidoId = async (req: Request, res: Response) => {
-    const { pedidoId } = req.params;
+    // Obtener los detalles de un pedido específico por pedidoId
+    public getByPedidoId = async (req: Request, res: Response) => {
+        const { pedidoId } = req.params;
 
-    try {
-        new GetDetallesByPedidoIdCase(this.detalleOrdenRepository)
-            .execute(Number(pedidoId))
-            .then(detallesOrden => res.json(detallesOrden))
-            .catch((error) => this.handleError(error, res));
-    } catch (error) {
-        console.error('Error inesperado:', error);
-        res.status(500).json({ message: 'Error interno del servidor' });
-    }
-};
+        try {
+            new GetDetallesByPedidoIdCase(this.detalleOrdenRepository)
+                .execute(Number(pedidoId))
+                .then(detallesOrden => res.json(detallesOrden))
+                .catch((error) => this.handleError(error, res));
+        } catch (error) {
+            console.error('Error inesperado:', error);
+            res.status(500).json({ message: 'Error interno del servidor' });
+        }
+    };
+
+    public getCommonProducts = async (req: Request, res: Response) => {
+        const { usuarioId } = req.params;
+
+        try {
+            const commonProducts = await new GetCommonProductsByUserCase(this.detalleOrdenRepository).execute(Number(usuarioId));
+            res.json(commonProducts);
+        } catch (error) {
+            console.error("Error al obtener productos comunes:", error);
+            res.status(500).json({ message: "Error al obtener productos comunes." });
+        }
+    };
 
 }

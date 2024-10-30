@@ -31,4 +31,10 @@ export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
     async update(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
         return await this.datasource.updatedById(updateDetalleOrdenDto);  // Llamar al método del datasource
     }
+
+    // Implementación: Obtener productos más comunes por usuarioId
+    async getCommonProductsByUserId(usuarioId: number): Promise<any[]> {
+        return await this.datasource.getCommonProductsByUserId(usuarioId); // Llamar al método del datasource
+    }
+
 }

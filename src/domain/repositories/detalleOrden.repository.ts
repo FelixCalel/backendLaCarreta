@@ -5,7 +5,7 @@ import { DetalleOrden } from "../entities/DetalleOrden.entity";
 export abstract class DetalleOrdenRepository {
 
   abstract getAll(): Promise<DetalleOrden[]>;
-  
+
   abstract create(createDetalleOrdenDto: CreateDetalleOrdenDto): Promise<DetalleOrden>;
 
   abstract delete(id: number): Promise<void>;
@@ -15,5 +15,9 @@ export abstract class DetalleOrdenRepository {
 
   // Nuevo método: Actualizar un detalle de pedido
   abstract update(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden>;
+
+  // Nuevo método: Obtener los productos más comunes por usuarioId
+  abstract getCommonProductsByUserId(usuarioId: number): Promise<any[]>;
+
 
 }
