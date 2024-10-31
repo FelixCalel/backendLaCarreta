@@ -36,7 +36,7 @@ export class Server {
 
     
     this.app.use(cors({
-      origin: 'http://localhost:5173' // Permite solicitudes solo desde este origen
+      origin: '*' // Permite solicitudes solo desde este origen
     }));
 
     //* Middlewares
