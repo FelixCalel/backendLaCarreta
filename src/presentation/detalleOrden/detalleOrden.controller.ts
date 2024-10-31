@@ -7,6 +7,8 @@ import { CreateDetalleOrdenCase } from '../case-use/detalleOrden/create-detalleO
 import { DeleteDetalleOrdenCase } from '../case-use/detalleOrden/delete-detalleOrden';
 import { GetDetallesByPedidoIdCase } from '../case-use/detalleOrden/buscar-detalleOrden';
 import { GetCommonProductsByUserCase } from '../case-use/detalleOrden/get-pedidoComun';
+import { UpdateDetalleOrdenDto } from '../../domain/dtos/DetalleOrden/actualizar-detalleOrden.dto';
+import { UpdateDetalleOrdenCase } from '../case-use/detalleOrden/update-detalleOrden';
 
 
 export class DetalleOrdenController {
@@ -97,5 +99,28 @@ export class DetalleOrdenController {
             res.status(500).json({ message: "Error al obtener productos comunes." });
         }
     };
+
+    public updateById = async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const updateData = req.body;
+    
+        // Validar datos de entrada usando el DTO
+        const [error, updateDetalleOrdenDto] = UpdateDetalleOrdenDto.create({ id: Number(id), ...updateData });
+        if (error || !updateDetalleOrdenDto) {
+            return res.status(400).json({ message: error || 'Datos de actualización inválidos' });
+        }
+    
+        try {
+            // Ejecutar el caso de uso solo si updateDetalleOrdenDto no es undefined
+            new UpdateDetalleOrdenCase(this.detalleOrdenRepository)
+                .execute(updateDetalleOrdenDto)
+                .then((updatedDetalle) => res.status(200).json(updatedDetalle))
+                .catch((error) => this.handleError(error, res));
+        } catch (error) {
+            console.error('Error inesperado:', error);
+            res.status(500).json({ message: 'Error interno del servidor' });
+        }
+    };
+    
 
 }

@@ -28,7 +28,7 @@ export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
     }
 
     // Implementación faltante: Actualizar un detalle de pedido
-    async update(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
+    async updateById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
         return await this.datasource.updatedById(updateDetalleOrdenDto);  // Llamar al método del datasource
     }
 

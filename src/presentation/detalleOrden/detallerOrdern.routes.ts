@@ -17,6 +17,7 @@ export class DetalleOrdenRoute {
     // Nueva ruta: Obtener detalles por pedidoId
     router.get('/listar/:pedidoId', detalleOrdenController.getByPedidoId);
     router.get('/pedidosComunes/:userId', detalleOrdenController.getCommonProducts);
+    router.put('/actualizar/:id', detalleOrdenController.updateById);
 
     return router;
   }

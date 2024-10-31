@@ -14,7 +14,7 @@ export abstract class DetalleOrdenRepository {
   abstract getByPedidoId(pedidoId: number): Promise<DetalleOrden[]>;
 
   // Nuevo método: Actualizar un detalle de pedido
-  abstract update(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden>;
+  abstract updateById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden>;
 
   // Nuevo método: Obtener los productos más comunes por usuarioId
   abstract getCommonProductsByUserId(usuarioId: number): Promise<any[]>;

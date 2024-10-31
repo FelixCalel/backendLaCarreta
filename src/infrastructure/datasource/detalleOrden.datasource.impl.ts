@@ -66,30 +66,30 @@ async getAll(): Promise<DetalleOrden[]> {
 
 
     // Actualizar un Detalle de Orden por ID
-    async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
-        const { id, pedidoId, productoId, cantidad, precio } = updateDetalleOrdenDto;
+    // async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
+    //     const { id, pedidoId, productoId, cantidad, precio } = updateDetalleOrdenDto;
 
-        const cleanUpdateData: any = {};
-        Object.keys(updateDetalleOrdenDto).forEach(key => {
-            const keyTyped = key as keyof typeof updateDetalleOrdenDto;
-            if (updateDetalleOrdenDto[keyTyped] !== undefined) {
-                cleanUpdateData[keyTyped] = updateDetalleOrdenDto[keyTyped];
-            }
-        });
+    //     const cleanUpdateData: any = {};
+    //     Object.keys(updateDetalleOrdenDto).forEach(key => {
+    //         const keyTyped = key as keyof typeof updateDetalleOrdenDto;
+    //         if (updateDetalleOrdenDto[keyTyped] !== undefined) {
+    //             cleanUpdateData[keyTyped] = updateDetalleOrdenDto[keyTyped];
+    //         }
+    //     });
 
-        console.log('Datos a actualizar en la DB:', cleanUpdateData);
+    //     console.log('Datos a actualizar en la DB:', cleanUpdateData);
 
-        const updatedDetalle = await prisma.detalleOrden.update({
-            where: { id },
-            data: cleanUpdateData,
-            include: {
-                pedido: true,
-                producto: true
-            }
-        });
+    //     const updatedDetalle = await prisma.detalleOrden.update({
+    //         where: { id },
+    //         data: cleanUpdateData,
+    //         include: {
+    //             pedido: true,
+    //             producto: true
+    //         }
+    //     });
 
-        return DetalleOrden.fromObject(updatedDetalle);
-    }
+    //     return DetalleOrden.fromObject(updatedDetalle);
+    // }
 
     async getByPedidoId(pedidoId: number): Promise<DetalleOrden[]> {
         const detallesOrdenDB = await prisma.detalleOrden.findMany({
@@ -113,7 +113,6 @@ async getAll(): Promise<DetalleOrden[]> {
     }
 
 
-// En DetalleOrdenDataSourceImpl
 async getCommonProductsByUserId(usuarioId: number): Promise<any[]> {
     //Usar groupBy para obtener los IDs de los productos más comunes
     const productosComunes = await prisma.detalleOrden.groupBy({
@@ -151,5 +150,48 @@ async getCommonProductsByUserId(usuarioId: number): Promise<any[]> {
 
     return detallesConNombre;
 }
+
+// Actualizar un Detalle de Orden por ID
+async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
+    const { id, pedidoId, productoId, cantidad, precio } = updateDetalleOrdenDto;
+
+    // Verifica que el detalle de orden exista antes de intentar actualizarlo
+    const existingDetalle = await prisma.detalleOrden.findUnique({ where: { id } });
+    if (!existingDetalle) {
+        throw CustomError.notFound(`El detalle de orden con id ${id} no existe.`);
+    }
+
+    // Construye un objeto limpio solo con los campos a actualizar
+    const cleanUpdateData: Partial<UpdateDetalleOrdenDto> = {};
+    if (pedidoId !== undefined) cleanUpdateData.pedidoId = pedidoId;
+    if (productoId !== undefined) cleanUpdateData.productoId = productoId;
+    if (cantidad !== undefined) cleanUpdateData.cantidad = cantidad;
+    if (precio !== undefined) cleanUpdateData.precio = precio;
+
+    try {
+        console.log('Datos a actualizar en la DB:', cleanUpdateData);
+
+        // Actualiza el detalle de orden
+        const updatedDetalle = await prisma.detalleOrden.update({
+            where: { id },
+            data: cleanUpdateData,
+            include: {
+                pedido: true,
+                producto: true
+            }
+        });
+
+        console.log('Detalle de Orden actualizado exitosamente:', updatedDetalle);
+        return DetalleOrden.fromObject(updatedDetalle);
+    } catch (error) {
+        if (error instanceof Error) {
+            console.error(`Error al actualizar el detalle de orden: ${error.message}`);
+            throw CustomError.internalServer('Error inesperado al actualizar el detalle de la orden.');
+        } else {
+            throw CustomError.internalServer('Error desconocido al actualizar el detalle de la orden.');
+        }
+    }
+}
+
 
 }
