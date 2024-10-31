@@ -144,6 +144,7 @@ async getCommonProductsByUserId(usuarioId: number): Promise<any[]> {
                 productoId: detalle.productoId,
                 nombreProducto: producto?.nombre || "Producto desconocido",
                 cantidad: detalle._sum.cantidad,
+                cantidadDiponible: producto?.cantidadDisponible || 0,
             };
         })
     );

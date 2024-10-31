@@ -10,6 +10,7 @@ export class DetalleOrden {
     
     nombreProducto?: String;
     codigo?: String;
+    cantidadDisponible?: String;
     
     constructor({
         id,
@@ -18,7 +19,8 @@ export class DetalleOrden {
         cantidad,
         precio,
         nombreProducto,
-        codigo
+        codigo,
+        cantidadDisponible,
     }: Partial<DetalleOrden>) {
         
         // Validación de campos obligatorios
@@ -36,11 +38,13 @@ export class DetalleOrden {
         this.precio = precio;
         this.nombreProducto = nombreProducto;
         this.codigo = codigo;
+        this.cantidadDisponible = cantidadDisponible;
     }
 
     static fromObject(object: { [key: string]: any }): DetalleOrden {
         (object as any).nombreProducto = object.producto.nombre;
         (object as any).codigo = object.producto.codigo;
+        (object as any).cantidadDisponible = object.producto.cantidadDisponible;
 
         const {
             id,
@@ -50,6 +54,7 @@ export class DetalleOrden {
             precio,
             nombreProducto,
             codigo,
+            cantidadDisponible,
         } = object;
 
         return new DetalleOrden({
@@ -59,7 +64,8 @@ export class DetalleOrden {
             cantidad,
             precio,
             nombreProducto,
-            codigo
+            codigo,
+            cantidadDisponible,
         });
     }
 }
