@@ -1,5 +1,5 @@
 import { TipoEstadoRepository } from "../../../domain/repositories/tipoEstado.repository";
-import { DeleteTipoEstadoUseCase } from "../../../domain/use-case/tipoEstado/tipoEstado.Case";
+import { DeleteTipoEstadoUseCase } from "../../../domain/use-case/tipoEstado/tipoEstado-case";
 
 export class DeleteTipoEstadoCase implements DeleteTipoEstadoUseCase {
     constructor(

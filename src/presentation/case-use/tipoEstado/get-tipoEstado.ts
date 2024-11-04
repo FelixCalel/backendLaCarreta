@@ -1,6 +1,6 @@
 import { TipoEstado } from "../../../domain/entities/TipoEstado.entity";
 import { TipoEstadoRepository } from "../../../domain/repositories/tipoEstado.repository";
-import { GetAllTipoEstadoUseCase } from "../../../domain/use-case/tipoEstado/tipoEstado.Case";
+import { GetAllTipoEstadoUseCase } from "../../../domain/use-case/tipoEstado/tipoEstado-case";
 
 export class GetAllTipoEstadoCase implements GetAllTipoEstadoUseCase {
 

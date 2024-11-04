@@ -1,7 +1,7 @@
 import { CreateTipoEstadoDto } from "../../../domain/dtos/tipoEstado/crear-tipoEstado.dto";
 import { TipoEstado } from "../../../domain/entities/TipoEstado.entity";
 import { TipoEstadoRepository } from "../../../domain/repositories/tipoEstado.repository";
-import { CreateTipoEstadoUseCase } from "../../../domain/use-case/tipoEstado/tipoEstado.Case";
+import { CreateTipoEstadoUseCase } from "../../../domain/use-case/tipoEstado/tipoEstado-case";
 
 export class CreateTipoEstadoCase implements CreateTipoEstadoUseCase {
     constructor(

@@ -8,7 +8,6 @@ const msalConfig = {
         clientId: "ddef66c2-7b7f-4a22-89a8-80868e316d4f",
         authority: "https://login.microsoftonline.com/common",
         clientSecret: "JEp8Q~5obtYeAJd2KUByIhIb5TZBDwadh0L66cCI",
-      //  redirectUrl: 'http://localhost:3000/login'
      
         
         
