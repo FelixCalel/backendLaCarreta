@@ -34,7 +34,7 @@ export class AuthMicrosfot365Controller {
             const client_id = 'ddef66c2-7b7f-4a22-89a8-80868e316d4f';
             const client_secret = 'JEp8Q~5obtYeAJd2KUByIhIb5TZBDwadh0L66cCI';
             const code = codigo;
-            const redirect_uri = 'http://localhost:3000/login';
+            const redirect_uri = 'http://localhost:3033/login';
             const token_url = 'https://login.microsoftonline.com/common/oauth2/v2.0/token';
 
             

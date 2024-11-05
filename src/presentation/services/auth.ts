@@ -12,7 +12,7 @@ const codeChallenge =  challenge
 export const getAuthUrl = async (): Promise<string> => {
     const authUrlParameters = {
         scopes: ["user.read", "openid", "profile", "offline_access"],
-        redirectUri: "http://localhost:3000/login",
+        redirectUri: "http://localhost:3033/login",
         code_challenge: codeChallenge,        
         clientSecret: "JEp8Q~5obtYeAJd2KUByIhIb5TZBDwadh0L66cCI",
         clientId: "ddef66c2-7b7f-4a22-89a8-80868e316d4f",
@@ -36,7 +36,7 @@ export const acquireToken = async (code: string): Promise<string> => {
         const tokenRequest = {
             code:code,
             scopes: ["user.read", "openid", "profile"], // Asegúrate de incluir openid y offline_access para obtener un refresh token
-            redirectUri: "http://localhost:3000/login",
+            redirectUri: "http://localhost:3033/login",
             client_secret: "JEp8Q~5obtYeAJd2KUByIhIb5TZBDwadh0L66cCI",
             client_id: "ddef66c2-7b7f-4a22-89a8-80868e316d4f"
       };
