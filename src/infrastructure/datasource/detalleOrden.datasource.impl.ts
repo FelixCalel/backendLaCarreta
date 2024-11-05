@@ -113,44 +113,71 @@ async getAll(): Promise<DetalleOrden[]> {
     }
 
 
-async getCommonProductsByUserId(usuarioId: number): Promise<any[]> {
-    //Usar groupBy para obtener los IDs de los productos más comunes
-    const productosComunes = await prisma.detalleOrden.groupBy({
-        by: ['productoId'],
-        where: {
-            pedido: {
-                usuarioId: usuarioId
-            }
-        },
-        _sum: {
-            cantidad: true
-        },
-        orderBy: {
+    async getCommonProductsByUserId(usuarioId: number): Promise<any[]> {
+        console.log(`Obteniendo productos comunes para usuarioId: ${usuarioId}`);
+    
+        // 1. Obtener todos los pedidos del usuario
+        const pedidosUsuario = await prisma.pedido.findMany({
+            where: { usuarioId },
+            select: { id: true },
+        });
+    
+        console.log(`Pedidos del usuario (${usuarioId}):`, pedidosUsuario);
+    
+        const pedidoIds = pedidosUsuario.map(p => p.id);
+    
+        if (pedidoIds.length === 0) {
+            console.log("No se encontraron pedidos para el usuario.");
+            return []; // No hay pedidos para el usuario
+        }
+    
+        // 2. Realizar el groupBy en detalleOrden
+        const productosComunes = await prisma.detalleOrden.groupBy({
+            by: ['productoId'],
+            where: {
+                pedidoId: { in: pedidoIds },
+            },
             _sum: {
-                cantidad: 'desc'
-            }
-        },
-        take: 10, // Limitar a los 10 productos más comunes
-    });
-
-    // Obtener los detalles de cada producto en productosComunes
-    const detallesConNombre = await Promise.all(
-        productosComunes.map(async (detalle) => {
-            const producto = await prisma.producto.findUnique({
-                where: { id: detalle.productoId }
-            });
-
-            return {
-                productoId: detalle.productoId,
-                nombreProducto: producto?.nombre || "Producto desconocido",
-                cantidad: detalle._sum.cantidad,
-                cantidadDiponible: producto?.cantidadDisponible || 0,
-            };
-        })
-    );
-
-    return detallesConNombre;
-}
+                cantidad: true,
+            },
+            orderBy: {
+                _sum: {
+                    cantidad: 'desc',
+                },
+            },
+            take: 15, // Los productos más comunes
+        });
+    
+        console.log("Productos comunes agrupados:", productosComunes);
+    
+        // 3. Obtener detalles adicionales de cada producto incluyendo el codigo
+        const detallesConNombre = await Promise.all(
+            productosComunes.map(async (detalle) => {
+                const producto = await prisma.producto.findUnique({
+                    where: { id: detalle.productoId },
+                    select: {
+                        nombre: true,
+                        codigo: true,
+                        cantidadDisponible: true,
+                    },
+                });
+    
+                console.log(`Producto encontrado para productoId ${detalle.productoId}:`, producto);
+    
+                return {
+                    productoId: detalle.productoId,
+                    nombreProducto: producto?.nombre || "Producto desconocido",
+                    codigo: producto?.codigo || "Sin código",
+                    cantidad: detalle._sum.cantidad,
+                    cantidadDisponible: producto?.cantidadDisponible || 0,
+                };
+            })
+        );
+    
+        console.log("Detalles completos de productos comunes:", detallesConNombre);
+    
+        return detallesConNombre;
+    }
 
 // Actualizar un Detalle de Orden por ID
 async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {

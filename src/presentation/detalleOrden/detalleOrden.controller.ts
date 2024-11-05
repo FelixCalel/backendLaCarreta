@@ -90,7 +90,6 @@ export class DetalleOrdenController {
 
     public getCommonProducts = async (req: Request, res: Response) => {
         const { usuarioId } = req.params;
-
         try {
             const commonProducts = await new GetCommonProductsByUserCase(this.detalleOrdenRepository).execute(Number(usuarioId));
             res.json(commonProducts);
@@ -99,6 +98,7 @@ export class DetalleOrdenController {
             res.status(500).json({ message: "Error al obtener productos comunes." });
         }
     };
+    
 
     public updateById = async (req: Request, res: Response) => {
         const { id } = req.params;

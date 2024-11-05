@@ -16,7 +16,7 @@ export class DetalleOrdenRoute {
     router.delete('/eliminar/:id', detalleOrdenController.deleteById); 
     // Nueva ruta: Obtener detalles por pedidoId
     router.get('/listar/:pedidoId', detalleOrdenController.getByPedidoId);
-    router.get('/pedidosComunes/:userId', detalleOrdenController.getCommonProducts);
+    router.get('/pedidosComunes/:usuarioId', detalleOrdenController.getCommonProducts);
     router.put('/actualizar/:id', detalleOrdenController.updateById);
 
     return router;
