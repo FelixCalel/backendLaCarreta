@@ -89,15 +89,16 @@ export class DetalleOrdenController {
     };
 
     public getCommonProducts = async (req: Request, res: Response) => {
-        const { usuarioId } = req.params;
+        const { usuarioId, pedidoId } = req.params;
         try {
-            const commonProducts = await new GetCommonProductsByUserCase(this.detalleOrdenRepository).execute(Number(usuarioId));
+            const commonProducts = await new GetCommonProductsByUserCase(this.detalleOrdenRepository).execute(Number(usuarioId), Number(pedidoId));
             res.json(commonProducts);
         } catch (error) {
             console.error("Error al obtener productos comunes:", error);
             res.status(500).json({ message: "Error al obtener productos comunes." });
         }
     };
+    
     
 
     public updateById = async (req: Request, res: Response) => {

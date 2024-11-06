@@ -5,7 +5,7 @@ import { DetalleOrdenRepository } from "../../../domain/repositories/detalleOrde
 export class GetCommonProductsByUserCase {
     constructor(private detalleOrdenRepository: DetalleOrdenRepository) {}
 
-    async execute(usuarioId: number) {
-        return await this.detalleOrdenRepository.getCommonProductsByUserId(usuarioId);
+    async execute(usuarioId: number, pedidoId: number) {
+        return await this.detalleOrdenRepository.getCommonProductsByUserId(usuarioId, pedidoId);
     }
 }

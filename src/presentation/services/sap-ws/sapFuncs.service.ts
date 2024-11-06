@@ -24,9 +24,6 @@ export class SapFunctionsService {
             const objects = JSON.parse(data);
             console.log("Datos recibidos de SAP para clientes:", objects.length);
             console.log('Datos en posición 1', objects[0]);
-            // console.log('Datos recibidos: ', data);
-    
-            // Mapeamos los clientes que vienen de SAP
             const mapClients = objects.map((e: ClientWS) => ({
                 correlativo: e?.Correlativo || "",
                 nit: e?.NIT || '',

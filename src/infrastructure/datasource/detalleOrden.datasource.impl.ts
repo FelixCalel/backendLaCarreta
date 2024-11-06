@@ -113,8 +113,8 @@ async getAll(): Promise<DetalleOrden[]> {
     }
 
 
-    async getCommonProductsByUserId(usuarioId: number): Promise<any[]> {
-        console.log(`Obteniendo productos comunes para usuarioId: ${usuarioId}`);
+    async getCommonProductsByUserId(usuarioId: number, pedidoId: number): Promise<any[]> {
+        console.log(`Obteniendo productos comunes para usuarioId: ${usuarioId} y creando detalles para pedidoId: ${pedidoId}`);
     
         // 1. Obtener todos los pedidos del usuario
         const pedidosUsuario = await prisma.pedido.findMany({
@@ -122,13 +122,11 @@ async getAll(): Promise<DetalleOrden[]> {
             select: { id: true },
         });
     
-        console.log(`Pedidos del usuario (${usuarioId}):`, pedidosUsuario);
-    
         const pedidoIds = pedidosUsuario.map(p => p.id);
     
         if (pedidoIds.length === 0) {
             console.log("No se encontraron pedidos para el usuario.");
-            return []; // No hay pedidos para el usuario
+            return [];
         }
     
         // 2. Realizar el groupBy en detalleOrden
@@ -145,13 +143,13 @@ async getAll(): Promise<DetalleOrden[]> {
                     cantidad: 'desc',
                 },
             },
-            take: 15, // Los productos más comunes
+            take: 15,
         });
     
         console.log("Productos comunes agrupados:", productosComunes);
     
-        // 3. Obtener detalles adicionales de cada producto incluyendo el codigo
-        const detallesConNombre = await Promise.all(
+        // 3. Crear detalles de pedido asociados al pedidoId especificado si no existen
+        const detallesPedidosCreados = await Promise.all(
             productosComunes.map(async (detalle) => {
                 const producto = await prisma.producto.findUnique({
                     where: { id: detalle.productoId },
@@ -162,22 +160,54 @@ async getAll(): Promise<DetalleOrden[]> {
                     },
                 });
     
-                console.log(`Producto encontrado para productoId ${detalle.productoId}:`, producto);
+                if (!producto) return null;
+    
+                // Verificar si ya existe un detalle para este producto en el pedido actual
+                const detalleExistente = await prisma.detalleOrden.findFirst({
+                    where: {
+                        pedidoId: pedidoId,
+                        productoId: detalle.productoId,
+                    },
+                });
+    
+                if (detalleExistente) {
+                    console.log(`El producto ${producto.nombre} ya está agregado al pedido.`);
+                    return {
+                        detallePedidoId: detalleExistente.id,
+                        productoId: detalle.productoId,
+                        nombreProducto: producto.nombre,
+                        codigo: producto.codigo,
+                        cantidad: detalleExistente.cantidad, // Usar la cantidad ya existente
+                        cantidadDisponible: producto.cantidadDisponible,
+                    };
+                }
+    
+                // Si no existe, crea el nuevo detalle con la cantidad deseada
+                const detallePedido = await prisma.detalleOrden.create({
+                    data: {
+                        pedidoId: pedidoId,
+                        productoId: detalle.productoId,
+                        cantidad: detalle._sum.cantidad || 0,
+                        precio: 0,
+                    },
+                });
+    
+                console.log(`Detalle de pedido creado: ${detallePedido.id} para producto ${producto.nombre}`);
     
                 return {
+                    detallePedidoId: detallePedido.id,
                     productoId: detalle.productoId,
-                    nombreProducto: producto?.nombre || "Producto desconocido",
-                    codigo: producto?.codigo || "Sin código",
-                    cantidad: detalle._sum.cantidad,
-                    cantidadDisponible: producto?.cantidadDisponible || 0,
+                    nombreProducto: producto.nombre,
+                    codigo: producto.codigo,
+                    cantidad: detallePedido.cantidad,
+                    cantidadDisponible: producto.cantidadDisponible,
                 };
             })
         );
     
-        console.log("Detalles completos de productos comunes:", detallesConNombre);
-    
-        return detallesConNombre;
+        return detallesPedidosCreados.filter(Boolean);
     }
+    
 
 // Actualizar un Detalle de Orden por ID
 async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
