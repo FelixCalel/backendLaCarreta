@@ -8,7 +8,7 @@ export abstract class DetalleOrdenRepository {
 
   abstract create(createDetalleOrdenDto: CreateDetalleOrdenDto): Promise<DetalleOrden>;
 
-  abstract delete(id: number): Promise<void>;
+  abstract delete(id: number, pedidoId: number): Promise<void>; // Cambiado para aceptar id y pedidoId
 
   // Nuevo método: Obtener detalles por pedidoId
   abstract getByPedidoId(pedidoId: number): Promise<DetalleOrden[]>;
@@ -18,5 +18,4 @@ export abstract class DetalleOrdenRepository {
 
   // Obtener los productos más comunes por usuarioId y crear detalles para un pedido específico
   abstract getCommonProductsByUserId(usuarioId: number, pedidoId: number): Promise<any[]>;
-
 }

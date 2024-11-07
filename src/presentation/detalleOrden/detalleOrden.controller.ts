@@ -50,25 +50,27 @@ export class DetalleOrdenController {
         }
     };
 
-    // Eliminar Detalle de Orden por ID
-    public deleteById = async (req: Request, res: Response) => {
-        const { id } = req.params;
+// Eliminar Detalle de Orden por ID y PedidoID
+public deleteById = async (req: Request, res: Response) => {
+    const { id, pedidoId } = req.params;
 
-        try {
-            new DeleteDetalleOrdenCase(this.detalleOrdenRepository)
-                .execute(Number(id))
-                .then(() => res.status(200).json({ message: 'Detalle de orden eliminado exitosamente' }))
-                .catch((error) => {
-                    if (error instanceof CustomError) {
-                        return res.status(error.statusCode).json({ error: error.message });
-                    }
-                    this.handleError(error, res);
-                });
-        } catch (error) {
-            console.error('Error inesperado:', error);
-            res.status(500).json({ message: 'Error interno del servidor' });
-        }
-    };
+    try {
+        new DeleteDetalleOrdenCase(this.detalleOrdenRepository)
+            .execute(Number(id), Number(pedidoId))  // Ahora usa `id` y `pedidoId`
+            .then(() => res.status(200).json({ message: 'Detalle de orden eliminado exitosamente' }))
+            .catch((error) => {
+                if (error instanceof CustomError) {
+                    return res.status(error.statusCode).json({ error: error.message });
+                }
+                this.handleError(error, res);
+            });
+    } catch (error) {
+        console.error('Error inesperado:', error);
+        res.status(500).json({ message: 'Error interno del servidor' });
+    }
+};
+
+
 
 
     // Dentro del archivo DetalleOrdenController
@@ -102,17 +104,22 @@ export class DetalleOrdenController {
     
 
     public updateById = async (req: Request, res: Response) => {
-        const { id } = req.params;
-        const updateData = req.body;
+        const { id, pedidoId } = req.params; // Solo usa id y pedidoId en los params
+        const { cantidad } = req.body; // Extrae solo cantidad del body
     
         // Validar datos de entrada usando el DTO
-        const [error, updateDetalleOrdenDto] = UpdateDetalleOrdenDto.create({ id: Number(id), ...updateData });
+        const [error, updateDetalleOrdenDto] = UpdateDetalleOrdenDto.create({
+            id: Number(id),                     // ID único del detalle de orden
+            pedidoId: Number(pedidoId),         // ID del pedido asociado
+            cantidad: cantidad                   // Solo actualizar la cantidad
+        });
+    
         if (error || !updateDetalleOrdenDto) {
             return res.status(400).json({ message: error || 'Datos de actualización inválidos' });
         }
     
         try {
-            // Ejecutar el caso de uso solo si updateDetalleOrdenDto no es undefined
+            // Ejecuta el caso de uso solo si updateDetalleOrdenDto es válido
             new UpdateDetalleOrdenCase(this.detalleOrdenRepository)
                 .execute(updateDetalleOrdenDto)
                 .then((updatedDetalle) => res.status(200).json(updatedDetalle))
@@ -122,6 +129,7 @@ export class DetalleOrdenController {
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
+    
     
 
 }

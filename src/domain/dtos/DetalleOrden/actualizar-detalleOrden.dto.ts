@@ -2,9 +2,7 @@ export class UpdateDetalleOrdenDto {
     constructor(
         public id: number,
         public pedidoId?: number,  
-        public productoId?: number,  
-        public cantidad?: number,
-        public precio?: number, 
+        public cantidad?: number
     ) {}
 
     static create(props: { [key: string]: any }): [string?, UpdateDetalleOrdenDto?] {
@@ -12,12 +10,14 @@ export class UpdateDetalleOrdenDto {
             return ['El ID del detalle de la orden es obligatorio.', undefined];
         }
 
+        if (props.cantidad === undefined) {
+            return ['La cantidad es obligatoria.', undefined];
+        }
+
         return [undefined, new UpdateDetalleOrdenDto(
             props.id,
             props.pedidoId,
-            props.productoId,
-            props.cantidad,
-            props.precio,
+            props.cantidad
         )];
     }
 }

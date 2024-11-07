@@ -64,33 +64,6 @@ async getAll(): Promise<DetalleOrden[]> {
     return detallesOrdenDB.map(data => DetalleOrden.fromObject(data));
 }
 
-
-    // Actualizar un Detalle de Orden por ID
-    // async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
-    //     const { id, pedidoId, productoId, cantidad, precio } = updateDetalleOrdenDto;
-
-    //     const cleanUpdateData: any = {};
-    //     Object.keys(updateDetalleOrdenDto).forEach(key => {
-    //         const keyTyped = key as keyof typeof updateDetalleOrdenDto;
-    //         if (updateDetalleOrdenDto[keyTyped] !== undefined) {
-    //             cleanUpdateData[keyTyped] = updateDetalleOrdenDto[keyTyped];
-    //         }
-    //     });
-
-    //     console.log('Datos a actualizar en la DB:', cleanUpdateData);
-
-    //     const updatedDetalle = await prisma.detalleOrden.update({
-    //         where: { id },
-    //         data: cleanUpdateData,
-    //         include: {
-    //             pedido: true,
-    //             producto: true
-    //         }
-    //     });
-
-    //     return DetalleOrden.fromObject(updatedDetalle);
-    // }
-
     async getByPedidoId(pedidoId: number): Promise<DetalleOrden[]> {
         const detallesOrdenDB = await prisma.detalleOrden.findMany({
           where: { pedidoId }, // Filtrar por pedidoId
@@ -107,10 +80,30 @@ async getAll(): Promise<DetalleOrden[]> {
       }
 
     // Eliminar un Detalle de Orden por ID
-    async delete(id: number): Promise<void> {
-        await prisma.detalleOrden.delete({ where: { id } });
-        console.log('Detalle de Orden eliminado exitosamente');
+// Eliminar un Detalle de Orden por pedidoId y productoId
+async delete(pedidoId: number, productoId: number): Promise<void> {
+    // Buscar el detalle de orden por pedidoId y productoId
+    const detalleExistente = await prisma.detalleOrden.findFirst({
+        where: {
+            pedidoId: pedidoId,
+            productoId: productoId,
+        },
+    });
+
+    // Lanzar un error si el detalle no existe
+    if (!detalleExistente) {
+        throw CustomError.notFound(`No se encontró el detalle de orden con pedidoId ${pedidoId} y productoId ${productoId}.`);
     }
+
+    // Eliminar el detalle usando su id único
+    await prisma.detalleOrden.delete({
+        where: { id: detalleExistente.id },
+    });
+
+    console.log('Detalle de Orden eliminado exitosamente');
+}
+
+
 
 
     async getCommonProductsByUserId(usuarioId: number, pedidoId: number): Promise<any[]> {
@@ -211,32 +204,29 @@ async getAll(): Promise<DetalleOrden[]> {
 
 // Actualizar un Detalle de Orden por ID
 async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
-    const { id, pedidoId, productoId, cantidad, precio } = updateDetalleOrdenDto;
+    const { id, pedidoId, cantidad } = updateDetalleOrdenDto;
 
-    // Verifica que el detalle de orden exista antes de intentar actualizarlo
-    const existingDetalle = await prisma.detalleOrden.findUnique({ where: { id } });
+    // Verifica que el detalle de orden exista antes de intentar actualizarlo usando solo id y pedidoId
+    const existingDetalle = await prisma.detalleOrden.findFirst({
+        where: {
+            id,         // ID único del detalle
+            pedidoId    // ID del pedido asociado
+        },
+    });
+    
     if (!existingDetalle) {
-        throw CustomError.notFound(`El detalle de orden con id ${id} no existe.`);
+        throw CustomError.notFound(`No se encontró el detalle de orden con id ${id} y pedidoId ${pedidoId}.`);
     }
 
-    // Construye un objeto limpio solo con los campos a actualizar
-    const cleanUpdateData: Partial<UpdateDetalleOrdenDto> = {};
-    if (pedidoId !== undefined) cleanUpdateData.pedidoId = pedidoId;
-    if (productoId !== undefined) cleanUpdateData.productoId = productoId;
-    if (cantidad !== undefined) cleanUpdateData.cantidad = cantidad;
-    if (precio !== undefined) cleanUpdateData.precio = precio;
-
     try {
-        console.log('Datos a actualizar en la DB:', cleanUpdateData);
-
-        // Actualiza el detalle de orden
+        // Actualiza solo el campo `cantidad` del detalle de orden
         const updatedDetalle = await prisma.detalleOrden.update({
-            where: { id },
-            data: cleanUpdateData,
+            where: { id },  // Usa el ID del detalle para actualizar
+            data: { cantidad }, // Solo actualiza la cantidad
             include: {
                 pedido: true,
-                producto: true
-            }
+                producto: true,
+            },
         });
 
         console.log('Detalle de Orden actualizado exitosamente:', updatedDetalle);
@@ -250,6 +240,7 @@ async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<Detalle
         }
     }
 }
+
 
 
 }

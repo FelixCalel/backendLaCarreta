@@ -17,10 +17,12 @@ export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
         return await this.datasource.create(createDetalleOrdenDto);
     }
 
-    // Eliminar un detalle de pedido por ID
-    async delete(id: number): Promise<void> {
-        return this.datasource.delete(id);
-    }
+// En DetalleOrdenRepositoryImpl.ts
+async delete(pedidoId: number, productoId: number): Promise<void> {
+    await this.datasource.delete(pedidoId, productoId);
+}
+
+
 
     // Implementación faltante: Obtener detalles por pedidoId
     async getByPedidoId(pedidoId: number): Promise<DetalleOrden[]> {
@@ -32,11 +34,10 @@ export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
         return await this.datasource.updatedById(updateDetalleOrdenDto);  // Llamar al método del datasource
     }
 
-    // Implementación: Obtener productos más comunes por usuarioId
-// Implementación: Obtener productos más comunes por usuarioId y crear detalles de pedido asociados a pedidoId
-async getCommonProductsByUserId(usuarioId: number, pedidoId: number): Promise<any[]> {
-    return await this.datasource.getCommonProductsByUserId(usuarioId, pedidoId); // Llamar al método del datasource con ambos parámetros
-}
+    // Implementación: Obtener productos más comunes por usuarioId y crear detalles de pedido asociados a pedidoId
+    async getCommonProductsByUserId(usuarioId: number, pedidoId: number): Promise<any[]> {
+        return await this.datasource.getCommonProductsByUserId(usuarioId, pedidoId); // Llamar al método del datasource con ambos parámetros
+    }
 
 
 }
