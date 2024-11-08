@@ -20,7 +20,7 @@ import { PermisoRoutes } from "./permisos/permisos.routes";
 import { AsignarMORoutes } from "./asignarMO/asignarMO.routes";
 import { AsignarRMOPRoutes } from "./asignarRMOP/asignarRMOP.routes";
 
-
+//
 export class AppRoutes {
 
     static get routers(): Router {
