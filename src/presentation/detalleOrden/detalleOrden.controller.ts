@@ -50,30 +50,23 @@ export class DetalleOrdenController {
         }
     };
 
-// Eliminar Detalle de Orden por ID y PedidoID
+    // Eliminar Detalle de Orden por ID y PedidoID
+// Eliminar Detalle de Orden por ID
 public deleteById = async (req: Request, res: Response) => {
-    const { id, pedidoId } = req.params;
+    const { id } = req.params; // Ahora solo usa `id`
 
     try {
-        new DeleteDetalleOrdenCase(this.detalleOrdenRepository)
-            .execute(Number(id), Number(pedidoId))  // Ahora usa `id` y `pedidoId`
+        // Cambia a solo pasar `id` a la función
+        await new DeleteDetalleOrdenCase(this.detalleOrdenRepository)
+            .execute(Number(id))  // Ahora usa solo `id`
             .then(() => res.status(200).json({ message: 'Detalle de orden eliminado exitosamente' }))
-            .catch((error) => {
-                if (error instanceof CustomError) {
-                    return res.status(error.statusCode).json({ error: error.message });
-                }
-                this.handleError(error, res);
-            });
+            .catch((error) => this.handleError(error, res));
     } catch (error) {
         console.error('Error inesperado:', error);
         res.status(500).json({ message: 'Error interno del servidor' });
     }
 };
 
-
-
-
-    // Dentro del archivo DetalleOrdenController
 
     // Obtener los detalles de un pedido específico por pedidoId
     public getByPedidoId = async (req: Request, res: Response) => {
@@ -100,24 +93,24 @@ public deleteById = async (req: Request, res: Response) => {
             res.status(500).json({ message: "Error al obtener productos comunes." });
         }
     };
-    
-    
+
+
 
     public updateById = async (req: Request, res: Response) => {
-        const { id, pedidoId } = req.params; // Solo usa id y pedidoId en los params
-        const { cantidad } = req.body; // Extrae solo cantidad del body
-    
+        const { id, pedidoId } = req.params;
+        const { cantidad } = req.body;
+
         // Validar datos de entrada usando el DTO
         const [error, updateDetalleOrdenDto] = UpdateDetalleOrdenDto.create({
-            id: Number(id),                     // ID único del detalle de orden
-            pedidoId: Number(pedidoId),         // ID del pedido asociado
-            cantidad: cantidad                   // Solo actualizar la cantidad
+            id: Number(id),                     
+            pedidoId: Number(pedidoId),         
+            cantidad: cantidad                  
         });
-    
+
         if (error || !updateDetalleOrdenDto) {
             return res.status(400).json({ message: error || 'Datos de actualización inválidos' });
         }
-    
+
         try {
             // Ejecuta el caso de uso solo si updateDetalleOrdenDto es válido
             new UpdateDetalleOrdenCase(this.detalleOrdenRepository)
@@ -129,7 +122,7 @@ public deleteById = async (req: Request, res: Response) => {
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
-    
-    
+
+
 
 }

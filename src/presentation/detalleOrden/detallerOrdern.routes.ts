@@ -13,9 +13,7 @@ export class DetalleOrdenRoute {
     // Rutas para las operaciones CRUD de DetalleOrden
     router.post('/create', detalleOrdenController.create);
     router.get('/todos', detalleOrdenController.getAll);
-    router.delete('/eliminar/:pedidoId/:productoId', detalleOrdenController.deleteById);
-  
-    // Nueva ruta: Obtener detalles por pedidoId
+    router.delete('/eliminar/:id', detalleOrdenController.deleteById);
     router.get('/listar/:pedidoId', detalleOrdenController.getByPedidoId);
     router.get('/pedidosComunes/:usuarioId/:pedidoId', detalleOrdenController.getCommonProducts);
     router.put('/actualizar/:pedidoId/:id', detalleOrdenController.updateById);

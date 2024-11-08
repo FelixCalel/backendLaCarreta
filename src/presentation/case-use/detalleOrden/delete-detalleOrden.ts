@@ -6,7 +6,8 @@ export class DeleteDetalleOrdenCase implements DeleteDetalleOrdenUseCase {
         private readonly repository: DetalleOrdenRepository
     ) {}
 
-    execute(id: number, pedidoId: number): Promise<void> { 
-        return this.repository.delete(id, pedidoId); 
+    // Solo se necesita el ID para eliminar
+    execute(id: number): Promise<void> { 
+        return this.repository.delete(id); 
     }
 }

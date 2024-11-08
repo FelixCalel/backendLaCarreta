@@ -51,7 +51,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         }
     }
 
-    // Obtener todos los Detalles de Orden
 // Obtener todos los Detalles de Orden
 async getAll(): Promise<DetalleOrden[]> {
     const detallesOrdenDB = await prisma.detalleOrden.findMany({
@@ -79,20 +78,16 @@ async getAll(): Promise<DetalleOrden[]> {
         return detallesOrdenDB.map(data => DetalleOrden.fromObject(data));
       }
 
-    // Eliminar un Detalle de Orden por ID
 // Eliminar un Detalle de Orden por pedidoId y productoId
-async delete(pedidoId: number, productoId: number): Promise<void> {
-    // Buscar el detalle de orden por pedidoId y productoId
-    const detalleExistente = await prisma.detalleOrden.findFirst({
-        where: {
-            pedidoId: pedidoId,
-            productoId: productoId,
-        },
+async delete(id: number): Promise<void> {
+    // Buscar el detalle de orden por id
+    const detalleExistente = await prisma.detalleOrden.findUnique({
+        where: { id: id }, // Solo buscar por id
     });
 
     // Lanzar un error si el detalle no existe
     if (!detalleExistente) {
-        throw CustomError.notFound(`No se encontró el detalle de orden con pedidoId ${pedidoId} y productoId ${productoId}.`);
+        throw CustomError.notFound(`No se encontró el detalle de orden con id ${id}.`);
     }
 
     // Eliminar el detalle usando su id único
@@ -102,7 +97,6 @@ async delete(pedidoId: number, productoId: number): Promise<void> {
 
     console.log('Detalle de Orden eliminado exitosamente');
 }
-
 
 
 
