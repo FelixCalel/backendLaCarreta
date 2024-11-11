@@ -32,6 +32,7 @@ export class DetalleOrdenController {
     }
 
     // Crear un nuevo Detalle de Orden
+    // Crear un nuevo Detalle de Orden
     public create = async (req: Request, res: Response) => {
         const [error, createDetalleOrdenDto] = CreateDetalleOrdenDto.create(req.body);
         if (error) {
@@ -40,32 +41,34 @@ export class DetalleOrdenController {
         }
 
         try {
-            new CreateDetalleOrdenCase(this.detalleOrdenRepository)
-                .execute(createDetalleOrdenDto!)
-                .then(() => res.status(201).json({ message: 'Detalle de orden creado exitosamente' }))
-                .catch((error) => this.handleError(error, res));
+            const newDetalle = await new CreateDetalleOrdenCase(this.detalleOrdenRepository)
+                .execute(createDetalleOrdenDto!);
+
+            // Asegúrate de devolver el objeto completo del nuevo detalle
+            res.status(201).json(newDetalle); // Devuelve el nuevo detalle con detallePedidoId
         } catch (error) {
             console.error('Unexpected Error:', error);
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
 
-    // Eliminar Detalle de Orden por ID y PedidoID
-// Eliminar Detalle de Orden por ID
-public deleteById = async (req: Request, res: Response) => {
-    const { id } = req.params; // Ahora solo usa `id`
 
-    try {
-        // Cambia a solo pasar `id` a la función
-        await new DeleteDetalleOrdenCase(this.detalleOrdenRepository)
-            .execute(Number(id))  // Ahora usa solo `id`
-            .then(() => res.status(200).json({ message: 'Detalle de orden eliminado exitosamente' }))
-            .catch((error) => this.handleError(error, res));
-    } catch (error) {
-        console.error('Error inesperado:', error);
-        res.status(500).json({ message: 'Error interno del servidor' });
-    }
-};
+    // Eliminar Detalle de Orden por ID y PedidoID
+    // Eliminar Detalle de Orden por ID
+    public deleteById = async (req: Request, res: Response) => {
+        const { id } = req.params; // Ahora solo usa `id`
+
+        try {
+            // Cambia a solo pasar `id` a la función
+            await new DeleteDetalleOrdenCase(this.detalleOrdenRepository)
+                .execute(Number(id))  // Ahora usa solo `id`
+                .then(() => res.status(200).json({ message: 'Detalle de orden eliminado exitosamente' }))
+                .catch((error) => this.handleError(error, res));
+        } catch (error) {
+            console.error('Error inesperado:', error);
+            res.status(500).json({ message: 'Error interno del servidor' });
+        }
+    };
 
 
     // Obtener los detalles de un pedido específico por pedidoId
@@ -102,9 +105,9 @@ public deleteById = async (req: Request, res: Response) => {
 
         // Validar datos de entrada usando el DTO
         const [error, updateDetalleOrdenDto] = UpdateDetalleOrdenDto.create({
-            id: Number(id),                     
-            pedidoId: Number(pedidoId),         
-            cantidad: cantidad                  
+            id: Number(id),
+            pedidoId: Number(pedidoId),
+            cantidad: cantidad
         });
 
         if (error || !updateDetalleOrdenDto) {
