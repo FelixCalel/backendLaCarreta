@@ -10,7 +10,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ./postgres_data:/var/lib/postgresql/data
     networks:
       - app-network
 
@@ -77,8 +77,8 @@ services:
     ports:
       - "3003:3003"
     volumes:
-      - .:/app
-      - /app/node_modules
+      - .:/app  # Mapea el directorio actual al contenedor
+      - /app/node_modules  # Excluye node_modules del mapeo
       - ./backend_laCarreta/prisma:/app/prisma
     networks:
       - app-network
