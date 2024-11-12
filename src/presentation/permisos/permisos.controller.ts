@@ -30,11 +30,9 @@ export class PermisoController {
 
     public getId = async (req: Request, res: Response) => {
 
-        const jsonresp = { data: 'Muestra permiso' }
-
-
-
-        return res.json(jsonresp)
+        const permisoCase = new GetPermisoMetadataUseCase();
+        const metadata = await permisoCase.execute();
+        return res.json(metadata);
     }
 
 

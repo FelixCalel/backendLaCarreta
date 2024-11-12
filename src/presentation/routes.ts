@@ -14,13 +14,13 @@ import { PedidosRoute } from "./Pedidos/pedidos.routes";
 import { DetalleOrdenRoute } from "./detalleOrden/detallerOrdern.routes";
 import ItemRouter from "./items/item.routes";
 import { tipoEstadoRoute } from "./tipoEstado/tipoEstado.routes";
-
 import { ModuloRoutes } from "./modulos/modulos.routes";
 import { OpcionRoutes } from "./opciones/opciones.routes";
 import { PermisoRoutes } from "./permisos/permisos.routes";
 import { AsignarMORoutes } from "./asignarMO/asignarMO.routes";
 import { AsignarRMOPRoutes } from "./asignarRMOP/asignarRMOP.routes";
 import { RoleRoutes } from "./roles/role.routes";
+
         // Apis modulos 
 
 export class AppRoutes {

@@ -31,11 +31,9 @@ export class OpcionController {
     
     public getId = async (req: Request, res: Response) => {
 
-        const jsonresp  = { data: 'Muestra opcion'}
-        
-        
-        
-        return    res.json(jsonresp)
+        const opcionCase = new GetOpcionMetadataUseCase();
+        const metadata = await opcionCase.execute();
+        return res.json(metadata);
     }
 
 

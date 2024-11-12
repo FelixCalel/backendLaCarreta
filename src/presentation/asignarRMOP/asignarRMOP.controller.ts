@@ -26,14 +26,17 @@ export class AsignarRMOPController {
         .then(asignarRMOP => res.json(asignarRMOP))
         .catch( error => res.status(400).json({error}))
         
-     
     }
 
     
     public getId = async (req: Request, res: Response) => {
-
-        const jsonresp  = { data: 'Muestra asignarRMOP'}
-        return    res.json(jsonresp)
+        try {
+            const moduloCase = new GetAsignarRMOPMetadataUseCase();
+            const metadata = await moduloCase.execute();
+            return res.json(metadata);  // Debes asegurarte de que esta línea esté devolviendo la metadata correcta
+        } catch (error) {
+            return res.status(500).json({ message: "Error al obtener la metadata", error });
+        }
     }
 
 
