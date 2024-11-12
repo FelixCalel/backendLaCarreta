@@ -5,6 +5,7 @@ import { GetOpcion } from '../../domain/use-case/opciones/get-opcion';
 import { CrearOpcion } from '../../domain/use-case/opciones/crear-opcion';
 import { ActualizarOpcion } from '../../domain/use-case/opciones/update-modulo';
 import { OpcionRepositoryImpl } from '../../infrastructure/repositories/opcion.repository.impl';
+import { GetOpcionMetadataUseCase } from '../../domain/use-case/opciones/get-opcion-metadata';
 
 
 
@@ -66,8 +67,15 @@ export class OpcionController {
         .then( opcion => res.status(200).json( opcion))
         .catch (error => res.status(400).json( {error }))
         
-       
     }
+
+
+    public getOpcionMetadata = async (req: Request, res: Response) => {
+
+        const opcionCase = new GetOpcionMetadataUseCase();
+        const metadata = await opcionCase.execute();
+        return res.json(metadata);
+  }
 
 
 

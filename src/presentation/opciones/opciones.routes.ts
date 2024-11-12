@@ -18,6 +18,8 @@ export class OpcionRoutes{
         router.get('/:id',opcionController.getId)
         router.post('/crear',opcionController.crear)
         router.put('/update',opcionController.actualizar)
+        router.get('/metadata',opcionController.getOpcionMetadata)
+
 
 
         return router;

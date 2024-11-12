@@ -17,6 +17,8 @@ export class PermisoRoutes{
         router.get('/:id',permisoController.getId)
         router.post('/crear',permisoController.crear)
         router.put('/update',permisoController.actualizar)
+        router.get('/metadata',permisoController.getPermisoMetadata)
+
 
         return router;
     }

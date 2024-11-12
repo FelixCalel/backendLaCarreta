@@ -16,6 +16,8 @@ export class ModuloRoutes {
         router.get('/:id', moduloController.getId)
         router.post('/crear', moduloController.crear)
         router.put('/update', moduloController.actualizar)
+        router.get('/metadata',moduloController.getModuloMetadata)
+
 
 
         return router;

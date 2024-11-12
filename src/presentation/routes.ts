@@ -14,13 +14,20 @@ import { PedidosRoute } from "./Pedidos/pedidos.routes";
 import { DetalleOrdenRoute } from "./detalleOrden/detallerOrdern.routes";
 import ItemRouter from "./items/item.routes";
 import { tipoEstadoRoute } from "./tipoEstado/tipoEstado.routes";
+
 import { ModuloRoutes } from "./modulos/modulos.routes";
 import { OpcionRoutes } from "./opciones/opciones.routes";
 import { PermisoRoutes } from "./permisos/permisos.routes";
 import { AsignarMORoutes } from "./asignarMO/asignarMO.routes";
 import { AsignarRMOPRoutes } from "./asignarRMOP/asignarRMOP.routes";
+        // Apis modulos 
+// import { ModuloRoutes } from './modulos/routes';
+// import { OpcionRoutes } from './opciones/routers';
+// import { PermisoRoutes } from './permisos/routes';
+// import { AsignarMORoutes } from './asignarMO/routes';
+// import { AsignarRMOPRoutes } from './asignarRMOP/routes';
+// import { RoleRoutes } from './roles/router';
 
-//
 export class AppRoutes {
 
     static get routers(): Router {
@@ -41,15 +48,12 @@ export class AppRoutes {
         router.use('/pais', paisRoute.routes);
         router.use('/sap/items', ItemsSapRoutes.routes);
         router.use('/sap/deus', DeuSapRoutes.routes);
-        //Apis para separar los permisos y roles.
+        // NUEVOS API MODULOS
         router.use('/api/modulos', ModuloRoutes.routes);
-        router.use('/api/opciones',OpcionRoutes.routes);
-        router.use('/api/permisos',PermisoRoutes.routes);
-        router.use('/api/asignacionMO',AsignarMORoutes.routes);
-        router.use('/api/asignarRMOP',AsignarRMOPRoutes.routes);
-        // router.use('/permisos', permisosRoutes.routes);
-  
-
+        router.use('/api/opciones', OpcionRoutes.routes);
+        router.use('/api/permisos', PermisoRoutes.routes);
+        router.use('/api/asignacionMO', AsignarMORoutes.routes);
+        router.use('/api/asignarRMOP', AsignarRMOPRoutes.routes);
 
         return router;
     }

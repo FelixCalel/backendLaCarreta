@@ -6,6 +6,7 @@ import { CrearModuloDto } from '../../domain/dtos/modulos/crear-modulo.dto';
 import { CrearModulo } from '../../domain/use-case/modulos/crear-modulo';
 import { ActualizarModuloDto } from '../../domain/dtos/modulos/update-modulo.dto';
 import { ActualizarModulo } from '../../domain/use-case/modulos/update-modulo';
+import { GetModuloMetadataUseCase } from '../../domain/use-case/modulos/get-modulo-metadata';
 
 
 
@@ -67,11 +68,13 @@ export class ModuloController {
         .then( modulo => res.status(200).json( modulo))
         .catch (error => res.status(400).json( {error }))
         
-       
     }
 
+    public getModuloMetadata = async (req: Request, res: Response) => {
 
-
-
+        const moduloCase = new GetModuloMetadataUseCase();
+        const metadata = await moduloCase.execute();
+        return res.json(metadata);
+  }
 
 }
