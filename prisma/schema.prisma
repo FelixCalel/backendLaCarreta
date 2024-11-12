@@ -399,8 +399,9 @@ model asignar_role_modulo_opcion_permiso {
   updated_at DateTime @default(now())
   created_by Int
   updated_by Int
-  modulo     modulo   @relation(fields: [modulo_id], references: [id])
-  opcion     opcion   @relation(fields: [opcion_id], references: [id])
-  permiso    permiso  @relation(fields: [permiso_id], references: [id])
   Role       Role     @relation(fields: [role_id], references: [id])
+  modulo     modulo   @relation(fields: [modulo_id], references: [id])
+  permiso    permiso  @relation(fields: [permiso_id], references: [id])
+  opcion     opcion   @relation(fields: [opcion_id], references: [id])
+
 }

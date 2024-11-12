@@ -20,8 +20,8 @@ import { OpcionRoutes } from "./opciones/opciones.routes";
 import { PermisoRoutes } from "./permisos/permisos.routes";
 import { AsignarMORoutes } from "./asignarMO/asignarMO.routes";
 import { AsignarRMOPRoutes } from "./asignarRMOP/asignarRMOP.routes";
+import { RoleRoutes } from "./roles/role.routes";
         // Apis modulos 
-// import { RoleRoutes } from './roles/router';
 
 export class AppRoutes {
 
@@ -49,6 +49,7 @@ export class AppRoutes {
         router.use('/api/permisos', PermisoRoutes.routes);
         router.use('/api/asignacionMO', AsignarMORoutes.routes);
         router.use('/api/asignarRMOP', AsignarRMOPRoutes.routes);
+        router.use('/api/roles', RoleRoutes.routes);
 
         return router;
     }
