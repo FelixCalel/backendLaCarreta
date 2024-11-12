@@ -21,11 +21,6 @@ import { PermisoRoutes } from "./permisos/permisos.routes";
 import { AsignarMORoutes } from "./asignarMO/asignarMO.routes";
 import { AsignarRMOPRoutes } from "./asignarRMOP/asignarRMOP.routes";
         // Apis modulos 
-// import { ModuloRoutes } from './modulos/routes';
-// import { OpcionRoutes } from './opciones/routers';
-// import { PermisoRoutes } from './permisos/routes';
-// import { AsignarMORoutes } from './asignarMO/routes';
-// import { AsignarRMOPRoutes } from './asignarRMOP/routes';
 // import { RoleRoutes } from './roles/router';
 
 export class AppRoutes {

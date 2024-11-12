@@ -33,4 +33,8 @@ export class AsignarRMOPRepositoryImpl implements AsignarRMOPRepositoryImpl {
     async getAsignacionPermisosRMOP(id: number): Promise<AsignarRoleOpcionPermiso[]> {
         return await this.datasoruce.getAsignacionPermisosRMOP(id);
     }
+
+    async eliminar(id: number): Promise<void> {
+        return await this.datasoruce.eliminar(id);
+    }
 }

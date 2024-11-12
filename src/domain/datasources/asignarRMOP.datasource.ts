@@ -12,4 +12,5 @@ export abstract class asignarRMOPDataSource {
     abstract update(dto: ActualizarAsignarRMOPDto): Promise<AsignarRoleOpcionPermiso>;
     abstract getAsignacionPermisosRMOP(id: number): Promise<AsignarRoleOpcionPermiso[]>;  // Este método es necesario
     abstract getValidarUsuario(id: number, ruta: string): Promise<boolean>;
+    abstract eliminar(id: number): Promise<void>;
 }

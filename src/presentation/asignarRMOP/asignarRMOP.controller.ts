@@ -7,6 +7,8 @@ import { CrearAsignacionRMOP } from '../../domain/use-case/asignacionRMOP/crear-
 import { GetAsignacionPermisoRMOP } from '../../domain/use-case/asignacionRMOP/getPemisos-asignacionRMOP';
 import { GetValidarUsuario } from '../../domain/use-case/asignacionRMOP/getValidarUsuario';
 import { AsignarRMOPRepositoryImpl } from '../../infrastructure/repositories/asignarRMOP.repository.impl';
+import { GetAsignarRMOPMetadataUseCase } from '../../domain/use-case/asignacionRMOP/get-asignacionRMOP-metadata';
+import { EliminarAsignacionRMOP } from '../../domain/use-case/asignacionRMOP/eliminar-asignacionRMOP';
 
 
 export class AsignarRMOPController {
@@ -83,6 +85,26 @@ export class AsignarRMOPController {
             res.status(400).json({ error: error.message });
         }
     }
+
+
+    public getAsignacionRMOPMetadata = async (req: Request, res: Response) => {
+        try {
+            const moduloCase = new GetAsignarRMOPMetadataUseCase();
+            const metadata = await moduloCase.execute();
+            return res.json(metadata);  // Debes asegurarte de que esta línea esté devolviendo la metadata correcta
+        } catch (error) {
+            return res.status(500).json({ message: "Error al obtener la metadata", error });
+        }
+    }
+
+    public eliminar = async (req: Request, res: Response) => {
+        const id = parseInt(req.params.id);
+    
+        new EliminarAsignacionRMOP(this.asignarRMOPRepository)
+            .execute(id)
+            .then(() => res.status(204).send()) // 204 No Content cuando se elimina correctamente
+            .catch((error: Error) => res.status(400).json({ error: error.message }));
+    };
     
     
 }

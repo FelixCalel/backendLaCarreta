@@ -19,7 +19,8 @@ export class AsignarRMOPRoutes{
         router.put('/update',asignarRMOPController.actualizar)
         router.get('/modulosPermisos/:id',asignarRMOPController.listarmodulosId)
         router.get('/validarUsuario/:id/:ruta', asignarRMOPController.validarUsuarioRuta);
-
+        router.get('/metadata',asignarRMOPController.getAsignacionRMOPMetadata)
+        router.delete('/eliminar/:id', asignarRMOPController.eliminar);
 
         return router;
     }

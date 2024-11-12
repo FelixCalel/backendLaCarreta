@@ -176,4 +176,18 @@ export class AsignarRMOPDataSourceImpl implements AsignarRMOPDataSourceImpl{
 
         return asignaciones.map((asignacion: { [key: string]: any; }) => AsignarRoleOpcionPermiso.fromObject(asignacion));
     }
+
+    async eliminar(id: number): Promise<void> {
+        try {
+            await prisma.asignar_role_modulo_opcion_permiso.delete({
+                where: { id }
+            });
+        } catch (error) {
+            const err = error as Error;
+            throw new Error(`No se pudo eliminar la asignación con ID ${id}: ${err.message}`);
+        }
+        
+    }
+
+
   }
