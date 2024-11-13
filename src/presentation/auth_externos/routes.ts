@@ -25,6 +25,8 @@ export class UsuarioRoutes {
         router.get('/todos', usuarioController.getAll);
         router.post('/:id/asignar-ruta', usuarioController.asignarRutas);
         router.post('/:id/desasignar-ruta', usuarioController.desasignarRutas);
+        router.get('/metadata',usuarioController.getUsuarioMetadata)
+
 
         return router;
     }

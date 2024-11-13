@@ -4,6 +4,8 @@ import { AuthExternoService } from '../services/auth_externos.service';
 import { CustomError } from '../../domain/errors/custom.error';
 import { LoginUsuarioDto } from '../../domain/dtos/socios/auth_externos/login-usuario.dto';
 import { BuscarUsuariosDto } from '../../domain/dtos/socios/auth_externos/buscar-usuario.dto';
+import { GetUsuarioMetadataUseCase } from '../../domain/use-case/usuarios/get-usuario-metadata';
+
 
 export class UsuarioController {
     constructor(
@@ -194,6 +196,13 @@ export class UsuarioController {
             }
         }
     };
+
+    public getUsuarioMetadata = async (req: Request, res: Response) => {
+
+        const usuarioCase = new GetUsuarioMetadataUseCase();
+        const metadata = await usuarioCase.execute();
+        return res.json(metadata);
+  }
     
     
 }
