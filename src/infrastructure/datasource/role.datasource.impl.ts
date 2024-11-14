@@ -99,4 +99,16 @@ export class RoleDataSourceImpl implements RoleDataSourceImpl{
           return Role.fromObject(role);
   
       }
+
+      async eliminar(id: number): Promise<void> {
+        try {
+            await prisma.role.delete({
+                where: { id }
+            });
+        } catch (error) {
+            const err = error as Error;
+            throw new Error(`No se pudo eliminar la asignación con ID ${id}: ${err.message}`);
+        }
+        
+    }
     }

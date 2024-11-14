@@ -42,17 +42,32 @@ export class AsignarRMOPController {
 
     
     public crear = async (req: Request, res: Response) => {
-
-        const asingar = CrearAsignacionRMOPDto.create(req.body);
-        if (asingar[0] !== 'SUCCESS'){
-            return res.status(400).json({ error: asingar[0] });
+        const asignacionesArray = req.body;
+    
+        if (!Array.isArray(asignacionesArray)) {
+            return res.status(400).json({ error: "Los datos deben estar en un array." });
         }
-        
-        new CrearAsignacionRMOP(this.asignarRMOPRepository)
-              .execute(asingar[1] as any)
-              .then((sync) => res.status(200).json(sync))
-              .catch((error) => res.status(400).json({ error: error.message }));
-          };
+    
+        const resultados = [];
+        for (const asignacionData of asignacionesArray) {
+            const [error, asignacionDto] = CrearAsignacionRMOPDto.create(asignacionData);
+            if (error !== 'SUCCESS') {
+                // Si hay un error en la validación, lo devolvemos
+                return res.status(400).json({ error });
+            }
+    
+            try {
+                const resultado = await new CrearAsignacionRMOP(this.asignarRMOPRepository)
+                    .execute(asignacionDto!);
+                resultados.push(resultado);
+            } catch (error) {
+                const err = error as Error;
+                return res.status(400).json({ error: err.message });
+            }
+        }
+    
+        return res.status(200).json(resultados);  // Devuelve los resultados después de procesar todo el array
+    };
     
 
     

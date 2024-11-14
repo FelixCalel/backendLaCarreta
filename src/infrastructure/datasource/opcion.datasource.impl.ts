@@ -83,4 +83,17 @@ export class OpcionDataSourceImpl implements OpcionDataSourceImpl{
           return Opcion.fromObject(opcion);
   
       }
+
+      async eliminar(id: number): Promise<void> {
+        try {
+            await prisma.opcion.delete({
+                where: { id }
+            });
+        } catch (error) {
+            const err = error as Error;
+            throw new Error(`No se pudo eliminar la asignación con ID ${id}: ${err.message}`);
+        }
+        
+    }
+
     }

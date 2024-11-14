@@ -7,6 +7,8 @@ import { CrearRoleDto } from '../../domain/dtos/roles/crear-role.dto';
 import { ActualizarRoleDto } from '../../domain/dtos/roles/update-role.dto';
 import { ActualizarRole } from '../../domain/use-case/roles/update-role';
 import { CrearRole } from '../../domain/use-case/roles/crear-role';
+import { EliminarRoles } from '../../domain/use-case/roles/eliminar-role';
+
 
 
 
@@ -80,6 +82,14 @@ export class RoleController {
         const roleCase = new GetRoleMetadataUseCase();
         const metadata = await roleCase.execute();
         return res.json(metadata);
+    }
+
+    public eliminar = async (req: Request, res: Response) => {
+        const id = Number(req.params.id);
+        new EliminarRoles (this.roleRepository)
+        .execute(id)
+        .then(() => res.status(200).json({ message: 'Role eliminado' }))
+        .catch((error) => res.status(400).json({ error: error.message }));
     }
 
 }

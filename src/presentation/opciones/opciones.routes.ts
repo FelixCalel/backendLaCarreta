@@ -19,6 +19,7 @@ export class OpcionRoutes{
         router.post('/crear',opcionController.crear)
         router.put('/update',opcionController.actualizar)
         router.get('/metadata',opcionController.getOpcionMetadata)
+        router.delete('/eliminar/:id',opcionController.eliminar)
 
 
 

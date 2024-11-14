@@ -13,4 +13,6 @@ export abstract class roleRepository {
     abstract getId(id: number):  Promise<Role>;
     abstract crear(crearEmpresaDto: CrearRoleDto ): Promise<Role>;
     abstract update( dto: ActualizarRoleDto) : Promise<Role>;
+    abstract eliminar(id: number): Promise<void>;
+
 }

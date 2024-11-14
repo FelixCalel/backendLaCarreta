@@ -18,6 +18,8 @@ export class RoleRoutes{
         router.post('/crear',roleController.crear)
         router.put('/update',roleController.actualizar)
         router.get('/metadata',roleController.getRoleMetadata)
+        router.delete('/eliminar/:id',roleController.eliminar)
+
 
 
         return router;

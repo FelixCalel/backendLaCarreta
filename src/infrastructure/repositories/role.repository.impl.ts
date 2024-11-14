@@ -32,4 +32,8 @@ export class RoleRepositoryImpl implements roleRepository {
         return await this.datasoruce.update(dto);
 
     }
+
+    async eliminar(id: number): Promise<void>{
+        return await this.datasoruce.eliminar(id);
+    }
 }

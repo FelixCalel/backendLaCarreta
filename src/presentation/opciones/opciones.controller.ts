@@ -6,6 +6,7 @@ import { CrearOpcion } from '../../domain/use-case/opciones/crear-opcion';
 import { ActualizarOpcion } from '../../domain/use-case/opciones/update-modulo';
 import { OpcionRepositoryImpl } from '../../infrastructure/repositories/opcion.repository.impl';
 import { GetOpcionMetadataUseCase } from '../../domain/use-case/opciones/get-opcion-metadata';
+import { EliminarOpcion } from '../../domain/use-case/opciones/eliminar-opcion';
 
 
 
@@ -75,7 +76,14 @@ export class OpcionController {
         return res.json(metadata);
   }
 
+  public eliminar = async (req: Request, res: Response) => {
 
+    const id = req.params.id;
+    new EliminarOpcion(this.opcionRepository)
+    .execute(Number(id))
+    .then( () => res.status(200).json({ message: 'Opcion eliminado'}))
+    .catch( error => res.status(400).json({ error }))
+  }
 
 
 

@@ -11,4 +11,6 @@ export abstract class opcionRepository {
     abstract getId(id: number):  Promise<Opcion>;
     abstract crear(crearOpcionDto: CrearOpcionDto ): Promise<Opcion>;
     abstract update( dto: ActualizarOpcionDto) : Promise<Opcion>;
+    abstract eliminar(id: number): Promise<void>;
+
 }
