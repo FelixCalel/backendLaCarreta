@@ -1,8 +1,0 @@
-export enum Roles {
-    USER= "USER",
-    ADMIN="ADMIN",
-    SELLER= "SELLER",
-    BUYLLER= "BUYLLER",
-    INVENTARY="INVENTARY",
-    PRODUCTION="PRODUCTION"
-}
