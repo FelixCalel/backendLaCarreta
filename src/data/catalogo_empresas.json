@@ -1,0 +1,31 @@
+[
+    {
+        "empresa":"Semillas del Campo",
+        "nombre_lista":"Proveedores Semillas",
+        "dbsap":"04_Semillas_Del_Campo",
+        "ipsap":"10.111.102.61",
+        "odata": "SP.Data.Proveedores_x0020_SemillasListItem"
+    },
+    {
+        "empresa":"FPC",
+        "nombre_lista":"Proveedores FPC",
+        "dbsap":"09_fpc",
+        "ipsap":"10.111.102.63",
+        "odata": "SP.Data.Proveedores_x0020_FPCListItem"
+    },
+    {
+        "empresa":"OPC",
+        "nombre_lista":"Proveedores OPC",
+        "dbsap":"06_opc",
+        "ipsap":"10.111.102.63",
+        "odata": "SP.Data.Proveedores_x0020_OPCListItem"
+    },
+  
+    {
+        "empresa":"AFITEC",
+        "nombre_lista":"Proveedores AFITEC S.A.",
+        "dbsap":"05_afitec_sa",
+        "ipsap":"10.111.102.63",
+        "odata": "SP.Data.Proveedores_x0020_AFITEC_x0020_SAListItem"
+    }
+]    

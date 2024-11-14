@@ -1,0 +1,23 @@
+import { Router } from "express";
+import { DetalleOrdenDataSourceImpl } from "../../infrastructure/datasource/detalleOrden.datasource.impl";
+import { DetalleOrdenRepositoryImpl } from "../../infrastructure/repositories/detalleOrden.repository.impl";
+import { DetalleOrdenController } from "./detalleOrden.controller";
+
+export class DetalleOrdenRoute {
+  static get routes(): Router {
+    const router = Router();
+    const datasource = new DetalleOrdenDataSourceImpl();
+    const detalleOrdenRepository = new DetalleOrdenRepositoryImpl(datasource);
+    const detalleOrdenController = new DetalleOrdenController(detalleOrdenRepository);
+
+    // Rutas para las operaciones CRUD de DetalleOrden
+    router.post('/create', detalleOrdenController.create);
+    router.get('/todos', detalleOrdenController.getAll);
+    router.delete('/eliminar/:id', detalleOrdenController.deleteById);
+    router.get('/listar/:pedidoId', detalleOrdenController.getByPedidoId);
+    router.get('/pedidosComunes/:usuarioId/:pedidoId', detalleOrdenController.getCommonProducts);
+    router.put('/actualizar/:pedidoId/:id', detalleOrdenController.updateById);
+
+    return router;
+  }
+}
