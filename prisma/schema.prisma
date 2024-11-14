@@ -341,6 +341,7 @@ model modulo {
 model Role {
   id                                 Int                                  @id @default(autoincrement())
   nombre                             String                               @unique
+  descipcion                         String               
   estado                             Boolean
   created_at                         DateTime                             @default(now())
   updated_at                         DateTime                             @default(now())
