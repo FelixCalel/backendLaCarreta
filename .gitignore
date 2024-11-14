@@ -53,6 +53,8 @@ Thumbs.db
 
 
 .env
+docker-compose.yml
+Dockerfile
 package-lock.json
 tsconfig.json
 package.json
