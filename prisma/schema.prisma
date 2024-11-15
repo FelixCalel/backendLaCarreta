@@ -234,7 +234,7 @@ model Producto {
   id                 Int                   @id @default(autoincrement())
   categoriaId        Int?
   nombre             String
-  codigo             String                
+  codigo             String
   codigoAlmacen      String
   imagenPrincipal    String?
   cantidadDisponible Int
@@ -254,7 +254,6 @@ model Producto {
   @@index([categoriaId, id])
   @@map("productos")
 }
-
 
 model DescripcionProducto {
   id            Int      @id @default(autoincrement())
@@ -341,12 +340,12 @@ model modulo {
 model Role {
   id                                 Int                                  @id @default(autoincrement())
   nombre                             String                               @unique
-  descipcion                         String               
   estado                             Boolean
   created_at                         DateTime                             @default(now())
   updated_at                         DateTime                             @default(now())
   created_by                         Int
   updated_by                         Int
+  descripcion                        String?                              @db.VarChar(255)
   asignar_role_modulo_opcion_permiso asignar_role_modulo_opcion_permiso[]
   usuarios                           Usuario[]                            @relation("RoleUsuario")
 }
@@ -400,9 +399,8 @@ model asignar_role_modulo_opcion_permiso {
   updated_at DateTime @default(now())
   created_by Int
   updated_by Int
-  Role       Role     @relation(fields: [role_id], references: [id])
   modulo     modulo   @relation(fields: [modulo_id], references: [id])
-  permiso    permiso  @relation(fields: [permiso_id], references: [id])
   opcion     opcion   @relation(fields: [opcion_id], references: [id])
-
+  permiso    permiso  @relation(fields: [permiso_id], references: [id])
+  Role       Role     @relation(fields: [role_id], references: [id])
 }

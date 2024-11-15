@@ -29,7 +29,6 @@ export class ModuloRepositoryImpl implements moduloRepository {
 
     async update(dto: ActualizarModuloDto): Promise<Modulo>{
         return await this.datasoruce.update(dto);
-
     }
 
     async eliminar(id: number): Promise<void>{
