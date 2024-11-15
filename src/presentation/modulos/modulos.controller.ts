@@ -8,6 +8,7 @@ import { ActualizarModuloDto } from '../../domain/dtos/modulos/update-modulo.dto
 import { GetModulo } from '../../domain/use-case/modulos/get-modulo';
 import { ActualizarModulo } from '../../domain/use-case/modulos/update-modulo';
 import { GetModuloMetadataUseCase } from '../../domain/use-case/modulos/get-modulo-metadata';
+import { EliminarModulo } from '../../domain/use-case/modulos/eliminar-modulo';
 
 
 
@@ -76,7 +77,13 @@ export class ModuloController {
           return res.json(metadata);
     }
 
-
+    public eliminar = async (req: Request, res: Response) => {
+        const id = Number(req.params.id);
+        new EliminarModulo (this.moduloRepository)
+        .execute(id)
+        .then(() => res.status(200).json({ message: 'Modulo eliminado' }))
+        .catch((error) => res.status(400).json({ error: error.message }));
+    }
 
 
 

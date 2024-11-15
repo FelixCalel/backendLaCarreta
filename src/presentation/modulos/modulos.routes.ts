@@ -17,6 +17,8 @@ export class ModuloRoutes{
         router.post('/crear',moduloController.crear)
         router.put('/update',moduloController.actualizar)
         router.get('/metadata',moduloController.getModuloMetadata)
+        router.delete('/eliminar/:id', moduloController.eliminar);
+
 
 
         return router;

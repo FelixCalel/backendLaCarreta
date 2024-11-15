@@ -10,4 +10,6 @@ export abstract class moduloRepository {
     abstract getId(id: number):  Promise<Modulo>;
     abstract crear(crearEmpresaDto: CrearModuloDto ): Promise<Modulo>;
     abstract update( dto: ActualizarModuloDto) : Promise<Modulo>;
+    abstract eliminar(id: number): Promise<void>;
+
 }
