@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsnd --respawn --clear src/app.ts",
+    "dev": "ts-node-dev --respawn --clear --poll src/app.ts",
     "build": "rimraf ./dist && tsc",
     "clean": "rimraf \"dist/*\"",
     "start": "npm run build && node dist/app.js"

@@ -72,19 +72,27 @@ export class DetalleOrdenController {
 
 
     // Obtener los detalles de un pedido específico por pedidoId
+    // Obtener los detalles de un pedido específico por pedidoId
     public getByPedidoId = async (req: Request, res: Response) => {
         const { pedidoId } = req.params;
 
         try {
-            new GetDetallesByPedidoIdCase(this.detalleOrdenRepository)
-                .execute(Number(pedidoId))
-                .then(detallesOrden => res.json(detallesOrden))
-                .catch((error) => this.handleError(error, res));
+            const detallesOrden = await new GetDetallesByPedidoIdCase(this.detalleOrdenRepository).execute(Number(pedidoId));
+
+            if (!detallesOrden || detallesOrden.length === 0) {
+                // Si no hay detalles, devolver un array vacío en lugar de un error
+                return res.status(200).json([]);
+            }
+
+            // Si hay detalles, devolverlos como respuesta
+            res.status(200).json(detallesOrden);
         } catch (error) {
-            console.error('Error inesperado:', error);
-            res.status(500).json({ message: 'Error interno del servidor' });
+            // Manejar errores inesperados
+            console.error('Error al obtener los detalles del pedido:', error);
+            this.handleError(error, res);
         }
     };
+
 
     public getCommonProducts = async (req: Request, res: Response) => {
         const { usuarioId, pedidoId } = req.params;
