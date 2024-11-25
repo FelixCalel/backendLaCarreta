@@ -19,5 +19,5 @@ export abstract class DetalleOrdenDatasource {
   abstract delete(id: number): Promise<void>; // Cambiado para aceptar solo id
 
   // Método para obtener productos más comunes por usuarioId
-  abstract getCommonProductsByUserId(usuarioId: number, pedidoId: number): Promise<any[]>;
+  abstract getCommonProductsByDeudorId(deudorId: number, pedidoId: number, tiendaId: number): Promise<any[]>;
 }

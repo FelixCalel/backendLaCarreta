@@ -33,7 +33,7 @@ export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
     }
 
     // Implementación: Obtener productos más comunes por usuarioId y crear detalles de pedido asociados a pedidoId
-    async getCommonProductsByUserId(usuarioId: number, pedidoId: number): Promise<any[]> {
-        return await this.datasource.getCommonProductsByUserId(usuarioId, pedidoId); // Llamar al método del datasource con ambos parámetros
+    async getCommonProductsByDeudorId(deudorId: number, pedidoId: number, tiendaId: number): Promise<any[]> {
+        return await this.datasource.getCommonProductsByDeudorId(deudorId, pedidoId, tiendaId); // Llamar al método del datasource con ambos parámetros
     }
 }

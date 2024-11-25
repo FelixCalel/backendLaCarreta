@@ -51,83 +51,100 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         }
     }
 
-// Obtener todos los Detalles de Orden
-async getAll(): Promise<DetalleOrden[]> {
-    const detallesOrdenDB = await prisma.detalleOrden.findMany({
-        include: {
-            producto: true,
-        },
-        take: 10,  
-        skip: 0, 
-    });
-    return detallesOrdenDB.map(data => DetalleOrden.fromObject(data));
-}
+    // Obtener todos los Detalles de Orden
+    async getAll(): Promise<DetalleOrden[]> {
+        const detallesOrdenDB = await prisma.detalleOrden.findMany({
+            include: {
+                producto: true,
+            },
+            take: 10,
+            skip: 0,
+        });
+        return detallesOrdenDB.map(data => DetalleOrden.fromObject(data));
+    }
 
     async getByPedidoId(pedidoId: number): Promise<DetalleOrden[]> {
         const detallesOrdenDB = await prisma.detalleOrden.findMany({
-          where: { pedidoId }, // Filtrar por pedidoId
-          include: {
-            producto: true,  // Incluir los detalles del producto
-          },
+            where: { pedidoId }, // Filtrar por pedidoId
+            include: {
+                producto: true,  // Incluir los detalles del producto
+            },
         });
-    
+
         if (!detallesOrdenDB || detallesOrdenDB.length === 0) {
-          throw CustomError.notFound('No se encontraron detalles para este pedido');
+            throw CustomError.notFound('No se encontraron detalles para este pedido');
         }
-    
+
         return detallesOrdenDB.map(data => DetalleOrden.fromObject(data));
-      }
-
-// Eliminar un Detalle de Orden por pedidoId y productoId
-async delete(id: number): Promise<void> {
-    // Buscar el detalle de orden por id
-    const detalleExistente = await prisma.detalleOrden.findUnique({
-        where: { id: id }, // Solo buscar por id
-    });
-
-    // Lanzar un error si el detalle no existe
-    if (!detalleExistente) {
-        throw CustomError.notFound(`No se encontró el detalle de orden con id ${id}.`);
     }
 
-    // Eliminar el detalle usando su id único
-    await prisma.detalleOrden.delete({
-        where: { id: detalleExistente.id },
-    });
+    // Eliminar un Detalle de Orden por pedidoId y productoId
+    async delete(id: number): Promise<void> {
+        // Buscar el detalle de orden por id
+        const detalleExistente = await prisma.detalleOrden.findUnique({
+            where: { id: id }, // Solo buscar por id
+        });
 
-    console.log('Detalle de Orden eliminado exitosamente');
-}
+        // Lanzar un error si el detalle no existe
+        if (!detalleExistente) {
+            throw CustomError.notFound(`No se encontró el detalle de orden con id ${id}.`);
+        }
+
+        // Eliminar el detalle usando su id único
+        await prisma.detalleOrden.delete({
+            where: { id: detalleExistente.id },
+        });
+
+        console.log('Detalle de Orden eliminado exitosamente');
+    }
 
 
-
-    async getCommonProductsByUserId(usuarioId: number, pedidoId: number): Promise<any[]> {
-        console.log(`Obteniendo productos comunes para usuarioId: ${usuarioId} y creando detalles para pedidoId: ${pedidoId}`);
+    async getCommonProductsByDeudorId(
+        deudorId: number,
+        pedidoId: number,
+        tiendaId: number // Agregar tiendaId como parámetro
+    ): Promise<any[]> {
+        console.log(
+            `Obteniendo productos comunes para deudorId: ${deudorId}, pedidoId: ${pedidoId}, tiendaId: ${tiendaId}`
+        );
     
-        // 1. Obtener todos los pedidos del usuario
-        const pedidosUsuario = await prisma.pedido.findMany({
-            where: { usuarioId },
-            select: { id: true },
+        // 1. Obtener todos los pedidos aprobados y pendientes del deudor en la tienda especificada
+        const pedidosAprobadosYPendientes = await prisma.pedido.findMany({
+            where: {
+                deudorId,
+                tiendaId, // Filtrar por tienda
+                estadoId: { in: [2, 3] }, // Estados 2 (Pendiente) y 3 (Aprobado)
+            },
+            select: { id: true, fechaOrden: true },
         });
     
-        const pedidoIds = pedidosUsuario.map(p => p.id);
-    
-        if (pedidoIds.length === 0) {
-            console.log("No se encontraron pedidos para el usuario.");
+        if (pedidosAprobadosYPendientes.length === 0) {
+            console.log(
+                "No se encontraron pedidos aprobados o pendientes para el deudor en la tienda especificada."
+            );
             return [];
         }
     
-        // 2. Realizar el groupBy en detalleOrden
+        // Ordenar pedidos por fecha de orden descendente
+        pedidosAprobadosYPendientes.sort(
+            (a, b) => new Date(b.fechaOrden).getTime() - new Date(a.fechaOrden).getTime()
+        );
+    
+        // Obtener los IDs de los pedidos relevantes
+        const pedidoIds = pedidosAprobadosYPendientes.map((p) => p.id);
+    
+        // 2. Agrupar productos comunes de los pedidos filtrados
         const productosComunes = await prisma.detalleOrden.groupBy({
-            by: ['productoId'],
+            by: ["productoId"],
             where: {
                 pedidoId: { in: pedidoIds },
             },
-            _sum: {
+            _max: {
                 cantidad: true,
             },
             orderBy: {
-                _sum: {
-                    cantidad: 'desc',
+                _max: {
+                    cantidad: "desc",
                 },
             },
             take: 15,
@@ -158,7 +175,9 @@ async delete(id: number): Promise<void> {
                 });
     
                 if (detalleExistente) {
-                    console.log(`El producto ${producto.nombre} ya está agregado al pedido.`);
+                    console.log(
+                        `El producto ${producto.nombre} ya está agregado al pedido.`
+                    );
                     return {
                         detallePedidoId: detalleExistente.id,
                         productoId: detalle.productoId,
@@ -174,12 +193,14 @@ async delete(id: number): Promise<void> {
                     data: {
                         pedidoId: pedidoId,
                         productoId: detalle.productoId,
-                        cantidad: detalle._sum.cantidad || 0,
+                        cantidad: detalle._max.cantidad || 0, // Usar la cantidad del último pedido aprobado
                         precio: 0,
                     },
                 });
     
-                console.log(`Detalle de pedido creado: ${detallePedido.id} para producto ${producto.nombre}`);
+                console.log(
+                    `Detalle de pedido creado: ${detallePedido.id} para producto ${producto.nombre}`
+                );
     
                 return {
                     detallePedidoId: detallePedido.id,
@@ -195,45 +216,44 @@ async delete(id: number): Promise<void> {
         return detallesPedidosCreados.filter(Boolean);
     }
     
+    // Actualizar un Detalle de Orden por ID
+    async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
+        const { id, pedidoId, cantidad } = updateDetalleOrdenDto;
 
-// Actualizar un Detalle de Orden por ID
-async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
-    const { id, pedidoId, cantidad } = updateDetalleOrdenDto;
-
-    // Verifica que el detalle de orden exista antes de intentar actualizarlo usando solo id y pedidoId
-    const existingDetalle = await prisma.detalleOrden.findFirst({
-        where: {
-            id,         // ID único del detalle
-            pedidoId    // ID del pedido asociado
-        },
-    });
-    
-    if (!existingDetalle) {
-        throw CustomError.notFound(`No se encontró el detalle de orden con id ${id} y pedidoId ${pedidoId}.`);
-    }
-
-    try {
-        // Actualiza solo el campo `cantidad` del detalle de orden
-        const updatedDetalle = await prisma.detalleOrden.update({
-            where: { id },  // Usa el ID del detalle para actualizar
-            data: { cantidad }, // Solo actualiza la cantidad
-            include: {
-                pedido: true,
-                producto: true,
+        // Verifica que el detalle de orden exista antes de intentar actualizarlo usando solo id y pedidoId
+        const existingDetalle = await prisma.detalleOrden.findFirst({
+            where: {
+                id,         // ID único del detalle
+                pedidoId    // ID del pedido asociado
             },
         });
 
-        console.log('Detalle de Orden actualizado exitosamente:', updatedDetalle);
-        return DetalleOrden.fromObject(updatedDetalle);
-    } catch (error) {
-        if (error instanceof Error) {
-            console.error(`Error al actualizar el detalle de orden: ${error.message}`);
-            throw CustomError.internalServer('Error inesperado al actualizar el detalle de la orden.');
-        } else {
-            throw CustomError.internalServer('Error desconocido al actualizar el detalle de la orden.');
+        if (!existingDetalle) {
+            throw CustomError.notFound(`No se encontró el detalle de orden con id ${id} y pedidoId ${pedidoId}.`);
+        }
+
+        try {
+            // Actualiza solo el campo `cantidad` del detalle de orden
+            const updatedDetalle = await prisma.detalleOrden.update({
+                where: { id },  // Usa el ID del detalle para actualizar
+                data: { cantidad }, // Solo actualiza la cantidad
+                include: {
+                    pedido: true,
+                    producto: true,
+                },
+            });
+
+            console.log('Detalle de Orden actualizado exitosamente:', updatedDetalle);
+            return DetalleOrden.fromObject(updatedDetalle);
+        } catch (error) {
+            if (error instanceof Error) {
+                console.error(`Error al actualizar el detalle de orden: ${error.message}`);
+                throw CustomError.internalServer('Error inesperado al actualizar el detalle de la orden.');
+            } else {
+                throw CustomError.internalServer('Error desconocido al actualizar el detalle de la orden.');
+            }
         }
     }
-}
 
 
 
