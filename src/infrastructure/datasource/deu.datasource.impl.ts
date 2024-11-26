@@ -31,9 +31,6 @@ export class DeusDataSourceImpl implements DeuDatasource {
 
     async getAll(): Promise<Deudor[]> {
         const deuDB = await prisma.deudor.findMany({
-            where: {
-                estaActivo: 'Y' // Filtrar solo los deudores activos
-            },
             include: {
                 empresa: {
                     include: {

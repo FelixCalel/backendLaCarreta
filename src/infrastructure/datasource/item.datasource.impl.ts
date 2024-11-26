@@ -5,7 +5,6 @@ import { Item } from '../../domain/entities/items.entity';
 export class ItemDataSourceImpl implements ItemDatasource {
     async getAll({ nombre, codigo }: { nombre?: string, codigo?: string } = {}): Promise<Item[]> {
         const condition: any = {
-            estaActivo: true // Siempre filtrar por items activos
         };
 
         if (nombre || codigo) {
