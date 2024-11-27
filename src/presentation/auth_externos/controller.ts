@@ -203,6 +203,44 @@ export class UsuarioController {
         const metadata = await usuarioCase.execute();
         return res.json(metadata);
   }
+
+
+  public actualizarEstado = async (req: Request, res: Response) => {
+    const { id } = req.params;  // Obtener el id del usuario desde los parámetros
+    const { estaActivo } = req.body;  // Obtener el estado desde el cuerpo de la solicitud
+    
+    if (typeof estaActivo !== 'boolean') {
+        return res.status(400).json({ message: 'El estado debe ser un valor booleano' });
+    }
+
+    // Convertir el id a number (parseInt lo convierte a número)
+    const userId: number = parseInt(id, 10);
+    
+    // Verificar si la conversión fue exitosa
+    if (isNaN(userId)) {
+        return res.status(400).json({ message: 'El id debe ser un número válido' });
+    }
+
+    try {
+        // Llamar al servicio para actualizar el estado del usuario
+        const usuarioActualizado = await this.authExternoService.actualizarEstadoUsuario(userId, estaActivo);
+        
+        if (!usuarioActualizado) {
+            return res.status(404).json({ message: 'Usuario no encontrado' });
+        }
+
+        // Devolver el usuario con el estado actualizado
+        res.status(200).json({
+            message: 'Estado actualizado correctamente.',
+            usuario: usuarioActualizado,
+        });
+    } catch (error) {
+        console.error('Error al actualizar el estado del usuario:', error);
+        res.status(500).json({ message: 'Error al actualizar el estado del usuario.' });
+    }
+}
+
+
     
     
 }

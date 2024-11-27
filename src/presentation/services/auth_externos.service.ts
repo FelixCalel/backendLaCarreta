@@ -295,6 +295,29 @@ export class AuthExternoService {
         });
     }
 
+    public async actualizarEstadoUsuario(id: number, estaActivo: boolean) {
+        try {
+            // Verificar si el usuario existe
+            const usuario = await prisma.usuario.findUnique({ where: { id } });
+            if (!usuario) {
+                throw new Error('Usuario no encontrado');
+            }
+    
+            // Actualizar el estado del usuario
+            const usuarioActualizado = await prisma.usuario.update({
+                where: { id },
+                data: { estaActivo, actualizadoEl: new Date() },
+            });
+    
+            return usuarioActualizado;
+        } catch (error) {
+            console.error('Error al actualizar el estado del usuario:', error);
+            throw new Error('Error al actualizar el estado del usuario');
+        }
+    }
+    
+
+
     // Validar el correo electrónico a través del token de Firebase
     public async validateEmail(token: string): Promise<void> {
         try {
