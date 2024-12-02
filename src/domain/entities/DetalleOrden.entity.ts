@@ -1,17 +1,18 @@
-import { Pedido } from "./pedido.entity";
-import { Producto } from "./Producto.entity";
-
 export class DetalleOrden {
     id: number;
     pedidoId: number;
     productoId: number;
     cantidad: number;
     precio: number;
-    
-    nombreProducto?: String;
-    codigo?: String;
-    cantidadDisponible?: String;
-    
+
+    // Cambiar los tipos deudorId y tiendaId para aceptar null además de undefined
+    deudorId?: number | null;
+    tiendaId?: number | null;
+
+    nombreProducto?: string;
+    codigo?: string;
+    cantidadDisponible?: string;
+
     constructor({
         id,
         pedidoId,
@@ -21,12 +22,11 @@ export class DetalleOrden {
         nombreProducto,
         codigo,
         cantidadDisponible,
+        deudorId,
+        tiendaId,
     }: Partial<DetalleOrden>) {
-        
-        // Validación de campos obligatorios
         if (
-            id === undefined || pedidoId === undefined || productoId === undefined || cantidad === undefined 
-            || precio === undefined
+            id === undefined || pedidoId === undefined || productoId === undefined || cantidad === undefined || precio === undefined
         ) {
             throw new Error("Faltan algunos campos requeridos");
         }
@@ -39,13 +39,13 @@ export class DetalleOrden {
         this.nombreProducto = nombreProducto;
         this.codigo = codigo;
         this.cantidadDisponible = cantidadDisponible;
+
+        // Asigna los valores de deudorId y tiendaId
+        this.deudorId = deudorId ?? null;
+        this.tiendaId = tiendaId ?? null;
     }
 
     static fromObject(object: { [key: string]: any }): DetalleOrden {
-        (object as any).nombreProducto = object.producto.nombre;
-        (object as any).codigo = object.producto.codigo;
-        (object as any).cantidadDisponible = object.producto.cantidadDisponible;
-
         const {
             id,
             pedidoId,
@@ -55,7 +55,11 @@ export class DetalleOrden {
             nombreProducto,
             codigo,
             cantidadDisponible,
+            pedido,
         } = object;
+
+        const deudorId = pedido?.deudorId ?? null;
+        const tiendaId = pedido?.tiendaId ?? null;
 
         return new DetalleOrden({
             id,
@@ -66,6 +70,8 @@ export class DetalleOrden {
             nombreProducto,
             codigo,
             cantidadDisponible,
+            deudorId,
+            tiendaId,
         });
     }
 }
