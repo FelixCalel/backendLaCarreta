@@ -91,16 +91,47 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         const detallesOrdenDB = await prisma.detalleOrden.findMany({
             where: { pedidoId }, // Filtrar por pedidoId
             include: {
-                producto: true,  // Incluir los detalles del producto
+                producto: {
+                    select: {
+                        nombre: true,
+                        codigo: true,
+                    },
+                },
+                pedido: {
+                    select: {
+                        deudorId: true,
+                        tiendaId: true,
+                        deudor: {
+                            select: {
+                                nombre: true,
+                            },
+                        },
+                        tienda: {
+                            select: {
+                                nombre: true,
+                            },
+                        },
+                    },
+                },
             },
         });
-
+    
         if (!detallesOrdenDB || detallesOrdenDB.length === 0) {
             throw CustomError.notFound('No se encontraron detalles para este pedido');
         }
-
-        return detallesOrdenDB.map(data => DetalleOrden.fromObject(data));
+    
+        return detallesOrdenDB.map((data) =>
+            DetalleOrden.fromObject({
+                ...data,
+                nombreProducto: data.producto?.nombre,
+                codigo: data.producto?.codigo,
+                nombreDeudor: data.pedido?.deudor?.nombre || "N/A",
+                nombreTienda: data.pedido?.tienda?.nombre || "N/A",
+            })
+        );
     }
+    
+    
 
     // Eliminar un Detalle de Orden por pedidoId y productoId
     async delete(id: number): Promise<void> {
