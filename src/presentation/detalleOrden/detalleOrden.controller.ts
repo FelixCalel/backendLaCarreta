@@ -32,7 +32,6 @@ export class DetalleOrdenController {
     }
 
     // Crear un nuevo Detalle de Orden
-    // Crear un nuevo Detalle de Orden
     public create = async (req: Request, res: Response) => {
         const [error, createDetalleOrdenDto] = CreateDetalleOrdenDto.create(req.body);
         if (error) {
@@ -53,10 +52,9 @@ export class DetalleOrdenController {
     };
 
 
-    // Eliminar Detalle de Orden por ID y PedidoID
     // Eliminar Detalle de Orden por ID
-    public deleteById = async (req: Request, res: Response) => {
-        const { id } = req.params; // Ahora solo usa `id`
+    public deleteById = async (req: Request, res: Response) => {                                                
+        const { id } = req.params; // Ahora solo usa `id`        
 
         try {
             // Cambia a solo pasar `id` a la función
@@ -72,10 +70,8 @@ export class DetalleOrdenController {
 
 
     // Obtener los detalles de un pedido específico por pedidoId
-    // Obtener los detalles de un pedido específico por pedidoId
     public getByPedidoId = async (req: Request, res: Response) => {
         const { pedidoId } = req.params;
-
         try {
             const detallesOrden = await new GetDetallesByPedidoIdCase(this.detalleOrdenRepository).execute(Number(pedidoId));
 
