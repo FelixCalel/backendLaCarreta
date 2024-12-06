@@ -8,6 +8,8 @@ export class DetalleOrden {
     // Cambiar los tipos deudorId y tiendaId para aceptar null además de undefined
     deudorId?: number | null;
     tiendaId?: number | null;
+    nombreDeu: string | null;
+    nombreTienda: string | null;
 
     nombreProducto?: string;
     codigo?: string;
@@ -24,6 +26,8 @@ export class DetalleOrden {
         cantidadDisponible,
         deudorId,
         tiendaId,
+        nombreDeu,
+        nombreTienda,
     }: Partial<DetalleOrden>) {
         if (
             id === undefined || pedidoId === undefined || productoId === undefined || cantidad === undefined || precio === undefined
@@ -43,6 +47,8 @@ export class DetalleOrden {
         // Asigna los valores de deudorId y tiendaId
         this.deudorId = deudorId ?? null;
         this.tiendaId = tiendaId ?? null;
+        this.nombreDeu = nombreDeu?? null;
+        this.nombreTienda = nombreTienda?? null;
     }
 
     static fromObject(object: { [key: string]: any }): DetalleOrden {
@@ -56,6 +62,8 @@ export class DetalleOrden {
             codigo,
             cantidadDisponible,
             pedido,
+            nombreDeu,
+            nombreTienda,
         } = object;
 
         const deudorId = pedido?.deudorId ?? null;
@@ -72,6 +80,8 @@ export class DetalleOrden {
             cantidadDisponible,
             deudorId,
             tiendaId,
+            nombreDeu,
+            nombreTienda,
         });
     }
 }

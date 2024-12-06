@@ -99,7 +99,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                 },
                 pedido: {
                     select: {
-                        id: true,
                         deudorId: true,
                         tiendaId: true,
                         deudor: {
@@ -126,13 +125,15 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                 ...data,
                 nombreProducto: data.producto?.nombre,
                 codigo: data.producto?.codigo,
-                nombreDeudor: data.pedido?.deudor?.nombre || "N/A",
+                nombreDeu: data.pedido?.deudor?.nombre || "N/A",
                 nombreTienda: data.pedido?.tienda?.nombre || "N/A",
             })
         );
     }
     
     
+    
+
     // Eliminar un Detalle de Orden por pedidoId y productoId
     async delete(id: number): Promise<void> {
         // Buscar el detalle de orden por id
