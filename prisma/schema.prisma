@@ -173,6 +173,7 @@ model Pedido {
   tiendaId       Int
   usuarioId      Int?
   estadoId       Int
+  // isActive       Boolean?
   creadoEl       DateTime       @default(now())
   fechaOrden     DateTime
   actualizadoEl  DateTime       @updatedAt

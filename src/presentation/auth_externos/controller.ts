@@ -45,7 +45,6 @@ export class UsuarioController {
         }
     
         try {
-            // Llamamos al servicio de autenticación y esperamos la respuesta
             const usuario = await this.authExternoService.login(loginUsuarioDto!);
             return res.status(200).json({ message: 'Inicio de sesión exitoso', usuario });
         } catch (err) {
@@ -81,8 +80,8 @@ export class UsuarioController {
             }
         }
     }
-
-    public recuperarClaveEmail = async (req: Request, res: Response) => {
+    
+    public cambiarClave = async (req: Request, res: Response) => {
         const { correo } = req.body;
 
         try {
@@ -99,7 +98,7 @@ export class UsuarioController {
         }
     }
 
-    public cambiarClave = async (req: Request, res: Response) => {
+    public recuperarClaveEmail = async (req: Request, res: Response) => {
         const { correo, clave, token } = req.body;
 
         try {
@@ -126,10 +125,8 @@ export class UsuarioController {
         }
       
         try {
-          // Llamar al servicio para asignar las rutas
           const usuarioActualizado = await this.authExternoService.asignarRutasAUsuario(userId, rutaId);
           
-          // Devolver el usuario con las rutas asignadas
           res.status(200).json({
             message: 'Rutas asignadas con éxito al usuario.',
             usuario: usuarioActualizado,
@@ -142,8 +139,8 @@ export class UsuarioController {
 
 
       public desasignarRutas = async (req: Request, res: Response) => {
-        const userId = parseInt(req.params.id, 10);  // Obtener el id del usuario desde los parámetros
-        const { rutaId } = req.body;  // Obtener el arreglo de rutas desde el cuerpo de la solicitud
+        const userId = parseInt(req.params.id, 10);
+        const { rutaId } = req.body;
         
         if (!rutaId || !Array.isArray(rutaId)) {
           return res.status(400).json({ message: 'El campo rutaId es requerido y debe ser un arreglo de IDs.' });
