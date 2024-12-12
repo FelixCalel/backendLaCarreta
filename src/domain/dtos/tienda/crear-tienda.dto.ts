@@ -6,12 +6,12 @@ export class CreateTiendaDto {
         public deudorId: number,
         public ciudadId: number,
         public rutaId: number,
+        public zona?: string,    
         public usuarioCreadoPorId?: number,
         public creadoEl: Date = new Date(), 
         public actualizadoEl: Date = new Date(),
         public usuarioActualizadoPorId?: number,  
         public usuarioEliminadoPorId?: number,
-        public zona?: string    
     ) {
         this.descuento = Number(this.descuento) || 0;
         this.descuento = parseFloat(this.descuento.toFixed(2));
@@ -27,15 +27,16 @@ export class CreateTiendaDto {
         if (!props.deudorId) errores.push('El ID del deudor es obligatorio.');
         if (!props.ciudadId) errores.push('El ID de la ciudad es obligatorio.');
         if (!props.rutaId) errores.push('El ID de la ruta es obligatorio.');
+        if (!props.zona) errores.push('La zona no debe ser null');
   
         if (errores.length > 0) {
             return [errores.join(', '), undefined];
         }
   
-        const { nombre, descuento = 0, estaActivo, deudorId, ciudadId, rutaId, usuarioCreadoPorId, zona } = props;
+        const { nombre, descuento = 0, estaActivo, deudorId, ciudadId, rutaId, zona, usuarioCreadoPorId,  } = props;
         const creadoEl = new Date();
         const actualizadoEl = new Date();
   
-        return [undefined, new CreateTiendaDto(nombre, descuento, estaActivo, deudorId, ciudadId, rutaId, usuarioCreadoPorId, creadoEl, actualizadoEl, zona)];
+        return [undefined, new CreateTiendaDto(nombre, descuento, estaActivo, deudorId, ciudadId, rutaId, zona, usuarioCreadoPorId, creadoEl, actualizadoEl, )];
     }
 }

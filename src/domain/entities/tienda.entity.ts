@@ -12,6 +12,7 @@ export class Tienda {
     creadoEl: Date;
     actualizadoEl: Date;
 
+
     // Nuevos campos opcionales
     nombreCiudad?: string;
     nombreRuta?: string;
@@ -31,6 +32,7 @@ export class Tienda {
         deudorId,
         ciudadId,
         rutaId,
+        zona,
         creadoEl,
         actualizadoEl,
         nombreCiudad,
@@ -38,15 +40,14 @@ export class Tienda {
         nombreDeu,
         nombreCorrelativo,
         empresaId, // Nuevo campo opcional
-        zona // Nuevo campo para la zona
     }: Partial<Tienda>) {
 
-        console.log('Validando campos:', { id, nombre, descuento, estaActivo, usuarioCreadoPorId, deudorId, ciudadId, rutaId, creadoEl, actualizadoEl });
+        console.log('Validando campos:', { id, nombre, descuento, estaActivo, usuarioCreadoPorId, deudorId, ciudadId, rutaId, zona, creadoEl, actualizadoEl });
 
         if (
             id === undefined || nombre === undefined || descuento === undefined || estaActivo === undefined || creadoEl === undefined
             || deudorId === undefined || actualizadoEl === undefined || usuarioCreadoPorId === undefined || ciudadId === undefined
-            || rutaId === undefined
+            || rutaId === undefined || zona === undefined
         ) {
             throw new Error("Faltan algunos campos requeridos");
         }
@@ -61,6 +62,7 @@ export class Tienda {
         this.deudorId = deudorId;
         this.ciudadId = ciudadId;
         this.rutaId = rutaId;
+        this.zona = zona;
         this.creadoEl = creadoEl;
         this.actualizadoEl = actualizadoEl;
         this.nombreCiudad = nombreCiudad;
@@ -68,19 +70,18 @@ export class Tienda {
         this.nombreDeu = nombreDeu;
         this.nombreCorrelativo = nombreCorrelativo;
         this.empresaId = empresaId; // Asignar empresaId opcionalmente
-        this.zona = zona; // Asignar zona opcionalmente
     }
 
     static fromObject(object: { [key: string]: any }): Tienda {
         console.log('Creando Tienda desde objeto:', object);
         (object as any).nombreCiudad = object.ciudad?.nombre;
         (object as any).nombreRuta = object.ruta?.nombre;
+        (object as any).zona = object.zona?.zona;
         (object as any).nombreDeu = object.deudor?.nombre;
         (object as any).nombreCorrelativo = object.deudor?.correlativo;
         
         // Aquí obtenemos el empresaId de la ciudad, que está vinculada al país y la empresa
         const empresaId = object.ciudad?.pais?.empresas?.[0]?.id || null; // Manejar si no existe la relación correctamente
-        const zona = object.zona || null; // Obtener zona del objeto si existe
 
         const {
             id,
@@ -93,6 +94,7 @@ export class Tienda {
             deudorId,
             ciudadId,
             rutaId,
+            zona,
             creadoEl,
             actualizadoEl,
             nombreCiudad,
@@ -112,6 +114,7 @@ export class Tienda {
             deudorId,
             ciudadId,
             rutaId,
+            zona,
             creadoEl,
             actualizadoEl,
             nombreCiudad,
@@ -119,7 +122,6 @@ export class Tienda {
             nombreDeu,
             nombreCorrelativo,
             empresaId, // Asignar empresaId desde la relación
-            zona // Asignar zona desde el objeto
         });
     }
 }

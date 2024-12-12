@@ -36,7 +36,6 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
                 throw CustomError.badRequest('La ciudad seleccionada no está vinculada a ninguna empresa.');
             }
     
-            // Si hay varias empresas, deberías definir una lógica para elegir una
             const empresa = ciudad.pais.empresas[0];  // Selecciona la primera empresa (ajusta esto según tu lógica)
     
             if (!empresa) {
@@ -53,11 +52,11 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
                     estaActivo: createTiendaDto.estaActivo,
                     ciudadId: createTiendaDto.ciudadId,
                     rutaId: createTiendaDto.rutaId,
+                    zona: createTiendaDto.zona ?? "",
                     deudorId: createTiendaDto.deudorId,
                     usuarioCreadoPorId: createTiendaDto.usuarioCreadoPorId,
                     creadoEl: new Date(),
                     actualizadoEl: new Date(),
-                    zona: createTiendaDto.zona,
                     // Aquí podrías asignar el `empresaId` si fuera necesario
                     // empresaId: empresa.id
                 }
