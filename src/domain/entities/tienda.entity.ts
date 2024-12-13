@@ -9,17 +9,15 @@ export class Tienda {
     deudorId: number;
     ciudadId: number;
     rutaId: number;
-    zona: string; // Nuevo campo para la zona
+    zona: string;
     creadoEl: Date;
     actualizadoEl: Date;
 
-
-    // Nuevos campos opcionales
     nombreCiudad?: string;
     nombreRuta?: string;
     nombreDeu?: string;
     nombreCorrelativo?: string;
-    empresaId?: number; // Campo opcional para la relación con empresa
+    empresaId?: number; 
 
     constructor({
         id,
@@ -69,7 +67,7 @@ export class Tienda {
         this.nombreRuta = nombreRuta;
         this.nombreDeu = nombreDeu;
         this.nombreCorrelativo = nombreCorrelativo;
-        this.empresaId = empresaId; // Asignar empresaId opcionalmente
+        this.empresaId = empresaId;
     }
 
     static fromObject(object: { [key: string]: any }): Tienda {
