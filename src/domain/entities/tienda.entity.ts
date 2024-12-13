@@ -9,6 +9,7 @@ export class Tienda {
     deudorId: number;
     ciudadId: number;
     rutaId: number;
+    zona: string; // Nuevo campo para la zona
     creadoEl: Date;
     actualizadoEl: Date;
 
@@ -19,7 +20,6 @@ export class Tienda {
     nombreDeu?: string;
     nombreCorrelativo?: string;
     empresaId?: number; // Campo opcional para la relación con empresa
-    zona?: string; // Nuevo campo para la zona
 
     constructor({
         id,
@@ -76,7 +76,7 @@ export class Tienda {
         console.log('Creando Tienda desde objeto:', object);
         (object as any).nombreCiudad = object.ciudad?.nombre;
         (object as any).nombreRuta = object.ruta?.nombre;
-        (object as any).zona = object.zona?.zona;
+        (object as any).zona = object.zona;
         (object as any).nombreDeu = object.deudor?.nombre;
         (object as any).nombreCorrelativo = object.deudor?.correlativo;
         

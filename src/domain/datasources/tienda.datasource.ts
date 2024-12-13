@@ -8,6 +8,6 @@ export abstract class TiendaDatasource {
   abstract getAll(): Promise<Tienda[]>;
   abstract getById(id: number): Promise<Tienda | null>;
   abstract delete(id: number): Promise<void>;
-  abstract getByRuta(rutaId: number): Promise<Tienda[]>;  // Método para obtener tiendas por rutaId
+  abstract getByRuta(rutaId: number): Promise<Tienda[]>; 
   abstract getByPais(paisId: number): Promise<Tienda[]>;
 }

@@ -1,16 +1,16 @@
 export class CreateTiendaDto {
     constructor(
         public nombre: string,
-        public descuento: number = 0, 
+        public descuento: number = 0,
         public estaActivo: boolean,
         public deudorId: number,
         public ciudadId: number,
         public rutaId: number,
-        public zona?: string,    
+        public zona: string, // Agrega el campo "zona"
         public usuarioCreadoPorId?: number,
-        public creadoEl: Date = new Date(), 
+        public creadoEl: Date = new Date(),
         public actualizadoEl: Date = new Date(),
-        public usuarioActualizadoPorId?: number,  
+        public usuarioActualizadoPorId?: number,
         public usuarioEliminadoPorId?: number,
     ) {
         this.descuento = Number(this.descuento) || 0;
@@ -19,7 +19,7 @@ export class CreateTiendaDto {
 
     static create(props: { [key: string]: any }): [string?, CreateTiendaDto?] {
         let errores: string[] = [];
-  
+
         if (!props.nombre) errores.push('El nombre es obligatorio.');
         if (props.descuento !== undefined && isNaN(Number(props.descuento))) {
             errores.push('El descuento debe ser un número.');
@@ -27,16 +27,12 @@ export class CreateTiendaDto {
         if (!props.deudorId) errores.push('El ID del deudor es obligatorio.');
         if (!props.ciudadId) errores.push('El ID de la ciudad es obligatorio.');
         if (!props.rutaId) errores.push('El ID de la ruta es obligatorio.');
-        if (!props.zona) errores.push('La zona no debe ser null');
-  
-        if (errores.length > 0) {
-            return [errores.join(', '), undefined];
-        }
-  
-        const { nombre, descuento = 0, estaActivo, deudorId, ciudadId, rutaId, zona, usuarioCreadoPorId,  } = props;
+        if (!props.zona) errores.push('La zona no debe ser null'); // Agrega la validación para el campo "zona"
+
+        const { nombre, descuento = 0, estaActivo, deudorId, ciudadId, rutaId, zona, usuarioCreadoPorId, } = props;
         const creadoEl = new Date();
         const actualizadoEl = new Date();
-  
-        return [undefined, new CreateTiendaDto(nombre, descuento, estaActivo, deudorId, ciudadId, rutaId, zona, usuarioCreadoPorId, creadoEl, actualizadoEl, )];
+
+        return [, new CreateTiendaDto(nombre, descuento, estaActivo, deudorId, ciudadId, rutaId, zona, usuarioCreadoPorId, creadoEl, actualizadoEl,)];
     }
 }

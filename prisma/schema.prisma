@@ -77,9 +77,9 @@ model Tienda {
   deudorId                Int
   ciudadId                Int
   rutaId                  Int
-  zona                    String?
   creadoEl                DateTime    @default(now())
   actualizadoEl           DateTime    @updatedAt
+  zona                    String?
   direccion               Direccion[] @relation("DireccionTienda")
   pedidos                 Pedido[]    @relation("TiendaPedido")
   ciudad                  Ciudad      @relation("CiudadTienda", fields: [ciudadId], references: [id])
@@ -173,10 +173,10 @@ model Pedido {
   tiendaId       Int
   usuarioId      Int?
   estadoId       Int
-  // isActive       Boolean?
   creadoEl       DateTime       @default(now())
   fechaOrden     DateTime
   actualizadoEl  DateTime       @updatedAt
+  isActive       Boolean        @default(true)
   detallesPedido DetalleOrden[]
   ciudad         Ciudad         @relation("CiudadPedido", fields: [ciudadId], references: [id])
   deudor         Deudor         @relation("DeudorPedido", fields: [deudorId], references: [id])

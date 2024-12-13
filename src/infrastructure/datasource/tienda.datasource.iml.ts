@@ -43,7 +43,7 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
             }
     
             // Asignar valores y crear la tienda
-            createTiendaDto.descuento = parseFloat(createTiendaDto.descuento.toFixed(2));
+            createTiendaDto.descuento = parseFloat(createTiendaDto.descuento.toFixed(2));         
     
             const newDoc = await prisma.tienda.create({
                 data: {
@@ -52,13 +52,11 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
                     estaActivo: createTiendaDto.estaActivo,
                     ciudadId: createTiendaDto.ciudadId,
                     rutaId: createTiendaDto.rutaId,
-                    zona: createTiendaDto.zona ?? "",
+                    zona: createTiendaDto.zona,
                     deudorId: createTiendaDto.deudorId,
                     usuarioCreadoPorId: createTiendaDto.usuarioCreadoPorId,
                     creadoEl: new Date(),
                     actualizadoEl: new Date(),
-                    // Aquí podrías asignar el `empresaId` si fuera necesario
-                    // empresaId: empresa.id
                 }
             });
     
@@ -69,7 +67,7 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
             // Verificación del tipo de error
             if (error instanceof CustomError) {
                 console.error(`CustomError: ${error.message}`);
-                throw error;  // Re-lanzamos el error para manejarlo a nivel del controlador
+                throw error;
             } else if (error instanceof Error) {
                 console.error(`Error: ${error.message}`);
                 throw CustomError.internalServer('Error inesperado al crear la tienda.');
