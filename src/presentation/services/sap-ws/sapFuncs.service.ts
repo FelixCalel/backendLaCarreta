@@ -41,16 +41,15 @@ export class SapFunctionsService {
                 validTo: this.parseDate(e?.validTo || '1900-01-01'),
                 empresaId: empresaId || 0
             }));
-            // console.log("Esta activo:", mapClients);
-
+    
             console.log('Datos que se van a insertar o actualizar en Prisma:', mapClients);
     
             for (const deu of mapClients) {
                 const deuExist = await prisma.deudor.findFirst({
                     where: {
                         correlativo: deu.correlativo,
-                        empresaId: deu.empresaId,
-                    },
+                        empresaId: deu.empresaId
+                    }
                 });
     
                 if (!deuExist) {
@@ -89,8 +88,7 @@ export class SapFunctionsService {
             throw error;
         }
     }
-    
-    
+  
     
 
     public async listarCatalogoSap() {
