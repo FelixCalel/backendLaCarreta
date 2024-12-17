@@ -7,6 +7,7 @@ import { CreatePedidosCase } from '../case-use/pedidos/create-pedido';
 import { DeletePedidosCase } from '../case-use/pedidos/delete-pedido';
 import { UpdateEstadoPedidosCase } from '../case-use/pedidos/state-pedido';
 import { UpdatePedidosDto } from '../../domain/dtos/Pedidos/update.pedidos';
+import { UpdateFechaOrdenCase } from '../case-use/pedidos/update-fecha';
 
 
 export class PedidosController {
@@ -48,24 +49,7 @@ export class PedidosController {
         }
     };
     
-    // public updatePedidosById = async (req: Request, res: Response) => {
-    //     const { id } = req.params;
-    //     const [error, updatePedidosDto] = UpdatePedidosDto.create({ ...req.body, id: Number(id) });
-        
-    //     if (error) {
-    //         console.log('Error:', error);
-    //         return res.status(400).json({ message: error });
-    //     }
-    
-    //     try {
-    //         await new UpdatedPedidosCase(this.pedidosRepository).execute(updatePedidosDto!);
-    //         return res.status(200).json({ message: 'Pedido actualizado exitosamente' });
-    //     } catch (error) {
-    //         console.error('Error inesperado:', error);
-    //         return this.handleError(error, res);  // Llamar al manejador de errores
-    //     }
-    // };
-    
+  
 
     public deleteById = async (req: Request, res: Response) => {
         const { id } = req.params;
@@ -105,5 +89,24 @@ export class PedidosController {
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
+
+    public updateFechaOrden = async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const { fechaOrden } = req.body;
+        const [error, updatePedidosDto] = UpdatePedidosDto.create({ id: Number(id), fechaOrden });
+      
+        if (error) {
+          console.log('Error:', error);
+          return res.status(400).json({ message: error });
+        }
+      
+        try {
+          await new UpdateFechaOrdenCase(this.pedidosRepository).execute(updatePedidosDto!);
+          return res.status(200).json({ message: 'Fecha de orden actualizada exitosamente' });
+        } catch (error) {
+          console.error('Error inesperado:', error);
+          return this.handleError(error, res);
+        }
+      };   
 
 }

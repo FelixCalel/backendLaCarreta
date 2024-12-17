@@ -3,7 +3,6 @@ import { TiendaDataSourceImpl } from "../../infrastructure/datasource/tienda.dat
 import { TiendaController } from "./tienda.controller";
 import { TiendaRepositoryImpl } from "../../infrastructure/repositories/tienda.repository.impl";
 
-
 export class tiendaRoute {
   static get routes(): Router {
     const router = Router();
@@ -16,7 +15,7 @@ export class tiendaRoute {
     router.put('/actualizar/:id', tiendaController.updateTiendaById);
     router.delete('/eliminar/:id', tiendaController.deleteById);
     router.patch('/actualizar-estado/:id', tiendaController.updateEstadoTiendaById);
-    router.get('/by-ruta/:rutaId', tiendaController.getByRuta); // Nueva ruta para obtener tiendas por ruta
+    router.get('/by-ruta/:rutaId', tiendaController.getByRuta); 
     router.get('/by-pais/:paisId', tiendaController.getByPais); 
 
     return router;

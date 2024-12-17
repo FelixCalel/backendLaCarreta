@@ -43,26 +43,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         }
     }
 
-    async updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
-        const { id, ciudadId, deudorId, tiendaId, usuarioId, estadoId } = updatePedidosDto;  // Campos según la entidad
-
-        const cleanUpdateData: any = {};
-        Object.keys(updatePedidosDto).forEach(key => {
-            const keyTyped = key as keyof typeof updatePedidosDto;
-            if (updatePedidosDto[keyTyped] !== undefined) {
-                cleanUpdateData[keyTyped] = updatePedidosDto[keyTyped];
-            }
-        });
-
-        console.log('Datos a actualizar en la DB:', cleanUpdateData);
-
-        const updatedDoc = await prisma.pedido.update({
-            where: { id },  // Actualiza por el id del pedido
-            data: cleanUpdateData,
-        });
-
-        return Pedido.fromObject(updatedDoc);
-    }
 
     async getAll(): Promise<Pedido[]> {
         const pedidosDB = await prisma.pedido.findMany({
@@ -119,4 +99,29 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         await prisma.pedido.delete({ where: { id } });
         console.log('Pedido eliminado exitosamente');
     }
+
+    async updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
+        const { id, fechaOrden } = updatePedidosDto;
+      
+        const cleanUpdateData: any = {};
+        Object.keys(updatePedidosDto).forEach(key => {
+          const keyTyped = key as keyof typeof updatePedidosDto;
+          if (updatePedidosDto[keyTyped] !== undefined) {
+            cleanUpdateData[keyTyped] = updatePedidosDto[keyTyped];
+          }
+        });
+      
+        console.log('Datos a actualizar en la DB:', cleanUpdateData);
+      
+        const updatedDoc = await prisma.pedido.update({
+            where: { id },
+            data: {
+              fechaOrden: fechaOrden ?? new Date(), // Usa el valor de fechaOrden si está presente, de lo contrario, usa la fecha actual
+            },
+          });
+      
+        return Pedido.fromObject(updatedDoc);
+      }
+      
+
 }

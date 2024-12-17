@@ -19,6 +19,8 @@ export class PedidosRoute {
         router.delete('/eliminar/:id', pedidosController.deleteById);
         // Para cambiar el estado activo o inactivo de un Pedido
         router.patch('/actualizar-estado/:id', pedidosController.updateEstadoPedidosById);
+        // Para actualizar la fecha de orden de un Pedido
+        router.patch('/actualizar-fecha-orden/:id', pedidosController.updateFechaOrden);
 
         return router;
     }
