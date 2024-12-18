@@ -93,20 +93,34 @@ export class PedidosController {
     public updateFechaOrden = async (req: Request, res: Response) => {
         const { id } = req.params;
         const { fechaOrden } = req.body;
-        const [error, updatePedidosDto] = UpdatePedidosDto.create({ id: Number(id), fechaOrden });
       
-        if (error) {
-          console.log('Error:', error);
-          return res.status(400).json({ message: error });
-        }
+        console.log('ID recibido:', id);
+        console.log('Fecha recibida en el controlador:', fechaOrden);
       
         try {
+          // Validar que la fecha sea válida
+          const fechaOrdenDate = new Date(fechaOrden);
+          if (isNaN(fechaOrdenDate.getTime())) {
+            return res.status(400).json({ message: 'Fecha inválida' });
+          }
+      
+          const [error, updatePedidosDto] = UpdatePedidosDto.create({
+            id: Number(id),
+            fechaOrden: fechaOrdenDate
+          });
+      
+          if (error) {
+            console.log('Error:', error);
+            return res.status(400).json({ message: error });
+          }
+      
           await new UpdateFechaOrdenCase(this.pedidosRepository).execute(updatePedidosDto!);
           return res.status(200).json({ message: 'Fecha de orden actualizada exitosamente' });
         } catch (error) {
           console.error('Error inesperado:', error);
           return this.handleError(error, res);
         }
-      };   
+      };
+      
 
 }

@@ -6,6 +6,7 @@ import { PedidosDatasource } from "../../domain/datasources/pedidos.datasource";
 import { UpdatePedidosDto } from "../../domain/dtos/Pedidos/update.pedidos";
 
 
+
 export class PedidosDataSourceImpl implements PedidosDatasource {
 
     async create(createPedidosDto: CreatePedidosDto): Promise<Pedido> {
@@ -100,6 +101,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         console.log('Pedido eliminado exitosamente');
     }
 
+
     async updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
         const { id, fechaOrden } = updatePedidosDto;
       
@@ -113,15 +115,19 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
       
         console.log('Datos a actualizar en la DB:', cleanUpdateData);
       
+        // Convertir la fecha de orden de "dd/MM/yyyy" a un objeto Date
+        const fechaOrdenActualizada = fechaOrden
+          ? new Date(fechaOrden)
+          : new Date();
+      
         const updatedDoc = await prisma.pedido.update({
-            where: { id },
-            data: {
-              fechaOrden: fechaOrden ?? new Date(), // Usa el valor de fechaOrden si está presente, de lo contrario, usa la fecha actual
-            },
-          });
+          where: { id },
+          data: {
+            fechaOrden: fechaOrdenActualizada
+          }
+        });
       
         return Pedido.fromObject(updatedDoc);
       }
       
-
 }
