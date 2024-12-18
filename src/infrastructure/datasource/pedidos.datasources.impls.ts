@@ -104,21 +104,25 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
     async updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
         const { id, fechaOrden } = updatePedidosDto;
+        
+        console.log('Fecha recibida:', fechaOrden); // Para debugging
       
-        const cleanUpdateData: any = {};
-        Object.keys(updatePedidosDto).forEach(key => {
-          const keyTyped = key as keyof typeof updatePedidosDto;
-          if (updatePedidosDto[keyTyped] !== undefined) {
-            cleanUpdateData[keyTyped] = updatePedidosDto[keyTyped];
+        // Convertir la fecha de formato "dd/MM/yyyy" a objeto Date
+        let fechaOrdenActualizada: Date;
+        
+        if (typeof fechaOrden === 'string') {
+          const [dia, mes, anio] = fechaOrden.split('/').map(Number);
+          if (!dia || !mes || !anio) {
+            throw new CustomError(400, 'Formato de fecha inválido. Use dd/MM/yyyy');
           }
-        });
+          fechaOrdenActualizada = new Date(anio, mes - 1, dia);
+          // Establecer la hora a medianoche
+          fechaOrdenActualizada.setHours(0, 0, 0, 0);
+        } else {
+          throw new CustomError(400, 'La fecha debe ser una cadena en formato dd/MM/yyyy');
+        }
       
-        console.log('Datos a actualizar en la DB:', cleanUpdateData);
-      
-        // Convertir la fecha de orden de "dd/MM/yyyy" a un objeto Date
-        const fechaOrdenActualizada = fechaOrden
-          ? new Date(fechaOrden)
-          : new Date();
+        console.log('Fecha convertida:', fechaOrdenActualizada); // Para debugging
       
         const updatedDoc = await prisma.pedido.update({
           where: { id },
@@ -129,5 +133,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
       
         return Pedido.fromObject(updatedDoc);
       }
-      
+
+
 }

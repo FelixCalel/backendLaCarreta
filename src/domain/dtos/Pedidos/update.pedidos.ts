@@ -8,7 +8,7 @@ export class UpdatePedidosDto {
         public usuarioId?: number | null,
         public estadoId?: number,
         public creadoEl?: Date,
-        public fechaOrden?: Date,
+        public fechaOrden?: Date | string,
         public actualizadoEl?: Date
     ) { }
 
