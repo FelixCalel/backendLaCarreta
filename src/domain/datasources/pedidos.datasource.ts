@@ -6,6 +6,7 @@ import { UpdatePedidosDto } from "../dtos/Pedidos/update.pedidos";
 export abstract class PedidosDatasource {
   abstract create(createPedidosDto: CreatePedidosDto): Promise<Pedido>;
   abstract updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido>;
+  abstract updateFecha(updatePedidosDto: UpdatePedidosDto): Promise<Pedido>;
   abstract getAll(): Promise<Pedido[]>;
   abstract getById(id: number): Promise<Pedido | null>;
   abstract delete(id: number): Promise<void>;

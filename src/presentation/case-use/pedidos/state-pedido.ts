@@ -11,4 +11,5 @@ export class UpdateEstadoPedidosCase implements UpdatePedidosUseCase {
     execute(dto: UpdatePedidosDto): Promise<Pedido> {
         return this.repository.updatedById(dto);
     }
+    
 }

@@ -13,7 +13,7 @@ import { UpdateFechaOrdenCase } from '../case-use/pedidos/update-fecha';
 export class PedidosController {
 
     constructor(
-        private readonly pedidosRepository: PedidosRepository){}
+        private readonly pedidosRepository: PedidosRepository) { }
 
     private handleError = (error: unknown, res: Response) => {
         if (error instanceof CustomError) {
@@ -30,7 +30,7 @@ export class PedidosController {
             .catch(error => this.handleError(error, res));
     }
 
-    
+
     public create = async (req: Request, res: Response) => {
         const [error, createPedidosDto] = CreatePedidosDto.create(req.body);
         if (error) {
@@ -48,12 +48,12 @@ export class PedidosController {
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
-    
-  
+
+
 
     public deleteById = async (req: Request, res: Response) => {
         const { id } = req.params;
-    
+
         try {
             new DeletePedidosCase(this.pedidosRepository)
                 .execute(Number(id))
@@ -93,39 +93,39 @@ export class PedidosController {
     public updateFechaOrden = async (req: Request, res: Response) => {
         const { id } = req.params;
         const { fechaOrden } = req.body;
-        
+
         console.log('ID recibido:', id);
         console.log('Fecha recibida en el controlador:', fechaOrden);
-      
+
         try {
-          // Validar formato de fecha dd/MM/yyyy
-          if (!/^\d{2}\/\d{2}\/\d{4}$/.test(fechaOrden)) {
-            return res.status(400).json({ 
-              message: 'Formato de fecha inválido. Use dd/MM/yyyy' 
+            // Validar formato de fecha dd/MM/yyyy
+            if (!/^\d{2}\/\d{2}\/\d{4}$/.test(fechaOrden)) {
+                return res.status(400).json({
+                    message: 'Formato de fecha inválido. Use dd/MM/yyyy'
+                });
+            }
+
+            const [error, updatePedidosDto] = UpdatePedidosDto.create({
+                id: Number(id),
+                fechaOrden
             });
-          }
-      
-          const [error, updatePedidosDto] = UpdatePedidosDto.create({
-            id: Number(id),
-            fechaOrden
-          });
-      
-          if (error) {
-            console.log('Error:', error);
-            return res.status(400).json({ message: error });
-          }
-      
-          await new UpdateFechaOrdenCase(this.pedidosRepository)
-            .execute(updatePedidosDto!);
-      
-          return res.status(200).json({ 
-            message: 'Fecha de orden actualizada exitosamente' 
-          });
+
+            if (error) {
+                console.log('Error:', error);
+                return res.status(400).json({ message: error });
+            }
+
+            await new UpdateFechaOrdenCase(this.pedidosRepository)
+                .execute(updatePedidosDto!);
+
+            return res.status(200).json({
+                message: 'Fecha de orden actualizada exitosamente'
+            });
         } catch (error) {
-          console.error('Error inesperado:', error);
-          return this.handleError(error, res);
+            console.error('Error inesperado:', error);
+            return this.handleError(error, res);
         }
-      };
-      
+    };
+
 
 }

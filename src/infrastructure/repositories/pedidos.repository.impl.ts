@@ -21,6 +21,9 @@ export class PedidosRepositoryImpl implements PedidosRepository {
     updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
         return this.datasource.updatedById(updatePedidosDto);
     }
+    updateFecha(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
+        return this.datasource.updatedById(updatePedidosDto);
+    }
     
     async getById(id: number): Promise<Pedido | null> {
         return await this.datasource.getById(id);

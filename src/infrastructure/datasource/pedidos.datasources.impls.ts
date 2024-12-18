@@ -6,7 +6,6 @@ import { PedidosDatasource } from "../../domain/datasources/pedidos.datasource";
 import { UpdatePedidosDto } from "../../domain/dtos/Pedidos/update.pedidos";
 
 
-
 export class PedidosDataSourceImpl implements PedidosDatasource {
 
     async create(createPedidosDto: CreatePedidosDto): Promise<Pedido> {
@@ -102,7 +101,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
     }
 
 
-    async updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
+    async updateFecha(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
         const { id, fechaOrden } = updatePedidosDto;
         
         console.log('Fecha recibida:', fechaOrden); // Para debugging
@@ -133,6 +132,28 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
       
         return Pedido.fromObject(updatedDoc);
       }
+
+      async updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
+        const { id } = updatePedidosDto;  // Campos según la entidad
+
+        const cleanUpdateData: any = {};
+        Object.keys(updatePedidosDto).forEach(key => {
+            const keyTyped = key as keyof typeof updatePedidosDto;
+            if (updatePedidosDto[keyTyped] !== undefined) {
+                cleanUpdateData[keyTyped] = updatePedidosDto[keyTyped];
+            }
+        });
+
+        console.log('Datos a actualizar en la DB:', cleanUpdateData);
+
+        const updatedDoc = await prisma.pedido.update({
+            where: { id },  // Actualiza por el id del pedido
+            data: cleanUpdateData,
+        });
+
+        return Pedido.fromObject(updatedDoc);
+    }
+
 
 
 }
