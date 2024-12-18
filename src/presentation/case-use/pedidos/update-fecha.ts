@@ -6,6 +6,6 @@ export class UpdateFechaOrdenCase {
   constructor(private readonly pedidosRepository: PedidosRepository) {}
 
   async execute(updatePedidosDto: UpdatePedidosDto): Promise<void> {
-    await this.pedidosRepository.updatedById(updatePedidosDto);
+    await this.pedidosRepository.updateFecha(updatePedidosDto);
   }
 }

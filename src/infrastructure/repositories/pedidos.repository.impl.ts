@@ -22,7 +22,7 @@ export class PedidosRepositoryImpl implements PedidosRepository {
         return this.datasource.updatedById(updatePedidosDto);
     }
     updateFecha(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
-        return this.datasource.updatedById(updatePedidosDto);
+        return this.datasource.updateFecha(updatePedidosDto);
     }
     
     async getById(id: number): Promise<Pedido | null> {
@@ -30,6 +30,9 @@ export class PedidosRepositoryImpl implements PedidosRepository {
     }
     
     async delete(id: number): Promise<void> {
+
+
+
         return this.datasource.delete(id);
     }
 }

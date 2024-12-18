@@ -106,7 +106,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         
         console.log('Fecha recibida:', fechaOrden); // Para debugging
       
-        // Convertir la fecha de formato "dd/MM/yyyy" a objeto Date
         let fechaOrdenActualizada: Date;
         
         if (typeof fechaOrden === 'string') {
@@ -132,6 +131,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
       
         return Pedido.fromObject(updatedDoc);
       }
+
 
       async updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
         const { id } = updatePedidosDto;  // Campos según la entidad
