@@ -19,7 +19,7 @@ export class UsuarioRoutes {
         // Definir las rutas
         router.post('/registro', usuarioController.registro);
         router.post('/login', usuarioController.login);
-        router.get('/validate-email/:token', usuarioController.validateToken);
+        // router.get('/validate-email/:token', usuarioController.validateToken);
         router.post('/recuperar_clave_email', usuarioController.recuperarClaveEmail);
         router.post('/recuperar-clave', usuarioController.cambiarClave);
         router.get('/todos', usuarioController.getAll);
