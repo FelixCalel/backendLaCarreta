@@ -27,6 +27,7 @@ export class UsuarioRoutes {
         router.post('/:id/desasignar-ruta', usuarioController.desasignarRutas);
         router.get('/metadata',usuarioController.getUsuarioMetadata);
         router.put('/estado/:id', usuarioController.actualizarEstado);
+        router.post('/sincronizar-contrasena', usuarioController.sincronizarContrasena);
 
 
         return router;
