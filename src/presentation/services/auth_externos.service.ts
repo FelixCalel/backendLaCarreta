@@ -457,7 +457,7 @@ export class AuthExternoService {
             ]
         });
     }
-
+//hola
 
     public async actualizarEstadoUsuario(id: number, estaActivo: boolean) {
         try {
