@@ -121,8 +121,6 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
                 },
             },
             orderBy: { creadoEl: 'desc' },
-            take: 10,
-            skip: 0,
         });
         
         return tiendaDB.map(data => Tienda.fromObject(data));
