@@ -82,8 +82,6 @@ export class RutaDataSourceImpl implements RutaDatasource {
                 pais: true,
             },
             orderBy: { creadoEl: 'desc' },  // Ordena las tiendas por fecha de creación en orden descendente
-            take: 10,  // Limita la cantidad de resultados a 10
-            skip: 0,  // No saltea resultados (puede ser usado para páginación)
         })
         ;
         return rutaDB.map(data => Ruta.fromObject(data));
