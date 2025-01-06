@@ -193,6 +193,8 @@ model DetalleOrden {
   pedidoId   Int
   productoId Int
   cantidad   Int
+  cant_recibido Int?
+  cant_compra Int?   
   precio     Decimal  @db.Decimal(10, 2)
   pedido     Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   producto   Producto @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
