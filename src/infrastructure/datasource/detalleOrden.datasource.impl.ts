@@ -55,7 +55,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
     async getAll(): Promise<DetalleOrden[]> {
         const detallesOrdenDB = await prisma.detalleOrden.findMany({
             include: {
-                producto: { // Incluye los detalles del producto
+                producto: {
                     select: {
                         nombre: true,
                         codigo: true,
@@ -75,11 +75,14 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         return detallesOrdenDB.map((data) => {
             const detalle = DetalleOrden.fromObject({
                 ...data,
-                nombreProducto: data.producto?.nombre, // Nombre del producto
-                codigo: data.producto?.codigo, // Código del producto
-                cantidadDisponible: data.producto?.cantidadDisponible?.toString(), // Cantidad disponible como string
-                deudorId: data.pedido?.deudorId ?? null, // Deudor ID
-                tiendaId: data.pedido?.tiendaId ?? null, // Tienda ID
+                nombreProducto: data.producto?.nombre,
+                codigo: data.producto?.codigo,
+                cantidadDisponible: data.producto?.cantidadDisponible?.toString(), 
+                deudorId: data.pedido?.deudorId ?? null,
+                tiendaId: data.pedido?.tiendaId ?? null,
+                cant_compra: data.cant_compra ?? 0,
+                cant_recibido: data.cant_recibido ?? 0,
+                fecha_ingreso: data.fecha_ingreso ?? new Date(),
             });
     
             return detalle;
@@ -125,8 +128,8 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                 ...data,
                 nombreProducto: data.producto?.nombre,
                 codigo: data.producto?.codigo,
-                nombreDeu: data.pedido?.deudor?.nombre || "N/A",
-                nombreTienda: data.pedido?.tienda?.nombre || "N/A",
+                // nombreDeu: data.pedido?.deudor?.nombre || "N/A",
+                // nombreTienda: data.pedido?.tienda?.nombre || "N/A",
             })
         );
     }
@@ -239,17 +242,16 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                         productoId: detalle.productoId,
                         nombreProducto: producto.nombre,
                         codigo: producto.codigo,
-                        cantidad: detalleExistente.cantidad, // Usar la cantidad ya existente
+                        cantidad: detalleExistente.cantidad, 
                         cantidadDisponible: producto.cantidadDisponible,
                     };
                 }
     
-                // Si no existe, crea el nuevo detalle con la cantidad deseada
                 const detallePedido = await prisma.detalleOrden.create({
                     data: {
                         pedidoId: pedidoId,
                         productoId: detalle.productoId,
-                        cantidad: detalle._max.cantidad || 0, // Usar la cantidad del último pedido aprobado
+                        cantidad: detalle._max.cantidad ?? 0,
                         precio: 0,
                     },
                 });
@@ -274,8 +276,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
     
     // Actualizar un Detalle de Orden por ID
     async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
-        const { id, pedidoId, cantidad } = updateDetalleOrdenDto;
-
+        const { id, pedidoId, cantidad, cant_compra, cant_recibido, fecha_ingreso } = updateDetalleOrdenDto;
         // Verifica que el detalle de orden exista antes de intentar actualizarlo usando solo id y pedidoId
         const existingDetalle = await prisma.detalleOrden.findFirst({
             where: {
@@ -289,10 +290,14 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         }
 
         try {
-            // Actualiza solo el campo `cantidad` del detalle de orden
             const updatedDetalle = await prisma.detalleOrden.update({
-                where: { id },  // Usa el ID del detalle para actualizar
-                data: { cantidad }, // Solo actualiza la cantidad
+                where: { id }, 
+                data: {
+                    cantidad,
+                    cant_compra,
+                    cant_recibido,
+                    fecha_ingreso,
+                  },
                 include: {
                     pedido: true,
                     producto: true,

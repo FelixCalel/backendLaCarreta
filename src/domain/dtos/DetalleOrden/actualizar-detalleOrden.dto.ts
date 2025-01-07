@@ -3,9 +3,9 @@ export class UpdateDetalleOrdenDto {
         public id: number,
         public pedidoId?: number,  
         public cantidad?: number,
-        public cant_recibido?: number,
-        public cant_compra?: number,
-        public fecha_ingreso?: Date,
+        public cant_recibido: number = 0,
+        public cant_compra: number = 0,
+        public fecha_ingreso: Date = new Date(),
     ) {}
 
     static create(props: { [key: string]: any }): [string?, UpdateDetalleOrdenDto?] {
@@ -19,9 +19,9 @@ export class UpdateDetalleOrdenDto {
             props.id,
             props.pedidoId,
             props.cantidad,
-            props.cant_recibido,
-            props.cant_compra,
-            props.fecha_ingreso,
+            props.cant_recibido ?? 0,
+            props.cant_compra ?? 0,
+            props.fecha_ingreso ?? new Date(),
         )];
     }
 }

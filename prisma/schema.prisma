@@ -22,6 +22,15 @@ model Pais {
   @@map("paises")
 }
 
+model Proveedor {
+  id            Int       @id @default(autoincrement())
+  nombre        String
+  creadoEl      DateTime  @default(now())
+  estaActivo    Boolean   @default(true)
+
+  detalleOrden DetalleOrden[]    @relation("DetalleProveedor")
+}
+
 model Deudor {
   id               Int       @id @unique @default(autoincrement())
   correlativo      String
@@ -195,11 +204,13 @@ model DetalleOrden {
   cantidad   Int
   cant_recibido Int?
   cant_compra Int?
+  proveedorId Int?
   fecha_ingreso DateTime?   
   precio     Decimal  @db.Decimal(10, 2)
   pedido     Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   producto   Producto @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
-
+  proveedor  Proveedor? @relation("DetalleProveedor", fields: [proveedorId], references: [id])
+  
   @@index([pedidoId, productoId])
   @@map("detalles_orden")
 }

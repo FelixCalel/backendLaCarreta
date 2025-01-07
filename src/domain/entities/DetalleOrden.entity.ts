@@ -11,8 +11,8 @@ export class DetalleOrden {
     // Cambiar los tipos deudorId y tiendaId para aceptar null además de undefined
     deudorId?: number | null;
     tiendaId?: number | null;
-    nombreDeu: string | null;
-    nombreTienda: string | null;
+    // nombreDeu: string | null;
+    // nombreTienda: string | null;
 
     nombreProducto?: string;
     codigo?: string;
@@ -23,17 +23,17 @@ export class DetalleOrden {
         pedidoId,
         productoId,
         cantidad,
-        cant_compra,
-        cant_recibido,
-        fecha_ingreso,
+        cant_compra = 0,
+        cant_recibido = 0,
+        fecha_ingreso = new Date(),
         precio,
         nombreProducto,
         codigo,
         cantidadDisponible,
         deudorId,
         tiendaId,
-        nombreDeu,
-        nombreTienda,
+        // nombreDeu,
+        // nombreTienda,
     }: Partial<DetalleOrden>) {
         if (
             id === undefined || pedidoId === undefined || productoId === undefined || cantidad === undefined || precio === undefined
@@ -54,8 +54,8 @@ export class DetalleOrden {
         this.cantidadDisponible = cantidadDisponible;
         this.deudorId = deudorId ?? null;
         this.tiendaId = tiendaId ?? null;
-        this.nombreDeu = nombreDeu?? null;
-        this.nombreTienda = nombreTienda?? null;
+        // this.nombreDeu = nombreDeu?? null;
+        // this.nombreTienda = nombreTienda?? null;
     }
 
     static fromObject(object: { [key: string]: any }): DetalleOrden {
@@ -72,8 +72,8 @@ export class DetalleOrden {
             codigo,
             cantidadDisponible,
             pedido,
-            nombreDeu,
-            nombreTienda,
+            // nombreDeu,
+            // nombreTienda,
         } = object;
 
         const deudorId = pedido?.deudorId ?? null;
@@ -93,8 +93,8 @@ export class DetalleOrden {
             cantidadDisponible,
             deudorId,
             tiendaId,
-            nombreDeu,
-            nombreTienda,
+            // nombreDeu,
+            // nombreTienda,
         });
     }
 }
