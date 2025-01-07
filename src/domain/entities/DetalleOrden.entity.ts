@@ -3,6 +3,9 @@ export class DetalleOrden {
     pedidoId: number;
     productoId: number;
     cantidad: number;
+    cant_compra?: number;
+    cant_recibido?: number;
+    fecha_ingreso?: Date;
     precio: number;
 
     // Cambiar los tipos deudorId y tiendaId para aceptar null además de undefined
@@ -20,6 +23,9 @@ export class DetalleOrden {
         pedidoId,
         productoId,
         cantidad,
+        cant_compra,
+        cant_recibido,
+        fecha_ingreso,
         precio,
         nombreProducto,
         codigo,
@@ -39,12 +45,13 @@ export class DetalleOrden {
         this.pedidoId = pedidoId;
         this.productoId = productoId;
         this.cantidad = cantidad;
+        this.cant_compra = cant_compra;
+        this.cant_recibido  = cant_recibido;
+        this.fecha_ingreso = fecha_ingreso;
         this.precio = precio;
         this.nombreProducto = nombreProducto;
         this.codigo = codigo;
         this.cantidadDisponible = cantidadDisponible;
-
-        // Asigna los valores de deudorId y tiendaId
         this.deudorId = deudorId ?? null;
         this.tiendaId = tiendaId ?? null;
         this.nombreDeu = nombreDeu?? null;
@@ -57,6 +64,9 @@ export class DetalleOrden {
             pedidoId,
             productoId,
             cantidad,
+            cant_compra,
+            cant_recibido,
+            fecha_ingreso,
             precio,
             nombreProducto,
             codigo,
@@ -74,6 +84,9 @@ export class DetalleOrden {
             pedidoId,
             productoId,
             cantidad,
+            cant_compra,
+            cant_recibido,
+            fecha_ingreso,
             precio,
             nombreProducto,
             codigo,
