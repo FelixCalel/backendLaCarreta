@@ -5,11 +5,7 @@ import { roleRepository } from "../../domain/repositories/role.repository";
 import { RoleDataSourceImpl } from "../datasource/role.datasource.impl";
 
 
-
-
-
 export class RoleRepositoryImpl implements roleRepository {
-
 
     constructor(
         private readonly datasoruce: RoleDataSourceImpl

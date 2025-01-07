@@ -1,5 +1,4 @@
 import { Request, Response } from 'express';
-import { ActualizarOpcion } from '../../domain/use-case/opciones/update-modulo';
 import { RoleRepositoryImpl } from '../../infrastructure/repositories/role.repository.impl';
 import { GetRole } from '../../domain/use-case/roles/get-role';
 import { GetRoleMetadataUseCase } from '../../domain/use-case/roles/get-role-metadata';
@@ -8,9 +7,6 @@ import { ActualizarRoleDto } from '../../domain/dtos/roles/update-role.dto';
 import { ActualizarRole } from '../../domain/use-case/roles/update-role';
 import { CrearRole } from '../../domain/use-case/roles/crear-role';
 import { EliminarRoles } from '../../domain/use-case/roles/eliminar-role';
-
-
-
 
 export class RoleController {
 
@@ -24,11 +20,9 @@ export class RoleController {
             const roles = await new GetRole(this.roleRepository).execute();
 
             if (roles.length === 0) {
-                // Si no hay roles, responde con un 404
                 return res.status(404).json({ message: "No se encontraron roles" });
             }
 
-            // Responde con los roles obtenidos
             return res.json(roles);
         } catch (error) {
             console.error("Error al listar roles:", error);

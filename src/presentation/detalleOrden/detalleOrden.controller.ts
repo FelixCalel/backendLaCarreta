@@ -31,6 +31,13 @@ export class DetalleOrdenController {
             .catch(error => this.handleError(error, res));
     }
 
+    public getProveedores = async (req: Request, res: Response) => {
+        new GetAllDetalleOrdenCase(this.detalleOrdenRepository)
+            .execute()
+            .then(detallesOrden => res.json(detallesOrden))
+            .catch(error => this.handleError(error, res));
+    }
+
     // Crear un nuevo Detalle de Orden
     public create = async (req: Request, res: Response) => {
         const [error, createDetalleOrdenDto] = CreateDetalleOrdenDto.create(req.body);

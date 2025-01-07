@@ -17,6 +17,7 @@ export class DetalleOrdenRoute {
     router.get('/listar/:pedidoId', detalleOrdenController.getByPedidoId);
     router.get('/pedidosComunes/:deudorId/:pedidoId/:tiendaId', detalleOrdenController.getCommonProducts);
     router.put('/actualizar/:pedidoId/:id', detalleOrdenController.updateById);
+    router.get('/proveedores', detalleOrdenController.getProveedores);
 
     return router;
   }

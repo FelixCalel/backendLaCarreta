@@ -5,9 +5,6 @@ import { CrearRoleDto } from "../../domain/dtos/roles/crear-role.dto";
 import { ActualizarRoleDto } from "../../domain/dtos/roles/update-role.dto";
 
 
-
-
-
 export class RoleDataSourceImpl implements RoleDataSourceImpl{
 
 
