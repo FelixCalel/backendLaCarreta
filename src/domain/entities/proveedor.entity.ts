@@ -1,5 +1,3 @@
-
-
 export class Proveedor {
     public id: number;
     public nombre: string;

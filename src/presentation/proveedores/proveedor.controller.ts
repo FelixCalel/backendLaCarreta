@@ -13,7 +13,6 @@ export class ProveedorController {
         private readonly proveedorRepository: ProveedorRepositoryImpl
     ) { }
 
-
     public listar = async (req: Request, res: Response) => {
         try {
           const proveedores = await new GetProveedor(this.proveedorRepository).execute();
