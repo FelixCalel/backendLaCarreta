@@ -18,7 +18,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     tiendaId: createPedidosDto.tiendaId,
                     usuarioId: createPedidosDto.usuarioId,
                     estadoId: createPedidosDto.estadoId,
-                    // isActive: createdPedidosDto.isActive,
                     creadoEl: new Date(),
                     fechaOrden: createPedidosDto.fechaOrden ?? new Date(),
                     actualizadoEl: new Date()

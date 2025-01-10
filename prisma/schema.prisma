@@ -28,7 +28,22 @@ model Proveedor {
   creadoEl      DateTime  @default(now())
   estaActivo    Boolean   @default(true)
 
-  detalleOrden DetalleOrden[]    @relation("DetalleProveedor")
+  compra        Compras[] @relation("CompraProveedor")
+}
+
+model Compras{
+  item             Int            @id @default(autoincrement())
+  nombre           String
+  deu              String
+  cantidad         Int
+  proveedorId      Int
+  pedido_venta     Int
+  pedido_compra    Int
+  recibido         Int
+  estado           Boolean        @default(true)
+  fecha            DateTime       @default(now())
+
+  proveedor        Proveedor      @relation("CompraProveedor", fields: [proveedorId], references: [id])
 }
 
 model Deudor {
@@ -74,6 +89,8 @@ model Empresa {
 
   @@map("empresas")
 }
+
+
 
 model Tienda {
   id                      Int         @id @default(autoincrement())
@@ -198,19 +215,15 @@ model Pedido {
 }
 
 model DetalleOrden {
-  id         Int      @id @default(autoincrement())
-  pedidoId   Int
-  productoId Int
-  cantidad   Int
-  cant_recibido Int?
-  cant_compra Int?
-  proveedorId Int?
-  fecha_ingreso DateTime?   
-  precio     Decimal  @db.Decimal(10, 2)
-  pedido     Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
-  producto   Producto @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
-  proveedor  Proveedor? @relation("DetalleProveedor", fields: [proveedorId], references: [id])
-  
+  id            Int       @id @default(autoincrement())
+  pedidoId      Int
+  productoId    Int
+  cantidad      Int
+  fecha_ingreso DateTime? @default(now())   
+  precio        Decimal   @db.Decimal(10, 2)
+  pedido        Pedido    @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  producto      Producto  @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
+
   @@index([pedidoId, productoId])
   @@map("detalles_orden")
 }
