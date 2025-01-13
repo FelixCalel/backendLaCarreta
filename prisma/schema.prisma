@@ -327,8 +327,10 @@ model Usuario {
   id                 Int      @id @default(autoincrement())
   nombre             String
   apellido           String
-  correo             String
+  correo             String 
   contrasena         String
+  resetToken           String?
+  resetTokenExpiracion DateTime?
   telefono           Int
   creadoEl           DateTime @default(now())
   actualizadoEl      DateTime @updatedAt

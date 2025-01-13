@@ -135,23 +135,22 @@ export class AuthExternoService {
         }
     }
 
-
     // Cambio de clave a través de correo electrónico
     public async cambio_clave_email(data: { correo: string }) {
         try {
             const usuario = await prisma.usuario.findFirst({
-                where: { correo: data.correo }
+                where: { correo: data.correo },
             });
 
             if (!usuario) {
                 throw CustomError.badRequest('El correo no existe en el sistema');
             }
 
-            // Configurar la URL de redirección
             const actionCodeSettings = {
-                url: `http://tu-frontend-url/auth/password-reset-success?email=${data.correo}`,
-                handleCodeInApp: true
+                url: `https://lacarreta.com/auth/reset-password`,
+                handleCodeInApp: false,
             };
+
 
             // Generar el link de restablecimiento
             const resetLink = await firebaseAdmin.auth().generatePasswordResetLink(
@@ -161,26 +160,27 @@ export class AuthExternoService {
 
             // Enviar el correo
             const html = `
-            <h1>Recuperación de contraseña</h1>
-            <p>Has solicitado cambiar tu contraseña.</p>
-            <p>Haz clic en el siguiente enlace para cambiar tu contraseña:</p>
-            <a href="${resetLink}">Cambiar contraseña</a>
-            <p>Si no solicitaste este cambio, ignora este correo.</p>
-          `;
+      <h1>Recuperación de contraseña</h1>
+      <p>Has solicitado cambiar tu contraseña.</p>
+      <p>Haz clic en el siguiente enlace para cambiar tu contraseña:</p>
+      <a href="${resetLink}">Cambiar contraseña</a>
+      <p>Si no solicitaste este cambio, ignora este correo.</p>
+    `;
 
             await this.emailServices.sendEmail({
                 to: data.correo,
                 subject: 'Recuperación de contraseña',
-                htmlBody: html
+                htmlBody: html,
             });
 
-            return true;
+            return { message: 'Se envió un correo para restablecer la contraseña.' };
         } catch (error) {
             console.error('Error:', error);
             throw CustomError.internalServer('Error al procesar la solicitud');
         }
     }
 
+    
     public async verificarCambioContrasena(email: string): Promise<boolean> {
         try {
             const userRecord = await firebaseAdmin.auth().getUserByEmail(email);
@@ -437,7 +437,7 @@ export class AuthExternoService {
     </body>
     </html>
     `;
-    
+
         // Configuración para enviar imágenes embebidas
         await this.emailServices.sendEmail({
             to: email,
@@ -457,7 +457,7 @@ export class AuthExternoService {
             ]
         });
     }
-//hola
+    //hola
 
     public async actualizarEstadoUsuario(id: number, estaActivo: boolean) {
         try {
@@ -477,6 +477,47 @@ export class AuthExternoService {
         } catch (error) {
             console.error('Error al actualizar el estado del usuario:', error);
             throw new Error('Error al actualizar el estado del usuario');
+        }
+    }
+
+
+    public async restablecerContrasena(data: { token: string; nuevaContrasena: string }) {
+        try {
+            // Buscar al usuario por el token y verificar expiración
+            const usuario = await prisma.usuario.findFirst({
+                where: {
+                    resetToken: data.token,
+                    resetTokenExpiracion: {
+                        gt: new Date(),
+                    },
+                },
+            });
+
+            if (!usuario) {
+                throw CustomError.badRequest('El token es inválido o ha expirado.');
+            }
+
+            // Actualizar contraseña en Firebase
+            await firebaseAdmin.auth().updateUser(usuario.firebase_uid, {
+                password: data.nuevaContrasena,
+            });
+
+            // Encriptar y actualizar la contraseña en la base de datos local
+            const hashedPassword = bcrypAdapter.hash(data.nuevaContrasena);
+            await prisma.usuario.update({
+                where: { id: usuario.id },
+                data: {
+                    contrasena: hashedPassword,
+                    actualizadoEl: new Date(),
+                    resetToken: null,
+                    resetTokenExpiracion: null,
+                },
+            });
+
+            return { message: 'Contraseña actualizada exitosamente.' };
+        } catch (error) {
+            console.error('Error al restablecer la contraseña:', error);
+            throw CustomError.internalServer('Error al procesar la solicitud');
         }
     }
 
@@ -518,3 +559,5 @@ export class AuthExternoService {
         }
     }
 }
+
+

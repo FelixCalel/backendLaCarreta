@@ -80,8 +80,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                 cantidadDisponible: data.producto?.cantidadDisponible?.toString(), 
                 deudorId: data.pedido?.deudorId ?? null,
                 tiendaId: data.pedido?.tiendaId ?? null,
-                cant_compra: data.cant_compra ?? 0,
-                cant_recibido: data.cant_recibido ?? 0,
                 fecha_ingreso: data.fecha_ingreso ?? new Date(),
             });
     
@@ -276,7 +274,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
     
     // Actualizar un Detalle de Orden por ID
     async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
-        const { id, pedidoId, cantidad, cant_compra, cant_recibido, fecha_ingreso } = updateDetalleOrdenDto;
+        const { id, pedidoId, cantidad, fecha_ingreso } = updateDetalleOrdenDto;
         // Verifica que el detalle de orden exista antes de intentar actualizarlo usando solo id y pedidoId
         const existingDetalle = await prisma.detalleOrden.findFirst({
             where: {
@@ -294,8 +292,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                 where: { id }, 
                 data: {
                     cantidad,
-                    cant_compra,
-                    cant_recibido,
                     fecha_ingreso,
                   },
                 include: {
