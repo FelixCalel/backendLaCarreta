@@ -46,7 +46,7 @@ export const envs = {
     FIREBASE_TOKEN_URI: get('FIREBASE_TOKEN_URI').required().asString(),
     FIREBASE_AUTH_PROVIDER_CERT_URL: get('FIREBASE_AUTH_PROVIDER_CERT_URL').required().asString(),
     FIREBASE_CLIENT_CERT_URL: get('FIREBASE_CLIENT_CERT_URL').required().asString(),
-
+    FIREBASE_API_KEY: get('FIREBASE_API_KEY').required().asString(),
     // Configuración del SMTP
     SMTP_HOST: get('SMTP_HOST').required().asString(),
     SMTP_PORT: get('SMTP_PORT').required().asPortNumber(),

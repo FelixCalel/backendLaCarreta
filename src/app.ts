@@ -1,9 +1,6 @@
-import { writeFile } from 'fs';
 import { envs } from './config/envs';
 import { AppRoutes } from './presentation/routes';
 import { Server } from './presentation/server';
-import * as soap from 'soap';
-import { consultaClientesAsync, listaCatalogoSap, listarEmpresas } from './config/soapCliente.adapter';
 
 
 
@@ -24,14 +21,5 @@ async function main() {
   });
 
   server.start();
-
-
-  //  const datos = await listarEmpresas();
-    //console.log(datos);
-
-//  const datos =  await consultaClientesAsync({"dbsap":"WPruebas_PY", "ipsap":"SAP-TEM"});
-//  console.log(datos);
-
-  
 
 }

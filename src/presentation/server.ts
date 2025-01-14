@@ -1,4 +1,4 @@
-import express, { NextFunction, Router,Response,Request } from 'express';
+import express, { Router } from 'express';
 import path from 'path';
 import cors from 'cors';
 
@@ -22,7 +22,6 @@ export class Server {
 
   constructor(options: Options) {
 
-   // const {swaggerDocs}= require('swagger');
     const { port,host,routes, public_path = 'public', } = options;
     this.port = port;
     this.host = host;
@@ -66,7 +65,6 @@ export class Server {
 
   
   }
-
   
 
 }
