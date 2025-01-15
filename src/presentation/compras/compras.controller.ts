@@ -1,0 +1,105 @@
+import { Request, Response } from 'express';
+import { CustomError } from '../../domain/errors';
+import { ComprasRepository } from '../../domain/repositories/compras.repository';
+import { GetAllComprasCase } from '../case-use/compras/get-compras';
+import { CreateComprasDto } from '../../domain/dtos/compras/create-compras';
+import { CreateComprasCase } from '../case-use/compras/create-compras';
+import { UpdateComprasDto } from '../../domain/dtos/compras/update.compras';
+import { DeleteComprasCase } from '../case-use/compras/delete-compras';
+import { UpdateEstadoComprasCase } from '../case-use/compras/state-compras';
+import { UpdateComprasCase } from '../case-use/compras/update-compras';
+
+export class ComprasController {
+    constructor(private readonly comprasRepository: ComprasRepository) {}
+
+    // Manejo centralizado de errores
+    private handleError = (error: unknown, res: Response) => {
+        if (error instanceof CustomError) {
+            return res.status(error.statusCode).json({ error: error.message });
+        }
+        console.error('Unexpected Error:', error);
+        return res.status(500).json({ error: 'Error interno del servidor' });
+    };
+
+    // Obtener todas las compras
+    public getAll = async (req: Request, res: Response) => {
+        try {
+            const compras = await new GetAllComprasCase(this.comprasRepository).execute();
+            res.json(compras);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+
+    // Crear una nueva compra
+    public create = async (req: Request, res: Response) => {
+        console.log('Cuerpo de la solicitud:', req.body);
+        const [error, createComprasDto] = CreateComprasDto.create(req.body);
+
+        if (error) {
+            console.log('Error en la validación:', error);
+            return res.status(400).json({ message: error });
+        }
+
+        try {
+            await new CreateComprasCase(this.comprasRepository).execute(createComprasDto!);
+            res.status(201).json({ message: 'Compra creada exitosamente' });
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+
+    // Actualizar una compra por ID
+    public updateComprasById = async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const [error, updateComprasDto] = UpdateComprasDto.create({ ...req.body, id: Number(id) });
+
+        console.log('Datos recibidos para actualizar la compra:', updateComprasDto);
+
+        if (error) {
+            console.log('Error en la validación:', error);
+            return res.status(400).json({ message: error });
+        }
+
+        try {
+            await new UpdateComprasCase(this.comprasRepository).execute(updateComprasDto!);
+            res.status(200).json({ message: 'Compra actualizada exitosamente' });
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+
+    // Eliminar una compra por ID
+    public deleteById = async (req: Request, res: Response) => {
+        const { id } = req.params;
+
+        try {
+            await new DeleteComprasCase(this.comprasRepository).execute(Number(id));
+            res.status(200).json({ message: 'Compra eliminada exitosamente' });
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+
+    // Actualizar el estado de una compra por ID
+    public updateEstadoComprasById = async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const { estaActivo } = req.body;
+
+        console.log('Valor de estaActivo recibido:', estaActivo);
+
+        const [error, updateComprasDto] = UpdateComprasDto.create({ id: Number(id), estaActivo });
+
+        if (error) {
+            console.log('Error en la validación:', error);
+            return res.status(400).json({ message: error });
+        }
+
+        try {
+            await new UpdateEstadoComprasCase(this.comprasRepository).execute(updateComprasDto!);
+            res.status(200).json({ message: 'Estado de la compra actualizado exitosamente' });
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+}

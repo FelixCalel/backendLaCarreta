@@ -21,6 +21,7 @@ import { AsignarMORoutes } from "./asignarMO/asignarMO.routes";
 import { AsignarRMOPRoutes } from "./asignarRMOP/asignarRMOP.routes";
 import { RoleRoutes } from "./roles/role.routes";
 import { ProveedoresRoutes } from "./proveedores/proveedor.routes";
+import { ComprasRouter } from "./compras/compras.routes";
 
         // Apis modulos 
 
@@ -51,6 +52,7 @@ export class AppRoutes {
         router.use('/api/asignarRMOP', AsignarRMOPRoutes.routes);
         router.use('/api/roles', RoleRoutes.routes);
         router.use('/proveedor', ProveedoresRoutes.routes);
+        router.use('/compras', ComprasRouter.routes);
 
         return router;
     }

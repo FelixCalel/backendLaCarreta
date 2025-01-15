@@ -37,11 +37,10 @@ model Compras{
   codigo           String
   nombre           String
   deudorId         Int
-  cantidad         Int?
   proveedorId      Int?
+  cantidad         Int?
   pedido_venta     Int?
   pedido_compra    Int?
-  recibido         Int
   estado           Boolean        @default(true)
   fecha            DateTime       @default(now())
 
@@ -265,25 +264,25 @@ model PrecioProducto {
 }
 
 model Producto {
-  id                 Int                   @id @default(autoincrement())
-  categoriaId        Int?
-  nombre             String
-  codigo             String
-  codigoAlmacen      String
-  imagenPrincipal    String?
-  cantidadDisponible Int
-  congelado          Boolean
-  itemInventario     Boolean
-  estaActivo         Boolean
-  creadoEl           DateTime              @default(now())
-  actualizadoEl      DateTime              @updatedAt
-  empresaId          Int?
-  descripciones      DescripcionProducto[] @relation("ProductoDescripcion")
-  detallesOrden      DetalleOrden[]        @relation("DetalleOrdenProducto")
-  compras            Compras[]             @relation("ComprasProducto")
-  preciosEnProductos PrecioProducto?
-  categoria          Categoria?            @relation(fields: [categoriaId], references: [id])
-  empresas           Empresa?              @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  id                      Int                   @id @default(autoincrement())
+  categoriaId             Int?
+  nombre                  String
+  codigo                  String
+  codigoAlmacen           String
+  imagenPrincipal         String?
+  cantidadDisponible      Int
+  congelado               Boolean
+  itemInventario          Boolean
+  estaActivo              Boolean
+  creadoEl                DateTime              @default(now())
+  actualizadoEl           DateTime              @updatedAt
+  empresaId               Int?
+  descripciones           DescripcionProducto[] @relation("ProductoDescripcion")
+  detallesOrden           DetalleOrden[]        @relation("DetalleOrdenProducto")
+  compras                 Compras[]             @relation("ComprasProducto")
+  preciosEnProductos      PrecioProducto?
+  categoria               Categoria?            @relation(fields: [categoriaId], references: [id])
+  empresas                Empresa?              @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
   @@unique([codigo, empresaId])
   @@index([categoriaId, id])

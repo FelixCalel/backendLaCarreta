@@ -1,0 +1,66 @@
+export class Compras {
+    id: number;
+    productoId: number;
+    codigo: string;
+    nombre: string;
+    deudorId: number;
+    proveedorId: number;
+    cantidad?: number; 
+    pedido_venta?: number; 
+    pedido_compra?: number; 
+    estado: boolean;
+    fecha: Date;
+
+    constructor({
+        id,
+        productoId,
+        codigo,
+        nombre,
+        deudorId,
+        proveedorId,
+        cantidad,
+        pedido_venta,
+        pedido_compra,
+        estado = true, 
+        fecha = new Date(), 
+    }: Partial<Compras>) {
+        if (id === undefined) throw new Error("El campo 'id' es requerido.");
+        if (productoId === undefined) throw new Error("El campo 'productoId' es requerido.");
+        if (codigo === undefined) throw new Error("El campo 'codigo' es requerido.");
+        if (nombre === undefined) throw new Error("El campo 'nombre' es requerido.");
+        if (deudorId === undefined) throw new Error("El campo 'deudorId' es requerido.");
+        if (proveedorId === undefined) throw new Error("El campo 'proveedorId' es requerido.");
+
+        this.id = id;
+        this.productoId = productoId;
+        this.codigo = codigo;
+        this.nombre = nombre;
+        this.deudorId = deudorId;
+        this.proveedorId = proveedorId;
+        this.cantidad = cantidad;
+        this.pedido_venta = pedido_venta;
+        this.pedido_compra = pedido_compra;
+        this.estado = estado;
+        this.fecha = fecha;
+    }
+
+    static fromJson(json: Partial<Compras>): Compras {
+        return new Compras(json);
+    }
+
+    public static fromObject(object: { [key: string]: any }): Compras {
+        return new Compras({
+            id: object.id,
+            productoId: object.productoId,
+            codigo: object.codigo,
+            nombre: object.nombre,
+            deudorId: object.deudorId,
+            proveedorId: object.proveedorId,
+            cantidad: object.cantidad,
+            pedido_venta: object.pedido_venta,
+            pedido_compra: object.pedido_compra,
+            estado: object.estado,
+            fecha: object.fecha,
+        });
+    }
+}

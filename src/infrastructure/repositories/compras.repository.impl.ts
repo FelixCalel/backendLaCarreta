@@ -1,0 +1,29 @@
+import { ComprasDatasource } from "../../domain/datasources/compras.datasource";
+import { CreateComprasDto } from "../../domain/dtos/compras/create-compras";
+import { UpdateComprasDto } from "../../domain/dtos/compras/update.compras";
+import { Compras } from "../../domain/entities/compras.entity";
+import { ComprasRepository } from "../../domain/repositories/compras.repository";
+
+export class ComprasRepositoryImpl implements ComprasRepository {
+    constructor(private readonly datasource: ComprasDatasource) { }
+
+    getAll(): Promise<Compras[]> {
+        return this.datasource.getAll();
+    }
+
+    async create(createComprasDto: CreateComprasDto): Promise<Compras> {
+        return await this.datasource.create(createComprasDto);
+    }
+
+    updatedById(updateComprasDto: UpdateComprasDto): Promise<Compras> {
+        return this.datasource.updatedById(updateComprasDto);
+    }
+
+    async getById(id: number): Promise<Compras | null> {  // Implementación del método faltante
+        return await this.datasource.getById(id);
+    }
+
+    async delete(id: number): Promise<void> {
+        return this.datasource.delete(id);
+    }
+}

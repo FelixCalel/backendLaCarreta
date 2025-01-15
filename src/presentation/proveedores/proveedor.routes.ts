@@ -20,6 +20,7 @@ export class ProveedoresRoutes{
         router.delete('/eliminar/:id',proveedorController.eliminar)
 
         return router;
+        
     }
 
 
