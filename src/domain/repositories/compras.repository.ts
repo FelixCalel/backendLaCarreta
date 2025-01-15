@@ -4,7 +4,7 @@ import { Compras } from "../entities/compras.entity";
 
 
 export abstract class ComprasRepository {
-  
+
   abstract getAll(): Promise<Compras[]>;
   abstract create(createComprasDto: CreateComprasDto): Promise<Compras>;
   abstract updatedById(updateCiudadDto: UpdateComprasDto): Promise<Compras>;

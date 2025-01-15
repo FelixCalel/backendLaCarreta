@@ -20,7 +20,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
             cantidad: createComprasDto.cantidad,
             pedido_venta: createComprasDto.pedido_venta,
             pedido_compra: createComprasDto.pedido_compra,
-            estado: createComprasDto.estado ?? true, // Activo por defecto
+            estado: createComprasDto.estado ?? true,
             fecha: createComprasDto.fecha ?? new Date(),
           },
         });
