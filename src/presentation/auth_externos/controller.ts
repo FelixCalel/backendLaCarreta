@@ -199,6 +199,35 @@ export class UsuarioController {
     }
 
 
+// UsuarioController.ts (continuación)
+
+// UsuarioController.ts
+
+public obtenerDatosPorCorreo = async (req: Request, res: Response) => {
+    try {
+      const { correo } = req.body; // <= Aquí obtienes "correo" desde el body
+      
+      if (!correo) {
+        return res.status(400).json({ message: "Falta el 'correo' en el body" });
+      }
+  
+      // Llamada a tu servicio que busca por correo
+      const usuario = await this.authExternoService.obtenerDatosPorCorreo(correo);
+  
+      if (!usuario) {
+        return res.status(404).json({ message: "No se encontró un usuario con ese correo" });
+      }
+  
+      return res.status(200).json({ usuario });
+    } catch (err) {
+      console.error("Error en obtenerDatosPorCorreo:", err);
+      return res.status(500).json({ message: "Error interno al obtener datos del usuario" });
+    }
+  };
+  
+  
+
+
 
 
     public getAll = async (req: Request, res: Response) => {
