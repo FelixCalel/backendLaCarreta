@@ -23,6 +23,10 @@ export class CustomError extends Error {
     static notFound(message: string) {
       return new CustomError(404, message);
     }
+
+    static conflict(message: string): CustomError {
+      return new CustomError( 409, message); // 409 es el código HTTP para "Conflicto"
+    }
   
     static internalServer(message: string) {
       return new CustomError(500, message);
