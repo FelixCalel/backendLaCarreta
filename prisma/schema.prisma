@@ -222,13 +222,14 @@ model Pedido {
 model DetalleOrden {
   id            Int       @id @default(autoincrement())
   pedidoId      Int
-  productoId    Int
+  productoId    Int       
   cantidad      Int
   fecha_ingreso DateTime? @default(now())   
   precio        Decimal   @db.Decimal(10, 2)
   pedido        Pedido    @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   producto      Producto  @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
 
+  @@unique([pedidoId, productoId])
   @@index([pedidoId, productoId])
   @@map("detalles_orden")
 }
