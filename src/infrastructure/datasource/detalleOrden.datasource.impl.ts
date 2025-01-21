@@ -7,8 +7,6 @@ import { CustomError } from "../../domain/errors/custom.error";
 
 
 export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
-
-    // Crear un nuevo Detalle de Orden
     async create(createDetalleOrdenDto: CreateDetalleOrdenDto): Promise<DetalleOrden> {
         try {
             const newDetalle = await prisma.detalleOrden.create({
@@ -23,7 +21,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                     producto: true,
                 }
             });
-
             const pedido = await prisma.pedido.findUnique({ where: { id: createDetalleOrdenDto.pedidoId } });
             if (!pedido) {
                 throw CustomError.badRequest('El Pedido no existe');
@@ -51,7 +48,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         }
     }
 
-    // Obtener todos los Detalles de Orden
+
     async getAll(): Promise<DetalleOrden[]> {
         const detallesOrdenDB = await prisma.detalleOrden.findMany({
             include: {
@@ -62,7 +59,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                         cantidadDisponible: true,
                     },
                 },
-                pedido: { // Incluye los detalles del pedido
+                pedido: { 
                     select: {
                         deudorId: true,
                         tiendaId: true,
@@ -70,23 +67,20 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                 },
             },
         });
-    
-        // Transformar los datos para incluir los campos adicionales
         return detallesOrdenDB.map((data) => {
             const detalle = DetalleOrden.fromObject({
                 ...data,
                 nombreProducto: data.producto?.nombre,
                 codigo: data.producto?.codigo,
-                cantidadDisponible: data.producto?.cantidadDisponible?.toString(), 
+                cantidadDisponible: data.producto?.cantidadDisponible?.toString(),
                 deudorId: data.pedido?.deudorId ?? null,
                 tiendaId: data.pedido?.tiendaId ?? null,
                 fecha_ingreso: data.fecha_ingreso ?? new Date(),
             });
-    
             return detalle;
         });
     }
-    
+
 
     async getByPedidoId(pedidoId: number): Promise<DetalleOrden[]> {
         const detallesOrdenDB = await prisma.detalleOrden.findMany({
@@ -117,12 +111,11 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                 },
             },
         });
-    
+
         if (!detallesOrdenDB || detallesOrdenDB.length === 0) {
             console.log(`El pedido ${pedidoId} no tiene detalles aún`);
-            return []; 
-          }
-    
+            return [];
+        }
         return detallesOrdenDB.map((data) =>
             DetalleOrden.fromObject({
                 ...data,
@@ -131,25 +124,21 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                 cantidadDisponible: data.producto?.cantidadDisponible,
             })
         );
-    }   
+    }
 
-    // Eliminar un Detalle de Orden por pedidoId y productoId
+
     async delete(id: number): Promise<void> {
-        // Buscar el detalle de orden por id
         const detalleExistente = await prisma.detalleOrden.findUnique({
             where: { id: id }, // Solo buscar por id
         });
 
-        // Lanzar un error si el detalle no existe
         if (!detalleExistente) {
             throw CustomError.notFound(`No se encontró el detalle de orden con id ${id}.`);
         }
 
-        // Eliminar el detalle usando su id único
         await prisma.detalleOrden.delete({
             where: { id: detalleExistente.id },
         });
-
         console.log('Detalle de Orden eliminado exitosamente');
     }
 
@@ -157,38 +146,30 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
     async getCommonProductsByDeudorId(
         deudorId: number,
         pedidoId: number,
-        tiendaId: number // Agregar tiendaId como parámetro
+        tiendaId: number,
     ): Promise<any[]> {
         console.log(
             `Obteniendo productos comunes para deudorId: ${deudorId}, pedidoId: ${pedidoId}, tiendaId: ${tiendaId}`
         );
-    
-        // 1. Obtener todos los pedidos aprobados y pendientes del deudor en la tienda especificada
         const pedidosAprobadosYPendientes = await prisma.pedido.findMany({
             where: {
                 deudorId,
-                tiendaId, // Filtrar por tienda
-                estadoId: { in: [2, 3] }, // Estados 2 (Pendiente) y 3 (Aprobado)
+                tiendaId, 
+                estadoId: { in: [2, 3] }, 
             },
             select: { id: true, fechaOrden: true },
         });
-    
         if (pedidosAprobadosYPendientes.length === 0) {
             console.log(
                 "No se encontraron pedidos aprobados o pendientes para el deudor en la tienda especificada."
             );
             return [];
         }
-    
-        // Ordenar pedidos por fecha de orden descendente
+
         pedidosAprobadosYPendientes.sort(
             (a, b) => new Date(b.fechaOrden).getTime() - new Date(a.fechaOrden).getTime()
         );
-    
-        // Obtener los IDs de los pedidos relevantes
         const pedidoIds = pedidosAprobadosYPendientes.map((p) => p.id);
-    
-        // 2. Agrupar productos comunes de los pedidos filtrados
         const productosComunes = await prisma.detalleOrden.groupBy({
             by: ["productoId"],
             where: {
@@ -204,9 +185,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
             },
             take: 15,
         });
-    
         console.log("Productos comunes agrupados:", productosComunes);
-    
         const detallesPedidosCreados = await Promise.all(
             productosComunes.map(async (detalle) => {
                 const producto = await prisma.producto.findUnique({
@@ -217,17 +196,13 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                         cantidadDisponible: true,
                     },
                 });
-    
                 if (!producto) return null;
-    
-                // Verificar si ya existe un detalle para este producto en el pedido actual
                 const detalleExistente = await prisma.detalleOrden.findFirst({
                     where: {
                         pedidoId: pedidoId,
                         productoId: detalle.productoId,
                     },
                 });
-    
                 if (detalleExistente) {
                     console.log(
                         `El producto ${producto.nombre} ya está agregado al pedido.`
@@ -237,11 +212,11 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                         productoId: detalle.productoId,
                         nombreProducto: producto.nombre,
                         codigo: producto.codigo,
-                        cantidad: detalleExistente.cantidad, 
+                        cantidad: detalleExistente.cantidad,
                         cantidadDisponible: producto.cantidadDisponible,
                     };
                 }
-    
+
                 const detallePedido = await prisma.detalleOrden.create({
                     data: {
                         pedidoId: pedidoId,
@@ -250,11 +225,11 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                         precio: 0,
                     },
                 });
-    
+
                 console.log(
                     `Detalle de pedido creado: ${detallePedido.id} para producto ${producto.nombre}`
                 );
-    
+
                 return {
                     detallePedidoId: detallePedido.id,
                     productoId: detalle.productoId,
@@ -265,38 +240,34 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                 };
             })
         );
-    
+
         return detallesPedidosCreados.filter(Boolean);
     }
-    
-    // Actualizar un Detalle de Orden por ID
+
+
     async updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
         const { id, pedidoId, cantidad, fecha_ingreso } = updateDetalleOrdenDto;
-        // Verifica que el detalle de orden exista antes de intentar actualizarlo usando solo id y pedidoId
         const existingDetalle = await prisma.detalleOrden.findFirst({
             where: {
-                id,         // ID único del detalle
-                pedidoId    // ID del pedido asociado
+                id,       
+                pedidoId   
             },
         });
-
         if (!existingDetalle) {
             throw CustomError.notFound(`No se encontró el detalle de orden con id ${id} y pedidoId ${pedidoId}.`);
         }
-
         try {
             const updatedDetalle = await prisma.detalleOrden.update({
-                where: { id }, 
+                where: { id },
                 data: {
                     cantidad,
                     fecha_ingreso,
-                  },
+                },
                 include: {
                     pedido: true,
                     producto: true,
                 },
             });
-
             console.log('Detalle de Orden actualizado exitosamente:', updatedDetalle);
             return DetalleOrden.fromObject(updatedDetalle);
         } catch (error) {
@@ -308,7 +279,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
             }
         }
     }
-
 
 
 }

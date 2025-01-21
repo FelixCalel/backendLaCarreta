@@ -7,7 +7,6 @@ import { UpdatePedidosDto } from "../../domain/dtos/Pedidos/update.pedidos";
 
 
 export class PedidosDataSourceImpl implements PedidosDatasource {
-
     async create(createPedidosDto: CreatePedidosDto): Promise<Pedido> {
         try {
             const newDoc = await prisma.pedido.create({
@@ -93,11 +92,12 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         return Pedido.fromObject(getOneData);
     }
 
+
     async delete(id: number): Promise<void> {
         await prisma.pedido.delete({ where: { id } });
         console.log('Pedido eliminado exitosamente');
     }
-
+    
 
     async updateFecha(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
         const { id, fechaOrden } = updatePedidosDto;
@@ -118,7 +118,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
           throw new CustomError(400, 'La fecha debe ser una cadena en formato dd/MM/yyyy');
         }
       
-        console.log('Fecha convertida:', fechaOrdenActualizada); // Para debugging
+        console.log('Fecha convertida:', fechaOrdenActualizada);
       
         const updatedDoc = await prisma.pedido.update({
           where: { id },
@@ -151,6 +151,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
         return Pedido.fromObject(updatedDoc);
     }
+
 
     // async copyLastPedido(deudorId: number, tiendaId: number, usuarioId: number): Promise<Pedido> {
     //     try {
@@ -233,6 +234,5 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
     //     }
     // }
     
-
 
 }

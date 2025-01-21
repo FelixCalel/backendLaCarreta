@@ -6,12 +6,10 @@ export class Pedido {
     tiendaId: number;
     usuarioId?: number | null; 
     estadoId: number;
-    // isActive?: boolean;
     creadoEl: Date;
     fechaOrden: Date;
     actualizadoEl: Date;
     
-
     // No necesitamos los objetos completos, sino solo los nombres
     nombreCiudad?: string;
     nombreTienda?: string;
@@ -26,7 +24,6 @@ export class Pedido {
         tiendaId,
         usuarioId = null, 
         estadoId,
-        // isActive,
         creadoEl,
         fechaOrden,
         actualizadoEl,
@@ -49,7 +46,6 @@ export class Pedido {
         this.tiendaId = tiendaId;
         this.usuarioId = usuarioId;
         this.estadoId = estadoId;
-        // this.isActive = isActive;
         this.creadoEl = creadoEl;
         this.fechaOrden = fechaOrden;
         this.actualizadoEl = actualizadoEl;
@@ -68,7 +64,6 @@ export class Pedido {
             tiendaId,
             usuarioId,
             estadoId,
-            // isActive,
             creadoEl,
             fechaOrden,
             actualizadoEl,
@@ -86,7 +81,6 @@ export class Pedido {
             tiendaId,
             usuarioId: usuarioId ?? null,
             estadoId,
-            // isActive,
             creadoEl,
             fechaOrden,
             actualizadoEl,
