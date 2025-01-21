@@ -119,8 +119,9 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         });
     
         if (!detallesOrdenDB || detallesOrdenDB.length === 0) {
-            throw CustomError.notFound('No se encontraron detalles para este pedido');
-        }
+            console.log(`El pedido ${pedidoId} no tiene detalles aún`);
+            return []; 
+          }
     
         return detallesOrdenDB.map((data) =>
             DetalleOrden.fromObject({
@@ -206,7 +207,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
     
         console.log("Productos comunes agrupados:", productosComunes);
     
-        // 3. Crear detalles de pedido asociados al pedidoId especificado si no existen
         const detallesPedidosCreados = await Promise.all(
             productosComunes.map(async (detalle) => {
                 const producto = await prisma.producto.findUnique({
