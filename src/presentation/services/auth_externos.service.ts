@@ -422,7 +422,7 @@ export class AuthExternoService {
             <div class="footer">
                 <p>Atentamente,</p>
                 <p>El equipo de Popoyán S.A</p>
-                <img src="cid:footerImage" alt="Logo de la empresa">
+                <img src="cid:footerImage" alt="Logo Pie de pag">
             </div>
         </div>
     </body>
