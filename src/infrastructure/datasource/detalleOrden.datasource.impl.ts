@@ -48,7 +48,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         }
     }
 
-
     async getAll(): Promise<DetalleOrden[]> {
         const detallesOrdenDB = await prisma.detalleOrden.findMany({
             include: {
@@ -59,7 +58,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                         cantidadDisponible: true,
                     },
                 },
-                pedido: { 
+                pedido: {
                     select: {
                         deudorId: true,
                         tiendaId: true,
@@ -80,7 +79,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
             return detalle;
         });
     }
-
 
     async getByPedidoId(pedidoId: number): Promise<DetalleOrden[]> {
         const detallesOrdenDB = await prisma.detalleOrden.findMany({
@@ -126,7 +124,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         );
     }
 
-
     async delete(id: number): Promise<void> {
         const detalleExistente = await prisma.detalleOrden.findUnique({
             where: { id: id }, // Solo buscar por id
@@ -142,7 +139,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         console.log('Detalle de Orden eliminado exitosamente');
     }
 
-
     async getCommonProductsByDeudorId(
         deudorId: number,
         pedidoId: number,
@@ -154,8 +150,8 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         const pedidosAprobadosYPendientes = await prisma.pedido.findMany({
             where: {
                 deudorId,
-                tiendaId, 
-                estadoId: { in: [2, 3] }, 
+                tiendaId,
+                estadoId: { in: [2, 3] },
             },
             select: { id: true, fechaOrden: true },
         });
@@ -249,8 +245,8 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         const { id, pedidoId, cantidad, fecha_ingreso } = updateDetalleOrdenDto;
         const existingDetalle = await prisma.detalleOrden.findFirst({
             where: {
-                id,       
-                pedidoId   
+                id,
+                pedidoId
             },
         });
         if (!existingDetalle) {

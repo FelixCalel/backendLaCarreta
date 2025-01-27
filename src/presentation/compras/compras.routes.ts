@@ -7,12 +7,10 @@ export class ComprasRouter {
     static get routes(): Router {
         const router = Router();
 
-        // Crear las dependencias necesarias
         const datasource = new ComprasDataSourceImpl();
         const comprasRepository = new ComprasRepositoryImpl(datasource);
         const comprasController = new ComprasController(comprasRepository);
 
-        // Definir las rutas con sus respectivos controladores
         router
             .post('/crear', comprasController.create) // Crear una nueva compra
             .get('/todas', comprasController.getAll) // Obtener todas las compras

@@ -82,49 +82,49 @@ export class AuthExternoService {
     // Inicio de sesión
     public async login(loginUsuarioDto: LoginUsuarioDto) {
         try {
-          // 1. Obtener el usuario en Firebase:
-          const userRecord = await firebaseAdmin.auth().getUserByEmail(loginUsuarioDto.correo);
-      
-          // 2. Verificar si está verificado el correo:
-          if (!userRecord.emailVerified) {
-            throw CustomError.badRequest('Por favor verifica tu correo antes de iniciar sesión.');
-          }
-      
-          // 3. Buscar en la BD local por firebase_uid:
-          const usuario = await prisma.usuario.findFirst({
-            where: { firebase_uid: userRecord.uid }
-          });
-      
-          if (!usuario) {
-            throw CustomError.badRequest('El usuario no está registrado en el sistema.');
-          }
-      
-          // *****************************************************************
-          // 4. Omitir la comparación de contraseñas, porque ya lo hizo Firebase
-          // *****************************************************************
-      
-          // 5. Generar un custom token si todavía lo necesitas para algo:
-          const token = await firebaseAdmin.auth().createCustomToken(userRecord.uid);
-      
-          // 6. Retornar tus datos:
-          const { contrasena, ...usuarioDatos } = usuario;
-          return { usuario: usuarioDatos, token };
-        } catch (error) {
-          throw CustomError.badRequest('Error al iniciar sesión.');
-        }
-      }
-      
+            // 1. Obtener el usuario en Firebase:
+            const userRecord = await firebaseAdmin.auth().getUserByEmail(loginUsuarioDto.correo);
 
-      public async obtenerDatosPorCorreo(email: string) {
+            // 2. Verificar si está verificado el correo:
+            if (!userRecord.emailVerified) {
+                throw CustomError.badRequest('Por favor verifica tu correo antes de iniciar sesión.');
+            }
+
+            // 3. Buscar en la BD local por firebase_uid:
+            const usuario = await prisma.usuario.findFirst({
+                where: { firebase_uid: userRecord.uid }
+            });
+
+            if (!usuario) {
+                throw CustomError.badRequest('El usuario no está registrado en el sistema.');
+            }
+
+            // *****************************************************************
+            // 4. Omitir la comparación de contraseñas, porque ya lo hizo Firebase
+            // *****************************************************************
+
+            // 5. Generar un custom token si todavía lo necesitas para algo:
+            const token = await firebaseAdmin.auth().createCustomToken(userRecord.uid);
+
+            // 6. Retornar tus datos:
+            const { contrasena, ...usuarioDatos } = usuario;
+            return { usuario: usuarioDatos, token };
+        } catch (error) {
+            throw CustomError.badRequest('Error al iniciar sesión.');
+        }
+    }
+
+
+    public async obtenerDatosPorCorreo(email: string) {
         const usuario = await prisma.usuario.findFirst({
-          where: { correo: email },
+            where: { correo: email },
         });
         if (!usuario) return null;
-      
+
         const { contrasena, ...usuarioSinPass } = usuario;
         return usuarioSinPass;
-      }
-      
+    }
+
 
 
     // Cambio de clave a través de correo electrónico
@@ -428,7 +428,7 @@ export class AuthExternoService {
     </body>
     </html>
     `;
-    
+
         // Configuración para enviar imágenes embebidas
         await this.emailServices.sendEmail({
             to: email,
@@ -448,7 +448,7 @@ export class AuthExternoService {
             ]
         });
     }
-//hola
+    //hola
 
     public async actualizarEstadoUsuario(id: number, estaActivo: boolean) {
         try {

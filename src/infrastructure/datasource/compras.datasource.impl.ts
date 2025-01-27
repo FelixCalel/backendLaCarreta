@@ -7,7 +7,6 @@ import { UpdateComprasDto } from "../../domain/dtos/compras/update.compras";
 
 
 export class ComprasDataSourceImpl implements ComprasDatasource {
-  
     async create(createComprasDto: CreateComprasDto): Promise<Compras> {
       try {       
         const newDoc = await prisma.compras.create({
@@ -47,7 +46,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
           cleanUpdateData[keyTyped] = updateComprasDto[keyTyped];
         }
       });
-  
       if (codigo) { // Solo verifica duplicados si el código está definido
         const duplicate = await prisma.compras.findFirst({
           where: {
@@ -68,7 +66,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         where: { id },
         data: {
           ...cleanUpdateData,
-          actualizadoEl: new Date(), // Actualizar la fecha de modificación
+          actualizadoEl: new Date(),
         },
       });
   
@@ -94,7 +92,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
   
     async delete(id: number): Promise<void> {
       try {
-        // Verificar si la compra existe antes de eliminar
         const compra = await prisma.compras.findUnique({ where: { id } });
   
         if (!compra) {
