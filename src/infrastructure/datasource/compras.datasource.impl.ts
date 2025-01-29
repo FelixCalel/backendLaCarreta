@@ -80,11 +80,26 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
 
   async getAll(): Promise<Compras[]> {
     const comprasDB = await prisma.compras.findMany({
-      where: { estado: true }, // Solo compras activas
+      where: { estado: true },
+      include: {
+        deudor: {
+          select: {
+            nombre: true, 
+          },
+        },
+      },
     });
+  
     console.log('Compras encontradas:', comprasDB.length);
-    return comprasDB.map(data => Compras.fromObject(data));
+  
+    return comprasDB.map((data) => {
+      return Compras.fromObject({
+        ...data,
+        nombreDeu: data.deudor?.nombre, 
+      });
+    });
   }
+  
 
 
 
