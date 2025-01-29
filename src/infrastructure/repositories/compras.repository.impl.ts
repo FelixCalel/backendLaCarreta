@@ -26,4 +26,13 @@ export class ComprasRepositoryImpl implements ComprasRepository {
     async delete(id: number): Promise<void> {
         return this.datasource.delete(id);
     }
+
+    public async createConsolidation(estadoId: number, fecha?: string): Promise<Compras[]>{
+        return this.datasource.createConsolidation(estadoId, fecha);
+    } 
+
+    public async getConsolidatedByFecha (fecha: string): Promise<Compras[]>{
+        return this.datasource.getConsolidatedByFecha(fecha);
+    }
+
 }

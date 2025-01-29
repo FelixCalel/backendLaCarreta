@@ -10,5 +10,7 @@ export abstract class ComprasRepository {
   abstract updatedById(updateCiudadDto: UpdateComprasDto): Promise<Compras>;
   abstract getById(id: number): Promise<Compras | null>;
   abstract delete(id: number): Promise<void>;
+  abstract createConsolidation(estadoId: number, fecha?: string): Promise<Compras[]>;
+  abstract getConsolidatedByFecha(fecha: string): Promise<Compras[]>;
 
 }

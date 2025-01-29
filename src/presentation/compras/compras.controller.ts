@@ -10,10 +10,9 @@ import { UpdateEstadoComprasCase } from '../case-use/compras/state-compras';
 import { UpdateComprasCase } from '../case-use/compras/update-compras';
 
 export class ComprasController {
-    constructor(private readonly comprasRepository: ComprasRepository) {}
+    constructor(private readonly comprasRepository: ComprasRepository) { }
 
-    // Manejo centralizado de errores
-    private handleError = (error: unknown, res: Response) => {
+    private readonly handleError = (error: unknown, res: Response) => {
         if (error instanceof CustomError) {
             return res.status(error.statusCode).json({ error: error.message });
         }
@@ -21,7 +20,6 @@ export class ComprasController {
         return res.status(500).json({ error: 'Error interno del servidor' });
     };
 
-    // Obtener todas las compras
     public getAll = async (req: Request, res: Response) => {
         try {
             const compras = await new GetAllComprasCase(this.comprasRepository).execute();
@@ -49,7 +47,6 @@ export class ComprasController {
         }
     };
 
-    // Actualizar una compra por ID
     public updateComprasById = async (req: Request, res: Response) => {
         const { id } = req.params;
         const [error, updateComprasDto] = UpdateComprasDto.create({ ...req.body, id: Number(id) });
@@ -102,4 +99,39 @@ export class ComprasController {
             this.handleError(error, res);
         }
     };
+
+    public createConsolidation = async (req: Request, res: Response) => {
+        try {
+            const { estadoId, fecha } = req.body;
+            if (!estadoId) {
+                return res.status(400).json({ error: "estadoId es requerido." });
+            }
+
+            const resultado = await this.comprasRepository.createConsolidation(Number(estadoId), fecha);
+            return res.json({
+                message: "Consolidación completada",
+                data: resultado,
+            });
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+
+    public getConsolidatedByFecha = async (req: Request, res: Response) => {
+        try {
+            const fecha = req.query.fecha as string;
+            if (!fecha) {
+                return res.status(400).json({ error: "Se requiere la fecha en query param: ?fecha=yyyy-MM-dd" });
+            }
+
+            const data = await this.comprasRepository.getConsolidatedByFecha(fecha);
+            return res.json({
+                message: `Compras consolidadas en fecha ${fecha}`,
+                data,
+            });
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+
 }

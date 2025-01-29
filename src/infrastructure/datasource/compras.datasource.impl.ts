@@ -7,102 +7,260 @@ import { UpdateComprasDto } from "../../domain/dtos/compras/update.compras";
 
 
 export class ComprasDataSourceImpl implements ComprasDatasource {
-    async create(createComprasDto: CreateComprasDto): Promise<Compras> {
-      try {       
-        const newDoc = await prisma.compras.create({
-          data: {
-            productoId: createComprasDto.productoId,
-            codigo: createComprasDto.codigo ?? '',
-            nombre: createComprasDto.nombre,
-            deudorId: createComprasDto.deudorId,
-            proveedorId: createComprasDto.proveedorId,
-            cantidad: createComprasDto.cantidad,
-            pedido_venta: createComprasDto.pedido_venta,
-            pedido_compra: createComprasDto.pedido_compra,
-            estado: createComprasDto.estado ?? true,
-            fecha: createComprasDto.fecha ?? new Date(),
-          },
-        });
-  
-        console.log('Compra creada exitosamente');
-        return Compras.fromObject(newDoc);
-      } catch (error) {
-        if (error instanceof CustomError) {
-          console.error(error.message);
-        } else {
-          console.error('Error al crear la Compra:', error);
-        }
-        throw error;
+  async create(createComprasDto: CreateComprasDto): Promise<Compras> {
+    try {
+      const newDoc = await prisma.compras.create({
+        data: {
+          productoId: createComprasDto.productoId,
+          codigo: createComprasDto.codigo ?? '',
+          nombre: createComprasDto.nombre,
+          deudorId: createComprasDto.deudorId,
+          proveedorId: createComprasDto.proveedorId,
+          cantidad: createComprasDto.cantidad,
+          pedido_venta: createComprasDto.pedido_venta,
+          pedido_compra: createComprasDto.pedido_compra,
+          estado: createComprasDto.estado ?? true,
+          fecha: createComprasDto.fecha ?? new Date(),
+        },
+      });
+
+      console.log('Compra creada exitosamente');
+      return Compras.fromObject(newDoc);
+    } catch (error) {
+      if (error instanceof CustomError) {
+        console.error(error.message);
+      } else {
+        console.error('Error al crear la Compra:', error);
       }
+      throw error;
     }
-  
-    async updatedById(updateComprasDto: UpdateComprasDto): Promise<Compras> {
-      const { id, codigo, } = updateComprasDto;
-      
-      const cleanUpdateData: any = {};
-      Object.keys(updateComprasDto).forEach(key => {
-        const keyTyped = key as keyof typeof updateComprasDto;
-        if (updateComprasDto[keyTyped] !== undefined) {
-          cleanUpdateData[keyTyped] = updateComprasDto[keyTyped];
+  }
+
+
+
+  async updatedById(updateComprasDto: UpdateComprasDto): Promise<Compras> {
+    const { id, codigo, } = updateComprasDto;
+
+    const cleanUpdateData: any = {};
+    Object.keys(updateComprasDto).forEach(key => {
+      const keyTyped = key as keyof typeof updateComprasDto;
+      if (updateComprasDto[keyTyped] !== undefined) {
+        cleanUpdateData[keyTyped] = updateComprasDto[keyTyped];
+      }
+    });
+    if (codigo) { // Solo verifica duplicados si el código está definido
+      const duplicate = await prisma.compras.findFirst({
+        where: {
+          AND: [
+            { id: { not: id } },
+            { codigo },
+            { estado: true }
+          ]
         }
       });
-      if (codigo) { // Solo verifica duplicados si el código está definido
-        const duplicate = await prisma.compras.findFirst({
-          where: {
-            AND: [
-              { id: { not: id } },
-              { codigo },
-              { estado: true }
-            ]
-          }
-        });
+
+      if (duplicate) {
+        throw CustomError.badRequest('Ya existe un registro con los mismos datos activos');
+      }
+    }
+
+    const updatedDoc = await prisma.compras.update({
+      where: { id },
+      data: {
+        ...cleanUpdateData,
+        actualizadoEl: new Date(),
+      },
+    });
+
+    console.log('Compra actualizada exitosamente');
+    return Compras.fromObject(updatedDoc);
+  }
+
+
+
+  async getAll(): Promise<Compras[]> {
+    const comprasDB = await prisma.compras.findMany({
+      where: { estado: true }, // Solo compras activas
+    });
+    console.log('Compras encontradas:', comprasDB.length);
+    return comprasDB.map(data => Compras.fromObject(data));
+  }
+
+
+
+  async getById(id: number): Promise<Compras | null> {
+    const getOneData = await prisma.compras.findFirst({ where: { id, estado: true } });
+
+    if (!getOneData) throw CustomError.badRequest('Compra no encontrada o no existe en la DB');
+
+    return Compras.fromObject(getOneData);
+  }
+
+
+
+  public async createConsolidation(estadoId: number, fecha?: string): Promise<Compras[]> {
+    try {
+      const wherePedido: any = { estadoId };
   
-        if (duplicate) {
-          throw CustomError.badRequest('Ya existe un registro con los mismos datos activos');
-        }
+      if (fecha) {
+        const startOfDay = new Date(fecha);
+        startOfDay.setHours(0, 0, 0, 0);
+        const endOfDay = new Date(fecha);
+        endOfDay.setHours(23, 59, 59, 999);
+        wherePedido.fechaOrden = {
+          gte: startOfDay,
+          lte: endOfDay,
+        };
       }
   
-      const updatedDoc = await prisma.compras.update({
-        where: { id },
-        data: {
-          ...cleanUpdateData,
-          actualizadoEl: new Date(),
+      const detallesNuevos = await prisma.detalleOrden.findMany({
+        where: {
+          isConsolidated: false,
+          pedido: {
+            ...wherePedido,
+          },
+        },
+        include: {
+          pedido: true, 
         },
       });
   
-      console.log('Compra actualizada exitosamente');
-      return Compras.fromObject(updatedDoc);
-    }
+      if (detallesNuevos.length === 0) {
+        console.log("No hay detalles nuevos para consolidar");
+        return [];
+      }
   
-    async getAll(): Promise<Compras[]> {
-      const comprasDB = await prisma.compras.findMany({
-        where: { estado: true }, // Solo compras activas
-      });
-      console.log('Compras encontradas:', comprasDB.length);
-      return comprasDB.map(data => Compras.fromObject(data));
-    }
+      const mapConsolidado = new Map<string, number>();
+      const detalleIdsProcesados: number[] = [];
   
-    async getById(id: number): Promise<Compras | null> {
-      const getOneData = await prisma.compras.findFirst({ where: { id, estado: true } });
+      for (const det of detallesNuevos) {
+        const deudorActualId = det.pedido.deudorId; 
+        const clave = `${det.productoId}-${deudorActualId}`;
+        const sumaAnterior = mapConsolidado.get(clave) ?? 0;
+        mapConsolidado.set(clave, sumaAnterior + det.cantidad);
   
-      if (!getOneData) throw CustomError.badRequest('Compra no encontrada o no existe en la DB');
+        detalleIdsProcesados.push(det.id);
+      }
   
-      return Compras.fromObject(getOneData);
-    }
+      const resultado: Compras[] = [];
+      const fechaConsolidacion = fecha ? new Date(fecha) : new Date();
   
-    async delete(id: number): Promise<void> {
-      try {
-        const compra = await prisma.compras.findUnique({ where: { id } });
+      for (const [clave, cantidadNuevosDetalles] of mapConsolidado.entries()) {
+        const [strProd, strDeudor] = clave.split("-");
+        const productoId = Number(strProd);
+        const deudorId = Number(strDeudor);
   
-        if (!compra) {
-          throw CustomError.badRequest('Compra no encontrada');
+        const producto = await prisma.producto.findUnique({
+          where: { id: productoId },
+          select: { codigo: true, nombre: true },
+        });
+        if (!producto) {
+          console.log(`Producto ${productoId} no existe; se omite`);
+          continue;
         }
   
-        await prisma.compras.delete({ where: { id } });
-        console.log('Compra eliminada exitosamente');
-      } catch (error) {
-        console.error('Error al eliminar la compra:', error);
-        throw error;
+        const inicioDia = new Date(fechaConsolidacion);
+        inicioDia.setHours(0, 0, 0, 0);
+        const finDia = new Date(fechaConsolidacion);
+        finDia.setHours(23, 59, 59, 999);
+  
+        const compraExistente = await prisma.compras.findFirst({
+          where: {
+            productoId,
+            deudorId,
+            estado: true,
+            fecha: {
+              gte: inicioDia,
+              lte: finDia,
+            },
+          },
+        });
+  
+        let compraFinal: Compras;
+        if (compraExistente) {
+          const nuevaCantidad = (compraExistente.cantidad ?? 0) + cantidadNuevosDetalles;
+          const updated = await prisma.compras.update({
+            where: { id: compraExistente.id },
+            data: { cantidad: nuevaCantidad },
+          });
+          compraFinal = Compras.fromObject(updated);
+          console.log(`Se actualiza compra id=${compraExistente.id}, nueva cantidad=${nuevaCantidad}`);
+        } else {
+          const proveedorId = 1;
+          const newDoc = await prisma.compras.create({
+            data: {
+              productoId,
+              codigo: producto.codigo ?? "",
+              nombre: producto.nombre,
+              deudorId,
+              proveedorId,
+              cantidad: cantidadNuevosDetalles,
+              pedido_venta: 0,
+              pedido_compra: 0,
+              estado: true,
+              fecha: fechaConsolidacion,
+            },
+          });
+          compraFinal = Compras.fromObject(newDoc);
+          console.log(`Se crea NUEVA compra para producto=${productoId}, cant=${cantidadNuevosDetalles}`);
+        }
+  
+        resultado.push(compraFinal);
       }
+  
+      await prisma.detalleOrden.updateMany({
+        where: { id: { in: detalleIdsProcesados } },
+        data: { isConsolidated: true },
+      });
+  
+      console.log("Consolidación completada. Se han actualizado/creado", resultado.length, "filas en compras.");
+      return resultado;
+  
+    } catch (error) {
+      console.error("Error al consolidar compras:", error);
+      throw CustomError.internalServer("Error inesperado al consolidar compras.");
     }
   }
+  
+  
+
+
+
+  public async getConsolidatedByFecha(fecha: string): Promise<Compras[]> {
+    const startOfDay = new Date(fecha);
+    startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date(fecha);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    const comprasDB = await prisma.compras.findMany({
+      where: {
+        estado: true, // Solo las activas
+        fecha: {
+          gte: startOfDay,
+          lte: endOfDay,
+        },
+      },
+    });
+
+    console.log(`Compras encontradas en fecha ${fecha}:`, comprasDB.length);
+    return comprasDB.map(data => Compras.fromObject(data));
+  }
+
+
+
+  async delete(id: number): Promise<void> {
+    try {
+      const compra = await prisma.compras.findUnique({ where: { id } });
+
+      if (!compra) {
+        throw CustomError.badRequest('Compra no encontrada');
+      }
+
+      await prisma.compras.delete({ where: { id } });
+      console.log('Compra eliminada exitosamente');
+    } catch (error) {
+      console.error('Error al eliminar la compra:', error);
+      throw error;
+    }
+  }
+}
