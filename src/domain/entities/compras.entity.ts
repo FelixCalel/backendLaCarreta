@@ -12,6 +12,7 @@ export class Compras {
     fecha: Date;
 
     nombreDeu: string;
+    nombreCorrelativo: string;
 
     constructor({
         id,
@@ -25,6 +26,7 @@ export class Compras {
         pedido_compra,
         estado = true, 
         nombreDeu,
+        nombreCorrelativo,
         fecha = new Date(), 
     }: Partial<Compras>) {
         if (id === undefined) throw new Error("El campo 'id' es requerido.");
@@ -34,7 +36,8 @@ export class Compras {
         if (deudorId === undefined) throw new Error("El campo 'deudorId' es requerido.");
         if (proveedorId === undefined) throw new Error("El campo 'proveedorId' es requerido.");
         if (nombreDeu === undefined ) throw new Error("El campo 'nombreDeu' es requerido")
-        
+        if (nombreCorrelativo === undefined ) throw new Error("El campo 'nombreCorrelativo' es requerido")
+
         this.id = id;
         this.productoId = productoId;
         this.codigo = codigo;
@@ -47,6 +50,7 @@ export class Compras {
         this.estado = estado;
         this.fecha = fecha;
         this.nombreDeu = nombreDeu;
+        this.nombreCorrelativo = nombreCorrelativo;
     }
 
     static fromJson(json: Partial<Compras>): Compras {
@@ -67,6 +71,7 @@ export class Compras {
             estado: object.estado,
             fecha: object.fecha,
             nombreDeu: object.nombreDeu,
+            nombreCorrelativo: object.nombreCorrelativo,
         });
     }
 }

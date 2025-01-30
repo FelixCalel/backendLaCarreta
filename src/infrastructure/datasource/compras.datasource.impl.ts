@@ -48,7 +48,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         cleanUpdateData[keyTyped] = updateComprasDto[keyTyped];
       }
     });
-    if (codigo) { // Solo verifica duplicados si el código está definido
+    if (codigo) {
       const duplicate = await prisma.compras.findFirst({
         where: {
           AND: [
@@ -84,7 +84,8 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       include: {
         deudor: {
           select: {
-            nombre: true, 
+            nombre: true,
+            correlativo: true, 
           },
         },
       },
@@ -96,6 +97,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       return Compras.fromObject({
         ...data,
         nombreDeu: data.deudor?.nombre, 
+        nombreCorrelativo: data.deudor?.correlativo,
       });
     });
   }
