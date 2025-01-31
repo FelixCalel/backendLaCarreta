@@ -88,6 +88,11 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
             correlativo: true, 
           },
         },
+        proveedor:{
+          select:{
+            nombre: true,
+          }
+        }
       },
     });
   
@@ -98,6 +103,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         ...data,
         nombreDeu: data.deudor?.nombre, 
         nombreCorrelativo: data.deudor?.correlativo,
+        nombreProveedor: data.proveedor?.nombre,
       });
     });
   }
@@ -203,7 +209,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
           compraFinal = Compras.fromObject(updated);
           console.log(`Se actualiza compra id=${compraExistente.id}, nueva cantidad=${nuevaCantidad}`);
         } else {
-          const proveedorId = 1;
+          const proveedorId = null;
           const newDoc = await prisma.compras.create({
             data: {
               productoId,
