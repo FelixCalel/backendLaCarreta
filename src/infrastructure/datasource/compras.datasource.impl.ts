@@ -39,42 +39,69 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
 
 
   async updatedById(updateComprasDto: UpdateComprasDto): Promise<Compras> {
-    const { id, codigo, } = updateComprasDto;
-
+    const { id, codigo } = updateComprasDto;
+  
+    // Construimos los datos a actualizar
     const cleanUpdateData: any = {};
-    Object.keys(updateComprasDto).forEach(key => {
+    Object.keys(updateComprasDto).forEach((key) => {
       const keyTyped = key as keyof typeof updateComprasDto;
       if (updateComprasDto[keyTyped] !== undefined) {
         cleanUpdateData[keyTyped] = updateComprasDto[keyTyped];
       }
     });
+  
+    // Elimina la propiedad "id" porque no se puede actualizar
+    delete cleanUpdateData.id;
+  
+    // Chequeo de duplicado (si lo necesitas para 'codigo')
     if (codigo) {
       const duplicate = await prisma.compras.findFirst({
         where: {
           AND: [
             { id: { not: id } },
             { codigo },
-            { estado: true }
-          ]
-        }
+            { estado: true },
+          ],
+        },
       });
-
+  
       if (duplicate) {
         throw CustomError.badRequest('Ya existe un registro con los mismos datos activos');
       }
     }
-
+  
+    // *** Aquí viene el cambio importante ***
+    // Si viene 'proveedorId' en el DTO, lo convertimos a la estructura { proveedor: { connect: { id: X } } }
+    // y luego eliminamos el 'proveedorId' original de cleanUpdateData.
+    if (cleanUpdateData.hasOwnProperty('proveedorId')) {
+      const proveedorId = cleanUpdateData.proveedorId;
+  
+      if (proveedorId === null) {
+        // Si deseas permitir quitar el proveedor, podrías usar disconnect
+        cleanUpdateData.proveedor = { disconnect: true };
+      } else {
+        cleanUpdateData.proveedor = {
+          connect: { id: proveedorId },
+        };
+      }
+  
+      // Importante: eliminar el campo para que Prisma no grite "Unknown argument"
+      delete cleanUpdateData.proveedorId;
+    }
+  
+    // Finalmente hacemos update
     const updatedDoc = await prisma.compras.update({
       where: { id },
       data: {
         ...cleanUpdateData,
-        actualizadoEl: new Date(),
       },
     });
-
+  
     console.log('Compra actualizada exitosamente');
     return Compras.fromObject(updatedDoc);
   }
+  
+  
 
 
 

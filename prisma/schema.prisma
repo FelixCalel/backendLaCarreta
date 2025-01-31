@@ -23,31 +23,28 @@ model Pais {
 }
 
 model Proveedor {
-  id              Int       @id @default(autoincrement())
-  nombre          String
-  creadoEl        DateTime  @default(now())
-  estaActivo      Boolean   @default(true)
-
-  compra          Compras[] @relation("CompraProveedor")
+  id         Int       @id @default(autoincrement())
+  nombre     String
+  creadoEl   DateTime  @default(now())
+  estaActivo Boolean   @default(true)
+  compra     Compras[] @relation("CompraProveedor")
 }
 
-model Compras{
-  id               Int            @id @default(autoincrement())
-  productoId       Int
-  codigo           String
-  nombre           String
-  deudorId         Int
-  proveedorId      Int?
-  cantidad         Int?
-  pedido_venta     Int?
-  pedido_compra    Int?
-  estado           Boolean        @default(true)
-  fecha            DateTime       @default(now())
-
-  proveedor        Proveedor?    @relation("CompraProveedor", fields: [proveedorId], references: [id])
-  deudor           Deudor        @relation("ComprasDeudor", fields: [deudorId], references: [id])
-  producto         Producto      @relation("ComprasProducto", fields: [productoId], references: [id])
-
+model Compras {
+  nombre        String
+  cantidad      Int?
+  proveedorId   Int?
+  pedido_venta  Int?
+  pedido_compra Int?
+  estado        Boolean    @default(true)
+  fecha         DateTime   @default(now())
+  codigo        String
+  deudorId      Int
+  id            Int        @id @default(autoincrement())
+  productoId    Int
+  deudor        Deudor     @relation("ComprasDeudor", fields: [deudorId], references: [id])
+  producto      Producto   @relation("ComprasProducto", fields: [productoId], references: [id])
+  proveedor     Proveedor? @relation("CompraProveedor", fields: [proveedorId], references: [id])
 }
 
 model Deudor {
@@ -67,11 +64,11 @@ model Deudor {
   validTo          DateTime
   estaActivo       String
   empresaId        Int
+  compras          Compras[] @relation("ComprasDeudor")
   empresa          Empresa   @relation(fields: [empresaId], references: [id], onDelete: Cascade)
   pedidos          Pedido[]  @relation("DeudorPedido")
   tiendas          Tienda[]  @relation("DeudorTienda")
   usuarios         Usuario[] @relation("UsuarioDeudores")
-  compras          Compras[] @relation("ComprasDeudor")
 
   @@index([correlativo, id])
   @@map("deudores")
@@ -94,8 +91,6 @@ model Empresa {
 
   @@map("empresas")
 }
-
-
 
 model Tienda {
   id                      Int         @id @default(autoincrement())
@@ -220,15 +215,15 @@ model Pedido {
 }
 
 model DetalleOrden {
-  id              Int       @id @default(autoincrement())
-  pedidoId        Int
-  productoId      Int       
-  cantidad        Int
-  fecha_ingreso   DateTime? @default(now())
-  isConsolidated  Boolean @default(false)   
-  precio          Decimal   @db.Decimal(10, 2)
-  pedido          Pedido    @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
-  producto        Producto  @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
+  id             Int       @id @default(autoincrement())
+  pedidoId       Int
+  productoId     Int
+  cantidad       Int
+  precio         Decimal   @db.Decimal(10, 2)
+  fecha_ingreso  DateTime? @default(now())
+  isConsolidated Boolean   @default(false)
+  pedido         Pedido    @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  producto       Producto  @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
 
   @@unique([pedidoId, productoId])
   @@index([pedidoId, productoId])
@@ -266,25 +261,25 @@ model PrecioProducto {
 }
 
 model Producto {
-  id                      Int                   @id @default(autoincrement())
-  categoriaId             Int?
-  nombre                  String
-  codigo                  String
-  codigoAlmacen           String
-  imagenPrincipal         String?
-  cantidadDisponible      Int
-  congelado               Boolean
-  itemInventario          Boolean
-  estaActivo              Boolean
-  creadoEl                DateTime              @default(now())
-  actualizadoEl           DateTime              @updatedAt
-  empresaId               Int?
-  descripciones           DescripcionProducto[] @relation("ProductoDescripcion")
-  detallesOrden           DetalleOrden[]        @relation("DetalleOrdenProducto")
-  compras                 Compras[]             @relation("ComprasProducto")
-  preciosEnProductos      PrecioProducto?
-  categoria               Categoria?            @relation(fields: [categoriaId], references: [id])
-  empresas                Empresa?              @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  id                 Int                   @id @default(autoincrement())
+  categoriaId        Int?
+  nombre             String
+  codigo             String
+  codigoAlmacen      String
+  imagenPrincipal    String?
+  cantidadDisponible Int
+  congelado          Boolean
+  itemInventario     Boolean
+  estaActivo         Boolean
+  creadoEl           DateTime              @default(now())
+  actualizadoEl      DateTime              @updatedAt
+  empresaId          Int?
+  compras            Compras[]             @relation("ComprasProducto")
+  descripciones      DescripcionProducto[] @relation("ProductoDescripcion")
+  detallesOrden      DetalleOrden[]        @relation("DetalleOrdenProducto")
+  preciosEnProductos PrecioProducto?
+  categoria          Categoria?            @relation(fields: [categoriaId], references: [id])
+  empresas           Empresa?              @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
   @@unique([codigo, empresaId])
   @@index([categoriaId, id])
@@ -332,33 +327,32 @@ model listar {
 }
 
 model Usuario {
-  id                    Int      @id @default(autoincrement())
-  nombre                String
-  apellido              String
-  correo                String 
-  contrasena            String
-  resetToken            String?
-  resetTokenExpiracion  DateTime?
-  telefono              Int
-  creadoEl              DateTime @default(now())
-  actualizadoEl         DateTime @updatedAt
-  firebase_uid          String   @unique
-  estaActivo            Boolean  @default(true)
-  correoValidado        Boolean  @default(false)
-  paisId                Int
-  roleId                Int
-  pedidos               Pedido[] @relation("UsuarioPedido")
-  tiendasActualizado    Tienda[] @relation("ActualizadoPorUsuarioTienda")
-  tiendasCreado         Tienda[] @relation("CreadoPorUsuarioTienda")
-  tiendasEliminado      Tienda[] @relation("EliminadoPorUsuarioTienda")
-  pais                  Pais     @relation("PaisUsuario", fields: [paisId], references: [id])
-  roles                 Role     @relation("RoleUsuario", fields: [roleId], references: [id])
-  deudores              Deudor[] @relation("UsuarioDeudores")
-  rutas                 Ruta[]   @relation("UsuarioRutas")
+  id                   Int       @id @default(autoincrement())
+  nombre               String
+  apellido             String
+  correo               String
+  contrasena           String
+  telefono             Int
+  creadoEl             DateTime  @default(now())
+  actualizadoEl        DateTime  @updatedAt
+  firebase_uid         String    @unique
+  estaActivo           Boolean   @default(true)
+  correoValidado       Boolean   @default(false)
+  paisId               Int
+  roleId               Int
+  resetToken           String?
+  resetTokenExpiracion DateTime?
+  pedidos              Pedido[]  @relation("UsuarioPedido")
+  tiendasActualizado   Tienda[]  @relation("ActualizadoPorUsuarioTienda")
+  tiendasCreado        Tienda[]  @relation("CreadoPorUsuarioTienda")
+  tiendasEliminado     Tienda[]  @relation("EliminadoPorUsuarioTienda")
+  pais                 Pais      @relation("PaisUsuario", fields: [paisId], references: [id])
+  roles                Role      @relation("RoleUsuario", fields: [roleId], references: [id])
+  deudores             Deudor[]  @relation("UsuarioDeudores")
+  rutas                Ruta[]    @relation("UsuarioRutas")
 
   @@unique([nombre, correo])
   @@map("usuarios")
-
 }
 
 model modulo {

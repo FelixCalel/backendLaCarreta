@@ -9,7 +9,6 @@ export class UpdateComprasDto {
     public readonly pedido_venta?: number;
     public readonly pedido_compra?: number;
     public readonly estado?: boolean;
-    public readonly actualizadoEl?: Date;
 
     private constructor(
         id: number,
@@ -22,7 +21,6 @@ export class UpdateComprasDto {
         pedido_venta?: number,
         pedido_compra?: number,
         estado?: boolean,
-        actualizadoEl?: Date
     ) {
         this.id = id;
         this.productoId = productoId;
@@ -34,7 +32,6 @@ export class UpdateComprasDto {
         this.pedido_venta = pedido_venta;
         this.pedido_compra = pedido_compra;
         this.estado = estado;
-        this.actualizadoEl = actualizadoEl;
     }
 
     public static create(input: any): [string | null, UpdateComprasDto | null] {
@@ -88,7 +85,6 @@ export class UpdateComprasDto {
                 pedido_venta,
                 pedido_compra,
                 estado,
-                new Date()
             )
         ];
     }
