@@ -14,7 +14,7 @@ export class ComprasRouter {
         router
             .post('/crear', comprasController.create) 
             .get('/todas', comprasController.getAll) 
-            .put('/compras/:id', comprasController.updateComprasById) 
+            .patch('/update/:id', comprasController.updateComprasById) 
             .delete('/compras/:id', comprasController.deleteById) 
             .patch('/compras/:id/estado', comprasController.updateEstadoComprasById) 
             .post('/consolidar', comprasController.createConsolidation)
