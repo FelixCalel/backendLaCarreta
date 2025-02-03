@@ -14,7 +14,6 @@ export class ProveedoresRoutes{
         const proveedorController = new ProveedorController(proveedorRepository);
 
         router.get('/listar',proveedorController.listar)
-        // router.get('/:id',proveedorController.getId)
         router.post('/crear',proveedorController.crear)
         router.put('/update',proveedorController.actualizar)
         router.delete('/eliminar/:id',proveedorController.eliminar)
