@@ -151,7 +151,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
             where: {
                 deudorId,
                 tiendaId,
-                estadoId: { in: [2, 3] },
+                estadoId: { in: [2, 3, 5, 6] },
             },
             select: { id: true, fechaOrden: true },
         });

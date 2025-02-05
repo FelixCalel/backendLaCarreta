@@ -12,7 +12,7 @@ import { ciudadRoute } from "./ciudad/ciudad.routes";
 import { tiendaRoute } from "./tienda/tienda.routes";
 import { rutaRoute } from "./ruta/ruta.routes";
 import { PedidosRoute } from "./Pedidos/pedidos.routes";
-import { DetalleOrdenRoute } from "./detalleOrden/detallerOrdern.routes";
+import { DetalleOrdenRoute } from "./detalleOrden/detallesOrden.routes";
 import ItemRouter from "./items/item.routes";
 import { tipoEstadoRoute } from "./tipoEstado/tipoEstado.routes";
 import { ModuloRoutes } from "./modulos/modulos.routes";

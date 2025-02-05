@@ -52,6 +52,8 @@ export const envs = {
     SMTP_PORT: get('SMTP_PORT').required().asPortNumber(),
     SMTP_USER: get('SMTP_USER').required().asString(),
     SMTP_PASS: get('SMTP_PASS').required().asString(),
-    SMTP_SECURE: get('SMTP_SECURE').default('false').asBool(), // Por defecto TLS
+    SMTP_SECURE: get('SMTP_SECURE').default('false').asBool(),
     SMTP_MAIL: get('SMTP_MAIL').required().asEmailString(),
+    // Configuracion HTTPS
+    USE_HTTPS: get('USE_HTTPS').required().asBool(),
 };
