@@ -58,14 +58,14 @@ export class Server {
         
 
         https.createServer(sslOptions, this.app).listen(this.port, this.host, () => {
-          console.log(`✅ Servidor HTTPS corriendo en https://${this.host}:${this.port}\n`);
+          console.log(`🚀 Servidor corriendo en "https://${this.host}:${this.port}"\n`);
         });
       } catch (error) {
         console.error("❌ Error al iniciar HTTPS:", error);
       }
     } else {
       this.app.listen(this.port, this.host, () => {
-        console.log(`🚀 Servidor HTTP corriendo en http://${this.host}:${this.port}\n`);
+        console.log(`✅ Servidor HTTP corriendo en http://${this.host}:${this.port}\n`);
       });
     }
   }
