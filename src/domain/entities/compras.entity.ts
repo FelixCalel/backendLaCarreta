@@ -14,6 +14,7 @@ export class Compras {
     nombreDeu: string;
     nombreCorrelativo: string;
     nombreProveedor: string;
+    fechaOrden?: Date;
 
     constructor({
         id,
@@ -29,6 +30,7 @@ export class Compras {
         nombreDeu,
         nombreCorrelativo,
         nombreProveedor,
+        fechaOrden,
         fecha = new Date(), 
     }: Partial<Compras>) {
         if (id === undefined) throw new Error("El campo 'id' es requerido.");
@@ -52,6 +54,7 @@ export class Compras {
         this.nombreDeu = nombreDeu ?? '';
         this.nombreCorrelativo = nombreCorrelativo ?? '';
         this.nombreProveedor = nombreProveedor ?? '';
+        this.fechaOrden = fechaOrden ;
     }
 
     static fromJson(json: Partial<Compras>): Compras {
@@ -74,6 +77,7 @@ export class Compras {
             nombreDeu: object.nombreDeu,
             nombreCorrelativo: object.nombreCorrelativo,
             nombreProveedor: object.nombreProveedor,
+            fechaOrden: object.fechaOrden,
         });
     }
 }
