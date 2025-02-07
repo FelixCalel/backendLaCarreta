@@ -57,6 +57,27 @@ export class UsuarioDataSourceImpl implements usuarioDataSource {
         }
     }
 
+    async actualizarRolUsuario(userId: number, rolId: number): Promise<any> {
+        try {
+            const usuarioActualizado = await prisma.usuario.update({
+                where: {
+                    id: userId,
+                },
+                data: {
+                    roleId: rolId,  // Asumir que tienes un campo roleId para actualizar el rol del usuario
+                    actualizadoEl: new Date(),
+                },
+            });
+
+            return usuarioActualizado;
+        } catch (error) {
+            console.error('Error al actualizar el rol del usuario:', error);
+            throw new Error('Error al actualizar el rol del usuario');
+        }
+    }
+
+    
+
     public async altaUsuario(dto: ValidateUsuarioDto): Promise<boolean> {
         console.log(dto.correo);
     

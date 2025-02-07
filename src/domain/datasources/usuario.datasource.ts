@@ -8,5 +8,6 @@ export abstract class usuarioDataSource {
     abstract validarAlta(dto: ValidateUsuarioDto ): Promise<boolean>;
     abstract recuperar_clave(dto: RecuperarClaveDto): Promise<boolean>;
 
+    abstract actualizarRolUsuario(userId: number, rolId: number): Promise<Usuario | null>;
 
 }

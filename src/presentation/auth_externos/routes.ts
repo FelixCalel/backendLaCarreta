@@ -29,7 +29,7 @@ export class UsuarioRoutes {
         router.put('/estado/:id', usuarioController.actualizarEstado);
         router.post('/sincronizar-contrasena', usuarioController.sincronizarContrasena);
         router.post('/datos', usuarioController.obtenerDatosPorCorreo);
-
+        router.put('/actualizar-rol/:id', usuarioController.actualizarRol);
 
         return router;
     }

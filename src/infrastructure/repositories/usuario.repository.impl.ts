@@ -4,6 +4,11 @@ import { ValidateUsuarioDto } from "../../domain/dtos/socios/auth_externos/valid
 import { RecuperarClaveDto } from "../../domain/dtos/socios/auth_externos/recuperar_clave.dto";
 import { UsuarioRepository } from "../../domain/repositories/usuario.repository";
 import { Usuario } from "../../domain/entities/usuarios.entity";
+// data/postgres.ts
+import { PrismaClient } from "@prisma/client";
+
+export const prisma = new PrismaClient();
+
 
 
 export class UsuarioRepositoryImpl implements UsuarioRepository {
@@ -23,6 +28,38 @@ export class UsuarioRepositoryImpl implements UsuarioRepository {
         return await this.datasoruce.validarAlta(dto);
 
     }
+
+// En UsuarioDataSourceImpl.ts
+async actualizarRolUsuario(userId: number, rolId: number): Promise<Usuario | null> {
+    try {
+        const usuario = await prisma.usuario.update({
+            where: {
+                id: userId,
+            },
+            data: {
+                roleId: rolId,
+            },
+            select: {
+                id: true,
+                nombre: true,
+                apellido: true,
+                correo: true,
+                contrasena: true,
+                telefono: true,
+                creadoEl: true,
+                actualizadoEl: true,
+                firebase_uid: true,
+                estaActivo: true,
+                resetTokenExpiracion: true,
+            },
+        });
+
+        return usuario ? new Usuario(usuario) : null;
+    } catch (error) {
+        console.error("Error al actualizar el rol del usuario:", error);
+        throw error;
+    }
+}
 
   
 

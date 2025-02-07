@@ -13,7 +13,7 @@ import * as path from 'path';
 export class AuthExternoService {
     constructor(
         readonly emailServices: EmailService,
-        readonly repository: UsuarioRepositoryImpl,
+        readonly usuarioRepository: UsuarioRepositoryImpl,
     ) { }
 
     // Registro de usuario principal
@@ -472,6 +472,15 @@ export class AuthExternoService {
     }
 
 
+    public async actualizarRolDeUsuario(userId: number, rolId: number) {
+        try {
+            const usuarioActualizado = await this.usuarioRepository.actualizarRolUsuario(userId, rolId);
+            return usuarioActualizado;
+        } catch (error) {
+            console.error("Error al actualizar el rol del usuario:", error);
+            throw new Error("Error al actualizar el rol");
+        }
+    }
 
     // Validar el correo electrónico a través del token de Firebase
     public async validateEmail(token: string): Promise<void> {

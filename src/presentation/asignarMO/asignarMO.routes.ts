@@ -5,20 +5,22 @@ import { AsignarMORepositoryImpl } from "../../infrastructure/repositories/asign
 
 
 
-export class AsignarMORoutes{
+export class AsignarMORoutes {
 
-    static get routes(): Router{
+    static get routes(): Router {
 
         const router = Router();
         const datasourcePg = new AsignarMODataSourceImpl()
-        const asignarMORepository = new AsignarMORepositoryImpl( datasourcePg )
+        const asignarMORepository = new AsignarMORepositoryImpl(datasourcePg)
         const asignarMOController = new AsignarMOController(asignarMORepository);
 
-        router.get('/',asignarMOController.listar)
-        router.get('/:id',asignarMOController.getId)
-        router.post('/crear',asignarMOController.crear)
-        router.put('/update',asignarMOController.actualizar)
+        router.get('/', asignarMOController.listar)
 
+        router.get('/:id', asignarMOController.getId)
+
+        router.post('/crear', asignarMOController.crear)
+        
+        router.put('/update', asignarMOController.actualizar)
 
         return router;
     }
