@@ -7,6 +7,7 @@ export const envs = {
     HOST: get('HOST').required().asString(),
     PUBLIC_PATH: get('PUBLIC_PATH').default('public').asString(),
     JWT_SEED: get('JWT_SEED').required().asString(),
+    NODE_ENV: get('NODE_ENV').required().asString(),
     WSDLURL: get('WSDLURL').required().asArray(),
     CLIENT_ID: get('CLIENT_ID').required().asString(),
     CLIENT_SECRET:get('CLIENT_SECRET').required().asString(),
