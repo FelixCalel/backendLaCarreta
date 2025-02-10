@@ -19,11 +19,11 @@ export class AsignarMORoutes {
         router.get('/:id', asignarMOController.getId)
 
         router.post('/crear', asignarMOController.crear)
-        
+
         router.put('/update', asignarMOController.actualizar)
 
         return router;
-    }
 
+    }
 
 }

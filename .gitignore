@@ -55,5 +55,5 @@ Thumbs.db
 .env
 docker-compose.yml
 Dockerfile
-
+postgres_data/
 
