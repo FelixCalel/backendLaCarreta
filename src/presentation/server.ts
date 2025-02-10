@@ -35,12 +35,12 @@ export class Server {
 
 
     this.app.use(cors({
-      origin: '*' // Permite solicitudes solo desde este origen
+      origin: '*' 
     }));
 
     //* Middlewares
-    this.app.use(express.json()); // raw
-    this.app.use(express.urlencoded({ extended: true })); // x-www-form-urlencoded
+    this.app.use(express.json());
+    this.app.use(express.urlencoded({ extended: true }));
 
 
     //* Public Folder
