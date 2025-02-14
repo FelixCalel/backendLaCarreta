@@ -140,9 +140,10 @@ export class AuthExternoService {
 
             // Configurar la URL de redirección
             const actionCodeSettings = {
-                url: `http://tu-frontend-url/auth/password-reset-success?email=${data.correo}`,
+                url: 'http://localhost:3000/auth/password-reset-success', // Aquí puedes poner la URL completa
                 handleCodeInApp: true
-            };
+              };
+            
 
             // Generar el link de restablecimiento
             const resetLink = await firebaseAdmin.auth().generatePasswordResetLink(
