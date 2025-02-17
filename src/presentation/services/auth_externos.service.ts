@@ -236,13 +236,11 @@ export class AuthExternoService {
 
     public async asignarRutasAUsuario(userId: number, rutaId: number[]) {
         try {
-            // Verificar si el usuario existe
             const usuarioExiste = await prisma.usuario.findUnique({ where: { id: userId } });
             if (!usuarioExiste) {
                 throw new Error('El usuario no existe');
             }
 
-            // Conectar el usuario con las rutas utilizando Prisma
             const usuarioActualizado = await prisma.usuario.update({
                 where: { id: userId },
                 data: {

@@ -11,4 +11,6 @@ export abstract class ComprasDatasource {
   abstract delete(id: number): Promise<void>;
   abstract createConsolidation(estadoId: number, fecha?: string): Promise<Compras[]>;
   abstract getConsolidatedByFecha(fecha: string): Promise<Compras[]>;
+  abstract asignarProveedor(compraId: number, proveedorId: number, cantidad: number): Promise<void>;
+  abstract desasignarProveedor(compraId: number, proveedorId: number): Promise<void>;
 }

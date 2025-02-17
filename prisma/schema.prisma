@@ -23,28 +23,41 @@ model Pais {
 }
 
 model Proveedor {
-  id         Int       @id @default(autoincrement())
-  nombre     String
-  creadoEl   DateTime  @default(now())
-  estaActivo Boolean   @default(true)
-  compra     Compras[] @relation("CompraProveedor")
+  id           Int                 @id @default(autoincrement())
+  nombre       String
+  creadoEl     DateTime            @default(now())
+  estaActivo   Boolean             @default(true)
+  asignaciones ProveedorAsignado[]
 }
 
 model Compras {
-  nombre        String
-  cantidad      Int?
-  proveedorId   Int?
-  pedido_venta  Int?
-  pedido_compra Int?
-  estado        Boolean    @default(true)
-  fecha         DateTime   @default(now())
-  codigo        String
-  deudorId      Int
-  id            Int        @id @default(autoincrement())
-  productoId    Int
-  deudor        Deudor     @relation("ComprasDeudor", fields: [deudorId], references: [id])
-  producto      Producto   @relation("ComprasProducto", fields: [productoId], references: [id])
-  proveedor     Proveedor? @relation("CompraProveedor", fields: [proveedorId], references: [id])
+  nombre           String
+  cantidad         Int?
+  proveedorId      Int?
+  pedido_venta     Int?
+  pedido_compra    Int?
+  estado           Boolean             @default(true)
+  fecha            DateTime            @default(now())
+  codigo           String
+  deudorId         Int
+  id               Int                 @id @default(autoincrement())
+  productoId       Int
+  cantidadAsignada Int?                @default(0)
+  deudor           Deudor              @relation("ComprasDeudor", fields: [deudorId], references: [id])
+  producto         Producto            @relation("ComprasProducto", fields: [productoId], references: [id])
+  asignaciones     ProveedorAsignado[]
+}
+
+model ProveedorAsignado {
+  id         Int       @id @default(autoincrement())
+  compraId   Int
+  proveedorId Int
+  cantidad   Int      
+
+  compra     Compras   @relation(fields: [compraId], references: [id], onDelete: Cascade)
+  proveedor  Proveedor @relation(fields: [proveedorId], references: [id], onDelete: Cascade)
+
+  creadoEl   DateTime  @default(now())
 }
 
 model Deudor {

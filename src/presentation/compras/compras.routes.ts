@@ -19,6 +19,8 @@ export class ComprasRouter {
             .patch('/compras/:id/estado', comprasController.updateEstadoComprasById) 
             .post('/consolidar', comprasController.createConsolidation)
             .get('/consolidado', comprasController.getConsolidatedByFecha)
+            .post('/proveedor/asignar', comprasController.asignarProveedor)
+            .post('/proveedor/desasignar', comprasController.desasignarProveedor);
 
         return router;
     }

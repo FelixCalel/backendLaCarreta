@@ -134,4 +134,35 @@ export class ComprasController {
         }
     };
 
+    public asignarProveedor = async (req: Request, res: Response) => {
+        const { compraId, proveedorId, cantidad } = req.body;
+    
+        if (!compraId || !proveedorId || cantidad <= 0) {
+            return res.status(400).json({ error: 'Datos inválidos para la asignación' });
+        }
+    
+        try {
+            await this.comprasRepository.asignarProveedor(compraId, proveedorId, cantidad);
+            res.status(200).json({ message: 'Proveedor asignado correctamente' });
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+    
+    public desasignarProveedor = async (req: Request, res: Response) => {
+        const { compraId, proveedorId } = req.body;
+    
+        if (!compraId || !proveedorId) {
+            return res.status(400).json({ error: 'Datos inválidos para desasignación' });
+        }
+    
+        try {
+            await this.comprasRepository.desasignarProveedor(compraId, proveedorId);
+            res.status(200).json({ message: 'Proveedor desasignado correctamente' });
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+    
+
 }

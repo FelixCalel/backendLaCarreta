@@ -35,4 +35,14 @@ export class ComprasRepositoryImpl implements ComprasRepository {
         return this.datasource.getConsolidatedByFecha(fecha);
     }
 
+    async asignarProveedor(compraId: number, proveedorId: number, cantidad: number): Promise<void> {
+        return this.datasource.asignarProveedor(compraId, proveedorId, cantidad);
+    }
+
+    async desasignarProveedor(compraId: number, proveedorId: number): Promise<void> {
+        return this.datasource.desasignarProveedor(compraId, proveedorId);
+    }
+
+    
+
 }
