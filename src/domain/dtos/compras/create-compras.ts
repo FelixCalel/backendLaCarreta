@@ -9,6 +9,7 @@ export class CreateComprasDto {
         public pedido_venta: number,
         public pedido_compra: number,
         public estado: boolean,
+        public nombreProveedor: string,
         public fecha: Date,
     ) {}
 
@@ -55,6 +56,7 @@ export class CreateComprasDto {
             cantidad,
             pedidoVenta,
             pedidoCompra,
+            nombreProveedor,
             estado
         } = props;
         const fecha = new Date();
@@ -71,6 +73,7 @@ export class CreateComprasDto {
                 pedidoVenta,
                 pedidoCompra,
                 estado,
+                nombreProveedor,
                 fecha,
             )
         ];
@@ -87,6 +90,7 @@ export class CreateComprasDto {
             pedido_venta: this.pedido_venta,
             pedido_compra: this.pedido_compra,
             estado: this.estado,
+            nombreProveedor: this.nombreProveedor,
             fecha: this.fecha,
         };
     }

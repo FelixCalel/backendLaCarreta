@@ -4,7 +4,7 @@ export class Compras {
     codigo: string;
     nombre: string;
     deudorId: number;
-    proveedorId: number;
+    proveedorId: number | number[];
     cantidad?: number; 
     pedido_venta?: number; 
     pedido_compra?: number; 
@@ -13,8 +13,9 @@ export class Compras {
 
     nombreDeu: string;
     nombreCorrelativo: string;
-    nombreProveedor: string;
+    nombreProveedor?: string;
     fechaOrden?: Date;
+    cantidadAsignada?: number;
 
     constructor({
         id,
@@ -31,6 +32,7 @@ export class Compras {
         nombreCorrelativo,
         nombreProveedor,
         fechaOrden,
+        cantidadAsignada,
         fecha = new Date(), 
     }: Partial<Compras>) {
         if (id === undefined) throw new Error("El campo 'id' es requerido.");
@@ -38,14 +40,13 @@ export class Compras {
         if (codigo === undefined) throw new Error("El campo 'codigo' es requerido.");
         if (nombre === undefined) throw new Error("El campo 'nombre' es requerido.");
         if (deudorId === undefined) throw new Error("El campo 'deudorId' es requerido.");
-        if (proveedorId === undefined) throw new Error("El campo 'proveedorId' es requerido.");
 
         this.id = id;
         this.productoId = productoId;
         this.codigo = codigo;
         this.nombre = nombre;
         this.deudorId = deudorId;
-        this.proveedorId = proveedorId;
+        this.proveedorId = proveedorId ?? 0;
         this.cantidad = cantidad;
         this.pedido_venta = pedido_venta;
         this.pedido_compra = pedido_compra;
@@ -54,6 +55,7 @@ export class Compras {
         this.nombreDeu = nombreDeu ?? '';
         this.nombreCorrelativo = nombreCorrelativo ?? '';
         this.nombreProveedor = nombreProveedor ?? '';
+        this.cantidadAsignada = cantidadAsignada;
         this.fechaOrden = fechaOrden ;
     }
 
@@ -77,6 +79,7 @@ export class Compras {
             nombreDeu: object.nombreDeu,
             nombreCorrelativo: object.nombreCorrelativo,
             nombreProveedor: object.nombreProveedor,
+            cantidadAsignada: object.cantidadAsignada,
             fechaOrden: object.fechaOrden,
         });
     }

@@ -245,10 +245,10 @@ export class AuthExternoService {
                 where: { id: userId },
                 data: {
                     rutas: {
-                        connect: rutaId.map((rutaId) => ({ id: rutaId })), // Conectar múltiples rutas
+                        connect: rutaId.map((rutaId) => ({ id: rutaId })), 
                     },
                 },
-                include: { rutas: true },  // Incluir las rutas en la respuesta
+                include: { rutas: true }, 
             });
 
             return usuarioActualizado;
@@ -261,13 +261,11 @@ export class AuthExternoService {
 
     public async desasignarRutasDeUsuario(userId: number, rutaId: number[]) {
         try {
-            // Verificar si el usuario existe
             const usuarioExiste = await prisma.usuario.findUnique({ where: { id: userId } });
             if (!usuarioExiste) {
                 throw new Error('El usuario no existe');
             }
 
-            // Desconectar el usuario de las rutas utilizando Prisma
             const usuarioActualizado = await prisma.usuario.update({
                 where: { id: userId },
                 data: {
