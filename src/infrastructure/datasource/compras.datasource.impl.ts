@@ -50,10 +50,8 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       }
     });
 
-    // Elimina la propiedad "id" porque no se puede actualizar
     delete cleanUpdateData.id;
 
-    // Chequeo de duplicado (si lo necesitas para 'codigo')
     if (codigo) {
       const duplicate = await prisma.compras.findFirst({
         where: {
@@ -71,13 +69,10 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
     }
 
     // *** Aquí viene el cambio importante ***
-    // Si viene 'proveedorId' en el DTO, lo convertimos a la estructura { proveedor: { connect: { id: X } } }
-    // y luego eliminamos el 'proveedorId' original de cleanUpdateData.
     if (cleanUpdateData.hasOwnProperty('proveedorId')) {
       const proveedorId = cleanUpdateData.proveedorId;
 
       if (proveedorId === null) {
-        // Si deseas permitir quitar el proveedor, podrías usar disconnect
         cleanUpdateData.proveedor = { disconnect: true };
       } else {
         cleanUpdateData.proveedor = {
@@ -85,11 +80,9 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         };
       }
 
-      // Importante: eliminar el campo para que Prisma no grite "Unknown argument"
       delete cleanUpdateData.proveedorId;
     }
 
-    // Finalmente hacemos update
     const updatedDoc = await prisma.compras.update({
       where: { id },
       data: {
