@@ -69,19 +69,16 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
     }
 
     // *** Aquí viene el cambio importante ***
-    if (cleanUpdateData.hasOwnProperty('proveedorId')) {
+    if (cleanUpdateData.hasOwnProperty("proveedorId")) {
       const proveedorId = cleanUpdateData.proveedorId;
-
+    
       if (proveedorId === null) {
-        cleanUpdateData.proveedor = { disconnect: true };
+        cleanUpdateData.proveedorId = null; 
       } else {
-        cleanUpdateData.proveedor = {
-          connect: { id: proveedorId },
-        };
+        cleanUpdateData.proveedorId = proveedorId;
       }
-
-      delete cleanUpdateData.proveedorId;
     }
+    
 
     const updatedDoc = await prisma.compras.update({
       where: { id },
@@ -89,6 +86,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         ...cleanUpdateData,
       },
     });
+    
 
     console.log('Compra actualizada exitosamente');
     return Compras.fromObject(updatedDoc);
@@ -138,7 +136,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         fecha: data.fecha,
         cantidad: data.cantidad ?? undefined,
         cantidadAsignada: cantidadTotalAsignada,
-        // proveedorId: proveedores.map((p) => p.id), 
+        proveedorId: proveedores.map((p) => p.id), 
         nombreDeu: data.deudor?.nombre ?? '',
         nombreCorrelativo: data.deudor?.correlativo ?? '',
         fechaOrden: data.deudor?.pedidos?.[0]?.fechaOrden || null,
