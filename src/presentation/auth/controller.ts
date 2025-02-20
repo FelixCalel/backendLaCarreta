@@ -53,17 +53,12 @@ export class AuthMicrosfot365Controller {
                   },
                 });
             
-                //console.log('Token de acceso:', response.data.access_token);
-                
                
                 const client = getGraphClient(response.data.access_token); 
-                 //console.log(client);
                        const user = await client.api('/me').get();
-               // console.log(user); // Usa 
                 if (user)
                 {
                     res.redirect('/')
-                   // res.json({usuario: user}).status(200);
                 }
                 else {
                     res.json({error: "error en obtener al usuario"}).status(500);
@@ -72,8 +67,6 @@ export class AuthMicrosfot365Controller {
            
               } catch (error) {
                 console.error('Error al solicitar el token de acceso:', error);
-                // Maneja el error según sea necesario
-               // throw error;
                res.redirect('/')
               }
          

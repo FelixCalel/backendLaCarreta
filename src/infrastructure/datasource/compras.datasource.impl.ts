@@ -105,56 +105,64 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
 
   async getAll(): Promise<Compras[]> {
     const comprasDB = await prisma.compras.findMany({
-        where: { estado: true },
-        include: {
-            deudor: {
-                include: {
-                    pedidos: {
-                        select: { fechaOrden: true },
-                    },
-                },
+      where: { estado: true },
+      include: {
+        deudor: {
+          include: {
+            pedidos: {
+              select: { fechaOrden: true },
             },
-            asignaciones: { 
-                include: {
-                    proveedor: {
-                        select: { id: true, nombre: true },
-                    },
-                },
-            },
+          },
         },
+        asignaciones: {
+          include: {
+            proveedor: {
+              select: { id: true, nombre: true },
+            },
+          },
+        },
+      },
     });
-
-    console.log('Compras encontradas:', comprasDB.length);
-
+  
+    console.log("Compras encontradas:", comprasDB.length);
+  
     return comprasDB.map((data) => {
-        const fechaOrden = data.deudor?.pedidos?.[0]?.fechaOrden || null;
-
-        const proveedores = data.asignaciones?.map((asignacion) => ({
-            id: asignacion.proveedor?.id || 0,
-            nombre: asignacion.proveedor?.nombre || "Proveedor desconocido",
-            cantidad: asignacion.cantidad, // Cantidad asignada por proveedor
-        })) || [];
-
-        const cantidadTotalAsignada = proveedores.reduce((sum, p) => sum + p.cantidad, 0);
-
-        return new Compras({
-            id: data.id,
-            productoId: data.productoId,
-            codigo: data.codigo,
-            nombre: data.nombre,
-            deudorId: data.deudorId,
-            estado: data.estado,
-            fecha: data.fecha,
-            cantidad: data.cantidad ?? undefined,
-            cantidadAsignada: cantidadTotalAsignada, 
-            proveedorId: proveedores.map(p => p.id),
-            nombreDeu: data.deudor?.nombre ?? '',
-            nombreCorrelativo: data.deudor?.correlativo ?? '',
-            fechaOrden: fechaOrden,
-            nombreProveedor: proveedores.map(p => p.nombre).join(", ") || "Sin proveedores",
-        });
+      const proveedores = data.asignaciones?.map((asig) => ({
+        id: asig.proveedor?.id || 0,
+        nombre: asig.proveedor?.nombre || "Proveedor desconocido",
+        cantidad: asig.cantidad ?? 0,
+      })) || [];
+  
+      const cantidadTotalAsignada = proveedores.reduce((sum, p) => sum + p.cantidad, 0);
+  
+      const compra = new Compras({
+        id: data.id,
+        productoId: data.productoId,
+        codigo: data.codigo,
+        nombre: data.nombre,
+        deudorId: data.deudorId,
+        estado: data.estado,
+        fecha: data.fecha,
+        cantidad: data.cantidad ?? undefined,
+        cantidadAsignada: cantidadTotalAsignada,
+        // proveedorId: proveedores.map((p) => p.id), 
+        nombreDeu: data.deudor?.nombre ?? '',
+        nombreCorrelativo: data.deudor?.correlativo ?? '',
+        fechaOrden: data.deudor?.pedidos?.[0]?.fechaOrden || null,
+        nombreProveedor: proveedores.map((p) => p.nombre).join(", ") || "Sin proveedores",
+      });
+  
+      return {
+        ...compra,
+        proveedoresAsignados: proveedores.map((p) => ({
+          proveedorId: p.id,
+          nombre: p.nombre,
+          cantidad: p.cantidad,
+        })),
+      };
     });
-}
+  }
+  
 
   
 
