@@ -1,4 +1,5 @@
 import express, { Router } from 'express';
+import { cacheMiddleware  } from '../presentation/middleware/cache.middleware'
 import path from 'path';
 import cors from 'cors';
 
@@ -41,7 +42,7 @@ export class Server {
     //* Middlewares
     this.app.use(express.json());
     this.app.use(express.urlencoded({ extended: true }));
-
+    this.app.use(cacheMiddleware(300));
 
     //* Public Folder
     this.app.use(express.static(this.publicPath));
