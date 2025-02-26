@@ -34,23 +34,22 @@ export class DeusDataSourceImpl implements DeuDatasource {
             include: {
                 empresa: {
                     include: {
-                        pais: true // Incluir la relación con el país
+                        pais: true
                     }
                 },
                 tiendas: {
                     include: {
-                        ciudad: true // Incluir la relación con la ciudad de la tienda
+                        ciudad: true
                     }
                 }
             }
         });
     
-        // Mapear los datos para incluir ciudadId, paisId y empresaId
         return deuDB.map(data => Deudor.fromObject({
             ...data,
-            empresaId: data.empresaId,              // Obtener el ID de la empresa directamente
-            ciudadId: data.tiendas[0]?.ciudad?.id,  // Obtener el ID de la ciudad desde la tienda
-            paisId: data.empresa?.pais?.id          // Obtener el ID del país desde la empresa
+            empresaId: data.empresaId,             
+            ciudadId: data.tiendas[0]?.ciudad?.id, 
+            paisId: data.empresa?.pais?.id         
         }));
     }
     
@@ -79,15 +78,12 @@ export class DeusDataSourceImpl implements DeuDatasource {
 
     async delete(id: number): Promise<void> {
         const existingDoc = await prisma.deudor.findFirst({ where: { id } });
-
         if (!existingDoc) {
             throw CustomError.badRequest('Datos no encontrados o no existen en la db');
         }
-
         if (existingDoc.estaActivo === 'N') {
             throw CustomError.badRequest('Este Deu ya está inactivo');
         }
-
         await prisma.deudor.update({
             where: { id },
             data: { estaActivo: 'N' }

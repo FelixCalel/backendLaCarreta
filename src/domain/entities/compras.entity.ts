@@ -10,7 +10,6 @@ export class Compras {
     pedido_compra?: number; 
     estado: boolean;
     fecha: Date;
-    //comentario aleatorio
     nombreDeu: string;
     nombreCorrelativo: string;
     nombreProveedor?: string;
