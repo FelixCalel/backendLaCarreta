@@ -62,7 +62,7 @@ export class DeuController {
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
-
+//listo
     public updateDeuById = async (req: Request, res: Response) => {
         const { id } = req.params;
         const [error, updateDeuDto] = UpdateDeuDto.create({ ...req.body, id: Number(id) });
