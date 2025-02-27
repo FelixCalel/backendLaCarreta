@@ -45,7 +45,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         const pedidosDB = await prisma.pedido.findMany({
             include: {
                 ciudad: {
-                    select: { nombre: true },  // Solo seleccionamos el nombre de la ciudad
+                    select: { nombre: true }, 
                 },
                 deudor: {
                     select: {
@@ -54,25 +54,24 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     }
                 },
                 tienda: {
-                    select: { nombre: true },  // Solo seleccionamos el nombre de la tienda
+                    select: { nombre: true },
                 },
                 usuario: {
-                    select: { nombre: true }  // Seleccionamos el nombre del usuario
+                    select: { nombre: true }
                 }
             },
-            orderBy: { creadoEl: 'desc' },  // Ordenar por la fecha de creación
-            take: 10,  // Limitar a 10 resultados
-            skip: 0,  // No saltar resultados (para paginación)
+            orderBy: { creadoEl: 'desc' }, 
+            take: 10, 
+            skip: 0,
         });
     
-        // Crear una instancia de Pedido solo con los nombres que necesitamos
         return pedidosDB.map(data => Pedido.fromObject({
             ...data,
-            nombreCiudad: data.ciudad?.nombre,  // Extraemos el nombre de la ciudad
-            nombreDeu: data.deudor?.nombre,     // Extraemos el nombre del deudor
-            nombreTienda: data.tienda?.nombre,  // Extraemos el nombre de la tienda
+            nombreCiudad: data.ciudad?.nombre, 
+            nombreDeu: data.deudor?.nombre,    
+            nombreTienda: data.tienda?.nombre, 
             nombreCorrelativo: data.deudor.correlativo,
-            nombreUsuario: data.usuario?.nombre  // Extraemos el nombre del usuario
+            nombreUsuario: data.usuario?.nombre 
         }));
     }
     
@@ -102,7 +101,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
     async updateFecha(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
         const { id, fechaOrden } = updatePedidosDto;
         
-        console.log('Fecha recibida:', fechaOrden); // Para debugging
+        console.log('Fecha recibida:', fechaOrden); 
       
         let fechaOrdenActualizada: Date;
         
