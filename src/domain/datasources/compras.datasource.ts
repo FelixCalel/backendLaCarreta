@@ -13,4 +13,5 @@ export abstract class ComprasDatasource {
   abstract getConsolidatedByFecha(fecha: string): Promise<Compras[]>;
   abstract asignarProveedor(compraId: number, proveedorId: number, cantidad: number): Promise<void>;
   abstract desasignarProveedor(compraId: number, proveedorId: number): Promise<void>;
+  abstract updateFecha(updatePedidosDto: UpdateComprasDto): Promise<Compras>;
 }

@@ -8,6 +8,7 @@ import { UpdateComprasDto } from '../../domain/dtos/compras/update.compras';
 import { DeleteComprasCase } from '../case-use/compras/delete-compras';
 import { UpdateEstadoComprasCase } from '../case-use/compras/state-compras';
 import { UpdateComprasCase } from '../case-use/compras/update-compras';
+import { UpdateFechaIngresoCase } from '../case-use/compras/update-fecha';
 
 export class ComprasController {
     constructor(private readonly comprasRepository: ComprasRepository) { }
@@ -136,11 +137,11 @@ export class ComprasController {
 
     public asignarProveedor = async (req: Request, res: Response) => {
         const { compraId, proveedorId, cantidad } = req.body;
-    
+
         if (!compraId || !proveedorId || cantidad <= 0) {
             return res.status(400).json({ error: 'Datos inválidos para la asignación' });
         }
-    
+
         try {
             await this.comprasRepository.asignarProveedor(compraId, proveedorId, cantidad);
             res.status(200).json({ message: 'Proveedor asignado correctamente' });
@@ -148,14 +149,14 @@ export class ComprasController {
             this.handleError(error, res);
         }
     };
-    
+
     public desasignarProveedor = async (req: Request, res: Response) => {
         const { compraId, proveedorId } = req.body;
-    
+
         if (!compraId || !proveedorId) {
             return res.status(400).json({ error: 'Datos inválidos para desasignación' });
         }
-    
+
         try {
             await this.comprasRepository.desasignarProveedor(compraId, proveedorId);
             res.status(200).json({ message: 'Proveedor desasignado correctamente' });
@@ -163,6 +164,44 @@ export class ComprasController {
             this.handleError(error, res);
         }
     };
-    
+
+
+    public updateFechaIngreso = async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const { fechaIngreso } = req.body;
+
+        console.log('ID recibido:', id);
+        console.log('Fecha recibida en el controlador:', fechaIngreso);
+
+        try {
+            // Validar formato de fecha dd/MM/yyyy
+            if (!/^\d{2}\/\d{2}\/\d{4}$/.test(fechaIngreso)) {
+                return res.status(400).json({
+                    message: 'Formato de fecha inválido. Use dd/MM/yyyy'
+                });
+            }
+
+            const [error, updateComprasDto] = UpdateComprasDto.create({
+                id: Number(id),
+                fechaIngreso
+            });
+
+            if (error) {
+                console.log('Error:', error);
+                return res.status(400).json({ message: error });
+            }
+
+            await new UpdateFechaIngresoCase(this.comprasRepository)
+                .execute(updateComprasDto!);
+
+            return res.status(200).json({
+                message: 'Fecha de orden actualizada exitosamente'
+            });
+        } catch (error) {
+            console.error('Error inesperado:', error);
+            return this.handleError(error, res);
+        }
+    };
+
 
 }

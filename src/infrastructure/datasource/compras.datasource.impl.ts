@@ -377,4 +377,38 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       throw error;
     }
   }
+
+
+  async updateFecha(updateComprasDto: UpdateComprasDto): Promise<Compras> {
+    const { id, fechaIngreso } = updateComprasDto;
+
+    console.log('Fecha recibida:', fechaIngreso);
+
+    let fechaOrdenActualizada: Date;
+
+    if (typeof fechaIngreso === 'string') {
+      const [dia, mes, anio] = fechaIngreso.split('/').map(Number);
+      if (!dia || !mes || !anio) {
+        throw new CustomError(400, 'Formato de fecha inválido. Use dd/MM/yyyy');
+      }
+      fechaOrdenActualizada = new Date(anio, mes - 1, dia);
+      fechaOrdenActualizada.setHours(0, 0, 0, 0);
+    } else {
+      throw new CustomError(400, 'La fecha debe ser una cadena en formato dd/MM/yyyy');
+    }
+
+    console.log('Fecha convertida:', fechaOrdenActualizada);
+
+    const updatedDoc = await prisma.compras.update({
+      where: { id },
+      data: {
+        fechaIngreso: fechaOrdenActualizada
+      }
+    });
+
+    return Compras.fromObject(updatedDoc);
+  }
+
+
+
 }

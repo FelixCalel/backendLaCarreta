@@ -12,15 +12,17 @@ export class ComprasRouter {
         const comprasController = new ComprasController(comprasRepository);
 
         router
-            .post('/crear', comprasController.create) 
-            .get('/todas', comprasController.getAll) 
-            .patch('/update/:id', comprasController.updateComprasById) 
-            .delete('/compras/:id', comprasController.deleteById) 
-            .patch('/compras/:id/estado', comprasController.updateEstadoComprasById) 
+            .post('/crear', comprasController.create)
+            .get('/todas', comprasController.getAll)
+            .patch('/update/:id', comprasController.updateComprasById)
+            .delete('/compras/:id', comprasController.deleteById)
+            .patch('/compras/:id/estado', comprasController.updateEstadoComprasById)
             .post('/consolidar', comprasController.createConsolidation)
             .get('/consolidado', comprasController.getConsolidatedByFecha)
             .post('/proveedor/asignar', comprasController.asignarProveedor)
-            .post('/proveedor/desasignar', comprasController.desasignarProveedor);
+            .post('/proveedor/desasignar', comprasController.desasignarProveedor)
+            .patch('/actualizar-fecha/:id', comprasController.updateFechaIngreso);
+
 
         return router;
     }

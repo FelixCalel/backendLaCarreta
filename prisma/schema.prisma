@@ -43,21 +43,20 @@ model Compras {
   id               Int                 @id @default(autoincrement())
   productoId       Int
   cantidadAsignada Int?                @default(0)
+  fechaIngreso     DateTime            @default(now())
   deudor           Deudor              @relation("ComprasDeudor", fields: [deudorId], references: [id])
   producto         Producto            @relation("ComprasProducto", fields: [productoId], references: [id])
   asignaciones     ProveedorAsignado[]
 }
 
 model ProveedorAsignado {
-  id         Int       @id @default(autoincrement())
-  compraId   Int
+  id          Int       @id @default(autoincrement())
+  compraId    Int
   proveedorId Int
-  cantidad   Int      
-
-  compra     Compras   @relation(fields: [compraId], references: [id], onDelete: Cascade)
-  proveedor  Proveedor @relation(fields: [proveedorId], references: [id], onDelete: Cascade)
-
-  creadoEl   DateTime  @default(now())
+  cantidad    Int
+  creadoEl    DateTime  @default(now())
+  compra      Compras   @relation(fields: [compraId], references: [id], onDelete: Cascade)
+  proveedor   Proveedor @relation(fields: [proveedorId], references: [id], onDelete: Cascade)
 }
 
 model Deudor {

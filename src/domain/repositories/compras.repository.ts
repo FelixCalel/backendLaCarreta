@@ -23,4 +23,6 @@ export abstract class ComprasRepository {
 
   abstract desasignarProveedor(compraId: number, proveedorId: number): Promise<void>;
 
+  abstract updateFecha(updatePedidosDto: UpdateComprasDto): Promise<Compras>;
+
 }

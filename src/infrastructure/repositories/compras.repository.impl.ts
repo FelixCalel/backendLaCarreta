@@ -27,11 +27,11 @@ export class ComprasRepositoryImpl implements ComprasRepository {
         return this.datasource.delete(id);
     }
 
-    public async createConsolidation(estadoId: number, fecha?: string): Promise<Compras[]>{
+    public async createConsolidation(estadoId: number, fecha?: string): Promise<Compras[]> {
         return this.datasource.createConsolidation(estadoId, fecha);
-    } 
+    }
 
-    public async getConsolidatedByFecha (fecha: string): Promise<Compras[]>{
+    public async getConsolidatedByFecha(fecha: string): Promise<Compras[]> {
         return this.datasource.getConsolidatedByFecha(fecha);
     }
 
@@ -43,6 +43,8 @@ export class ComprasRepositoryImpl implements ComprasRepository {
         return this.datasource.desasignarProveedor(compraId, proveedorId);
     }
 
-    
+    updateFecha(updatePedidosDto: UpdateComprasDto): Promise<Compras> {
+        return this.datasource.updateFecha(updatePedidosDto);
+    }
 
 }

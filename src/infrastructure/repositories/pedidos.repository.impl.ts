@@ -24,15 +24,12 @@ export class PedidosRepositoryImpl implements PedidosRepository {
     updateFecha(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
         return this.datasource.updateFecha(updatePedidosDto);
     }
-    
+
     async getById(id: number): Promise<Pedido | null> {
         return await this.datasource.getById(id);
     }
-    
+
     async delete(id: number): Promise<void> {
-
-
-
         return this.datasource.delete(id);
     }
 }
