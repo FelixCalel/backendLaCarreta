@@ -71,14 +71,14 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
     // *** Aquí viene el cambio importante ***
     if (cleanUpdateData.hasOwnProperty("proveedorId")) {
       const proveedorId = cleanUpdateData.proveedorId;
-    
+
       if (proveedorId === null) {
-        cleanUpdateData.proveedorId = null; 
+        cleanUpdateData.proveedorId = null;
       } else {
         cleanUpdateData.proveedorId = proveedorId;
       }
     }
-    
+
 
     const updatedDoc = await prisma.compras.update({
       where: { id },
@@ -86,7 +86,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         ...cleanUpdateData,
       },
     });
-    
+
 
     console.log('Compra actualizada exitosamente');
     return Compras.fromObject(updatedDoc);
@@ -100,6 +100,9 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       include: {
         deudor: {
           include: {
+            tiendas: {
+              select: { nombre: true },
+            },
             pedidos: {
               select: { fechaOrden: true },
             },
@@ -114,18 +117,20 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         },
       },
     });
-  
+
     console.log("Compras encontradas:", comprasDB.length);
-  
+
     return comprasDB.map((data) => {
       const proveedores = data.asignaciones?.map((asig) => ({
         id: asig.proveedor?.id || 0,
         nombre: asig.proveedor?.nombre || "Proveedor desconocido",
         cantidad: asig.cantidad ?? 0,
       })) || [];
-  
+
       const cantidadTotalAsignada = proveedores.reduce((sum, p) => sum + p.cantidad, 0);
-  
+
+      const nombreTienda = data.deudor.tiendas?.[0]?.nombre || "Sin tienda";
+
       const compra = new Compras({
         id: data.id,
         productoId: data.productoId,
@@ -136,13 +141,14 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         fecha: data.fecha,
         cantidad: data.cantidad ?? undefined,
         cantidadAsignada: cantidadTotalAsignada,
-        proveedorId: proveedores.map((p) => p.id), 
+        proveedorId: proveedores.map((p) => p.id),
         nombreDeu: data.deudor?.nombre ?? '',
         nombreCorrelativo: data.deudor?.correlativo ?? '',
         fechaOrden: data.deudor?.pedidos?.[0]?.fechaOrden || null,
         nombreProveedor: proveedores.map((p) => p.nombre).join(", ") || "Sin proveedores",
+        nombreTienda,
       });
-  
+
       return {
         ...compra,
         proveedoresAsignados: proveedores.map((p) => ({
@@ -153,26 +159,23 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       };
     });
   }
-  
 
-  
+
+
 
 
   async asignarProveedor(compraId: number, proveedorId: number, cantidad: number): Promise<void> {
     try {
-      // Verificar si ya existe una asignación para este proveedor en la compra
       const asignacionExistente = await prisma.proveedorAsignado.findFirst({
         where: { compraId, proveedorId }
       });
 
       if (asignacionExistente) {
-        // Si ya existe, solo actualiza la cantidad
         await prisma.proveedorAsignado.update({
           where: { id: asignacionExistente.id },
           data: { cantidad: asignacionExistente.cantidad + cantidad }
         });
       } else {
-        // Si no existe, crea una nueva asignación
         await prisma.proveedorAsignado.create({
           data: { compraId, proveedorId, cantidad }
         });
