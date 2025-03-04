@@ -1,4 +1,5 @@
 import { createClient } from 'redis';
+import { envs } from './envs';
 
 let redisAvailable = false;
 // Este flag indica si ya “avisamos” del error (para no repetirlo)
@@ -6,8 +7,8 @@ let redisErrorLogged = false;
 
 export const redisClient = createClient({
   socket: {
-    host: process.env.REDIS_HOST || 'localhost',
-    port: +(process.env.REDIS_PORT || '6379'),
+    host: envs.REDIS_HOST,
+    port: envs.REDIS_PORT,
   },
 });
 

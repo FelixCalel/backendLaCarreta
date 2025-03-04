@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { get } from 'env-var';
 
 export const envs = {
-    
+
     PORT: get('PORT').required().asPortNumber(),
     HOST: get('HOST').required().asString(),
     PUBLIC_PATH: get('PUBLIC_PATH').default('public').asString(),
@@ -10,9 +10,9 @@ export const envs = {
     NODE_ENV: get('NODE_ENV').required().asString(),
     WSDLURL: get('WSDLURL').required().asArray(),
     CLIENT_ID: get('CLIENT_ID').required().asString(),
-    CLIENT_SECRET:get('CLIENT_SECRET').required().asString(),
-    REDIRECT_URI:get('REDIRECT_URI').required().asString(),
-    TOKEN_URL:get('TOKEN_URL').required().asString(),
+    CLIENT_SECRET: get('CLIENT_SECRET').required().asString(),
+    REDIRECT_URI: get('REDIRECT_URI').required().asString(),
+    TOKEN_URL: get('TOKEN_URL').required().asString(),
     MAILER_SERVICE: get('MAILER_SERVICE').required().asString(),
     MAILER_EMAIL: get('MAILER_EMAIL').required().asString(),
     MAILER_SECRET_KEY: get('MAILER_SECRET_KEY').required().asString(),
@@ -36,7 +36,7 @@ export const envs = {
     MAILER_HOST: get('MAILER_HOST').required().asString(),
     MAILER_PORT: get('MAILER_PORT').required().asInt(),
     MAILER_SERVICE_SECRET_KEY: get('MAILER_SERVICE_SECRET_KEY').required().asString(),
-    
+
     // Variables de Firebase
     FIREBASE_PROJECT_ID: get('FIREBASE_PROJECT_ID').required().asString(),
     FIREBASE_PRIVATE_KEY_ID: get('FIREBASE_PRIVATE_KEY_ID').required().asString(),
@@ -57,4 +57,6 @@ export const envs = {
     SMTP_MAIL: get('SMTP_MAIL').required().asEmailString(),
     // Configuracion HTTPS
     USE_HTTPS: get('USE_HTTPS').required().asBool(),
+    REDIS_HOST: get('REDIS_HOST').required().asString(),
+    REDIS_PORT: get('REDIS_PORT').required().asPortNumber(),
 };
