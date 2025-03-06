@@ -11,17 +11,17 @@ RUN npm install
 COPY . .
 
 # Copiar script de entrada y backup SQL
-COPY entrypoint.sh /app/entrypoint.sh
-COPY dump-DB_backend-backup.sql /app/dump-DB_backend-backup.sql
+#COPY entrypoint.sh /app/entrypoint.sh
+#COPY dump-DB_backend-backup.sql /app/dump-DB_backend-backup.sql
 
 # Dar permisos de ejecución al script
-RUN chmod +x /app/entrypoint.sh
+#RUN chmod +x /app/entrypoint.sh
 
 # Exponer el puerto del backend
-EXPOSE 3003
+EXPOSE 3000
 
 # Usar entrypoint.sh para ejecutar migraciones y restaurar la DB antes de iniciar el backend
-ENTRYPOINT ["/app/entrypoint.sh"]
+#ENTRYPOINT ["/app/entrypoint.sh"]
 
 # Comando por defecto en desarrollo
 CMD ["npm", "run", "dev"]
@@ -52,7 +52,7 @@ RUN chmod +x /app/entrypoint.sh
 EXPOSE 3003
 
 # Usar entrypoint.sh para ejecutar migraciones y restaurar la DB antes de iniciar el backend
-ENTRYPOINT ["/app/entrypoint.sh"]
+#ENTRYPOINT ["/app/entrypoint.sh"]
 
 # Comando en producción
 CMD ["npm", "run", "start"]
