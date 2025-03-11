@@ -68,7 +68,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       }
     }
 
-    // *** Aquí viene el cambio importante ***
     if (cleanUpdateData.hasOwnProperty("proveedorId")) {
       const proveedorId = cleanUpdateData.proveedorId;
 
@@ -139,6 +138,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         deudorId: data.deudorId,
         estado: data.estado,
         fecha: data.fecha,
+        fechaIngreso: data.fechaIngreso,
         cantidad: data.cantidad ?? undefined,
         cantidadAsignada: cantidadTotalAsignada,
         proveedorId: proveedores.map((p) => p.id),
@@ -408,7 +408,5 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
 
     return Compras.fromObject(updatedDoc);
   }
-
-
 
 }

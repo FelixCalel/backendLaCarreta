@@ -10,6 +10,7 @@ export class Compras {
     pedido_compra?: number;
     estado: boolean;
     fecha: Date;
+    fechaIngreso?: Date;
     nombreDeu: string;
     nombreCorrelativo: string;
     nombreProveedor?: string;
@@ -34,6 +35,7 @@ export class Compras {
         fechaOrden,
         cantidadAsignada,
         nombreTienda,
+        fechaIngreso,
         fecha = new Date(),
     }: Partial<Compras>) {
         if (id === undefined) throw new Error("El campo 'id' es requerido.");
@@ -59,6 +61,7 @@ export class Compras {
         this.cantidadAsignada = cantidadAsignada;
         this.fechaOrden = fechaOrden;
         this.nombreTienda = nombreTienda;
+        this.fechaIngreso = fechaIngreso;
     }
 
     static fromJson(json: Partial<Compras>): Compras {
@@ -84,6 +87,7 @@ export class Compras {
             cantidadAsignada: object.cantidadAsignada,
             fechaOrden: object.fechaOrden,
             nombreTienda: object.nombreTienda,
+            fechaIngreso: object.fechaIngreso,
         });
     }
 }
