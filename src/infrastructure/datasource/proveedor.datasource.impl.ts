@@ -34,39 +34,34 @@ export class ProveedorDataSourceImpl {
       return Proveedor.fromObject(updateProveedor);
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError) {
-        // Aquí puedes manejar errores específicos de Prisma. Por ejemplo:
         if (error.code === "P2025") {
-          // Manejar el error "Registro no encontrado"
           console.error("Error: El proveedor no fue encontrado.");
         } else {
-          // Manejar otros errores de Prisma
           console.error("Error de Prisma:", error.message);
         }
       } else {
-        // Manejar otros tipos de errores
         console.error("Error inesperado:", error);
       }
-      // Aquí puedes decidir cómo quieres manejar el error.
-      throw error; // O manejar de otra manera
+      throw error;
     }
   }
 
   async listar(): Promise<Proveedor[]> {
     try {
       const proveedores = await prisma.proveedor.findMany();
-      console.log("Proveedores obtenidos desde la base de datos:", proveedores); // Verifica si obtienes datos
+      console.log("Proveedores obtenidos desde la base de datos:", proveedores);
 
       if (proveedores.length === 0) {
-        throw new Error("No se encontraron proveedores"); // Maneja la situación de no tener proveedores
+        throw new Error("No se encontraron proveedores");
       }
 
       const datos = proveedores.map((proveedor) =>
         Proveedor.fromObject(proveedor)
-      ); // Convierte a la entidad Proveedor
+      );
       return datos;
     } catch (error) {
       console.error("Error al listar proveedores:", error);
-      throw new Error("Error al listar proveedores"); // Asegúrate de lanzar un error adecuado si algo falla
+      throw new Error("Error al listar proveedores");
     }
   }
 

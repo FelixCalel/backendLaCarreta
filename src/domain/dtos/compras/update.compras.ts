@@ -6,6 +6,7 @@ export class UpdateComprasDto {
     public readonly deudorId?: number;
     public readonly proveedorId?: number;
     public readonly cantidad?: number;
+    public readonly cantidadAsignada?: number;
     public readonly pedido_venta?: number;
     public readonly pedido_compra?: number;
     public readonly estado?: boolean;
@@ -19,6 +20,7 @@ export class UpdateComprasDto {
         deudorId?: number,
         proveedorId?: number,
         cantidad?: number,
+        cantidadAsignada?: number,
         pedido_venta?: number,
         pedido_compra?: number,
         estado?: boolean,
@@ -31,6 +33,7 @@ export class UpdateComprasDto {
         this.deudorId = deudorId;
         this.proveedorId = proveedorId;
         this.cantidad = cantidad;
+        this.cantidadAsignada = cantidadAsignada;
         this.pedido_venta = pedido_venta;
         this.pedido_compra = pedido_compra;
         this.estado = estado;
@@ -46,6 +49,7 @@ export class UpdateComprasDto {
             deudorId,
             proveedorId,
             cantidad,
+            cantidadAsignada,
             pedido_venta,
             pedido_compra,
             estado,
@@ -86,6 +90,7 @@ export class UpdateComprasDto {
                 deudorId,
                 proveedorId,
                 cantidad,
+                cantidadAsignada,
                 pedido_venta,
                 pedido_compra,
                 estado,
