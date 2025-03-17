@@ -13,7 +13,7 @@ export class ComprasRouter {
 
         router
             .post('/crear', comprasController.create)
-            .get('/todas', comprasController.getAll)
+            .get('/todas/:roleId', comprasController.getAll)
             .patch('/update/:id', comprasController.updateComprasById)
             .delete('/compras/:id', comprasController.deleteById)
             .patch('/compras/:id/estado', comprasController.updateEstadoComprasById)

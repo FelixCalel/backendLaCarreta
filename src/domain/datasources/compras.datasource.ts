@@ -6,7 +6,7 @@ import { Compras } from "../entities/compras.entity";
 export abstract class ComprasDatasource {
   abstract create(createComprasDto: CreateComprasDto): Promise<Compras>;
   abstract updatedById(updateComprasDto: UpdateComprasDto): Promise<Compras>;
-  abstract getAll(): Promise<Compras[]>;
+  abstract getAll(roleId: number): Promise<Compras[]>;
   abstract getById(id: number): Promise<Compras | null>;
   abstract delete(id: number): Promise<void>;
   abstract createConsolidation(estadoId: number, fecha?: string): Promise<Compras[]>;

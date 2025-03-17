@@ -6,9 +6,9 @@ export class GetAllComprasCase implements GetAllComprasUseCase {
 
     constructor(
         private readonly repository: ComprasRepository
-    ){}
+    ) { }
 
-    execute(): Promise<Compras[]> {
-        return this.repository.getAll()
+    execute(roleId: number): Promise<Compras[]> {
+        return this.repository.getAll(roleId);  // Llamamos a repository.getAll con roleId
     }
 }

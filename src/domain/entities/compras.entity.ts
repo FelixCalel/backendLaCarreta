@@ -18,6 +18,9 @@ export class Compras {
     cantidadAsignada?: number;
     nombreTienda?: string;
 
+    // Agregamos el campo exportado para manejar la lógica de exportación
+    exportado: boolean;
+
     constructor({
         id,
         productoId,
@@ -37,6 +40,7 @@ export class Compras {
         nombreTienda,
         fechaIngreso,
         fecha = new Date(),
+        exportado = false, // Inicializamos exportado en false
     }: Partial<Compras>) {
         if (id === undefined) throw new Error("El campo 'id' es requerido.");
         if (productoId === undefined) throw new Error("El campo 'productoId' es requerido.");
@@ -62,6 +66,7 @@ export class Compras {
         this.fechaOrden = fechaOrden;
         this.nombreTienda = nombreTienda;
         this.fechaIngreso = fechaIngreso;
+        this.exportado = exportado; // Asignamos el valor de exportado
     }
 
     static fromJson(json: Partial<Compras>): Compras {
@@ -88,6 +93,7 @@ export class Compras {
             fechaOrden: object.fechaOrden,
             nombreTienda: object.nombreTienda,
             fechaIngreso: object.fechaIngreso,
+            exportado: object.exportado, // Asignamos la propiedad exportado
         });
     }
 }

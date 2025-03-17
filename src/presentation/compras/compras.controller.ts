@@ -23,12 +23,24 @@ export class ComprasController {
 
     public getAll = async (req: Request, res: Response) => {
         try {
-            const compras = await new GetAllComprasCase(this.comprasRepository).execute();
+            // Extraemos el roleId de los query params
+            const roleId = parseInt(req.query.roleId as string, 10);  // Asegúrate de parsear el roleId a número
+
+            // Verificamos si el roleId está presente
+            if (isNaN(roleId)) {
+                return res.status(400).json({ message: "roleId es necesario y debe ser un número válido." });
+            }
+
+            // Ejecutamos el caso de uso pasando el roleId
+            const compras = await new GetAllComprasCase(this.comprasRepository).execute(roleId);
+
+            // Devolvemos la respuesta con las compras
             res.json(compras);
         } catch (error) {
             this.handleError(error, res);
         }
     };
+
 
     // Crear una nueva compra
     public create = async (req: Request, res: Response) => {

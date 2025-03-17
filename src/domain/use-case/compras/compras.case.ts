@@ -9,7 +9,7 @@ export interface CreateCompraUseCase {
 }
 
 export interface GetAllComprasUseCase {
-    execute(): Promise<Compras[]>;
+    execute(roleId: number): Promise<Compras[]>;
 }
 
 export interface GetCompraUseCase {

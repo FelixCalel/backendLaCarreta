@@ -7,8 +7,8 @@ import { ComprasRepository } from "../../domain/repositories/compras.repository"
 export class ComprasRepositoryImpl implements ComprasRepository {
     constructor(private readonly datasource: ComprasDatasource) { }
 
-    getAll(): Promise<Compras[]> {
-        return this.datasource.getAll();
+    getAll(roleId: number): Promise<Compras[]> {
+        return this.datasource.getAll(roleId);
     }
 
     async create(createComprasDto: CreateComprasDto): Promise<Compras> {
