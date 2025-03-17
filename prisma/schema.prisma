@@ -31,22 +31,34 @@ model Proveedor {
 }
 
 model Compras {
-  nombre           String
-  cantidad         Int?
-  proveedorId      Int?
-  pedido_venta     Int?
-  pedido_compra    Int?
-  estado           Boolean             @default(true)
-  fecha            DateTime            @default(now())
-  codigo           String
-  deudorId         Int
-  id               Int                 @id @default(autoincrement())
-  productoId       Int
-  cantidadAsignada Int?                @default(0)
-  fechaIngreso     DateTime            @default(now())
-  deudor           Deudor              @relation("ComprasDeudor", fields: [deudorId], references: [id])
-  producto         Producto            @relation("ComprasProducto", fields: [productoId], references: [id])
-  asignaciones     ProveedorAsignado[]
+  nombre            String
+  cantidad          Int?
+  proveedorId       Int?
+  pedido_venta      Int?
+  pedido_compra     Int?
+  estado            Boolean             @default(true)
+  fecha             DateTime            @default(now())
+  codigo            String
+  deudorId          Int
+  id                Int                 @id @default(autoincrement())
+  productoId        Int
+  cantidadAsignada  Int?                @default(0)
+  fechaIngreso      DateTime            @default(now())
+  deudor            Deudor              @relation("ComprasDeudor", fields: [deudorId], references: [id])
+  producto          Producto            @relation("ComprasProducto", fields: [productoId], references: [id])
+  asignaciones      ProveedorAsignado[]
+  ExportacionCompra ExportacionCompra[]
+}
+
+model ExportacionCompra {
+  id               Int      @id @default(autoincrement())
+  compraId         Int
+  roleId           Int
+  fechaExportacion DateTime @default(now())
+  exportado        Boolean  @default(false)
+
+  compra Compras @relation(fields: [compraId], references: [id])
+  role   Role    @relation(fields: [roleId], references: [id])
 }
 
 model ProveedorAsignado {
@@ -393,6 +405,7 @@ model Role {
   descripcion                        String?                              @db.VarChar(255)
   asignar_role_modulo_opcion_permiso asignar_role_modulo_opcion_permiso[]
   usuarios                           Usuario[]                            @relation("RoleUsuario")
+  ExportacionCompra                  ExportacionCompra[]
 }
 
 model opcion {

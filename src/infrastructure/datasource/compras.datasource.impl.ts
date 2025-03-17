@@ -93,7 +93,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
 
 
 
-  async getAll(): Promise<Compras[]> {
+  async getAll(roleId: number): Promise<Compras[]> {
     const comprasDB = await prisma.compras.findMany({
       where: { estado: true },
       include: {
@@ -114,6 +114,14 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
             },
           },
         },
+        exportaciones: {
+          where: {
+            roleId: roleId, // Filtra las exportaciones por el rol actual
+          },
+          select: {
+            exportado: true, // Solo necesitamos saber si está exportado o no
+          },
+        },
       },
     });
 
@@ -129,6 +137,9 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       const cantidadTotalAsignada = proveedores.reduce((sum, p) => sum + p.cantidad, 0);
 
       const nombreTienda = data.deudor.tiendas?.[0]?.nombre || "Sin tienda";
+
+      // Comprobamos si la compra ha sido exportada para este rol
+      const exportado = data.exportaciones?.[0]?.exportado ?? false;
 
       const compra = new Compras({
         id: data.id,
@@ -147,6 +158,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         fechaOrden: data.deudor?.pedidos?.[0]?.fechaOrden || null,
         nombreProveedor: proveedores.map((p) => p.nombre).join(", ") || "Sin proveedores",
         nombreTienda,
+        exportado, // Añadimos la bandera 'exportado' a la respuesta
       });
 
       return {
@@ -159,7 +171,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       };
     });
   }
-
 
 
 
