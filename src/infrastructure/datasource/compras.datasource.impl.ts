@@ -127,28 +127,30 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
 
     console.log("Compras encontradas:", comprasDB.length);
 
+    // Recorrer todas las compras y asegurarse de que cada una tenga un registro en ExportacionCompra
     for (const compra of comprasDB) {
       const existeExportacion = await prisma.exportacionCompra.findFirst({
         where: {
           compraId: compra.id,
           roleId: roleId,
-          exportado: false,
         },
       });
 
+      // Si no existe el registro, se crea con exportado: false
       if (!existeExportacion) {
         await prisma.exportacionCompra.create({
           data: {
             compraId: compra.id,
             roleId: roleId,
-            exportado: true,
+            exportado: false,  // Inicialmente lo ponemos como false
             fechaExportacion: new Date(),
           },
         });
-        console.log(`Compra ID ${compra.id} exportada y registrada en ExportacionCompra`);
+        console.log(`Compra ID ${compra.id} registrada como no exportada en ExportacionCompra`);
       }
     }
 
+    // Procesamos las compras y devolvemos la respuesta
     return comprasDB.map((data) => {
       const proveedores = data.asignaciones?.map((asig: any) => ({
         id: asig.proveedor?.id || 0,
@@ -178,7 +180,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         fechaOrden: data.deudor?.pedidos?.[0]?.fechaOrden || null,
         nombreProveedor: proveedores.map((p) => p.nombre).join(", ") || "Sin proveedores",
         nombreTienda,
-        exportado,
+        exportado,  // Añadimos la propiedad 'exportado'
       });
 
       return {
