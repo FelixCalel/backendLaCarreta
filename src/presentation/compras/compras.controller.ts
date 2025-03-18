@@ -23,18 +23,14 @@ export class ComprasController {
 
     public getAll = async (req: Request, res: Response) => {
         try {
-            // Extraemos el roleId de los query params
-            const roleId = parseInt(req.query.roleId as string, 10);  // Asegúrate de parsear el roleId a número
+            const roleId = parseInt(req.params.roleId, 10);
 
-            // Verificamos si el roleId está presente
             if (isNaN(roleId)) {
                 return res.status(400).json({ message: "roleId es necesario y debe ser un número válido." });
             }
 
-            // Ejecutamos el caso de uso pasando el roleId
             const compras = await new GetAllComprasCase(this.comprasRepository).execute(roleId);
 
-            // Devolvemos la respuesta con las compras
             res.json(compras);
         } catch (error) {
             this.handleError(error, res);
@@ -42,7 +38,6 @@ export class ComprasController {
     };
 
 
-    // Crear una nueva compra
     public create = async (req: Request, res: Response) => {
         console.log('Cuerpo de la solicitud:', req.body);
         const [error, createComprasDto] = CreateComprasDto.create(req.body);
@@ -79,7 +74,6 @@ export class ComprasController {
         }
     };
 
-    // Eliminar una compra por ID
     public deleteById = async (req: Request, res: Response) => {
         const { id } = req.params;
 
@@ -91,7 +85,6 @@ export class ComprasController {
         }
     };
 
-    // Actualizar el estado de una compra por ID
     public updateEstadoComprasById = async (req: Request, res: Response) => {
         const { id } = req.params;
         const { estaActivo } = req.body;
@@ -186,7 +179,6 @@ export class ComprasController {
         console.log('Fecha recibida en el controlador:', fechaIngreso);
 
         try {
-            // Validar formato de fecha dd/MM/yyyy
             if (!/^\d{2}\/\d{2}\/\d{4}$/.test(fechaIngreso)) {
                 return res.status(400).json({
                     message: 'Formato de fecha inválido. Use dd/MM/yyyy'

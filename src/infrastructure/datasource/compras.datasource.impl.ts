@@ -94,33 +94,32 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
 
 
   async getAll(roleId: number): Promise<Compras[]> {
-    // Hacemos la consulta a la base de datos con las relaciones necesarias
     const comprasDB = await prisma.compras.findMany({
       where: { estado: true },
       include: {
-        deudor: {  // Asegúrate de incluir la relación 'deudor'
+        deudor: {
           include: {
             tiendas: {
-              select: { nombre: true },  // Seleccionamos solo los datos necesarios
+              select: { nombre: true },
             },
             pedidos: {
               select: { fechaOrden: true },
             },
           },
         },
-        asignaciones: {  // Incluimos la relación 'asignaciones'
+        asignaciones: {
           include: {
             proveedor: {
-              select: { id: true, nombre: true },  // Incluimos solo los campos necesarios
+              select: { id: true, nombre: true },
             },
           },
         },
-        ExportacionCompra: {  // Incluimos la relación 'ExportacionCompra'
+        ExportacionCompra: {
           where: {
-            roleId: roleId,  // Filtramos por el rol de la página
+            roleId: roleId,
           },
           select: {
-            exportado: true,  // Solo necesitamos la bandera 'exportado'
+            exportado: true,
           },
         },
       },
@@ -128,7 +127,28 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
 
     console.log("Compras encontradas:", comprasDB.length);
 
-    // Procesamos los resultados para formatear la respuesta
+    for (const compra of comprasDB) {
+      const existeExportacion = await prisma.exportacionCompra.findFirst({
+        where: {
+          compraId: compra.id,
+          roleId: roleId,
+          exportado: false,
+        },
+      });
+
+      if (!existeExportacion) {
+        await prisma.exportacionCompra.create({
+          data: {
+            compraId: compra.id,
+            roleId: roleId,
+            exportado: true,
+            fechaExportacion: new Date(),
+          },
+        });
+        console.log(`Compra ID ${compra.id} exportada y registrada en ExportacionCompra`);
+      }
+    }
+
     return comprasDB.map((data) => {
       const proveedores = data.asignaciones?.map((asig: any) => ({
         id: asig.proveedor?.id || 0,
@@ -139,7 +159,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       const cantidadTotalAsignada = proveedores.reduce((sum, p) => sum + p.cantidad, 0);
       const nombreTienda = data.deudor.tiendas?.[0]?.nombre || "Sin tienda";
 
-      // Verificamos si la compra ha sido exportada para este rol
       const exportado = data.ExportacionCompra?.[0]?.exportado ?? false;
 
       const compra = new Compras({
@@ -159,7 +178,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         fechaOrden: data.deudor?.pedidos?.[0]?.fechaOrden || null,
         nombreProveedor: proveedores.map((p) => p.nombre).join(", ") || "Sin proveedores",
         nombreTienda,
-        exportado,  // Añadimos la propiedad 'exportado' para saber si ya fue exportada
+        exportado,
       });
 
       return {
