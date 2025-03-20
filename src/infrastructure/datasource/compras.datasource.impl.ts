@@ -41,7 +41,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
   async updatedById(updateComprasDto: UpdateComprasDto): Promise<Compras> {
     const { id, codigo } = updateComprasDto;
 
-    // Construimos los datos a actualizar
     const cleanUpdateData: any = {};
     Object.keys(updateComprasDto).forEach((key) => {
       const keyTyped = key as keyof typeof updateComprasDto;
@@ -92,7 +91,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
   }
 
 
-
   async getAll(roleId: number): Promise<Compras[]> {
     const comprasDB = await prisma.compras.findMany({
       where: { estado: true },
@@ -127,7 +125,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
 
     console.log("Compras encontradas:", comprasDB.length);
 
-    // Recorrer todas las compras y asegurarse de que cada una tenga un registro en ExportacionCompra
     for (const compra of comprasDB) {
       const existeExportacion = await prisma.exportacionCompra.findFirst({
         where: {
@@ -136,13 +133,12 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         },
       });
 
-      // Si no existe el registro, se crea con exportado: false
       if (!existeExportacion) {
         await prisma.exportacionCompra.create({
           data: {
             compraId: compra.id,
             roleId: roleId,
-            exportado: false,  // Inicialmente lo ponemos como false
+            exportado: false,
             fechaExportacion: new Date(),
           },
         });
@@ -150,7 +146,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       }
     }
 
-    // Procesamos las compras y devolvemos la respuesta
     return comprasDB.map((data) => {
       const proveedores = data.asignaciones?.map((asig: any) => ({
         id: asig.proveedor?.id || 0,
@@ -174,13 +169,14 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         fechaIngreso: data.fechaIngreso,
         cantidad: data.cantidad ?? undefined,
         cantidadAsignada: cantidadTotalAsignada,
+        pedido_compra: data.pedido_compra ?? undefined,
         proveedorId: proveedores.map((p) => p.id),
         nombreDeu: data.deudor?.nombre ?? '',
         nombreCorrelativo: data.deudor?.correlativo ?? '',
         fechaOrden: data.deudor?.pedidos?.[0]?.fechaOrden || null,
         nombreProveedor: proveedores.map((p) => p.nombre).join(", ") || "Sin proveedores",
         nombreTienda,
-        exportado,  // Añadimos la propiedad 'exportado'
+        exportado,
       });
 
       return {
@@ -381,7 +377,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
 
     const comprasDB = await prisma.compras.findMany({
       where: {
-        estado: true, // Solo las activas
+        estado: true,
         fecha: {
           gte: startOfDay,
           lte: endOfDay,

@@ -18,7 +18,6 @@ export class Compras {
     cantidadAsignada?: number;
     nombreTienda?: string;
 
-    // Agregamos el campo exportado para manejar la lógica de exportación
     exportado: boolean;
 
     constructor({
