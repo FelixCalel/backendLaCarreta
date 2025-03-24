@@ -4,7 +4,7 @@ export class Compras {
     codigo: string;
     nombre: string;
     deudorId: number;
-    proveedorId: number | number[];
+    proveedorId: number | number[] | undefined;
     cantidad?: number;
     pedido_venta?: number;
     pedido_compra?: number;

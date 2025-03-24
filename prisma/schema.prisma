@@ -27,6 +27,7 @@ model Proveedor {
   nombre       String
   creadoEl     DateTime            @default(now())
   estaActivo   Boolean             @default(true)
+  compras      Compras[]
   asignaciones ProveedorAsignado[]
 }
 
@@ -46,8 +47,9 @@ model Compras {
   fechaIngreso      DateTime            @default(now())
   deudor            Deudor              @relation("ComprasDeudor", fields: [deudorId], references: [id])
   producto          Producto            @relation("ComprasProducto", fields: [productoId], references: [id])
-  asignaciones      ProveedorAsignado[]
+  proveedor         Proveedor?          @relation(fields: [proveedorId], references: [id])
   ExportacionCompra ExportacionCompra[]
+  asignaciones      ProveedorAsignado[]
 }
 
 model ExportacionCompra {
@@ -56,9 +58,8 @@ model ExportacionCompra {
   roleId           Int
   fechaExportacion DateTime @default(now())
   exportado        Boolean  @default(false)
-
-  compra Compras @relation(fields: [compraId], references: [id])
-  role   Role    @relation(fields: [roleId], references: [id])
+  compra           Compras  @relation(fields: [compraId], references: [id])
+  role             Role     @relation(fields: [roleId], references: [id])
 }
 
 model ProveedorAsignado {
@@ -403,9 +404,9 @@ model Role {
   created_by                         Int
   updated_by                         Int
   descripcion                        String?                              @db.VarChar(255)
+  ExportacionCompra                  ExportacionCompra[]
   asignar_role_modulo_opcion_permiso asignar_role_modulo_opcion_permiso[]
   usuarios                           Usuario[]                            @relation("RoleUsuario")
-  ExportacionCompra                  ExportacionCompra[]
 }
 
 model opcion {

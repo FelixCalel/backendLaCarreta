@@ -42,6 +42,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
     const { id, codigo } = updateComprasDto;
 
     const cleanUpdateData: any = {};
+
     Object.keys(updateComprasDto).forEach((key) => {
       const keyTyped = key as keyof typeof updateComprasDto;
       if (updateComprasDto[keyTyped] !== undefined) {
@@ -70,13 +71,12 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
     if (cleanUpdateData.hasOwnProperty("proveedorId")) {
       const proveedorId = cleanUpdateData.proveedorId;
 
-      if (proveedorId === null) {
+      if (proveedorId === null || proveedorId === undefined) {
         cleanUpdateData.proveedorId = null;
       } else {
         cleanUpdateData.proveedorId = proveedorId;
       }
     }
-
 
     const updatedDoc = await prisma.compras.update({
       where: { id },
@@ -85,10 +85,12 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       },
     });
 
-
     console.log('Compra actualizada exitosamente');
     return Compras.fromObject(updatedDoc);
   }
+
+
+
 
 
   async getAll(roleId: number): Promise<Compras[]> {
@@ -120,6 +122,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
             exportado: true,
           },
         },
+
       },
     });
 

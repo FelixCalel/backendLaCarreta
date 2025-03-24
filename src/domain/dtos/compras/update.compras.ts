@@ -4,7 +4,7 @@ export class UpdateComprasDto {
     public readonly codigo?: string;
     public readonly nombre?: string;
     public readonly deudorId?: number;
-    public readonly proveedorId?: number;
+    public readonly proveedorId: number | number[] | null;
     public readonly cantidad?: number;
     public readonly cantidadAsignada?: number;
     public readonly pedido_venta?: number;
@@ -18,7 +18,7 @@ export class UpdateComprasDto {
         codigo?: string,
         nombre?: string,
         deudorId?: number,
-        proveedorId?: number,
+        proveedorId?: number | number[],
         cantidad?: number,
         cantidadAsignada?: number,
         pedido_venta?: number,
@@ -31,7 +31,7 @@ export class UpdateComprasDto {
         this.codigo = codigo;
         this.nombre = nombre;
         this.deudorId = deudorId;
-        this.proveedorId = proveedorId;
+        this.proveedorId = proveedorId ?? null;
         this.cantidad = cantidad;
         this.cantidadAsignada = cantidadAsignada;
         this.pedido_venta = pedido_venta;
@@ -60,15 +60,14 @@ export class UpdateComprasDto {
             return ['ID es requerido', null];
         }
 
-        // Validaciones adicionales
         if (productoId && isNaN(Number(productoId))) {
             return ['productoId debe ser un número válido', null];
         }
         if (deudorId && isNaN(Number(deudorId))) {
             return ['deudorId debe ser un número válido', null];
         }
-        if (proveedorId && isNaN(Number(proveedorId))) {
-            return ['proveedorId debe ser un número válido', null];
+        if (proveedorId && Array.isArray(proveedorId) && proveedorId.some(id => isNaN(Number(id)))) {
+            return ['proveedorId debe ser un número o un arreglo de números válidos', null];
         }
         if (cantidad && isNaN(Number(cantidad))) {
             return ['cantidad debe ser un número válido', null];
