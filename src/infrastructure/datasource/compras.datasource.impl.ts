@@ -96,7 +96,18 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
   async getAll(roleId: number): Promise<Compras[]> {
     const comprasDB = await prisma.compras.findMany({
       where: { estado: true },
-      include: {
+      select: {
+        id: true,
+        productoId: true,
+        codigo: true,
+        nombre: true,
+        deudorId: true,
+        proveedorId: true,
+        cantidad: true,
+        pedido_compra: true,
+        estado: true,
+        fecha: true,
+        fechaIngreso: true,
         deudor: {
           include: {
             tiendas: {
@@ -122,7 +133,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
             exportado: true,
           },
         },
-
       },
     });
 
@@ -158,7 +168,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
 
       const cantidadTotalAsignada = proveedores.reduce((sum, p) => sum + p.cantidad, 0);
       const nombreTienda = data.deudor.tiendas?.[0]?.nombre || "Sin tienda";
-
       const exportado = data.ExportacionCompra?.[0]?.exportado ?? false;
 
       const compra = new Compras({
@@ -174,6 +183,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         cantidadAsignada: cantidadTotalAsignada,
         pedido_compra: data.pedido_compra ?? undefined,
         proveedorId: proveedores.map((p) => p.id),
+        proveedorIdFromTable: data.proveedorId,
         nombreDeu: data.deudor?.nombre ?? '',
         nombreCorrelativo: data.deudor?.correlativo ?? '',
         fechaOrden: data.deudor?.pedidos?.[0]?.fechaOrden || null,
@@ -192,6 +202,8 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       };
     });
   }
+
+
 
 
 

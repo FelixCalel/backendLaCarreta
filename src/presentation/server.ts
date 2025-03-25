@@ -61,7 +61,7 @@ export class Server {
     });
 
     server.listen(this.port, this.host, () => {
-      console.log(`✅ Servidor corriendo en "https://${this.host}:${this.port}"\n`);
+      console.log(`✅ Servidor corriendo en "http://${this.host}:${this.port}"\n`);
     });
   }
 }

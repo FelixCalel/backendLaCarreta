@@ -4,7 +4,8 @@ export class Compras {
     codigo: string;
     nombre: string;
     deudorId: number;
-    proveedorId: number | number[] | undefined;
+    proveedorId: number | number[];
+    proveedorIdFromTable?: number | null; // Aquí agregamos proveedorIdFromTable
     cantidad?: number;
     pedido_venta?: number;
     pedido_compra?: number;
@@ -27,6 +28,7 @@ export class Compras {
         nombre,
         deudorId,
         proveedorId,
+        proveedorIdFromTable, // Asegúrate de aceptar proveedorIdFromTable
         cantidad,
         pedido_venta,
         pedido_compra,
@@ -39,7 +41,7 @@ export class Compras {
         nombreTienda,
         fechaIngreso,
         fecha = new Date(),
-        exportado = false, // Inicializamos exportado en false
+        exportado = false,
     }: Partial<Compras>) {
         if (id === undefined) throw new Error("El campo 'id' es requerido.");
         if (productoId === undefined) throw new Error("El campo 'productoId' es requerido.");
@@ -53,6 +55,7 @@ export class Compras {
         this.nombre = nombre;
         this.deudorId = deudorId;
         this.proveedorId = proveedorId ?? 0;
+        this.proveedorIdFromTable = proveedorIdFromTable ?? null; // Asignamos proveedorIdFromTable
         this.cantidad = cantidad;
         this.pedido_venta = pedido_venta;
         this.pedido_compra = pedido_compra;
@@ -65,7 +68,7 @@ export class Compras {
         this.fechaOrden = fechaOrden;
         this.nombreTienda = nombreTienda;
         this.fechaIngreso = fechaIngreso;
-        this.exportado = exportado; // Asignamos el valor de exportado
+        this.exportado = exportado;
     }
 
     static fromJson(json: Partial<Compras>): Compras {
@@ -80,6 +83,7 @@ export class Compras {
             nombre: object.nombre,
             deudorId: object.deudorId,
             proveedorId: object.proveedorId,
+            proveedorIdFromTable: object.proveedorIdFromTable, // Asignamos proveedorIdFromTable aquí
             cantidad: object.cantidad,
             pedido_venta: object.pedido_venta,
             pedido_compra: object.pedido_compra,
@@ -92,7 +96,7 @@ export class Compras {
             fechaOrden: object.fechaOrden,
             nombreTienda: object.nombreTienda,
             fechaIngreso: object.fechaIngreso,
-            exportado: object.exportado, // Asignamos la propiedad exportado
+            exportado: object.exportado,
         });
     }
 }
