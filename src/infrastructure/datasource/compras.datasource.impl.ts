@@ -15,7 +15,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
           codigo: createComprasDto.codigo ?? '',
           nombre: createComprasDto.nombre,
           deudorId: createComprasDto.deudorId,
-          proveedorId: createComprasDto.proveedorId,
           cantidad: createComprasDto.cantidad,
           pedido_venta: createComprasDto.pedido_venta,
           pedido_compra: createComprasDto.pedido_compra,
@@ -102,7 +101,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         codigo: true,
         nombre: true,
         deudorId: true,
-        proveedorId: true,
         cantidad: true,
         pedido_compra: true,
         estado: true,
@@ -118,6 +116,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
             },
           },
         },
+        // Incluir asignaciones de proveedores
         asignaciones: {
           include: {
             proveedor: {
@@ -125,16 +124,19 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
             },
           },
         },
+        // Incluir los detalles consolidados a través de la tabla pivote
+        compraDetalleOrden: {
+          include: {
+            detalleOrden: true,
+          },
+        },
         ExportacionCompra: {
-          where: {
-            roleId: roleId,
-          },
-          select: {
-            exportado: true,
-          },
+          where: { roleId: roleId },
+          select: { exportado: true },
         },
       },
     });
+
 
     console.log("Compras encontradas:", comprasDB.length);
 
@@ -183,7 +185,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         cantidadAsignada: cantidadTotalAsignada,
         pedido_compra: data.pedido_compra ?? undefined,
         proveedorId: proveedores.map((p) => p.id),
-        proveedorIdFromTable: data.proveedorId,
         nombreDeu: data.deudor?.nombre ?? '',
         nombreCorrelativo: data.deudor?.correlativo ?? '',
         fechaOrden: data.deudor?.pedidos?.[0]?.fechaOrden || null,
@@ -259,28 +260,20 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
   public async createConsolidation(estadoId: number, fecha?: string): Promise<Compras[]> {
     try {
       const wherePedido: any = { estadoId };
-
       if (fecha) {
         const startOfDay = new Date(fecha);
         startOfDay.setHours(0, 0, 0, 0);
         const endOfDay = new Date(fecha);
         endOfDay.setHours(23, 59, 59, 999);
-        wherePedido.fechaOrden = {
-          gte: startOfDay,
-          lte: endOfDay,
-        };
+        wherePedido.fechaOrden = { gte: startOfDay, lte: endOfDay };
       }
 
       const detallesNuevos = await prisma.detalleOrden.findMany({
         where: {
           isConsolidated: false,
-          pedido: {
-            ...wherePedido,
-          },
+          pedido: { ...wherePedido },
         },
-        include: {
-          pedido: true,
-        },
+        include: { pedido: true },
       });
 
       if (detallesNuevos.length === 0) {
@@ -288,84 +281,39 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         return [];
       }
 
-      const mapConsolidado = new Map<string, number>();
+      const mapConsolidado = new Map<string, { total: number; detalleOrdenIds: number[] }>();
       const detalleIdsProcesados: number[] = [];
-
       for (const det of detallesNuevos) {
-        const deudorActualId = det.pedido.deudorId;
-        const clave = `${det.productoId}-${deudorActualId}`;
-        const sumaAnterior = mapConsolidado.get(clave) ?? 0;
-        mapConsolidado.set(clave, sumaAnterior + det.cantidad);
-
+        const clave = `${det.productoId}-${det.pedido.deudorId}`;
+        if (!mapConsolidado.has(clave)) {
+          mapConsolidado.set(clave, { total: det.cantidad, detalleOrdenIds: [det.id] });
+        } else {
+          const grupo = mapConsolidado.get(clave)!;
+          grupo.total += det.cantidad;
+          grupo.detalleOrdenIds.push(det.id);
+        }
         detalleIdsProcesados.push(det.id);
       }
 
       const resultado: Compras[] = [];
       const fechaConsolidacion = fecha ? new Date(fecha) : new Date();
 
-      for (const [clave, cantidadNuevosDetalles] of mapConsolidado.entries()) {
+      for (const [clave, { total: cantidad, detalleOrdenIds }] of mapConsolidado.entries()) {
         const [strProd, strDeudor] = clave.split("-");
         const productoId = Number(strProd);
         const deudorId = Number(strDeudor);
 
-        const producto = await prisma.producto.findUnique({
-          where: { id: productoId },
-          select: { codigo: true, nombre: true },
-        });
-        if (!producto) {
-          console.log(`Producto ${productoId} no existe; se omite`);
-          continue;
-        }
+        const compraFinal = await this.createOrUpdateCompra(productoId, deudorId, cantidad, fechaConsolidacion);
+        if (!compraFinal) continue;
 
-        const inicioDia = new Date(fechaConsolidacion);
-        inicioDia.setHours(0, 0, 0, 0);
-        const finDia = new Date(fechaConsolidacion);
-        finDia.setHours(23, 59, 59, 999);
-
-        const compraExistente = await prisma.compras.findFirst({
-          where: {
-            productoId,
-            deudorId,
-            estado: true,
-            fecha: {
-              gte: inicioDia,
-              lte: finDia,
-            },
-          },
-        });
-
-        let compraFinal: Compras;
-        if (compraExistente) {
-          const nuevaCantidad = (compraExistente.cantidad ?? 0) + cantidadNuevosDetalles;
-          const updated = await prisma.compras.update({
-            where: { id: compraExistente.id },
-            data: { cantidad: nuevaCantidad },
+        for (const detalleOrdenId of detalleOrdenIds) {
+          await prisma.compraDetalleOrden.create({
+            data: { compraId: compraFinal.id, detalleOrdenId },
           });
-          compraFinal = Compras.fromObject(updated);
-          console.log(`Se actualiza compra id=${compraExistente.id}, nueva cantidad=${nuevaCantidad}`);
-        } else {
-          const proveedorId = null;
-          const newDoc = await prisma.compras.create({
-            data: {
-              productoId,
-              codigo: producto.codigo ?? "",
-              nombre: producto.nombre,
-              deudorId,
-              proveedorId,
-              cantidad: cantidadNuevosDetalles,
-              pedido_venta: 0,
-              pedido_compra: 0,
-              estado: true,
-              fecha: fechaConsolidacion,
-            },
-          });
-          compraFinal = Compras.fromObject(newDoc);
-          console.log(`Se crea NUEVA compra para producto=${productoId}, cant=${cantidadNuevosDetalles}`);
         }
 
         resultado.push(compraFinal);
       }
-
       await prisma.detalleOrden.updateMany({
         where: { id: { in: detalleIdsProcesados } },
         data: { isConsolidated: true },
@@ -373,13 +321,68 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
 
       console.log("Consolidación completada. Se han actualizado/creado", resultado.length, "filas en compras.");
       return resultado;
-
     } catch (error) {
       console.error("Error al consolidar compras:", error);
       throw CustomError.internalServer("Error inesperado al consolidar compras.");
     }
   }
+  private async createOrUpdateCompra(
+    productoId: number,
+    deudorId: number,
+    cantidadNuevosDetalles: number,
+    fechaConsolidacion: Date
+  ): Promise<Compras | null> {
+    const inicioDia = new Date(fechaConsolidacion);
+    inicioDia.setHours(0, 0, 0, 0);
+    const finDia = new Date(fechaConsolidacion);
+    finDia.setHours(23, 59, 59, 999);
 
+    const producto = await prisma.producto.findUnique({
+      where: { id: productoId },
+      select: { codigo: true, nombre: true },
+    });
+    if (!producto) {
+      console.log(`Producto ${productoId} no existe; se omite`);
+      return null;
+    }
+
+    const compraExistente = await prisma.compras.findFirst({
+      where: {
+        productoId,
+        deudorId,
+        estado: true,
+        fecha: { gte: inicioDia, lte: finDia },
+      },
+    });
+
+    let compraFinal: Compras;
+    if (compraExistente) {
+      const nuevaCantidad = (compraExistente.cantidad ?? 0) + cantidadNuevosDetalles;
+      const updated = await prisma.compras.update({
+        where: { id: compraExistente.id },
+        data: { cantidad: nuevaCantidad },
+      });
+      compraFinal = Compras.fromObject(updated);
+      console.log(`Se actualiza compra id=${compraExistente.id}, nueva cantidad=${nuevaCantidad}`);
+    } else {
+      const newDoc = await prisma.compras.create({
+        data: {
+          productoId,
+          codigo: producto.codigo ?? "",
+          nombre: producto.nombre,
+          deudorId,
+          cantidad: cantidadNuevosDetalles,
+          pedido_venta: 0,
+          pedido_compra: 0,
+          estado: true,
+          fecha: fechaConsolidacion,
+        },
+      });
+      compraFinal = Compras.fromObject(newDoc);
+      console.log(`Se crea NUEVA compra para producto=${productoId}, cant=${cantidadNuevosDetalles}`);
+    }
+    return compraFinal;
+  }
 
 
 

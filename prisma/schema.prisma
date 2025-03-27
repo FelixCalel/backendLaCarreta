@@ -27,29 +27,37 @@ model Proveedor {
   nombre       String
   creadoEl     DateTime            @default(now())
   estaActivo   Boolean             @default(true)
-  compras      Compras[]
   asignaciones ProveedorAsignado[]
 }
 
+model CompraDetalleOrden {
+  id             Int          @id @default(autoincrement())
+  compraId       Int
+  detalleOrdenId Int
+  compra         Compras      @relation(fields: [compraId], references: [id], onDelete: Cascade)
+  detalleOrden   DetalleOrden @relation(fields: [detalleOrdenId], references: [id], onDelete: Cascade)
+}
+
 model Compras {
-  nombre            String
-  cantidad          Int?
-  proveedorId       Int?
-  pedido_venta      Int?
-  pedido_compra     Int?
-  estado            Boolean             @default(true)
-  fecha             DateTime            @default(now())
-  codigo            String
-  deudorId          Int
-  id                Int                 @id @default(autoincrement())
-  productoId        Int
-  cantidadAsignada  Int?                @default(0)
-  fechaIngreso      DateTime            @default(now())
-  deudor            Deudor              @relation("ComprasDeudor", fields: [deudorId], references: [id])
-  producto          Producto            @relation("ComprasProducto", fields: [productoId], references: [id])
-  proveedor         Proveedor?          @relation(fields: [proveedorId], references: [id])
-  ExportacionCompra ExportacionCompra[]
-  asignaciones      ProveedorAsignado[]
+  nombre             String
+  cantidad           Int?
+  pedido_venta       Int?
+  pedido_compra      Int?
+  estado             Boolean              @default(true)
+  fecha              DateTime             @default(now())
+  codigo             String
+  deudorId           Int
+  id                 Int                  @id @default(autoincrement())
+  productoId         Int
+  cantidadAsignada   Int?                 @default(0)
+  fechaIngreso       DateTime             @default(now())
+  compraDetalleOrden CompraDetalleOrden[]
+  deudor             Deudor               @relation("ComprasDeudor", fields: [deudorId], references: [id])
+  producto           Producto             @relation("ComprasProducto", fields: [productoId], references: [id])
+  ExportacionCompra  ExportacionCompra[]
+  asignaciones       ProveedorAsignado[]
+
+  @@unique([codigo, nombre, deudorId], map: "unique_codigo_nombre_deudor")
 }
 
 model ExportacionCompra {
@@ -240,15 +248,16 @@ model Pedido {
 }
 
 model DetalleOrden {
-  id             Int       @id @default(autoincrement())
-  pedidoId       Int
-  productoId     Int
-  cantidad       Int
-  precio         Decimal   @db.Decimal(10, 2)
-  fecha_ingreso  DateTime? @default(now())
-  isConsolidated Boolean   @default(false)
-  pedido         Pedido    @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
-  producto       Producto  @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
+  id                 Int                  @id @default(autoincrement())
+  pedidoId           Int
+  productoId         Int
+  cantidad           Int
+  precio             Decimal              @db.Decimal(10, 2)
+  fecha_ingreso      DateTime?            @default(now())
+  isConsolidated     Boolean              @default(false)
+  compraDetalleOrden CompraDetalleOrden[]
+  pedido             Pedido               @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  producto           Producto             @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
 
   @@unique([pedidoId, productoId])
   @@index([pedidoId, productoId])
