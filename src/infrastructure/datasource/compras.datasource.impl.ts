@@ -116,7 +116,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
             },
           },
         },
-        // Incluir asignaciones de proveedores
         asignaciones: {
           include: {
             proveedor: {
@@ -124,7 +123,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
             },
           },
         },
-        // Incluir los detalles consolidados a través de la tabla pivote
         compraDetalleOrden: {
           include: {
             detalleOrden: true,

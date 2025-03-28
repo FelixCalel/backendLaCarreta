@@ -39,6 +39,7 @@ model CompraDetalleOrden {
 }
 
 model Compras {
+  id                 Int                  @id @default(autoincrement())
   nombre             String
   cantidad           Int?
   pedido_venta       Int?
@@ -47,7 +48,6 @@ model Compras {
   fecha              DateTime             @default(now())
   codigo             String
   deudorId           Int
-  id                 Int                  @id @default(autoincrement())
   productoId         Int
   cantidadAsignada   Int?                 @default(0)
   fechaIngreso       DateTime             @default(now())
