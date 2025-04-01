@@ -1,0 +1,35 @@
+2025-04-01 12:16:55 [info]: ✅ Servidor corriendo en "http://localhost:3000"
+2025-04-01 12:18:12 [info]: ✅ Servidor corriendo en "http://localhost:3000"
+2025-04-01 12:18:48 [info]: ✅ Servidor corriendo en "http://localhost:3000"
+2025-04-01 12:46:41 [error]: Error en EmpresaController: PrismaClientValidationError: 
+Invalid `prisma.empresa.create()` invocation in
+C:\Users\Felix.Calel\Desktop\ProyectoLaCarreta\backend_laCarreta\src\infrastructure\datasource\empresa.datasource.impl.ts:23:43
+
+  20   }
+  21 }
+  22 
+→ 23 const newDoc = await prisma.empresa.create({
+       data: {
+         nombre: "LC",
+         alias: "Popoyan",
+         nit: "",
+         baseDatos: "WPruebas_PY",
+         ipBaseDatos: "SAP-TEM",
+         estaActivo: true,
+         creadoEl: new Date("2025-04-01T18:46:41.372Z"),
+         actualizadoEl: new Date("2025-04-01T18:46:41.372Z"),
+         paisId: "1"
+                 ~~~
+       }
+     })
+
+Argument `paisId`: Invalid value provided. Expected Int, provided String.
+    at Sn (C:\Users\Felix.Calel\Desktop\ProyectoLaCarreta\backend_laCarreta\node_modules\@prisma\client\runtime\library.js:115:7526)
+    at _n.handleRequestError (C:\Users\Felix.Calel\Desktop\ProyectoLaCarreta\backend_laCarreta\node_modules\@prisma\client\runtime\library.js:122:6570)
+    at _n.handleAndLogRequestError (C:\Users\Felix.Calel\Desktop\ProyectoLaCarreta\backend_laCarreta\node_modules\@prisma\client\runtime\library.js:122:6235)
+    at _n.request (C:\Users\Felix.Calel\Desktop\ProyectoLaCarreta\backend_laCarreta\node_modules\@prisma\client\runtime\library.js:122:5919)
+    at l (C:\Users\Felix.Calel\Desktop\ProyectoLaCarreta\backend_laCarreta\node_modules\@prisma\client\runtime\library.js:131:9116) {
+  clientVersion: '5.16.1'
+}
+2025-04-01 12:49:48 [info]: ✅ Servidor corriendo en "http://localhost:3000"
+2025-04-01 12:53:33 [info]: ✅ Servidor corriendo en "http://localhost:3000"

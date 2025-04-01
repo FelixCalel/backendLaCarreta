@@ -1,33 +1,41 @@
 // src/config/logger.ts
-import { format, createLogger, transports } from 'winston';
+import path from 'path';
+import { createLogger, format, transports } from 'winston';
+import fs from 'fs';
 
-// Configuración básica de Winston (recomendado)
+// Aseguramos que la carpeta data/logs exista
+const logDir = path.join(__dirname, '..', '..');
+if (!fs.existsSync(logDir)) {
+  fs.mkdirSync(logDir, { recursive: true });
+}
+
+const fileFormat = format.combine(
+  format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+  format.errors({ stack: true }),
+  format.splat(),
+  format.printf(({ timestamp, level, message, stack }) => {
+    return `${timestamp} [${level}]: ${stack || message}`;
+  })
+);
+
 export const logger = createLogger({
-  level: process.env.NODE_ENV === 'development' ? 'info' : 'debug',
-  format: format.combine(
-    format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-    format.errors({ stack: true }),
-    format.splat(),
-    format.json()
-  ),
+  level: 'info',
+  format: fileFormat,
   transports: [
+    // Transporte para consola
     new transports.Console({
       format: format.combine(
         format.colorize(),
-        format.printf(({ level, message, timestamp, stack }) => {
+        format.printf(({ timestamp, level, message, stack }) => {
           return `${timestamp} [${level}]: ${stack || message}`;
         })
-      )
-    })
-  ]
+      ),
+    }),
+    // Transporte para archivo en data/logs/logs.txt
+    new transports.File({
+      filename: path.join(logDir, 'logs.txt'),
+      level: 'info', // O 'error' si solo quieres errores
+      format: fileFormat,
+    }),
+  ],
 });
-
-// Opcional: Logger simple alternativo sin dependencias
-/*
-export const logger = {
-  info: (message: string) => console.log(`[INFO] ${new Date().toISOString()} - ${message}`),
-  error: (message: string) => console.error(`[ERROR] ${new Date().toISOString()} - ${message}`),
-  warn: (message: string) => console.warn(`[WARN] ${new Date().toISOString()} - ${message}`),
-  debug: (message: string) => console.debug(`[DEBUG] ${new Date().toISOString()} - ${message}`)
-};
-*/
