@@ -33,3 +33,4 @@ Argument `paisId`: Invalid value provided. Expected Int, provided String.
 }
 2025-04-01 12:49:48 [info]: ✅ Servidor corriendo en "http://localhost:3000"
 2025-04-01 12:53:33 [info]: ✅ Servidor corriendo en "http://localhost:3000"
+2025-04-01 12:54:04 [info]: ✅ Servidor corriendo en "http://localhost:3000"
