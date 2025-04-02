@@ -4,7 +4,7 @@ import { createLogger, format, transports } from 'winston';
 import fs from 'fs';
 
 // Aseguramos que la carpeta data/logs exista
-const logDir = path.join(__dirname, '..', '..');
+const logDir = path.join(__dirname, '..', '..', 'src', 'data', 'logs');
 if (!fs.existsSync(logDir)) {
   fs.mkdirSync(logDir, { recursive: true });
 }
