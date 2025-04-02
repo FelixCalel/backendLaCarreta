@@ -1,1 +1,2 @@
 2025-04-01 14:30:37 [info]: ✅ Servidor corriendo en "http://localhost:3000"
+2025-04-01 14:46:46 [info]: ✅ Servidor corriendo en "http://localhost:3000"

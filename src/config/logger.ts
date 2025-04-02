@@ -1,9 +1,7 @@
-// src/config/logger.ts
 import path from 'path';
 import { createLogger, format, transports } from 'winston';
 import fs from 'fs';
 
-// Aseguramos que la carpeta data/logs exista
 const logDir = path.join(__dirname, '..', '..', 'src', 'data', 'logs');
 if (!fs.existsSync(logDir)) {
   fs.mkdirSync(logDir, { recursive: true });
@@ -22,7 +20,6 @@ export const logger = createLogger({
   level: 'info',
   format: fileFormat,
   transports: [
-    // Transporte para consola
     new transports.Console({
       format: format.combine(
         format.colorize(),
@@ -31,10 +28,9 @@ export const logger = createLogger({
         })
       ),
     }),
-    // Transporte para archivo en data/logs/logs.txt
     new transports.File({
       filename: path.join(logDir, 'logs.txt'),
-      level: 'info', // O 'error' si solo quieres errores
+      level: 'info',
       format: fileFormat,
     }),
   ],
