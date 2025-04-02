@@ -53,13 +53,13 @@ export class Server {
     const wss = new WebSocketServer({ server });
 
     wss.on('connection', (ws: WebSocket) => {
-      logger.info('WebSocket connection established');
+      //logger.info('WebSocket conexion establecida');
 
       ws.on('message', (message: WebSocket.Data) => {
         logger.info('Mensaje recibido: %s', message);
       });
 
-      ws.send('Welcome to WebSocket server!');
+      ws.send('Bienvenid@ al WebSocket server!');
     });
 
     server.listen(this.port, this.host, () => {

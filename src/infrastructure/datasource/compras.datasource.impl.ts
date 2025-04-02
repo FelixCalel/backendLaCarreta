@@ -134,7 +134,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
     });
 
 
-    console.log("Compras encontradas:", comprasDB.length);
+    //console.log("Compras encontradas:", comprasDB.length);
 
     for (const compra of comprasDB) {
       const existeExportacion = await prisma.exportacionCompra.findFirst({
