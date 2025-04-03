@@ -90,8 +90,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
 
 
 
-
-
   async getAll(roleId: number): Promise<Compras[]> {
     const comprasDB = await prisma.compras.findMany({
       where: { estado: true },
@@ -136,7 +134,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
     });
 
 
-    console.log("Compras encontradas:", comprasDB.length);
+    //console.log("Compras encontradas:", comprasDB.length);
 
     for (const compra of comprasDB) {
       const existeExportacion = await prisma.exportacionCompra.findFirst({

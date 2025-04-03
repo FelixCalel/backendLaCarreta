@@ -17,7 +17,7 @@ export class Tienda {
     nombreRuta?: string;
     nombreDeu?: string;
     nombreCorrelativo?: string;
-    empresaId?: number; 
+    empresaId?: number;
 
     constructor({
         id,
@@ -40,7 +40,7 @@ export class Tienda {
         empresaId, // Nuevo campo opcional
     }: Partial<Tienda>) {
 
-        console.log('Validando campos:', { id, nombre, descuento, estaActivo, usuarioCreadoPorId, deudorId, ciudadId, rutaId, zona, creadoEl, actualizadoEl });
+        //console.log('Validando campos:', { id, nombre, descuento, estaActivo, usuarioCreadoPorId, deudorId, ciudadId, rutaId, zona, creadoEl, actualizadoEl });
 
         if (
             id === undefined || nombre === undefined || descuento === undefined || estaActivo === undefined || creadoEl === undefined
@@ -71,13 +71,13 @@ export class Tienda {
     }
 
     static fromObject(object: { [key: string]: any }): Tienda {
-        console.log('Creando Tienda desde objeto:', object);
+        //console.log('Creando Tienda desde objeto:', object);
         (object as any).nombreCiudad = object.ciudad?.nombre;
         (object as any).nombreRuta = object.ruta?.nombre;
         (object as any).zona = object.zona;
         (object as any).nombreDeu = object.deudor?.nombre;
         (object as any).nombreCorrelativo = object.deudor?.correlativo;
-        
+
         // Aquí obtenemos el empresaId de la ciudad, que está vinculada al país y la empresa
         const empresaId = object.ciudad?.pais?.empresas?.[0]?.id || null; // Manejar si no existe la relación correctamente
 

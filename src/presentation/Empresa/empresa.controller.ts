@@ -8,14 +8,16 @@ import { UpdateEmpresaDto } from '../../domain/dtos/empresas/update-empresa.dto'
 import { UpdateEmpresaCase } from '../case-use/empresa/update-empresas';
 import { DeleteEmpresaCase } from '../case-use/empresa/delete-empresa';
 import { UpdateEstadoEmpresaCase } from '../case-use/empresa/state-empresa';
+import { logger } from '../../config/logger';
 
 
 export class EmpresaController {
 
     constructor(
-        private readonly empresaRepository: EmpresaRepository){}
+        private readonly empresaRepository: EmpresaRepository) { }
 
     private handleError = (error: unknown, res: Response) => {
+        logger.error('Error en EmpresaController: %s', error);
         if (error instanceof CustomError) {
             return res.status(error.statusCode).json({ error: error.message });
         }
@@ -30,10 +32,11 @@ export class EmpresaController {
             .catch(error => this.handleError(error, res));
     }
 
-    
+
     public create = async (req: Request, res: Response) => {
         const [error, createEmpresaDto] = CreateEmpresaDto.create(req.body);
         if (error) {
+            logger.error('Error en create: %s', error);
             console.log('Error:', error);
             return res.status(400).json({ message: error });
         }
@@ -48,15 +51,16 @@ export class EmpresaController {
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
-    
+
     public updateEmpresaById = async (req: Request, res: Response) => {
         const { id } = req.params;
         const [error, updateEmpresaDto] = UpdateEmpresaDto.create({ ...req.body, id: Number(id) });
         if (error) {
+            logger.error('Error al actualizar: %s', error);
             console.log('Error:', error);
             return res.status(400).json({ message: error });
         }
-    
+
         try {
             new UpdateEmpresaCase(this.empresaRepository)
                 .execute(updateEmpresaDto!)
@@ -70,13 +74,14 @@ export class EmpresaController {
 
     public deleteById = async (req: Request, res: Response) => {
         const { id } = req.params;
-    
+
         try {
             new DeleteEmpresaCase(this.empresaRepository)
                 .execute(Number(id))
                 .then(() => res.status(200).json({ message: 'Empresa eliminada exitosamente' }))
                 .catch((error) => {
                     if (error instanceof CustomError) {
+                        logger.error('Error al borrar: %s', error);
                         return res.status(error.statusCode).json({ error: error.message });
                     }
                     this.handleError(error, res);
@@ -92,6 +97,7 @@ export class EmpresaController {
         const { estaActivo } = req.body; // Cambiado de isActive a estaActivo
         const [error, updateEmpresaDto] = UpdateEmpresaDto.create({ id: Number(id), estaActivo });
         if (error) {
+            logger.error('Error al actualizar por empresa: %s', error);
             console.log('Error:', error);
             return res.status(400).json({ message: error });
         }

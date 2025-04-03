@@ -1,9 +1,11 @@
+// src/presentation/server.ts
 import express, { Router } from 'express';
 import { cacheMiddleware } from '../presentation/middleware/cache.middleware';
 import path from 'path';
 import cors from 'cors';
 import { createServer } from 'http';
 import WebSocket, { Server as WebSocketServer } from 'ws';
+import { logger } from '../config/logger';
 
 interface Options {
   port: number;
@@ -51,17 +53,17 @@ export class Server {
     const wss = new WebSocketServer({ server });
 
     wss.on('connection', (ws: WebSocket) => {
-      console.log('WebSocket connection established');
+      //logger.info('WebSocket conexion establecida');
 
       ws.on('message', (message: WebSocket.Data) => {
-        console.log('received: %s', message);
+        logger.info('Mensaje recibido: %s', message);
       });
 
-      ws.send('Welcome to WebSocket server!');
+      ws.send('Bienvenid@ al WebSocket server!');
     });
 
     server.listen(this.port, this.host, () => {
-      console.log(`✅ Servidor corriendo en "http://${this.host}:${this.port}"\n`);
+      logger.info(`✅ Servidor corriendo en "http://${this.host}:${this.port}"`);
     });
   }
 }

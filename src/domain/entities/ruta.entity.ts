@@ -11,24 +11,24 @@ export class Ruta {
     pais?: Pais;
     nombrePais?: string;
 
-    constructor({ 
-        id, 
+    constructor({
+        id,
         nombre,
-        paisId, 
-        estaActivo, 
-        nombrePais, 
-        creadoEl, 
-        actualizadoEl 
+        paisId,
+        estaActivo,
+        nombrePais,
+        creadoEl,
+        actualizadoEl
     }: Partial<Ruta>) {
 
-        console.log('Validando campos:', { id, nombre, estaActivo, creadoEl, actualizadoEl });
+        //console.log('Validando campos:', { id, nombre, estaActivo, creadoEl, actualizadoEl });
 
         // Validación de campos obligatorios
         if (
-            id === undefined || 
-            nombre === undefined || 
-            estaActivo === undefined || 
-            creadoEl === undefined || 
+            id === undefined ||
+            nombre === undefined ||
+            estaActivo === undefined ||
+            creadoEl === undefined ||
             actualizadoEl === undefined
         ) {
             throw new Error("Faltan algunos campos requeridos");
@@ -44,27 +44,27 @@ export class Ruta {
     }
 
     static fromObject(object: { [key: string]: any }): Ruta {
-        console.log('Creando Ruta desde objeto:', object);
+        //console.log('Creando Ruta desde objeto:', object);
         (object as any).nombrePais = object.pais?.nombre;
-        
-        const { 
-            id, 
-            nombre,
-            paisId, 
-            estaActivo, 
-            creadoEl, 
-            actualizadoEl,
-            nombrePais 
-        } = object;
 
-        return new Ruta({ 
-            id, 
+        const {
+            id,
             nombre,
             paisId,
-            estaActivo, 
-            creadoEl, 
+            estaActivo,
+            creadoEl,
             actualizadoEl,
-            nombrePais 
+            nombrePais
+        } = object;
+
+        return new Ruta({
+            id,
+            nombre,
+            paisId,
+            estaActivo,
+            creadoEl,
+            actualizadoEl,
+            nombrePais
         });
     }
 }
