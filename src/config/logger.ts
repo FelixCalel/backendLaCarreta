@@ -12,6 +12,7 @@ const fileFormat = format.combine(
   format.errors({ stack: true }),
   format.splat(),
   format.printf(({ timestamp, level, message, stack }) => {
+
     return `${timestamp} [${level}]: ${stack || message}`;
   })
 );
