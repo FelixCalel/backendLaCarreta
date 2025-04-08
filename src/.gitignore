@@ -2,4 +2,4 @@
 .env 
 keyprivate-wr.ppk 
 wrpiv.ppk 
-
+/src/data/logs/logs.txt

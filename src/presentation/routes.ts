@@ -24,8 +24,6 @@ import { RoleRoutes } from "./roles/role.routes";
 import { ProveedoresRoutes } from "./proveedores/proveedor.routes";
 import { ComprasRouter } from "./compras/compras.routes";
 
-        // Apis modulos 
-
 export class AppRoutes {
 
     static get routers(): Router {
