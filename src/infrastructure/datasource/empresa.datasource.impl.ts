@@ -6,7 +6,7 @@ import { CreateEmpresaDto } from "../../domain/dtos/empresas/crear-empresa.dto";
 import { UpdateEmpresaDto } from "../../domain/dtos/empresas/update-empresa.dto";
 
 export class EmpresaDataSourceImpl implements EmpresaDatasource {
-  
+
   async create(createEmpresaDto: CreateEmpresaDto): Promise<Empresa> {
     try {
       const { nombre, nit } = createEmpresaDto;
@@ -47,7 +47,7 @@ export class EmpresaDataSourceImpl implements EmpresaDatasource {
 
   async updatedById(updateEmpresaDto: UpdateEmpresaDto): Promise<Empresa> {
     const { id, nombre, alias, nit, baseDatos, ipBaseDatos, estaActivo, paisId } = updateEmpresaDto;
-    
+
     const cleanUpdateData: any = {};
     Object.keys(updateEmpresaDto).forEach(key => {
       const keyTyped = key as keyof typeof updateEmpresaDto;
@@ -56,7 +56,7 @@ export class EmpresaDataSourceImpl implements EmpresaDatasource {
       }
     });
 
-    if (nit) { // Solo realiza la verificación de duplicados si nit está definido
+    if (nit) {
       const duplicate = await prisma.empresa.findFirst({
         where: {
           AND: [
@@ -88,7 +88,7 @@ export class EmpresaDataSourceImpl implements EmpresaDatasource {
     });
     return empresasDB.map(data => Empresa.fromObject(data));
   }
-  
+
 
   async getById(id: number): Promise<Empresa | null> {
     const getOneData = await prisma.empresa.findFirst({ where: { id, estaActivo: true } });
