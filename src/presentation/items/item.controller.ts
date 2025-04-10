@@ -15,11 +15,15 @@ export class ItemController {
     };
 
     public getAll = async (req: Request, res: Response) => {
-        //console.log("ItemController: getAll llamado");
+        // Extrae filtros y parámetros de paginación desde req.query.
+        const { nombre, codigo, page, pageSize } = req.query;
+        const pageNum = parseInt(page as string) || 1;
+        const pageSizeNum = parseInt(pageSize as string) || 10;
+
+        // Se pasan los parámetros al caso de uso.
         new GetAllItemCase(this.itemRepository)
-            .execute()
+            .execute({ nombre: nombre as string, codigo: codigo as string, page: pageNum, pageSize: pageSizeNum })
             .then(items => {
-                //console.log("GetAllItemCase retornó:", items);
                 res.json(items);
             })
             .catch(error => this.handleError(error, res));

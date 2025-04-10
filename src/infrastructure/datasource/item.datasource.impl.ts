@@ -3,7 +3,8 @@ import { ItemDatasource } from "../../domain/datasources/item.datasource";
 import { Item } from '../../domain/entities/items.entity';
 
 export class ItemDataSourceImpl implements ItemDatasource {
-    async getAll({ nombre, codigo }: { nombre?: string, codigo?: string } = {}): Promise<Item[]> {
+    // Actualiza la firma para que acepte filtros y paginación
+    async getAll({ nombre, codigo, page = 1, pageSize = 10 }: { nombre?: string; codigo?: string; page?: number; pageSize?: number } = {}): Promise<Item[]> {
         const condition: any = {
             marca: { in: ["La Carreta", "Nachito", "Producción"] },
             AND: [
@@ -34,9 +35,10 @@ export class ItemDataSourceImpl implements ItemDatasource {
             }
         }
 
-        //console.log("Consulta a prisma.producto.findMany con condición:", condition);
-        const itemsDB = await prisma.producto.findMany({ where: condition });
-        //console.log("Items consultados:", itemsDB.length);
+        const itemsDB = await prisma.producto.findMany({
+            where: condition,
+            orderBy: { id: 'asc' },
+        });
         return itemsDB.map(data => Item.fromObject(data));
     }
 }

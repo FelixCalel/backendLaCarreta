@@ -1,8 +1,6 @@
 import { Item } from "../entities/items.entity";
 
-
+// Agregamos parámetros opcionales al método getAll.
 export abstract class ItemRepository {
-
-    // Método para obtener todos los items (puede incluir filtros opcionales)
-    abstract getAll(): Promise<Item[]>;
+    abstract getAll(params?: { nombre?: string; codigo?: string; page?: number; pageSize?: number }): Promise<Item[]>;
 }
