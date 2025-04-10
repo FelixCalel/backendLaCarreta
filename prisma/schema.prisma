@@ -296,15 +296,20 @@ model PrecioProducto {
 
 model Producto {
   id                 Int                   @id @default(autoincrement())
-  categoriaId        Int?
+  //categoriaId        Int?
   nombre             String
   codigo             String
   codigoAlmacen      String
-  imagenPrincipal    String?
+  //imagenPrincipal    String?
   cantidadDisponible Int
   congelado          Boolean
   itemInventario     Boolean
   estaActivo         Boolean
+  marca              String?
+  tipo               String?
+  empaque            String?
+  grupo              String?
+  subgrupo           String?
   creadoEl           DateTime              @default(now())
   actualizadoEl      DateTime              @updatedAt
   empresaId          Int?
@@ -312,11 +317,11 @@ model Producto {
   descripciones      DescripcionProducto[] @relation("ProductoDescripcion")
   detallesOrden      DetalleOrden[]        @relation("DetalleOrdenProducto")
   preciosEnProductos PrecioProducto?
-  categoria          Categoria?            @relation(fields: [categoriaId], references: [id])
+  //categoria          Categoria?            @relation(fields: [categoriaId], references: [id])
   empresas           Empresa?              @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
   @@unique([codigo, empresaId])
-  @@index([categoriaId, id])
+  @@index([id])
   @@map("productos")
 }
 
@@ -336,13 +341,13 @@ model DescripcionProducto {
 }
 
 model Categoria {
-  id            Int        @id @default(autoincrement())
+  id            Int      @id @default(autoincrement())
   usuarioId     Int
-  estaActivo    Boolean    @default(true)
-  creadoEl      DateTime   @default(now())
-  actualizadoEl DateTime   @updatedAt
+  estaActivo    Boolean  @default(true)
+  creadoEl      DateTime @default(now())
+  actualizadoEl DateTime @updatedAt
   nombre        String
-  productos     Producto[]
+  //productos     Producto[]
 
   @@unique([id, nombre, usuarioId])
   @@map("categorias")
