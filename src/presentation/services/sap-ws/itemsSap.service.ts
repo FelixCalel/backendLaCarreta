@@ -26,13 +26,13 @@ export class ItemsSapService {
       console.log("Datos recibidos de SAP para items:", objects.length, "items procesados");
 
       const mapItems = objects.map((e: ItemsResponse) => ({
-        codigo: e?.ItemCode || "",                   
-        nombre: e?.ItemName || "",                    
-        codigoAlmacen: e?.WhsCode || "",              
-        cantidadDisponible: parseInt(e?.OnHand) || 0, 
-        congelado: e?.frozenFor === 'Y',              
-        estaActivo: e?.validFor === 'Y',              
-        itemInventario: e?.InvntItem === 'Y',         
+        codigo: e?.ItemCode || "",
+        nombre: e?.ItemName || "",
+        codigoAlmacen: e?.WhsCode || "",
+        cantidadDisponible: parseInt(e?.OnHand) || 0,
+        congelado: e?.frozenFor === 'Y',
+        estaActivo: e?.validFor === 'Y',
+        itemInventario: e?.InvntItem === 'Y',
         empresaId: empresaId || 0,
       }));
 
@@ -50,7 +50,7 @@ export class ItemsSapService {
           });
           console.log(`Item creado con código: ${item.codigo} y empresaId: ${item.empresaId}`);
         } else {
-          console.log(`El item con código: ${item.codigo} ya existe para la empresaId: ${item.empresaId}, no se crea un duplicado.`);
+          //console.log(`El item con código: ${item.codigo} ya existe para la empresaId: ${item.empresaId}, no se crea un duplicado.`);
         }
       }
 
