@@ -2,6 +2,7 @@ import { prisma } from '../../data/postgres';
 import { ItemDatasource } from "../../domain/datasources/item.datasource";
 import { Item } from '../../domain/entities/items.entity';
 
+
 export class ItemDataSourceImpl implements ItemDatasource {
     // Actualiza la firma para que acepte filtros y paginación
     async getAll({ nombre, codigo, page = 1, pageSize = 10 }: { nombre?: string; codigo?: string; page?: number; pageSize?: number } = {}): Promise<Item[]> {

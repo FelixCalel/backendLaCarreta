@@ -53,7 +53,6 @@ export class Server {
     const wss = new WebSocketServer({ server });
 
     wss.on('connection', (ws: WebSocket) => {
-      //logger.info('WebSocket conexion establecida');
 
       ws.on('message', (message: WebSocket.Data) => {
         logger.info('Mensaje recibido: %s', message);

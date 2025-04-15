@@ -9,42 +9,39 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
 
     async create(createTiendaDto: CreateTiendaDto): Promise<Tienda> {
         try {
-            // Verificar si ya existe una tienda con el mismo nombre
             const existingTienda = await prisma.tienda.findFirst({
                 where: {
                     nombre: createTiendaDto.nombre
                 }
             });
-    
+
             if (existingTienda) {
                 throw CustomError.badRequest(`La tienda con el nombre ${createTiendaDto.nombre} ya existe. Por favor, elige un nombre diferente.`);
             }
-    
-            // Validar que la ciudad pertenece a una empresa vinculada a través de un país
+
             const ciudad = await prisma.ciudad.findUnique({
                 where: { id: createTiendaDto.ciudadId },
                 include: {
                     pais: {
                         include: {
-                            empresas: true,  // Incluimos las empresas vinculadas al país
+                            empresas: true,
                         }
                     }
                 }
             });
-    
+
             if (!ciudad || !ciudad.pais || ciudad.pais.empresas.length === 0) {
                 throw CustomError.badRequest('La ciudad seleccionada no está vinculada a ninguna empresa.');
             }
-    
-            const empresa = ciudad.pais.empresas[0];  // Selecciona la primera empresa (ajusta esto según tu lógica)
-    
+
+            const empresa = ciudad.pais.empresas[0];
+
             if (!empresa) {
                 throw CustomError.badRequest('No se pudo identificar una empresa para la ciudad seleccionada.');
             }
-    
-            // Asignar valores y crear la tienda
-            createTiendaDto.descuento = parseFloat(createTiendaDto.descuento.toFixed(2));         
-    
+
+            createTiendaDto.descuento = parseFloat(createTiendaDto.descuento.toFixed(2));
+
             const newDoc = await prisma.tienda.create({
                 data: {
                     nombre: createTiendaDto.nombre,
@@ -59,12 +56,11 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
                     actualizadoEl: new Date(),
                 }
             });
-    
+
             console.log('Tienda creada exitosamente:', newDoc);
             return Tienda.fromObject(newDoc);
-    
+
         } catch (error) {
-            // Verificación del tipo de error
             if (error instanceof CustomError) {
                 console.error(`CustomError: ${error.message}`);
                 throw error;
@@ -77,7 +73,7 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
             }
         }
     }
-    
+
 
     async updatedById(updateTiendaDto: UpdateTiendaDto): Promise<Tienda> {
         const { id, estaActivo, nombre, descuento, ciudadId, zona, rutaId, deudorId, usuarioActualizadoPorId } = updateTiendaDto;  // Campos según la entidad
@@ -93,7 +89,7 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
         console.log('Datos a actualizar en la DB:', cleanUpdateData);
 
         const updatedDoc = await prisma.tienda.update({
-            where: { id },  // Actualiza por el id de la tienda
+            where: { id },
             data: cleanUpdateData,
         });
 
@@ -103,30 +99,18 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
     async getAll(): Promise<Tienda[]> {
         const tiendaDB = await prisma.tienda.findMany({
             include: {
-                ciudad: {
-                    include: {
-                        pais: {
-                            include: {
-                                empresas: true, // Aquí corriges el nombre según tu relación real en el schema.prisma
-                            },
-                        },
-                    },
-                },
+                ciudad: { include: { pais: { include: { empresas: true } } } },
                 ruta: true,
-                deudor: {
-                    select: {
-                        correlativo: true,
-                        nombre: true, 
-                    },
-                },
+                deudor: { select: { correlativo: true, nombre: true } },
             },
             orderBy: { creadoEl: 'desc' },
         });
-        
+
         return tiendaDB.map(data => Tienda.fromObject(data));
     }
-    
-    
+
+
+
 
     async getById(id: number): Promise<Tienda> {
         const getOneData = await prisma.tienda.findFirst({ where: { id, estaActivo: true } });
@@ -142,57 +126,55 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
         console.log('Tienda eliminada exitosamente');
     }
 
-        // Obtener tiendas por rutaId
-        async getByRuta(rutaId: number): Promise<Tienda[]> {
-            try {
-                const tiendas = await prisma.tienda.findMany({
-                    where: { rutaId },
-                    include: {
-                        ciudad: true,
-                        ruta: true,
-                        deudor: {
-                            select: {
-                                correlativo: true,
-                                nombre: true,
-                            },
+    async getByRuta(rutaId: number): Promise<Tienda[]> {
+        try {
+            const tiendas = await prisma.tienda.findMany({
+                where: { rutaId },
+                include: {
+                    ciudad: true,
+                    ruta: true,
+                    deudor: {
+                        select: {
+                            correlativo: true,
+                            nombre: true,
                         },
                     },
-                });
-                return tiendas.map(data => Tienda.fromObject(data));
-            } catch (error) {
-                console.error('Error al obtener tiendas por ruta:', error);
-                throw CustomError.internalServer('Error al obtener tiendas por ruta.');
-            }
+                },
+            });
+            return tiendas.map(data => Tienda.fromObject(data));
+        } catch (error) {
+            console.error('Error al obtener tiendas por ruta:', error);
+            throw CustomError.internalServer('Error al obtener tiendas por ruta.');
         }
-    
-        // Obtener tiendas por paisId (filtrando por ciudades del país)
-        async getByPais(paisId: number): Promise<Tienda[]> {
-            try {
-                const ciudades = await prisma.ciudad.findMany({
-                    where: { paisId },
-                    select: { id: true },
-                });
-    
-                const ciudadIds = ciudades.map(ciudad => ciudad.id);
-    
-                const tiendas = await prisma.tienda.findMany({
-                    where: { ciudadId: { in: ciudadIds } },
-                    include: {
-                        ciudad: true,
-                        ruta: true,
-                        deudor: {
-                            select: {
-                                correlativo: true,
-                                nombre: true,
-                            },
+    }
+
+    async getByPais(paisId: number): Promise<Tienda[]> {
+        try {
+            const ciudades = await prisma.ciudad.findMany({
+                where: { paisId },
+                select: { id: true },
+            });
+
+            const ciudadIds = ciudades.map(ciudad => ciudad.id);
+
+            const tiendas = await prisma.tienda.findMany({
+                where: { ciudadId: { in: ciudadIds } },
+                include: {
+                    ciudad: true,
+                    ruta: true,
+                    deudor: {
+                        select: {
+                            correlativo: true,
+                            nombre: true,
                         },
                     },
-                });
-    
-                return tiendas.map(data => Tienda.fromObject(data));
-            } catch (error) {
-                console.error('Error al obtener tiendas por país:', error);
-                throw CustomError.internalServer('Error al obtener tiendas por país.');
-            }
+                },
+            });
+
+            return tiendas.map(data => Tienda.fromObject(data));
+        } catch (error) {
+            console.error('Error al obtener tiendas por país:', error);
+            throw CustomError.internalServer('Error al obtener tiendas por país.');
         }
+    }
 }

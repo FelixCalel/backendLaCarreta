@@ -4,29 +4,43 @@ import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 import { prisma } from "../../data/postgres";
 import { RecuperarClaveDto } from "../../domain/dtos/socios/auth_externos/recuperar_clave.dto";
 import { CustomError } from "../../domain/errors";
+import { Usuario } from "@prisma/client";
 
 export class UsuarioDataSourceImpl implements usuarioDataSource {
-    
+
     async recuperar_clave(dto: RecuperarClaveDto): Promise<boolean> {
         const existeusuario = await prisma.usuario.findFirst({
             where: {
-                correo: dto.correo 
+                correo: dto.correo
             }
         });
 
         if (!existeusuario) throw CustomError.badRequest('El correo no existe en el sistema.');
-    
+
         try {
-        
+
             return true;
         } catch (error) {
             return false;
         }
     }
 
+
+    async buscarPorCorreo(correo: string): Promise<Usuario | null> {
+        return await prisma.usuario.findFirst({
+            where: { correo },
+            include: {
+                rutas: {
+                    where: { estaActivo: true },
+                    select: { id: true, nombre: true }
+                }
+            }
+        });
+    }
+
     async validarAlta(dto: ValidateUsuarioDto): Promise<boolean> {
         console.log(dto.correo);
-    
+
         try {
             const altaUsuario = await prisma.usuario.update({
                 where: {
@@ -38,11 +52,11 @@ export class UsuarioDataSourceImpl implements usuarioDataSource {
                     estaActivo: dto.estaActivo
                 },
             });
-            
+
             if (!altaUsuario) {
                 console.log("Hubo un error");
             }
-            return true; 
+            return true;
         } catch (error) {
             if (error instanceof PrismaClientKnownRequestError) {
                 if (error.code === 'P2025') {
@@ -64,7 +78,7 @@ export class UsuarioDataSourceImpl implements usuarioDataSource {
                     id: userId,
                 },
                 data: {
-                    roleId: rolId,  // Asumir que tienes un campo roleId para actualizar el rol del usuario
+                    roleId: rolId,
                     actualizadoEl: new Date(),
                 },
             });
@@ -76,21 +90,21 @@ export class UsuarioDataSourceImpl implements usuarioDataSource {
         }
     }
 
-    
+
 
     public async altaUsuario(dto: ValidateUsuarioDto): Promise<boolean> {
         console.log(dto.correo);
-    
+
         try {
             const altaUsuario = await prisma.usuario.update({
                 where: {
                     id: dto.id,
                 },
                 data: {
-                    correoValidado: dto.correoValidado, 
+                    correoValidado: dto.correoValidado,
                 },
             });
-            
+
             if (!altaUsuario) {
                 console.log("Hubo un error");
             }
@@ -112,19 +126,19 @@ export class UsuarioDataSourceImpl implements usuarioDataSource {
     public async cambiar_clave(dto: RecuperarClaveDto): Promise<boolean> {
         const existeusuario = await prisma.usuario.findFirst({
             where: {
-                correo: dto.correo 
+                correo: dto.correo
             }
         });
 
         if (!existeusuario) throw CustomError.badRequest('El correo no existe en el sistema.');
-        
+
         try {
             const cambiaclave = await prisma.usuario.update({
                 where: {
                     id: existeusuario.id,
                 },
                 data: {
-                    contrasena: dto.clave, 
+                    contrasena: dto.clave,
                 },
             });
 

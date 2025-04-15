@@ -15,7 +15,7 @@ export class UsuarioRepositoryImpl implements UsuarioRepository {
 
     constructor(
         private readonly datasoruce: usuarioDataSource
-    ){}
+    ) { }
     getAll(): Promise<Usuario[]> {
         throw new Error("Method not implemented.");
     }
@@ -24,43 +24,48 @@ export class UsuarioRepositoryImpl implements UsuarioRepository {
     }
 
 
-    async validarAlta(dto: ValidateUsuarioDto): Promise<boolean>{
+    async validarAlta(dto: ValidateUsuarioDto): Promise<boolean> {
         return await this.datasoruce.validarAlta(dto);
 
     }
 
-// En UsuarioDataSourceImpl.ts
-async actualizarRolUsuario(userId: number, rolId: number): Promise<Usuario | null> {
-    try {
-        const usuario = await prisma.usuario.update({
-            where: {
-                id: userId,
-            },
-            data: {
-                roleId: rolId,
-            },
-            select: {
-                id: true,
-                nombre: true,
-                apellido: true,
-                correo: true,
-                contrasena: true,
-                telefono: true,
-                creadoEl: true,
-                actualizadoEl: true,
-                firebase_uid: true,
-                estaActivo: true,
-                resetTokenExpiracion: true,
-            },
-        });
-
-        return usuario ? new Usuario(usuario) : null;
-    } catch (error) {
-        console.error("Error al actualizar el rol del usuario:", error);
-        throw error;
+    async obtenerDatosPorCorreo(correo: string): Promise<Usuario | null> {
+        const raw = await this.datasoruce.buscarPorCorreo(correo);
+        return raw ? new Usuario(raw) : null;     // adapta si tu entidad difiere
     }
-}
 
-  
+    // En UsuarioDataSourceImpl.ts
+    async actualizarRolUsuario(userId: number, rolId: number): Promise<Usuario | null> {
+        try {
+            const usuario = await prisma.usuario.update({
+                where: {
+                    id: userId,
+                },
+                data: {
+                    roleId: rolId,
+                },
+                select: {
+                    id: true,
+                    nombre: true,
+                    apellido: true,
+                    correo: true,
+                    contrasena: true,
+                    telefono: true,
+                    creadoEl: true,
+                    actualizadoEl: true,
+                    firebase_uid: true,
+                    estaActivo: true,
+                    resetTokenExpiracion: true,
+                },
+            });
+
+            return usuario ? new Usuario(usuario) : null;
+        } catch (error) {
+            console.error("Error al actualizar el rol del usuario:", error);
+            throw error;
+        }
+    }
+
+
 
 }
