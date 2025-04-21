@@ -1,9 +1,5 @@
 import { Item } from "../entities/items.entity";
 
-
 export abstract class ItemDatasource {
-
-    abstract getAll(): Promise<Item[]>;
-
-
+    abstract getAll(params?: { nombre?: string; codigo?: string; page?: number; pageSize?: number }): Promise<Item[]>;
 }

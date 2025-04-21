@@ -16,7 +16,6 @@ export class AuthExternoService {
         readonly usuarioRepository: UsuarioRepositoryImpl,
     ) { }
 
-    // Registro de usuario principal
     public async registroUsuario(registroUsuarioDto: RegistroUsuarioDto) {
         console.log('RegistroUsuarioDto recibido en el servicio:', registroUsuarioDto);
 
@@ -28,7 +27,6 @@ export class AuthExternoService {
         if (existUsuario) return CustomError.badRequest('El correo ya existe');
 
         try {
-            // Crear el usuario en Firebase
             const userRecord = await firebaseAdmin.auth().createUser({
                 email: registroUsuarioDto.correo,
                 password: registroUsuarioDto.contrasena,
@@ -36,16 +34,13 @@ export class AuthExternoService {
             });
 
             try {
-                // Enviar correo de verificación
                 await this.enviarCorreoVerificacion(userRecord.email!);
             } catch (emailError) {
                 console.error('Error al enviar el correo de verificación:', emailError);
             }
 
-            // Encriptar la contraseña antes de guardar en la base de datos
             registroUsuarioDto.contrasena = bcrypAdapter.hash(registroUsuarioDto.contrasena);
 
-            // Guarda el usuario en la base de datos
             try {
                 registroUsuarioDto.firebase_uid = userRecord.uid;
 
@@ -79,18 +74,14 @@ export class AuthExternoService {
     }
 
 
-    // Inicio de sesión
     public async login(loginUsuarioDto: LoginUsuarioDto) {
         try {
-            // 1. Obtener el usuario en Firebase:
             const userRecord = await firebaseAdmin.auth().getUserByEmail(loginUsuarioDto.correo);
 
-            // 2. Verificar si está verificado el correo:
             if (!userRecord.emailVerified) {
                 throw CustomError.badRequest('Por favor verifica tu correo antes de iniciar sesión.');
             }
 
-            // 3. Buscar en la BD local por firebase_uid:
             const usuario = await prisma.usuario.findFirst({
                 where: { firebase_uid: userRecord.uid }
             });
@@ -99,14 +90,8 @@ export class AuthExternoService {
                 throw CustomError.badRequest('El usuario no está registrado en el sistema.');
             }
 
-            // *****************************************************************
-            // 4. Omitir la comparación de contraseñas, porque ya lo hizo Firebase
-            // *****************************************************************
-
-            // 5. Generar un custom token si todavía lo necesitas para algo:
             const token = await firebaseAdmin.auth().createCustomToken(userRecord.uid);
 
-            // 6. Retornar tus datos:
             const { contrasena, ...usuarioDatos } = usuario;
             return { usuario: usuarioDatos, token };
         } catch (error) {
@@ -114,11 +99,17 @@ export class AuthExternoService {
         }
     }
 
-
     public async obtenerDatosPorCorreo(email: string) {
         const usuario = await prisma.usuario.findFirst({
             where: { correo: email },
+            include: {
+                rutas: {
+                    where: { estaActivo: true },
+                    select: { id: true, nombre: true }
+                }
+            }
         });
+
         if (!usuario) return null;
 
         const { contrasena, ...usuarioSinPass } = usuario;
@@ -126,8 +117,6 @@ export class AuthExternoService {
     }
 
 
-
-    // Cambio de clave a través de correo electrónico
     public async cambio_clave_email(data: { correo: string }) {
         try {
             const usuario = await prisma.usuario.findFirst({
@@ -138,20 +127,17 @@ export class AuthExternoService {
                 throw CustomError.badRequest('El correo no existe en el sistema');
             }
 
-            // Configurar la URL de redirección
             const actionCodeSettings = {
-                url: 'http://localhost:3000/auth/password-reset-success', // Aquí puedes poner la URL completa
+                url: 'http://localhost:3000/auth/password-reset-success',
                 handleCodeInApp: true
-              };
-            
+            };
 
-            // Generar el link de restablecimiento
+
             const resetLink = await firebaseAdmin.auth().generatePasswordResetLink(
                 data.correo,
                 actionCodeSettings
             );
 
-            // Enviar el correo
             const html = `
             <h1>Recuperación de contraseña</h1>
             <p>Has solicitado cambiar tu contraseña.</p>
@@ -184,12 +170,11 @@ export class AuthExternoService {
                 throw CustomError.badRequest('Usuario no encontrado');
             }
 
-            // Verificar si la contraseña fue actualizada recientemente
             const ultimaActualizacion = usuario.actualizadoEl;
             const ahora = new Date();
             const diferenciaEnMinutos = (ahora.getTime() - ultimaActualizacion.getTime()) / (1000 * 60);
 
-            return diferenciaEnMinutos < 5; // Retorna true si la contraseña se actualizó en los últimos 5 minutos
+            return diferenciaEnMinutos < 5;
         } catch (error) {
             console.error('Error al verificar cambio de contraseña:', error);
             return false;
@@ -198,10 +183,8 @@ export class AuthExternoService {
 
     public async sincronizarContrasena(correo: string) {
         try {
-            // Obtener el usuario de Firebase
             const userRecord = await firebaseAdmin.auth().getUserByEmail(correo);
 
-            // Obtener la información del usuario de tu base de datos
             const usuario = await prisma.usuario.findFirst({
                 where: { firebase_uid: userRecord.uid }
             });
@@ -210,11 +193,9 @@ export class AuthExternoService {
                 throw CustomError.badRequest('Usuario no encontrado en la base de datos local');
             }
 
-            // Generar un token temporal para verificar la contraseña
             const customToken = await firebaseAdmin.auth().createCustomToken(userRecord.uid);
 
-            // Actualizar la contraseña en tu base de datos local con un hash nuevo
-            const hashedPassword = bcrypAdapter.hash(customToken); // Usamos el token como referencia
+            const hashedPassword = bcrypAdapter.hash(customToken);
 
             await prisma.usuario.update({
                 where: { firebase_uid: userRecord.uid },
@@ -245,10 +226,10 @@ export class AuthExternoService {
                 where: { id: userId },
                 data: {
                     rutas: {
-                        connect: rutaId.map((rutaId) => ({ id: rutaId })), 
+                        connect: rutaId.map((rutaId) => ({ id: rutaId })),
                     },
                 },
-                include: { rutas: true }, 
+                include: { rutas: true },
             });
 
             return usuarioActualizado;
@@ -270,10 +251,10 @@ export class AuthExternoService {
                 where: { id: userId },
                 data: {
                     rutas: {
-                        disconnect: rutaId.map((id) => ({ id })), // Desconectar las rutas especificadas
+                        disconnect: rutaId.map((id) => ({ id })),
                     },
                 },
-                include: { rutas: true },  // Incluir las rutas en la respuesta
+                include: { rutas: true },
             });
 
             return usuarioActualizado;
@@ -286,7 +267,6 @@ export class AuthExternoService {
 
 
 
-    // Cambio de clave
     public async cambio_clave(recuperarClaveDto: RecuperarClaveDto) {
         try {
             if (!recuperarClaveDto.correo || !recuperarClaveDto.clave) {
@@ -295,15 +275,12 @@ export class AuthExternoService {
 
             const userRecord = await firebaseAdmin.auth().getUserByEmail(recuperarClaveDto.correo);
 
-            // Actualizar la contraseña en Firebase
             await firebaseAdmin.auth().updateUser(userRecord.uid, {
                 password: recuperarClaveDto.clave
             });
 
-            // Encriptar la nueva contraseña para la base de datos local
             const hashedPassword = bcrypAdapter.hash(recuperarClaveDto.clave);
 
-            // Actualizar la contraseña en la base de datos local
             await prisma.usuario.update({
                 where: { firebase_uid: userRecord.uid },
                 data: {
@@ -319,14 +296,13 @@ export class AuthExternoService {
         }
     }
 
-    // Listado de usuarios
     public async lista_usuarios(buscarUsuariosDto: BuscarUsuariosDto) {
         const usuarios = await prisma.usuario.findMany({
             where: { /* condiciones según buscarUsuariosDto */ },
             skip: (buscarUsuariosDto.page - 1) * buscarUsuariosDto.limit,
             take: buscarUsuariosDto.limit,
             include: {
-                rutas: true, // Incluir las rutas asignadas a cada usuario
+                rutas: true,
             },
         });
 
@@ -426,7 +402,6 @@ export class AuthExternoService {
     </html>
     `;
 
-        // Configuración para enviar imágenes embebidas
         await this.emailServices.sendEmail({
             to: email,
             subject: 'Verifica tu correo electrónico',
@@ -435,27 +410,20 @@ export class AuthExternoService {
                 {
                     filename: 'headerImage.png',
                     path: path.join(__dirname, '../../../public/images/LogoLaCarreta.png'),
-                    cid: 'headerImage' // 'cid' para referenciar en el HTML
+                    cid: 'headerImage'
                 },
-                // {
-                //     filename: 'footerImage.png',
-                //     path: path.join(__dirname, '../../assets/images/footerImage.png'),
-                //     cid: 'footerImage' // 'cid' para referenciar en el HTML
-                // },
+
             ]
         });
     }
-    //hola
 
     public async actualizarEstadoUsuario(id: number, estaActivo: boolean) {
         try {
-            // Verificar si el usuario existe
             const usuario = await prisma.usuario.findUnique({ where: { id } });
             if (!usuario) {
                 throw new Error('Usuario no encontrado');
             }
 
-            // Actualizar el estado del usuario
             const usuarioActualizado = await prisma.usuario.update({
                 where: { id },
                 data: { estaActivo, actualizadoEl: new Date() },
@@ -479,25 +447,20 @@ export class AuthExternoService {
         }
     }
 
-    // Validar el correo electrónico a través del token de Firebase
     public async validateEmail(token: string): Promise<void> {
         try {
-            // Verifica el token y extrae el UID del usuario
             const decodedToken = await firebaseAdmin.auth().verifyIdToken(token);
             const uid = decodedToken.uid;
 
-            // Obtiene al usuario en Firebase y verifica si su email ya está verificado
             const userRecord = await firebaseAdmin.auth().getUser(uid);
             if (userRecord.emailVerified) {
                 throw CustomError.badRequest('El correo electrónico ya ha sido verificado.');
             }
 
-            // Marca el correo como verificado en Firebase
             await firebaseAdmin.auth().updateUser(uid, {
                 emailVerified: true,
             });
 
-            // Actualiza el estado del usuario en la base de datos
             await prisma.usuario.update({
                 where: { firebase_uid: uid },
                 data: {
