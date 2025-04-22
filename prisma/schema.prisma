@@ -294,12 +294,6 @@ model PrecioProducto {
   @@map("precios_productos")
 }
 
-model nuevaTabla {
-  id     Int    @id @default(autoincrement())
-  nombre String
-  numero Int
-}
-
 model Producto {
   id                 Int                   @id @default(autoincrement())
   //categoriaId        Int?
@@ -316,7 +310,6 @@ model Producto {
   empaque            String?
   grupo              String?
   subgrupo           String?
-  bool               Boolean               @default(false)
   creadoEl           DateTime              @default(now())
   actualizadoEl      DateTime              @updatedAt
   empresaId          Int?
