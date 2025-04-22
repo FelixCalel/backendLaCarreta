@@ -299,8 +299,8 @@ export class AuthExternoService {
     public async lista_usuarios(buscarUsuariosDto: BuscarUsuariosDto) {
         const usuarios = await prisma.usuario.findMany({
             where: { /* condiciones según buscarUsuariosDto */ },
-            skip: (buscarUsuariosDto.page - 1) * buscarUsuariosDto.limit,
-            take: buscarUsuariosDto.limit,
+            //skip: (buscarUsuariosDto.page - 1) * buscarUsuariosDto.limit,
+            //take: buscarUsuariosDto.limit,
             include: {
                 rutas: true,
             },

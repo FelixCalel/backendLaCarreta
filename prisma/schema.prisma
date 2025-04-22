@@ -305,7 +305,7 @@ model Producto {
   congelado          Boolean
   itemInventario     Boolean
   estaActivo         Boolean
-  marca              String?
+  marca              String                @default("hola")
   tipo               String?
   empaque            String?
   grupo              String?
