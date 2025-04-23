@@ -1,0 +1,9 @@
+import { CreateMesaDTO, UpdateMesaDTO } from "../dtos/mesa/mesa.dto";
+import { Mesa } from "../entities/mesa.entities";
+
+export abstract class MesaDataSource {
+    abstract create(dto: CreateMesaDTO): Promise<boolean>;
+    abstract update(dto: UpdateMesaDTO, id: number): Promise<boolean | void>;
+    abstract getById(id: number): Promise<Mesa | null>;
+    abstract getAll(): Promise<Mesa[]>;
+}
