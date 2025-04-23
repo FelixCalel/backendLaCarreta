@@ -21,6 +21,7 @@ import { paisRoute } from "./catalogos/Paises/pais.routes";
 import { ModuloRoutes } from "./catalogos/modulos/modulos.routes";
 import { PermisoRoutes } from "./admin/permisos/permisos.routes";
 import { ProveedoresRoutes } from "./catalogos/proveedores/proveedor.routes";
+import { MesaRoutes } from './mesa/routes';
 
 export class AppRoutes {
 
@@ -51,6 +52,7 @@ export class AppRoutes {
         router.use('/api/roles', RoleRoutes.routes);
         router.use('/proveedor', ProveedoresRoutes.routes);
         router.use('/compras', ComprasRouter.routes);
+        router.use('/mesa', MesaRoutes.routes);
 
         return router;
     }
