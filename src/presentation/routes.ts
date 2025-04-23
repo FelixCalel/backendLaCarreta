@@ -23,6 +23,7 @@ import { AsignarRMOPRoutes } from "./asignarRMOP/asignarRMOP.routes";
 import { RoleRoutes } from "./roles/role.routes";
 import { ProveedoresRoutes } from "./proveedores/proveedor.routes";
 import { ComprasRouter } from "./compras/compras.routes";
+import { MesaRoutes } from './mesa/routes';
 
 export class AppRoutes {
 
@@ -52,6 +53,7 @@ export class AppRoutes {
         router.use('/api/roles', RoleRoutes.routes);
         router.use('/proveedor', ProveedoresRoutes.routes);
         router.use('/compras', ComprasRouter.routes);
+        router.use('/mesa', MesaRoutes.routes);
 
         return router;
     }
