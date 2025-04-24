@@ -24,7 +24,8 @@ import { RoleRoutes } from "./roles/role.routes";
 import { ProveedoresRoutes } from "./proveedores/proveedor.routes";
 import { ComprasRouter } from "./compras/compras.routes";
 import { MesaRoutes } from './mesa/routes';
-
+import { CategoriaRoutes } from "./categoria/routes";
+import { GrupoRoutes } from "./grupo/routes";
 export class AppRoutes {
 
     static get routers(): Router {
@@ -54,7 +55,10 @@ export class AppRoutes {
         router.use('/proveedor', ProveedoresRoutes.routes);
         router.use('/compras', ComprasRouter.routes);
         router.use('/mesa', MesaRoutes.routes);
+        router.use('/categoria', CategoriaRoutes.routes);
+        router.use('/grupo', GrupoRoutes.routes);
 
+        
         return router;
     }
 }
