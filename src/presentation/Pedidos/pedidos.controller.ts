@@ -8,6 +8,7 @@ import { DeletePedidosCase } from '../case-use/pedidos/delete-pedido';
 import { UpdateEstadoPedidosCase } from '../case-use/pedidos/state-pedido';
 import { UpdatePedidosDto } from '../../domain/dtos/Pedidos/update.pedidos';
 import { UpdateFechaOrdenCase } from '../case-use/pedidos/update-fecha';
+import { UpdateActivacionPedidoCase } from '../case-use/pedidos/updateActivacionPedido';
 
 
 export class PedidosController {
@@ -37,7 +38,6 @@ export class PedidosController {
             console.log('Error:', error);
             return res.status(400).json({ message: error });
         }
-
         try {
             new CreatePedidosCase(this.pedidosRepository)
                 .execute(createPedidosDto!)
@@ -128,4 +128,17 @@ export class PedidosController {
     };
 
 
+    public updateActivacionById = async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const { isActive } = req.body;
+        const [error, dto] = UpdatePedidosDto.create({ id: Number(id), isActive });
+        if (error) return res.status(400).json({ message: error });
+
+        try {
+            await new UpdateActivacionPedidoCase(this.pedidosRepository).execute(dto!);
+            res.status(200).json({ message: 'Activación del pedido actualizada' });
+        } catch (err) {
+            this.handleError(err, res);
+        };
+    }
 }

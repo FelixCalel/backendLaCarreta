@@ -60,8 +60,8 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                 }
             },
             orderBy: { creadoEl: 'desc' },
-            take: 10,
-            skip: 0,
+            //take: 10,
+            //skip: 0,
         });
 
         return pedidosDB.map(data => Pedido.fromObject({
