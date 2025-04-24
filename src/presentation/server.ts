@@ -1,4 +1,3 @@
-// src/presentation/server.ts
 import express, { Router } from 'express';
 import { cacheMiddleware } from '../presentation/middleware/cache.middleware';
 import path from 'path';

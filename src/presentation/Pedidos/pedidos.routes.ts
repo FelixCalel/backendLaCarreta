@@ -10,7 +10,7 @@ export class PedidosRoute {
         const datasource = new PedidosDataSourceImpl();
         const permissionRepository = new PedidosRepositoryImpl(datasource);
         const pedidosController = new PedidosController(permissionRepository);
-        
+
         // Para Crear un nuevo Pedido
         router.post('/create', pedidosController.create);
         // Para obtener todos los pedidos
