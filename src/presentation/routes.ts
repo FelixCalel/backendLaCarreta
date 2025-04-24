@@ -26,6 +26,8 @@ import { ComprasRouter } from "./compras/compras.routes";
 import { MesaRoutes } from './mesa/routes';
 import { CategoriaRoutes } from "./categoria/routes";
 import { GrupoRoutes } from "./grupo/routes";
+import { AreaRoutes } from "./area/routes";
+
 export class AppRoutes {
 
     static get routers(): Router {
@@ -57,8 +59,8 @@ export class AppRoutes {
         router.use('/mesa', MesaRoutes.routes);
         router.use('/categoria', CategoriaRoutes.routes);
         router.use('/grupo', GrupoRoutes.routes);
+        router.use('/area', AreaRoutes.routes);
 
-        
         return router;
     }
 }
