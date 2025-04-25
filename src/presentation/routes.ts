@@ -25,6 +25,7 @@ import { MesaRoutes } from './mesa/routes';
 import { CategoriaRoutes } from "./categoria/routes";
 import { GrupoRoutes } from "./grupo/routes";
 import { AreaRoutes } from "./area/routes";
+import { AsignarAMRoutes } from "./asignarAM/routes";
 
 export class AppRoutes {
 
@@ -59,6 +60,7 @@ export class AppRoutes {
         router.use('/categoria', CategoriaRoutes.routes);
         router.use('/grupo', GrupoRoutes.routes);
         router.use('/area', AreaRoutes.routes);
+        router.use('/asignarAM', AsignarAMRoutes.routes);
 
         return router;
     }
