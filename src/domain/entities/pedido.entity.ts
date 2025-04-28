@@ -4,13 +4,14 @@ export class Pedido {
     ciudadId: number;
     deudorId: number;
     tiendaId: number;
-    usuarioId?: number | null; 
+    usuarioId?: number | null;
     estadoId: number;
     creadoEl: Date;
     fechaOrden: Date;
     actualizadoEl: Date;
-    
-    // No necesitamos los objetos completos, sino solo los nombres
+    isActive: boolean;
+
+
     nombreCiudad?: string;
     nombreTienda?: string;
     nombreDeu?: string;
@@ -22,7 +23,7 @@ export class Pedido {
         ciudadId,
         deudorId,
         tiendaId,
-        usuarioId = null, 
+        usuarioId = null,
         estadoId,
         creadoEl,
         fechaOrden,
@@ -31,11 +32,13 @@ export class Pedido {
         nombreTienda,
         nombreDeu,
         nombreCorrelativo,
-        nombreUsuario
+        nombreUsuario,
+        isActive,
     }: Partial<Pedido>) {
         if (
             id === undefined || ciudadId === undefined || deudorId === undefined || tiendaId === undefined || estadoId === undefined
-            || creadoEl === undefined || fechaOrden === undefined || actualizadoEl === undefined
+            || creadoEl === undefined || fechaOrden === undefined || actualizadoEl === undefined ||
+            isActive === undefined
         ) {
             throw new Error("Faltan algunos campos requeridos");
         }
@@ -54,6 +57,7 @@ export class Pedido {
         this.nombreDeu = nombreDeu;
         this.nombreCorrelativo = nombreCorrelativo;
         this.nombreUsuario = nombreUsuario;
+        this.isActive = isActive;
     }
 
     static fromObject(object: { [key: string]: any }): Pedido {
@@ -72,6 +76,7 @@ export class Pedido {
             nombreDeu,
             nombreCorrelativo,
             nombreUsuario,
+            isActive,
         } = object;
 
         return new Pedido({
@@ -89,6 +94,7 @@ export class Pedido {
             nombreDeu,
             nombreCorrelativo,
             nombreUsuario,
+            isActive,
         });
     }
 }

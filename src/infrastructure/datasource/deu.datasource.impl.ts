@@ -44,17 +44,17 @@ export class DeusDataSourceImpl implements DeuDatasource {
                 }
             }
         });
-    
+
         return deuDB.map(data => Deudor.fromObject({
             ...data,
-            empresaId: data.empresaId,             
-            ciudadId: data.tiendas[0]?.ciudad?.id, 
-            paisId: data.empresa?.pais?.id         
+            empresaId: data.empresaId,
+            ciudadId: data.tiendas[0]?.ciudad?.id,
+            paisId: data.empresa?.pais?.id
         }));
     }
-    
-    
-    
+
+
+
 
     async findById(findOneDeuDto: FindOneDeuDto): Promise<Deudor> {
         const { id } = findOneDeuDto;
@@ -93,7 +93,6 @@ export class DeusDataSourceImpl implements DeuDatasource {
     async updatedById(updateDeuDto: UpdateDeuDto): Promise<Deudor> {
         const { id, ...updateData } = updateDeuDto;
 
-        // Filtrar propiedades `undefined`
         const cleanUpdateData: any = {};
         Object.keys(updateData).forEach(key => {
             const keyTyped = key as keyof typeof updateData;
@@ -112,7 +111,7 @@ export class DeusDataSourceImpl implements DeuDatasource {
 
     async findByCorrelativoOrNombre(correlativo?: string, nombre?: string): Promise<Deudor[]> {
         let condition: any = {};
-    
+
         if (correlativo && nombre) {
             condition = {
                 OR: [
@@ -131,11 +130,11 @@ export class DeusDataSourceImpl implements DeuDatasource {
                 mode: 'insensitive'
             };
         }
-    
+
         const results = await prisma.deudor.findMany({ where: condition });
-    
+
         return results.map(result => Deudor.fromObject(result));
     }
-    
+
 
 }

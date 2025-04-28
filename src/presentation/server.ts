@@ -1,4 +1,3 @@
-// src/presentation/server.ts
 import express, { Router } from 'express';
 import { cacheMiddleware } from '../presentation/middleware/cache.middleware';
 import path from 'path';
@@ -41,7 +40,7 @@ export class Server {
     this.app.use(express.static(this.publicPath));
 
     //* Routes
-    this.app.use('/api', this.routes);
+    this.app.use(this.routes);
 
     //* SPA
     this.app.get('*', (req, res) => {
@@ -53,7 +52,6 @@ export class Server {
     const wss = new WebSocketServer({ server });
 
     wss.on('connection', (ws: WebSocket) => {
-      //logger.info('WebSocket conexion establecida');
 
       ws.on('message', (message: WebSocket.Data) => {
         logger.info('Mensaje recibido: %s', message);
