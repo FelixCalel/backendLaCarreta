@@ -1,8 +1,8 @@
-import { AreaRepository } from "../../domain/repositories/area.repository";
-import { CreateAreaDto } from "../../domain/dtos/area/create-area.dto";
-import { UpdateAreaDto } from "../../domain/dtos/area/update-area.dto";
-import { Area } from "../../domain/entities/area.entities";
-import { AreaDatasourceImpl } from "../datasource/area.datasource.impl";
+import { AreaRepository } from "../../../domain/repositories/produccion/area.repository";
+import { CreateAreaDto } from "../../../domain/dtos/produccion/area/create-area.dto";
+import { UpdateAreaDto } from "../../../domain/dtos/produccion/area/update-area.dto";
+import { Area } from "../../../domain/entities/produccion/area.entities";
+import { AreaDatasourceImpl } from "../../datasource/produccion/area.datasource.impl";
 
 
 export class AreaRepositoryImpl implements AreaRepository {

@@ -1,4 +1,4 @@
-import { Mesa } from "../../entities/mesa.entities";
+import { Mesa } from "../../../entities/produccion/mesa.entities";
 import { MesaRepository } from "../../repositories/mesa.repository";
 
 export interface GetMesaUseCase {

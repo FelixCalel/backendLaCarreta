@@ -1,10 +1,7 @@
-import { CreateAreaDto } from '../../dtos/area/create-area.dto';
-import { AreaRepository } from '../../repositories/area.repository';
-import { Area } from '../../entities/area.entities';
-
-export interface CreateAreaUseCase {
-    execute(dto: CreateAreaDto): Promise<Area>;
-}
+import { CreateAreaDto } from '../../../dtos/produccion/area/create-area.dto';
+import { AreaRepository } from '../../../repositories/produccion/area.repository';
+import { Area } from '../../../entities/produccion/area.entities';
+import { CreateAreaUseCase } from './interface';
 
 export class CreateArea implements CreateAreaUseCase {
     constructor(private readonly repository: AreaRepository) {}

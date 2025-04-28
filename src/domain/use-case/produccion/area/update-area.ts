@@ -1,10 +1,7 @@
-import { UpdateAreaDto } from "../../dtos/area/update-area.dto";
-import { AreaRepository } from "../../repositories/area.repository";
-import { Area } from "../../entities/area.entities";
-
-export interface UpdateAreaUseCase {
-    execute(id: number, dto: UpdateAreaDto): Promise<Area>;
-}
+import { UpdateAreaDto } from "../../../dtos/produccion/area/update-area.dto";
+import { Area } from "../../../entities/produccion/area.entities";
+import { AreaRepository } from "../../../repositories/produccion/area.repository";
+import { UpdateAreaUseCase } from "./interface";
 
 export class UpdateArea implements UpdateAreaUseCase {
     constructor(private readonly repository: AreaRepository) {}
