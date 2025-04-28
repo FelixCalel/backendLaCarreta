@@ -1,8 +1,8 @@
-import { prisma } from "../../data/postgres";
-import { AreaDataSource } from "../../domain/datasources/area.datasource";
-import { Area } from "../../domain/entities/area.entities";
-import { CreateAreaDto } from "../../domain/dtos/area/create-area.dto";
-import { UpdateAreaDto } from "../../domain/dtos/area/update-area.dto";
+import { prisma } from "../../../data/postgres";
+import { AreaDataSource } from "../../../domain/datasources/produccion/area.datasource";
+import { Area } from "../../../domain/entities/produccion/area.entities";
+import { CreateAreaDto } from "../../../domain/dtos/produccion/area/create-area.dto";
+import { UpdateAreaDto } from "../../../domain/dtos/produccion/area/update-area.dto";
 
 
 export class AreaDatasourceImpl implements AreaDataSource {
@@ -41,7 +41,9 @@ export class AreaDatasourceImpl implements AreaDataSource {
     }
   
     async getAll(): Promise<Area[]> {
-      const areas = await prisma.prod_area.findMany();
+      const areas = await prisma.prod_area.findMany(
+        { where: { state: true } } 
+      );
       return areas.map(Area.fromObject);
     }
   

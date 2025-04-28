@@ -11,20 +11,10 @@ import ItemRouter from "./catalogos/items/item.routes";
 import { OpcionRoutes } from "./catalogos/opciones/opciones.routes";
 import { AsignarRMOPRoutes } from "./admin/asignarRMOP/asignarRMOP.routes";
 import { ComprasRouter } from "./compras/compras.routes";
-import { AsignarMORoutes } from "./admin/asignarMO/asignarMO.routes";
-import { AuthMicrosfot365Routes } from "./admin/auth/routes";
-import { UsuarioRoutes } from "./admin/auth_externos/routes";
-import { RoleRoutes } from "./admin/roles/role.routes";
-import { rutaRoute } from "./catalogos/ruta/ruta.routes";
-import { tiendaRoute } from "./catalogos/tienda/tienda.routes";
-import { paisRoute } from "./catalogos/Paises/pais.routes";
-import { ModuloRoutes } from "./catalogos/modulos/modulos.routes";
-import { PermisoRoutes } from "./admin/permisos/permisos.routes";
-import { ProveedoresRoutes } from "./catalogos/proveedores/proveedor.routes";
 import { MesaRoutes } from './mesa/routes';
 import { CategoriaRoutes } from "./categoria/routes";
 import { GrupoRoutes } from "./grupo/routes";
-import { AreaRoutes } from "./area/routes";
+import { AreaRoutes } from "./produccion/area/routes";
 import { AsignarAMRoutes } from "./asignarAM/routes";
 
 export class AppRoutes {
