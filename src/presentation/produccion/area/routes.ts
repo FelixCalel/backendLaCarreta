@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { AreaController } from "./controller";
-import { AreaDatasourceImpl } from "../../infrastructure/datasource/area.datasource.impl";
-import { AreaRepositoryImpl } from "../../infrastructure/repositories/area.repository.impl";
+import { AreaDatasourceImpl } from "../../../infrastructure/datasource/produccion/area.datasource.impl";
+import { AreaRepositoryImpl } from "../../../infrastructure/repositories/produccion/area.repository.impl";
 
 export class AreaRoutes {
     static get routes(): Router {

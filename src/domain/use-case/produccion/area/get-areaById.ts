@@ -1,9 +1,7 @@
-import { AreaRepository } from "../../repositories/area.repository";
-import { Area } from "../../entities/area.entities";
+import { AreaRepository } from "../../../repositories/produccion/area.repository";
+import { Area } from "../../../entities/produccion/area.entities";
+import { GetAreaUseCase } from "./interface";
 
-export interface GetAreaUseCase {
-    execute(id: number): Promise<Area | null>;
-}
 
 export class GetAreaById implements GetAreaUseCase {
     constructor(private readonly repository: AreaRepository) {}

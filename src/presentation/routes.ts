@@ -23,10 +23,10 @@ import { AsignarRMOPRoutes } from "./asignarRMOP/asignarRMOP.routes";
 import { RoleRoutes } from "./roles/role.routes";
 import { ProveedoresRoutes } from "./proveedores/proveedor.routes";
 import { ComprasRouter } from "./compras/compras.routes";
-import { MesaRoutes } from './mesa/routes';
+import { MesaRoutes } from './produccion/mesa/routes';
 import { CategoriaRoutes } from "./categoria/routes";
 import { GrupoRoutes } from "./grupo/routes";
-import { AreaRoutes } from "./area/routes";
+import { AreaRoutes } from "./produccion/area/routes";
 import { AsignarAMRoutes } from "./asignarAM/routes";
 
 export class AppRoutes {

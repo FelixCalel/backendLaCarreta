@@ -1,11 +1,11 @@
 import { Request, Response } from 'express';
-import { AreaRepositoryImpl } from "../../infrastructure/repositories/area.repository.impl";
-import { CreateAreaDto } from '../../domain/dtos/area/create-area.dto';
-import { UpdateAreaDto } from '../../domain/dtos/area/update-area.dto';
-import { GetAllAreas } from "../../domain/use-case/area/get-area";
-import { GetAreaById } from "../../domain/use-case/area/get-areaById";
-import { CreateArea } from "../../domain/use-case/area/create-area";
-import { UpdateArea } from "../../domain/use-case/area/update-area";
+import { AreaRepositoryImpl } from "../../../infrastructure/repositories/produccion/area.repository.impl";
+import { CreateAreaDto } from '../../../domain/dtos/produccion/area/create-area.dto';
+import { UpdateAreaDto } from '../../../domain/dtos/produccion/area/update-area.dto';
+import { GetAllAreas } from "../../../domain/use-case/produccion/area/get-area";
+import { GetAreaById } from "../../../domain/use-case/produccion/area/get-areaById";
+import { CreateArea } from "../../../domain/use-case/produccion/area/create-area";
+import { UpdateArea } from "../../../domain/use-case/produccion/area/update-area";
 
 export class AreaController {
     constructor(
