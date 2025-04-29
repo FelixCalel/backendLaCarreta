@@ -17,6 +17,7 @@ export class Pedido {
     nombreDeu?: string;
     nombreCorrelativo?: string;
     nombreUsuario?: string;
+    apellidoUsuario?: string;
 
     constructor({
         id,
@@ -33,6 +34,7 @@ export class Pedido {
         nombreDeu,
         nombreCorrelativo,
         nombreUsuario,
+        apellidoUsuario,
         isActive,
     }: Partial<Pedido>) {
         if (
@@ -57,6 +59,7 @@ export class Pedido {
         this.nombreDeu = nombreDeu;
         this.nombreCorrelativo = nombreCorrelativo;
         this.nombreUsuario = nombreUsuario;
+        this.apellidoUsuario = apellidoUsuario;
         this.isActive = isActive;
     }
 
@@ -76,6 +79,7 @@ export class Pedido {
             nombreDeu,
             nombreCorrelativo,
             nombreUsuario,
+            apellidoUsuario,
             isActive,
         } = object;
 
@@ -94,6 +98,7 @@ export class Pedido {
             nombreDeu,
             nombreCorrelativo,
             nombreUsuario,
+            apellidoUsuario,
             isActive,
         });
     }

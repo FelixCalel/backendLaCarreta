@@ -56,7 +56,10 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     select: { nombre: true },
                 },
                 usuario: {
-                    select: { nombre: true }
+                    select: {
+                        nombre: true,
+                        apellido: true,
+                    },
                 }
             },
             orderBy: { creadoEl: 'desc' },
@@ -70,7 +73,8 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             nombreDeu: data.deudor?.nombre,
             nombreTienda: data.tienda?.nombre,
             nombreCorrelativo: data.deudor.correlativo,
-            nombreUsuario: data.usuario?.nombre
+            nombreUsuario: data.usuario?.nombre,
+            apellidoUsuario: data.usuario?.apellido,
         }));
     }
 
