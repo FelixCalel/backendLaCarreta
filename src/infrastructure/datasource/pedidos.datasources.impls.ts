@@ -114,7 +114,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                 throw new CustomError(400, 'Formato de fecha inválido. Use dd/MM/yyyy');
             }
             fechaOrdenActualizada = new Date(anio, mes - 1, dia);
-            fechaOrdenActualizada.setHours(0, 0, 0, 0);
+            //fechaOrdenActualizada.setHours(0, 0, 0, 0);
         } else {
             throw new CustomError(400, 'La fecha debe ser una cadena en formato dd/MM/yyyy');
         }
