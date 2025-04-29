@@ -276,5 +276,75 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         }
     }
 
+    async copyLastPedidoDetalles(
+        nuevoPedidoId: number,
+        deudorId: number,
+        tiendaId: number,
+    ): Promise<DetalleOrden[]> {
+
+        // 1. Buscar el último pedido del mismo deudor + tienda
+        const lastPedido = await prisma.pedido.findFirst({
+            where: {
+                deudorId,
+                tiendaId,
+                estadoId: 3,
+            },
+            orderBy: { fechaOrden: 'desc' },
+            include: {
+                detallesPedido: {
+                    include: {
+                        producto: {
+                            select: { nombre: true, codigo: true, cantidadDisponible: true },
+                        },
+                    },
+                },
+            },
+        });
+
+        if (!lastPedido) {
+            throw CustomError.notFound(
+                "No existe un pedido anterior con ese deudor y tienda.",
+            );
+        }
+        if (lastPedido.detallesPedido.length === 0) {
+            throw CustomError.badRequest(
+                "El último pedido no tiene detalles que copiar.",
+            );
+        }
+
+        const nuevosDetalles = await prisma.$transaction(
+            lastPedido.detallesPedido.map((d) =>
+                prisma.detalleOrden.create({
+                    data: {
+                        pedidoId: nuevoPedidoId,
+                        productoId: d.productoId,
+                        cantidad: d.cantidad,
+                        precio: d.precio,
+                    },
+                    include: {
+                        producto: {
+                            select: {
+                                nombre: true,
+                                codigo: true,
+                                cantidadDisponible: true,
+                            },
+                        },
+                    },
+                }),
+            ),
+        );
+
+        // 3. Convertirlos a entidades de dominio
+        return nuevosDetalles.map((d) =>
+            DetalleOrden.fromObject({
+                ...d,
+                nombreProducto: d.producto?.nombre,
+                codigo: d.producto?.codigo,
+                cantidadDisponible: d.producto?.cantidadDisponible,
+            }),
+        );
+    }
+
+
 
 }

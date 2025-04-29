@@ -9,6 +9,7 @@ import { GetDetallesByPedidoIdCase } from '../case-use/detalleOrden/buscar-detal
 import { GetCommonProductsByUserCase } from '../case-use/detalleOrden/get-pedidoComun';
 import { UpdateDetalleOrdenDto } from '../../domain/dtos/DetalleOrden/actualizar-detalleOrden.dto';
 import { UpdateDetalleOrdenCase } from '../case-use/detalleOrden/update-detalleOrden';
+import { CopyLastPedidoDetallesCase } from '../case-use/detalleOrden/copy-last-detalles';
 
 
 export class DetalleOrdenController {
@@ -125,5 +126,28 @@ export class DetalleOrdenController {
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
+
+    public copyLastPedidoDetails = async (req: Request, res: Response) => {
+        const { pedidoId, deudorId, tiendaId } = req.body;
+
+        if (!pedidoId || !deudorId || !tiendaId) {
+            return res.status(400).json({ message: 'Faltan parámetros' });
+        }
+
+        try {
+            const detalles = await new CopyLastPedidoDetallesCase(
+                this.detalleOrdenRepository,
+            ).execute({
+                pedidoId: Number(pedidoId),
+                deudorId: Number(deudorId),
+                tiendaId: Number(tiendaId),
+            });
+
+            return res.status(201).json(detalles);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+
 
 }

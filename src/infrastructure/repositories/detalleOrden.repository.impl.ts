@@ -7,33 +7,39 @@ import { DetalleOrdenRepository } from "../../domain/repositories/detalleOrden.r
 export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
     constructor(private readonly datasource: DetalleOrdenDatasource) { }
 
-    // Obtener todos los detalles de pedido
     getAll(): Promise<DetalleOrden[]> {
         return this.datasource.getAll();
     }
 
-    // Crear un nuevo detalle de pedido
     async create(createDetalleOrdenDto: CreateDetalleOrdenDto): Promise<DetalleOrden> {
         return await this.datasource.create(createDetalleOrdenDto);
     }
 
-    // Actualizar el método delete para que solo use el id
     async delete(id: number): Promise<void> {
-        await this.datasource.delete(id); // Cambiado para usar solo el id
+        await this.datasource.delete(id);
     }
 
-    // Implementación faltante: Obtener detalles por pedidoId
     async getByPedidoId(pedidoId: number): Promise<DetalleOrden[]> {
-        return await this.datasource.getByPedidoId(pedidoId);  // Llamar al método del datasource
+        return await this.datasource.getByPedidoId(pedidoId);
     }
 
-    // Implementación faltante: Actualizar un detalle de pedido
     async updateById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden> {
-        return await this.datasource.updatedById(updateDetalleOrdenDto);  // Llamar al método del datasource
+        return await this.datasource.updatedById(updateDetalleOrdenDto);
     }
 
-    // Implementación: Obtener productos más comunes por usuarioId y crear detalles de pedido asociados a pedidoId
     async getCommonProductsByDeudorId(deudorId: number, pedidoId: number, tiendaId: number): Promise<any[]> {
-        return await this.datasource.getCommonProductsByDeudorId(deudorId, pedidoId, tiendaId); // Llamar al método del datasource con ambos parámetros
+        return await this.datasource.getCommonProductsByDeudorId(deudorId, pedidoId, tiendaId);
+    }
+
+    copyLastPedidoDetalles(params: {
+        pedidoId: number;
+        deudorId: number;
+        tiendaId: number;
+    }): Promise<DetalleOrden[]> {
+        return this.datasource.copyLastPedidoDetalles(
+            params.pedidoId,
+            params.deudorId,
+            params.tiendaId,
+        );
     }
 }

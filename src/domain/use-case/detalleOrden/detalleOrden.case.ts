@@ -23,3 +23,12 @@ export interface UpdateDetalleOrdenUseCase {
 export interface DeleteDetalleOrdenUseCase {
     execute(id: number, pedidoId: number): Promise<void>;
 }
+
+
+export interface CopyLastPedidoDetallesUseCase {
+    execute(params: {
+        pedidoId: number;
+        deudorId: number;
+        tiendaId: number;
+    }): Promise<DetalleOrden[]>;
+}
