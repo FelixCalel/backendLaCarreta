@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { AsignarAMController } from "./controller";
 import { AsignarAMDatasourceImpl } from "../../infrastructure/datasource/asignarAM.datasource.impl";
-import { AsignarAMRepositoryImpl } from "../../infrastructure/repositories/asignarAM.repository.impl";  
+import { AsignarAMRepositoryImpl } from "../../../infrastructure/repositories/produccion/asignarAM.repository.impl";  
 
 export class AsignarAMRoutes {
     static get routes(): Router {
