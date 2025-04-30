@@ -24,10 +24,8 @@ import { RoleRoutes } from "./roles/role.routes";
 import { ProveedoresRoutes } from "./proveedores/proveedor.routes";
 import { ComprasRouter } from "./compras/compras.routes";
 import { MesaRoutes } from './produccion/mesa/routes';
-import { CategoriaRoutes } from "./categoria/routes";
-import { GrupoRoutes } from "./grupo/routes";
 import { AreaRoutes } from "./produccion/area/routes";
-import { AsignarAMRoutes } from "./asignarAM/routes";
+import { AsignarAMRoutes } from "./produccion/asignarAM/routes";
 
 export class AppRoutes {
 
@@ -58,8 +56,6 @@ export class AppRoutes {
         router.use('/proveedor', ProveedoresRoutes.routes);
         router.use('/compras', ComprasRouter.routes);
         router.use('/mesa', MesaRoutes.routes);
-        router.use('/categoria', CategoriaRoutes.routes);
-        router.use('/grupo', GrupoRoutes.routes);
         router.use('/area', AreaRoutes.routes);
         router.use('/asignarAM', AsignarAMRoutes.routes);
 
