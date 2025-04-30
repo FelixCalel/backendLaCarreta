@@ -2,6 +2,7 @@
 import { UpdateDetalleOrdenDto } from "../dtos/DetalleOrden/actualizar-detalleOrden.dto";
 import { CreateDetalleOrdenDto } from "../dtos/DetalleOrden/create-detalleOrden.dto";
 import { DetalleOrden } from "../entities/DetalleOrden.entity";
+import { Pedido } from "../entities/pedido.entity";
 
 export abstract class DetalleOrdenRepository {
 
@@ -21,12 +22,10 @@ export abstract class DetalleOrdenRepository {
     tiendaId: number
   ): Promise<any[]>;
 
-  /* ──────────────────────────────────────────────────────────────
-   *  NUEVO  ➜ copiar los detalles del último pedido
-   * ──────────────────────────────────────────────────────────────*/
   abstract copyLastPedidoDetalles(params: {
-    pedidoId: number;  // ID del pedido NUEVO
+    ciudadId: number;
     deudorId: number;
     tiendaId: number;
-  }): Promise<DetalleOrden[]>;
+    usuarioId: number;
+  }): Promise<{ pedido: Pedido; detalles: DetalleOrden[] }>;
 }

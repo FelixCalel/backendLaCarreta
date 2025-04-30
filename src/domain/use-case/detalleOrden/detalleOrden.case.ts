@@ -2,6 +2,7 @@ import { UpdateDetalleOrdenDto } from "../../dtos/DetalleOrden/actualizar-detall
 import { FindOneDetalleOrdenDto } from "../../dtos/DetalleOrden/buscar-detalleOrden.dto";
 import { CreateDetalleOrdenDto } from "../../dtos/DetalleOrden/create-detalleOrden.dto";
 import { DetalleOrden } from "../../entities/DetalleOrden.entity";
+import { Pedido } from "../../entities/pedido.entity";
 
 
 export interface CreateDetalleOrdenUseCase {
@@ -27,8 +28,12 @@ export interface DeleteDetalleOrdenUseCase {
 
 export interface CopyLastPedidoDetallesUseCase {
     execute(params: {
-        pedidoId: number;
+        ciudadId: number;
         deudorId: number;
         tiendaId: number;
-    }): Promise<DetalleOrden[]>;
+        usuarioId: number;
+    }): Promise<{
+        pedido: Pedido;
+        detalles: DetalleOrden[];
+    }>;
 }

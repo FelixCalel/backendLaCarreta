@@ -1,6 +1,7 @@
 import { UpdateDetalleOrdenDto } from "../dtos/DetalleOrden/actualizar-detalleOrden.dto";
 import { CreateDetalleOrdenDto } from "../dtos/DetalleOrden/create-detalleOrden.dto";
 import { DetalleOrden } from "../entities/DetalleOrden.entity";
+import { Pedido } from "../entities/pedido.entity";
 
 export abstract class DetalleOrdenDatasource {
   abstract create(createDetalleOrdenDto: CreateDetalleOrdenDto): Promise<DetalleOrden>;
@@ -15,10 +16,11 @@ export abstract class DetalleOrdenDatasource {
 
   abstract getCommonProductsByDeudorId(deudorId: number, pedidoId: number, tiendaId: number): Promise<any[]>;
 
-  abstract copyLastPedidoDetalles(
-    pedidoId: number,
-    deudorId: number,
-    tiendaId: number
-  ): Promise<DetalleOrden[]>;
+  abstract copyLastPedidoDetalles(params: {
+    ciudadId: number;
+    deudorId: number;
+    tiendaId: number;
+    usuarioId: number;
+  }): Promise<{ pedido: Pedido; detalles: DetalleOrden[] }>;
 
 }

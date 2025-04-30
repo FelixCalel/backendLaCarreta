@@ -3,6 +3,7 @@ import { DetalleOrdenDatasource } from "../../domain/datasources/detalleOrden.da
 import { UpdateDetalleOrdenDto } from "../../domain/dtos/DetalleOrden/actualizar-detalleOrden.dto";
 import { CreateDetalleOrdenDto } from "../../domain/dtos/DetalleOrden/create-detalleOrden.dto";
 import { DetalleOrden } from "../../domain/entities/DetalleOrden.entity";
+import { Pedido } from "../../domain/entities/pedido.entity";
 import { CustomError } from "../../domain/errors/custom.error";
 
 
@@ -82,7 +83,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
 
     async getByPedidoId(pedidoId: number): Promise<DetalleOrden[]> {
         const detallesOrdenDB = await prisma.detalleOrden.findMany({
-            where: { pedidoId }, // Filtrar por pedidoId
+            where: { pedidoId },
             include: {
                 producto: {
                     select: {
@@ -126,7 +127,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
 
     async delete(id: number): Promise<void> {
         const detalleExistente = await prisma.detalleOrden.findUnique({
-            where: { id: id }, // Solo buscar por id
+            where: { id: id },
         });
 
         if (!detalleExistente) {
@@ -276,75 +277,70 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         }
     }
 
-    async copyLastPedidoDetalles(
-        nuevoPedidoId: number,
-        deudorId: number,
-        tiendaId: number,
-    ): Promise<DetalleOrden[]> {
+    async copyLastPedidoDetalles(params: {
+        ciudadId: number;
+        deudorId: number;
+        tiendaId: number;
+        usuarioId: number;
+    }): Promise<{ pedido: Pedido; detalles: DetalleOrden[] }> {
 
-        // 1. Buscar el último pedido del mismo deudor + tienda
-        const lastPedido = await prisma.pedido.findFirst({
-            where: {
+        const { ciudadId, deudorId, tiendaId, usuarioId } = params;
+
+        const pedidoNuevo = await prisma.pedido.create({
+            data: {
+                ciudadId,
                 deudorId,
                 tiendaId,
-                estadoId: 3,
+                usuarioId,
+                estadoId: 1,
+                creadoEl: new Date(),
+                fechaOrden: new Date(),
             },
-            orderBy: { fechaOrden: 'desc' },
+        });
+
+        const pedidoAnterior = await prisma.pedido.findFirst({
+            where: { deudorId, tiendaId, estadoId: 3 },
+            orderBy: { fechaOrden: "desc" },
+            include: { detallesPedido: true },
+        });
+
+        if (!pedidoAnterior)
+            throw CustomError.notFound("No existe un pedido aprobado anterior.");
+
+        if (pedidoAnterior.detallesPedido.length === 0)
+            throw CustomError.badRequest("El último pedido no tiene detalles que copiar.");
+
+        await prisma.detalleOrden.createMany({
+            data: pedidoAnterior.detallesPedido.map((d) => ({
+                pedidoId: pedidoNuevo.id,
+                productoId: d.productoId,
+                cantidad: d.cantidad,
+                precio: d.precio,
+            })),
+            skipDuplicates: true,
+        });
+
+        const detallesNuevos = await prisma.detalleOrden.findMany({
+            where: { pedidoId: pedidoNuevo.id },
             include: {
-                detallesPedido: {
-                    include: {
-                        producto: {
-                            select: { nombre: true, codigo: true, cantidadDisponible: true },
-                        },
-                    },
+                producto: {
+                    select: { nombre: true, codigo: true, cantidadDisponible: true },
                 },
             },
         });
 
-        if (!lastPedido) {
-            throw CustomError.notFound(
-                "No existe un pedido anterior con ese deudor y tienda.",
-            );
-        }
-        if (lastPedido.detallesPedido.length === 0) {
-            throw CustomError.badRequest(
-                "El último pedido no tiene detalles que copiar.",
-            );
-        }
-
-        const nuevosDetalles = await prisma.$transaction(
-            lastPedido.detallesPedido.map((d) =>
-                prisma.detalleOrden.create({
-                    data: {
-                        pedidoId: nuevoPedidoId,
-                        productoId: d.productoId,
-                        cantidad: d.cantidad,
-                        precio: d.precio,
-                    },
-                    include: {
-                        producto: {
-                            select: {
-                                nombre: true,
-                                codigo: true,
-                                cantidadDisponible: true,
-                            },
-                        },
-                    },
+        return {
+            pedido: pedidoNuevo,
+            detalles: detallesNuevos.map((d) =>
+                DetalleOrden.fromObject({
+                    ...d,
+                    nombreProducto: d.producto?.nombre,
+                    codigo: d.producto?.codigo,
+                    cantidadDisponible: d.producto?.cantidadDisponible,
                 }),
             ),
-        );
-
-        // 3. Convertirlos a entidades de dominio
-        return nuevosDetalles.map((d) =>
-            DetalleOrden.fromObject({
-                ...d,
-                nombreProducto: d.producto?.nombre,
-                codigo: d.producto?.codigo,
-                cantidadDisponible: d.producto?.cantidadDisponible,
-            }),
-        );
+        };
     }
-
 
 
 }

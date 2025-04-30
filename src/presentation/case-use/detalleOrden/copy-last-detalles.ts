@@ -1,18 +1,22 @@
 import { DetalleOrden } from "../../../domain/entities/DetalleOrden.entity";
+import { Pedido } from "../../../domain/entities/pedido.entity";
 import { DetalleOrdenRepository } from "../../../domain/repositories/detalleOrden.repository";
 import { CopyLastPedidoDetallesUseCase } from "../../../domain/use-case/detalleOrden/detalleOrden.case";
 
 interface Params {
-    pedidoId: number;   // nuevo pedido
+    ciudadId: number;
     deudorId: number;
     tiendaId: number;
+    usuarioId: number;
 }
+
+type Result = { pedido: Pedido; detalles: DetalleOrden[] };
 
 export class CopyLastPedidoDetallesCase
     implements CopyLastPedidoDetallesUseCase {
     constructor(private readonly repository: DetalleOrdenRepository) { }
 
-    async execute(params: Params): Promise<DetalleOrden[]> {
+    async execute(params: Params): Promise<Result> {
         try {
             return await this.repository.copyLastPedidoDetalles(params);
         } catch (error) {

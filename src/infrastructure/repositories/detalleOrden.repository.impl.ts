@@ -2,6 +2,7 @@ import { DetalleOrdenDatasource } from "../../domain/datasources/detalleOrden.da
 import { UpdateDetalleOrdenDto } from "../../domain/dtos/DetalleOrden/actualizar-detalleOrden.dto";
 import { CreateDetalleOrdenDto } from "../../domain/dtos/DetalleOrden/create-detalleOrden.dto";
 import { DetalleOrden } from "../../domain/entities/DetalleOrden.entity";
+import { Pedido } from "../../domain/entities/pedido.entity";
 import { DetalleOrdenRepository } from "../../domain/repositories/detalleOrden.repository";
 
 export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
@@ -32,14 +33,11 @@ export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
     }
 
     copyLastPedidoDetalles(params: {
-        pedidoId: number;
+        ciudadId: number;
         deudorId: number;
         tiendaId: number;
-    }): Promise<DetalleOrden[]> {
-        return this.datasource.copyLastPedidoDetalles(
-            params.pedidoId,
-            params.deudorId,
-            params.tiendaId,
-        );
+        usuarioId: number;
+    }): Promise<{ pedido: Pedido; detalles: DetalleOrden[] }> {
+        return this.datasource.copyLastPedidoDetalles(params);
     }
 }

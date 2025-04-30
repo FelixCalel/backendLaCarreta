@@ -128,26 +128,28 @@ export class DetalleOrdenController {
     };
 
     public copyLastPedidoDetails = async (req: Request, res: Response) => {
-        const { pedidoId, deudorId, tiendaId } = req.body;
+        const { ciudadId, deudorId, tiendaId, usuarioId } = req.body;
 
-        if (!pedidoId || !deudorId || !tiendaId) {
-            return res.status(400).json({ message: 'Faltan parámetros' });
+        if (!ciudadId || !deudorId || !tiendaId) {
+            return res.status(400).json({ message: "Faltan parámetros" });
         }
 
         try {
-            const detalles = await new CopyLastPedidoDetallesCase(
-                this.detalleOrdenRepository,
+            const resultado = await new CopyLastPedidoDetallesCase(
+                this.detalleOrdenRepository
             ).execute({
-                pedidoId: Number(pedidoId),
+                ciudadId: Number(ciudadId),
                 deudorId: Number(deudorId),
                 tiendaId: Number(tiendaId),
+                usuarioId: Number(usuarioId),
             });
 
-            return res.status(201).json(detalles);
+            return res.status(201).json(resultado);
         } catch (error) {
             this.handleError(error, res);
         }
     };
+
 
 
 }
