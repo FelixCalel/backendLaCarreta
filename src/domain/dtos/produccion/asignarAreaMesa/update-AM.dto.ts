@@ -1,12 +1,12 @@
 export class UpdateAsignarAMDto {
     private constructor(
         public id: number,
-        public id_area: number,
-        public id_mesa: number,
-        public create_at: Date = new Date(),
-        public update_at: Date = new Date(),
-        public create_by: number,
-        public state: boolean = true,
+        public id_area?: number,
+        public id_mesa?: number,
+        public create_at?: Date,
+        public update_at?: Date,
+        public create_by?: number,
+        public state?: boolean,
         public update_by?: number,
         public comentario?: string,
     ) {}
