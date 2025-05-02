@@ -1,5 +1,5 @@
 import { DeuRepository } from '../../repositories/deu.repository';
-import { DeleteDeuUseCase } from './deu.case.inteface';
+import { DeleteDeuUseCase } from './deu.inteface';
 
 export class DeleteDeuCase implements DeleteDeuUseCase {
     constructor(

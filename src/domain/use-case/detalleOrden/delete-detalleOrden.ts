@@ -1,5 +1,5 @@
 import { DetalleOrdenRepository } from "../../repositories/detalleOrden.repository";
-import { DeleteDetalleOrdenUseCase } from "./idetalleOrden.case.interface";
+import { DeleteDetalleOrdenUseCase } from "./detalleOrden.interface";
 
 export class DeleteDetalleOrdenCase implements DeleteDetalleOrdenUseCase {
     constructor(

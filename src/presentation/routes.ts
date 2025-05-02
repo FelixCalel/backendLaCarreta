@@ -1,5 +1,4 @@
 import { Router } from "express";
-
 import { SapRoutes } from "./enpointSap/routes";
 import { AuthMicrosfot365Routes } from "./auth/routes";
 import { UsuarioRoutes } from "./auth_externos/routes";
@@ -29,7 +28,10 @@ export class AppRoutes {
     static get routers(): Router {
 
         const router = Router();
+        // Apis de SAP
         router.use('/sap/api', SapRoutes.routes)
+        router.use('/sap/items', ItemsSapRoutes.routes);
+        router.use('/sap/deus', DeuSapRoutes.routes);
         router.use('/login', AuthMicrosfot365Routes.routes)
         router.use('/usuarios', UsuarioRoutes.routes)
         router.use('/empresa', EmpresaRoute.routes)
@@ -42,8 +44,6 @@ export class AppRoutes {
         router.use('/tienda', tiendaRoute.routes);
         router.use('/ciudad', ciudadRoute.routes);
         router.use('/pais', paisRoute.routes);
-        router.use('/sap/items', ItemsSapRoutes.routes);
-        router.use('/sap/deus', DeuSapRoutes.routes);
         router.use('/api/modulos', ModuloRoutes.routes);
         router.use('/api/opciones', OpcionRoutes.routes);
         router.use('/api/permisos', PermisoRoutes.routes);

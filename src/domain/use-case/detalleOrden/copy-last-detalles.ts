@@ -1,7 +1,7 @@
 import { DetalleOrden } from "../../entities/DetalleOrden.entity";
 import { Pedido } from "../../entities/pedido.entity";
 import { DetalleOrdenRepository } from "../../repositories/detalleOrden.repository";
-import { CopyLastPedidoDetallesUseCase } from "./idetalleOrden.case.interface";
+import { CopyLastPedidoDetallesUseCase } from "./detalleOrden.interface";
 
 interface Params {
     ciudadId: number;

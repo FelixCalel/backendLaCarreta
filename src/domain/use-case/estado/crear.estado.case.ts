@@ -1,7 +1,7 @@
 import { CreateEstadoDto } from "../../dtos/estado/crear.estado.dto";
 import { Estado } from "../../entities/estado.entity";
 import { EstadoRepository } from "../../repositories/estado.repository";
-import { CreateEstadoUseCase } from "./estado.case.interface";
+import { CreateEstadoUseCase } from "./estado.interface";
 
 
 export class CreateEstadoCase implements CreateEstadoUseCase {

@@ -1,5 +1,5 @@
 import { CiudadRepository } from "../../repositories/ciudad.repository";
-import { DeleteCiudadUseCase } from "./ciudad.case.interface";
+import { DeleteCiudadUseCase } from "./ciudad.interface";
 
 export class DeleteCiudadCase implements DeleteCiudadUseCase {
     constructor(

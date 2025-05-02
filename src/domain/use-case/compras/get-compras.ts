@@ -1,6 +1,6 @@
 import { Compras } from "../../entities/compras.entity";
 import { ComprasRepository } from "../../repositories/compras.repository";
-import { GetAllComprasUseCase } from "./compras.case.interface";
+import { GetAllComprasUseCase } from "./compras.interface";
 
 export class GetAllComprasCase implements GetAllComprasUseCase {
 

@@ -1,5 +1,5 @@
 import { ComprasRepository } from "../../repositories/compras.repository";
-import { DeleteComprasUseCase } from "./compras.case.interface";
+import { DeleteComprasUseCase } from "./compras.interface";
 
 export class DeleteComprasCase implements DeleteComprasUseCase {
     constructor(

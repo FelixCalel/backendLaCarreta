@@ -1,5 +1,5 @@
 import { EmpresaRepository } from "../../repositories/empresa.repository";
-import { DeleteEmpresaUseCase } from "./empresa.case.interface";
+import { DeleteEmpresaUseCase } from "./empresa.interface";
 
 
 export class DeleteEmpresaCase implements DeleteEmpresaUseCase {

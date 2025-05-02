@@ -1,7 +1,7 @@
 import { CreateDeuDto } from '../../dtos/deu/crear-deu.dto';
 import { Deudor } from '../../entities/deu.entity';
 import { DeuRepository } from '../../repositories/deu.repository';
-import { CreateDeuUseCase } from './deu.case.inteface';
+import { CreateDeuUseCase } from './deu.inteface';
 
 
 export class CreateDeuCase implements CreateDeuUseCase {

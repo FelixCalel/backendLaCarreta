@@ -1,7 +1,7 @@
 import { UpdateEmpresaDto } from "../../dtos/empresas/update-empresa.dto";
 import { Empresa } from "../../entities/empresa.entity";
 import { EmpresaRepository } from "../../repositories/empresa.repository";
-import { UpdateEmpresaUseCase } from "./empresa.case.interface";
+import { UpdateEmpresaUseCase } from "./empresa.interface";
 
 export class UpdateEstadoEmpresaCase implements UpdateEmpresaUseCase {
     constructor(

@@ -1,7 +1,7 @@
 import { CreateComprasDto } from "../../dtos/compras/create-compras";
 import { Compras } from "../../entities/compras.entity";
 import { ComprasRepository } from "../../repositories/compras.repository";
-import { CreateCompraUseCase } from "./compras.case.interface";
+import { CreateCompraUseCase } from "./compras.interface";
 
 
 
