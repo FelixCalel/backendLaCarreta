@@ -1,22 +1,15 @@
 import { Router } from "express";
 import { SapRoutes } from "./enpointSap/routes";
-//import { AuthMicrosfot365Routes } from "./auth/routes";
-//import { UsuarioRoutes } from "./auth_externos/routes";
 import { DeuRouter } from "./catalogos/deu/deu.routes";
 import ItemsSapRoutes from "./itemSap/itemsSap.routes";
 import DeuSapRoutes from "./deuSap/deuSap.routes";
-//import { paisRoute } from "./Paises/pais.routes";
 import { EmpresaRoute } from "./catalogos/Empresa/empresa.routes";
 import { ciudadRoute } from "./catalogos/ciudad/ciudad.routes";
-import { PedidosRoute } from "./Pedidos/pedidos.routes";
-import { DetalleOrdenRoute } from "./detalleOrden/detallesOrden.routes";
+import { PedidosRoute } from "./ventas/Pedidos/pedidos.routes";
+import { DetalleOrdenRoute } from "./ventas/detalleOrden/detallesOrden.routes";
 import ItemRouter from "./catalogos/items/item.routes";
-//import { tipoEstadoRoute } from "./tipoEstado/tipoEstado.routes";
-//import { ModuloRoutes } from "./modulos/modulos.routes";
 import { OpcionRoutes } from "./catalogos/opciones/opciones.routes";
-//import { PermisoRoutes } from "./permisos/permisos.routes";
 import { AsignarRMOPRoutes } from "./admin/asignarRMOP/asignarRMOP.routes";
-import { ProveedoresRoutes } from "./proveedores/proveedor.routes";
 import { ComprasRouter } from "./compras/compras.routes";
 import { AsignarMORoutes } from "./admin/asignarMO/asignarMO.routes";
 import { AuthMicrosfot365Routes } from "./admin/auth/routes";
@@ -27,6 +20,7 @@ import { tiendaRoute } from "./catalogos/tienda/tienda.routes";
 import { paisRoute } from "./catalogos/Paises/pais.routes";
 import { ModuloRoutes } from "./catalogos/modulos/modulos.routes";
 import { PermisoRoutes } from "./admin/permisos/permisos.routes";
+import { ProveedoresRoutes } from "./catalogos/proveedores/proveedor.routes";
 
 export class AppRoutes {
 
@@ -47,7 +41,6 @@ export class AppRoutes {
         router.use('/items', ItemRouter.routes)
         router.use('/form/pedidos', PedidosRoute.routes)
         router.use('/detalle/pedido', DetalleOrdenRoute.routes)
-        //router.use('pedido/tipoEstado', tipoEstadoRoute.routes)
         router.use('/ruta', rutaRoute.routes)
         router.use('/tienda', tiendaRoute.routes);
         router.use('/ciudad', ciudadRoute.routes);

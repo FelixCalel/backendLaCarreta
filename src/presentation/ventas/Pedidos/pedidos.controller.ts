@@ -1,14 +1,14 @@
 import { Request, Response } from 'express';
-import { CustomError } from '../../domain/errors';
-import { PedidosRepository } from '../../domain/repositories/pedidos.repository';
-import { GetAllPedidosCase } from '../../domain/use-case/pedido/get-pedido';
-import { CreatePedidosDto } from '../../domain/dtos/Pedidos/create-pedido';
-import { CreatePedidosCase } from '../../domain/use-case/pedido/create-pedido';
-import { DeletePedidosCase } from '../../domain/use-case/pedido/delete-pedido';
-import { UpdateEstadoPedidosCase } from '../../domain/use-case/pedido/state-pedido';
-import { UpdatePedidosDto } from '../../domain/dtos/Pedidos/update.pedidos';
-import { UpdateFechaOrdenCase } from '../../domain/use-case/pedido/update-fecha';
-import { UpdateActivacionPedidoCase } from '../../domain/use-case/pedido/updateActivacionPedido';
+import { CustomError } from '../../../domain/errors';
+import { PedidosRepository } from '../../../domain/repositories/pedidos.repository';
+import { GetAllPedidosCase } from '../../../domain/use-case/pedido/get-pedido';
+import { CreatePedidosDto } from '../../../domain/dtos/Pedidos/create-pedido';
+import { CreatePedidosCase } from '../../../domain/use-case/pedido/create-pedido';
+import { DeletePedidosCase } from '../../../domain/use-case/pedido/delete-pedido';
+import { UpdateEstadoPedidosCase } from '../../../domain/use-case/pedido/state-pedido';
+import { UpdatePedidosDto } from '../../../domain/dtos/Pedidos/update.pedidos';
+import { UpdateFechaOrdenCase } from '../../../domain/use-case/pedido/update-fecha';
+import { UpdateActivacionPedidoCase } from '../../../domain/use-case/pedido/updateActivacionPedido';
 
 
 export class PedidosController {

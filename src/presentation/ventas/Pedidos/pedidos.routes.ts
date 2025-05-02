@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { PedidosController } from "./pedidos.controller";
-import { PedidosRepositoryImpl } from "../../infrastructure/repositories/pedidos.repository.impl";
-import { PedidosDataSourceImpl } from "../../infrastructure/datasource/pedidos.datasources.impls";
+import { PedidosRepositoryImpl } from "../../../infrastructure/repositories/pedidos.repository.impl";
+import { PedidosDataSourceImpl } from "../../../infrastructure/datasource/pedidos.datasources.impls";
 
 export class PedidosRoute {
     static get routes(): Router {

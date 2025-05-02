@@ -1,12 +1,12 @@
 import { Request, Response } from 'express';
-import { CustomError } from "../../domain/errors/custom.error";
-import { TipoEstadoRepository } from '../../domain/repositories/tipoEstado.repository';
-import { GetAllTipoEstadoCase } from '../../domain/use-case/tipoEstado/get-tipoEstado';
-import { CreateTipoEstadoDto } from '../../domain/dtos/tipoEstado/crear-tipoEstado.dto';
-import { CreateTipoEstadoCase } from '../../domain/use-case/tipoEstado/create-tipoEstado';
-import { UpdateTipoEstadoDto } from '../../domain/dtos/tipoEstado/update-tipoEstado.dto';
-import { UpdateTipoEstadoCase } from '../../domain/use-case/tipoEstado/update-tipoEstado';
-import { DeleteTipoEstadoCase } from '../../domain/use-case/tipoEstado/delete-tipoEstado';
+import { CustomError } from "../../../domain/errors/custom.error";
+import { TipoEstadoRepository } from '../../../domain/repositories/tipoEstado.repository';
+import { GetAllTipoEstadoCase } from '../../../domain/use-case/tipoEstado/get-tipoEstado';
+import { CreateTipoEstadoDto } from '../../../domain/dtos/tipoEstado/crear-tipoEstado.dto';
+import { CreateTipoEstadoCase } from '../../../domain/use-case/tipoEstado/create-tipoEstado';
+import { UpdateTipoEstadoDto } from '../../../domain/dtos/tipoEstado/update-tipoEstado.dto';
+import { UpdateTipoEstadoCase } from '../../../domain/use-case/tipoEstado/update-tipoEstado';
+import { DeleteTipoEstadoCase } from '../../../domain/use-case/tipoEstado/delete-tipoEstado';
 
 
 export class TipoEstadoController {

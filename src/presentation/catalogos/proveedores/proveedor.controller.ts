@@ -1,11 +1,12 @@
 import { Request, Response } from 'express';
-import { GetProveedor } from '../../domain/use-case/proveedores/get-proveedor';
-import { ProveedorRepositoryImpl } from '../../infrastructure/repositories/proveedores.repository.impl';
-import { CrearProveedorDto } from '../../domain/dtos/Proveedores/crear-proveedor.dto';
-import { CrearProveedor } from '../../domain/use-case/proveedores/crear-proveedor';
-import { ActualizarProveedorDto } from '../../domain/dtos/Proveedores/update-proveedor.dto';
-import { ActualizarProveedor } from '../../domain/use-case/proveedores/update-proveedor';
-import { EliminarProveedor } from '../../domain/use-case/proveedores/eliminar-proveedor';
+import { ProveedorRepositoryImpl } from '../../../infrastructure/repositories/proveedores.repository.impl';
+import { GetProveedor } from '../../../domain/use-case/proveedores/get-proveedor';
+import { CrearProveedorDto } from '../../../domain/dtos/Proveedores/crear-proveedor.dto';
+import { CrearProveedor } from '../../../domain/use-case/proveedores/crear-proveedor';
+import { ActualizarProveedorDto } from '../../../domain/dtos/Proveedores/update-proveedor.dto';
+import { ActualizarProveedor } from '../../../domain/use-case/proveedores/update-proveedor';
+import { EliminarProveedor } from '../../../domain/use-case/proveedores/eliminar-proveedor';
+
 
 export class ProveedorController {
 
