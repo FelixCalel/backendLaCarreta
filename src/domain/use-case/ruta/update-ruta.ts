@@ -1,7 +1,7 @@
 import { UpdateRutaDto } from "../../dtos/ruta/update-ruta.dto";
 import { Ruta } from "../../entities/ruta.entity";
 import { RutaRepository } from "../../repositories/ruta.repository";
-import { UpdateRutaUseCase } from "./ruta.case.interface";
+import { UpdateRutaUseCase } from "./ruta.interface";
 
 export class UpdateRutaCase implements UpdateRutaUseCase {
     constructor(
