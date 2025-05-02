@@ -1,7 +1,7 @@
 import { CreateCiudadDto } from "../../dtos/ciudad/create-ciuad";
 import { Ciudad } from "../../entities/ciudad.entity";
 import { CiudadRepository } from "../../repositories/ciudad.repository";
-import { CreateCiudadUseCase } from "./ciudad.case.interface";
+import { CreateCiudadUseCase } from "./ciudad.interface";
 
 
 export class CreateCiudadCase implements CreateCiudadUseCase {

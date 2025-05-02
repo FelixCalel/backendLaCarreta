@@ -1,7 +1,7 @@
 import { UpdateCiudadDto } from "../../dtos/ciudad/update.ciudad";
 import { Ciudad } from "../../entities/ciudad.entity";
 import { CiudadRepository } from "../../repositories/ciudad.repository";
-import { UpdateCiudadUseCase } from "./ciudad.case.interface";
+import { UpdateCiudadUseCase } from "./ciudad.interface";
 
 
 export class UpdateCiudadCase implements UpdateCiudadUseCase {

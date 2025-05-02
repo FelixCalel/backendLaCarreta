@@ -1,7 +1,7 @@
 import { CreateEmpresaDto } from "../../dtos/empresas/crear-empresa.dto";
 import { Empresa } from "../../entities/empresa.entity";
 import { EmpresaRepository } from "../../repositories/empresa.repository";
-import { CreateEmpresaUseCase } from "./empresa.case.interface";
+import { CreateEmpresaUseCase } from "./empresa.interface";
 
 
 export class CreateEmpresaCase implements CreateEmpresaUseCase {

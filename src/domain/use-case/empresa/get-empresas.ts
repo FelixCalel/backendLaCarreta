@@ -1,6 +1,6 @@
 import { Empresa } from "../../entities/empresa.entity";
 import { EmpresaRepository } from "../../repositories/empresa.repository";
-import { GetAllEmpresaUseCase } from "./empresa.case.interface";
+import { GetAllEmpresaUseCase } from "./empresa.interface";
 
 
 export class GetAllEmpresaCase implements GetAllEmpresaUseCase {

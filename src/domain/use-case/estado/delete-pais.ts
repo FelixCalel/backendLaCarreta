@@ -1,5 +1,5 @@
 import { EstadoRepository } from "../../repositories/estado.repository";
-import { DeleteEstadoUseCase } from "./estado.case.interface";
+import { DeleteEstadoUseCase } from "./estado.interface";
 
 
 export class DeleteEstadoCase implements DeleteEstadoUseCase {

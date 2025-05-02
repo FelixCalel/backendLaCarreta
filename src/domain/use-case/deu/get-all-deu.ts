@@ -1,6 +1,6 @@
 import { Deudor } from '../../entities/deu.entity';
 import { DeuRepository } from '../../repositories/deu.repository';
-import { GetAllDeuUseCase } from './deu.case.inteface';
+import { GetAllDeuUseCase } from './deu.inteface';
 
 
 export class GetAllDeuCase implements GetAllDeuUseCase {

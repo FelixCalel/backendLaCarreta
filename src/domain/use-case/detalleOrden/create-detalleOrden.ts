@@ -1,7 +1,7 @@
 import { CreateDetalleOrdenDto } from "../../dtos/DetalleOrden/create-detalleOrden.dto";
 import { DetalleOrden } from "../../entities/DetalleOrden.entity";
 import { DetalleOrdenRepository } from "../../repositories/detalleOrden.repository";
-import { CreateDetalleOrdenUseCase } from "./idetalleOrden.case.interface";
+import { CreateDetalleOrdenUseCase } from "./detalleOrden.interface";
 
 
 export class CreateDetalleOrdenCase implements CreateDetalleOrdenUseCase {

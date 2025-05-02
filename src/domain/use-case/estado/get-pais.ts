@@ -1,6 +1,6 @@
 import { Estado } from "../../entities/estado.entity";
 import { EstadoRepository } from "../../repositories/estado.repository";
-import { GetAllEstadoUseCase } from "./estado.case.interface";
+import { GetAllEstadoUseCase } from "./estado.interface";
 
 
 export class GetAllEstadoCase implements GetAllEstadoUseCase {

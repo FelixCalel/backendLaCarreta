@@ -1,7 +1,7 @@
 import { UpdateEstadoDto } from "../../dtos/estado/actualizar.estado.dto";
 import { Estado } from "../../entities/estado.entity";
 import { EstadoRepository } from "../../repositories/estado.repository";
-import { UpdateEstadoUseCase } from "./estado.case.interface";
+import { UpdateEstadoUseCase } from "./estado.interface";
 
 
 

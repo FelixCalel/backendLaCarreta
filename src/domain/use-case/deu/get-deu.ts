@@ -1,7 +1,7 @@
 import { FindOneDeuDto } from "../../dtos/deu/buscar-deu.dto";
 import { Deudor } from "../../entities/deu.entity";
 import { DeuRepository } from "../../repositories/deu.repository";
-import { GetDeuUseCase } from "./deu.case.inteface";
+import { GetDeuUseCase } from "./deu.inteface";
 
 
 export class GetOneDeuCase implements GetDeuUseCase{

@@ -1,7 +1,7 @@
 import { UpdateDeuDto } from '../../dtos/deu/update-deu.dto';
 import { Deudor } from '../../entities/deu.entity';
 import { DeuRepository } from '../../repositories/deu.repository';
-import { UpdateDeuUseCase } from './deu.case.inteface';
+import { UpdateDeuUseCase } from './deu.inteface';
 
 export class UpdateDeuCase implements UpdateDeuUseCase {
     constructor(
