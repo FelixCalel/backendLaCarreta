@@ -76,7 +76,7 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
 
 
     async updatedById(updateTiendaDto: UpdateTiendaDto): Promise<Tienda> {
-        const { id, estaActivo, nombre, descuento, ciudadId, zona, rutaId, deudorId, usuarioActualizadoPorId } = updateTiendaDto;  // Campos según la entidad
+        const { id, estaActivo, nombre, descuento, ciudadId, zona, rutaId, deudorId, usuarioActualizadoPorId } = updateTiendaDto;
 
         const cleanUpdateData: any = {};
         Object.keys(updateTiendaDto).forEach(key => {

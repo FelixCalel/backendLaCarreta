@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { ProveedorController } from "./proveedor.controller";
-import { ProveedorDataSourceImpl } from "../../infrastructure/datasource/proveedor.datasource.impl";
-import { ProveedorRepositoryImpl } from "../../infrastructure/repositories/proveedores.repository.impl";
+import { ProveedorDataSourceImpl } from "../../../infrastructure/datasource/proveedor.datasource.impl";
+import { ProveedorRepositoryImpl } from "../../../infrastructure/repositories/proveedores.repository.impl";
+
 
 
 export class ProveedoresRoutes{
