@@ -3,11 +3,11 @@ import { CustomError } from '../../domain/errors';
 import { CreatePaisDto } from '../../domain/dtos/pais/create-pais';
 import { UpdatePaisDto } from '../../domain/dtos/pais/update.pais';
 import { PaisRepository } from '../../domain/repositories/pais.repository';
-import { GetAllPaisCase } from '../case-use/Pais/get-pais';
-import { CreatePaisCase } from '../case-use/Pais/create-pais';
-import { UpdatedPaisCase } from '../case-use/Pais/update-pais';
-import { DeletePaisCase } from '../case-use/Pais/delete-pais';
-import { UpdateEstadoPaisCase } from '../case-use/Pais/state-pais';
+import { GetAllPaisCase } from '../../domain/use-case/pais/get-pais';
+import { CreatePaisCase } from '../../domain/use-case/pais/create-pais';
+import { UpdatedPaisCase } from '../../domain/use-case/pais/update-pais';
+import { DeletePaisCase } from '../../domain/use-case/pais/delete-pais';
+import { UpdateEstadoPaisCase } from '../../domain/use-case/pais/state-pais';
 
 export class PaisController {
 

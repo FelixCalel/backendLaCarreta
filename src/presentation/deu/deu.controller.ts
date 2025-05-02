@@ -3,12 +3,12 @@ import { CustomError } from '../../domain/errors';
 import { DeuRepository } from '../../domain/repositories/deu.repository';
 import { CreateDeuDto } from '../../domain/dtos/deu/crear-deu.dto';
 import { FindOneDeuDto } from '../../domain/dtos/deu/buscar-deu.dto';
-import { CreateDeuCase, GetAllDeuActivesCase, GetAllDeuCase, GetOneDeuCase} from '../case-use/deus';
+import { CreateDeuCase, GetAllDeuActivesCase, GetAllDeuCase, GetOneDeuCase} from '../../domain/use-case/deu';
 import { UpdateDeuDto } from '../../domain/dtos/deu/update-deu.dto';
-import { UpdateDeuCase } from '../case-use/deus/update-deu';
-import { DeleteDeuCase } from '../case-use/deus/delete-deu';
-import { GetAllInactivosDeuCase } from '../case-use/deus/inactivos-deu';
-import { GetOneDeuByCorrelativoOrNombreCase } from '../case-use/deus/buscar-deuNombre.Correlativo';
+import { UpdateDeuCase } from '../../domain/use-case/deu/update-deu';
+import { DeleteDeuCase } from '../../domain/use-case/deu/delete-deu';
+import { GetAllInactivosDeuCase } from '../../domain/use-case/deu/inactivos-deu';
+import { GetOneDeuByCorrelativoOrNombreCase } from '../../domain/use-case/deu/buscar-deuNombre.Correlativo';
 import { FindDeuByCorrelativoOrNombreDto } from '../../domain/dtos/deu/search-deu.dto';
 
 export class DeuController {

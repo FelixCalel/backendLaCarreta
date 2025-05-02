@@ -1,13 +1,13 @@
 import { Request, Response } from 'express';
 import { CustomError } from "../../domain/errors/custom.error";
 import { RutaRepository } from '../../domain/repositories/ruta.repository';
-import { GetAllRutaCase } from '../case-use/ruta/get-ruta';
+import { GetAllRutaCase } from '../../domain/use-case/ruta/get-ruta';
 import { CreateRutaDto } from '../../domain/dtos/ruta/crear-ruta.dto';
-import { CreateRutaCase } from '../case-use/ruta/create-ruta';
+import { CreateRutaCase } from '../../domain/use-case/ruta/create-ruta';
 import { UpdateRutaDto } from '../../domain/dtos/ruta/update-ruta.dto';
-import { UpdateRutaCase } from '../case-use/ruta/update-ruta';
-import { DeleteRutaCase } from '../case-use/ruta/delete-ruta';
-import { UpdateEstadoRutaCase } from '../case-use/ruta/state-ruta';
+import { UpdateRutaCase } from '../../domain/use-case/ruta/update-ruta';
+import { DeleteRutaCase } from '../../domain/use-case/ruta/delete-ruta';
+import { UpdateEstadoRutaCase } from '../../domain/use-case/ruta/state-ruta';
 
 
 export class RutaController {
