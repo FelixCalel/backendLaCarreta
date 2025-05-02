@@ -1,7 +1,7 @@
 import { CreateRutaDto } from "../../dtos/ruta/crear-ruta.dto";
 import { Ruta } from "../../entities/ruta.entity";
 import { RutaRepository } from "../../repositories/ruta.repository";
-import { CreateRutaUseCase } from "./ruta.case.interface";
+import { CreateRutaUseCase } from "./ruta.interface";
 
 export class CreateRutaCase implements CreateRutaUseCase {
     constructor(

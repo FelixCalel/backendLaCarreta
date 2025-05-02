@@ -8,19 +8,26 @@ export class CreateRutaDto {
     ) {}
 
     static create(props: { [key: string]: any }): [string?, CreateRutaDto?] {
-        let errores: string[] = [];
-  
-        if (!props.nombre) errores.push('El nombre es obligatorio.');
+        const errores: string[] = [];
+        if (!props.nombre)    errores.push('El nombre es obligatorio.');
         if (props.estaActivo === undefined) errores.push('El estado activo es obligatorio.');
-  
+        if (!props.paisId)    errores.push('El país es obligatorio.');
+      
         if (errores.length > 0) {
-            return [errores.join(', '), undefined];
+          return [errores.join(', '), undefined];
         }
-  
+      
         const { nombre, estaActivo, paisId } = props;
-        const creadoEl = new Date();
+        const creadoEl      = new Date();
         const actualizadoEl = new Date();
-  
-        return [undefined, new CreateRutaDto(nombre, estaActivo, paisId, creadoEl, actualizadoEl)];
-    }
+      
+        return [undefined, new CreateRutaDto(
+          nombre,
+          estaActivo,
+          paisId,
+          creadoEl,
+          actualizadoEl
+        )];
+      }
+      
 }

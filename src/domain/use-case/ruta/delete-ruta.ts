@@ -1,5 +1,5 @@
 import { RutaRepository } from "../../repositories/ruta.repository";
-import { DeleteRutaUseCase } from "./ruta.case.interface";
+import { DeleteRutaUseCase } from "./ruta.interface";
 
 export class DeleteRutaCase implements DeleteRutaUseCase {
     constructor(

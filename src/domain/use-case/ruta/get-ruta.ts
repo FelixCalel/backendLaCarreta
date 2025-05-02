@@ -1,6 +1,6 @@
 import { Ruta } from "../../entities/ruta.entity";
 import { RutaRepository } from "../../repositories/ruta.repository";
-import { GetAllRutaUseCase } from "./ruta.case.interface";
+import { GetAllRutaUseCase } from "./ruta.interface";
 
 export class GetAllRutaCase implements GetAllRutaUseCase {
 
