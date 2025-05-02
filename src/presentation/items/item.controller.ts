@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { CustomError } from '../../domain/errors';
 import { ItemRepository } from '../../domain/repositories/item.repository';
-import { GetAllItemCase } from '../case-use/item/get-all-items';
+import { GetAllItemCase } from '../../domain/use-case/items/get-all-items';
 
 export class ItemController {
     constructor(private readonly itemRepository: ItemRepository) { }

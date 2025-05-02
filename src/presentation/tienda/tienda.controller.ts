@@ -1,13 +1,13 @@
 import { Request, Response } from 'express';
 import { CustomError } from "../../domain/errors/custom.error";
 import { TiendaRepository } from '../../domain/repositories/tienda.repository';
-import { GetAllTiendaCase } from '../case-use/tienda/get-tienda';
+import { GetAllTiendaCase } from '../../domain/use-case/tienda/get-tienda';
 import { CreateTiendaDto } from '../../domain/dtos/tienda/crear-tienda.dto';
-import { CreateTiendaCase } from '../case-use/tienda/create-tienda';
+import { CreateTiendaCase } from '../../domain/use-case/tienda/create-tienda';
 import { UpdateTiendaDto } from '../../domain/dtos/tienda/update-tienda.dto';
-import { UpdateTiendaCase } from '../case-use/tienda/update-tienda';
-import { DeleteTiendaCase } from '../case-use/tienda/delete-tienda';
-import { UpdateEstadoTiendaCase } from '../case-use/tienda/state-tienda';
+import { UpdateTiendaCase } from '../../domain/use-case/tienda/update-tienda';
+import { DeleteTiendaCase } from '../../domain/use-case/tienda/delete-tienda';
+import { UpdateEstadoTiendaCase } from '../../domain/use-case/tienda/state-tienda';
 
 export class TiendaController {
 

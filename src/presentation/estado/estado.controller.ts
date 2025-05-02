@@ -1,12 +1,12 @@
 import { Request, Response } from 'express';
 import { CustomError } from '../../domain/errors';
 import { EstadoRepository } from '../../domain/repositories/estado.repository';
-import { GetAllEstadoCase } from '../case-use/estado/get-pais';
+import { GetAllEstadoCase } from '../../domain/use-case/estado/get-pais';
 import { CreateEstadoDto } from '../../domain/dtos/estado/crear.estado.dto';
-import { CreateEstadoCase } from '../case-use/estado/crear.estado.case';
+import { CreateEstadoCase } from '../../domain/use-case/estado/crear.estado.case';
 import { UpdateEstadoDto } from '../../domain/dtos/estado/actualizar.estado.dto';
-import { DeleteEstadoCase } from '../case-use/estado/delete-pais';
-import { UpdateEstadoCase } from '../case-use/estado/update-pais';
+import { DeleteEstadoCase } from '../../domain/use-case/estado/delete-pais';
+import { UpdateEstadoCase } from '../../domain/use-case/estado/update-pais';
 
 export class EstadoController {
   constructor(private readonly estadoRepository: EstadoRepository) {}

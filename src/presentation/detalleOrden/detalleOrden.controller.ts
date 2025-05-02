@@ -1,15 +1,15 @@
 import { Request, Response } from 'express';
 import { CustomError } from "../../domain/errors/custom.error";
 import { DetalleOrdenRepository } from '../../domain/repositories/detalleOrden.repository';
-import { GetAllDetalleOrdenCase } from '../case-use/detalleOrden/get-detalleOrden';
+import { GetAllDetalleOrdenCase } from '../../domain/use-case/detalleOrden/get-detalleOrden';
 import { CreateDetalleOrdenDto } from '../../domain/dtos/DetalleOrden/create-detalleOrden.dto';
-import { CreateDetalleOrdenCase } from '../case-use/detalleOrden/create-detalleOrden';
-import { DeleteDetalleOrdenCase } from '../case-use/detalleOrden/delete-detalleOrden';
-import { GetDetallesByPedidoIdCase } from '../case-use/detalleOrden/buscar-detalleOrden';
-import { GetCommonProductsByUserCase } from '../case-use/detalleOrden/get-pedidoComun';
+import { CreateDetalleOrdenCase } from '../../domain/use-case/detalleOrden/create-detalleOrden';
+import { DeleteDetalleOrdenCase } from '../../domain/use-case/detalleOrden/delete-detalleOrden';
+import { GetDetallesByPedidoIdCase } from '../../domain/use-case/detalleOrden/buscar-detalleOrden';
+import { GetCommonProductsByUserCase } from '../../domain/use-case/detalleOrden/get-pedidoComun';
 import { UpdateDetalleOrdenDto } from '../../domain/dtos/DetalleOrden/actualizar-detalleOrden.dto';
-import { UpdateDetalleOrdenCase } from '../case-use/detalleOrden/update-detalleOrden';
-import { CopyLastPedidoDetallesCase } from '../case-use/detalleOrden/copy-last-detalles';
+import { UpdateDetalleOrdenCase } from '../../domain/use-case/detalleOrden/update-detalleOrden';
+import { CopyLastPedidoDetallesCase } from '../../domain/use-case/detalleOrden/copy-last-detalles';
 
 
 export class DetalleOrdenController {

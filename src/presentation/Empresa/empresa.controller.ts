@@ -1,13 +1,13 @@
 import { Request, Response } from 'express';
 import { CustomError } from "../../domain/errors/custom.error";
 import { EmpresaRepository } from "../../domain/repositories/empresa.repository";
-import { GetAllEmpresaCase } from "../case-use/empresa/get-empresas";
+import { GetAllEmpresaCase } from "../../domain/use-case/empresa/get-empresas";
 import { CreateEmpresaDto } from '../../domain/dtos/empresas/crear-empresa.dto';
-import { CreateEmpresaCase } from '../case-use/empresa/create-empresa';
+import { CreateEmpresaCase } from '../../domain/use-case/empresa/create-empresa';
 import { UpdateEmpresaDto } from '../../domain/dtos/empresas/update-empresa.dto';
-import { UpdateEmpresaCase } from '../case-use/empresa/update-empresas';
-import { DeleteEmpresaCase } from '../case-use/empresa/delete-empresa';
-import { UpdateEstadoEmpresaCase } from '../case-use/empresa/state-empresa';
+import { UpdateEmpresaCase } from '../../domain/use-case/empresa/update-empresas';
+import { DeleteEmpresaCase } from '../../domain/use-case/empresa/delete-empresa';
+import { UpdateEstadoEmpresaCase } from '../../domain/use-case/empresa/state-empresa';
 import { logger } from '../../config/logger';
 
 
