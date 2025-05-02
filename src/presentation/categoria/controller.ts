@@ -1,7 +1,7 @@
 import { CategoriaRepositoryImpl } from "../../infrastructure/repositories/categoria.repository.impl";
 import { CategoriaDataSourceImpl } from "../../infrastructure/datasource/categoria.datasource.impl";
-import { GetCategoria } from "../../domain/use-case/categoria/get-categoria";
-import { GetCategoriaById } from "../../domain/use-case/categoria/get-categoriaById";
+import { GetCategoria } from "../../domain/use-case/produccion/categoria/get-categoria";
+import { GetCategoriaById } from "../../domain/use-case/produccion/categoria/get-categoriaById";
 import { RequestHandler } from "express";
 
 
