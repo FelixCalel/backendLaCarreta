@@ -56,7 +56,7 @@ export class RutaDataSourceImpl implements RutaDatasource {
     }
     
     async updatedById(updateRutaDto: UpdateRutaDto): Promise<Ruta> {
-        const { id, estaActivo, nombre } = updateRutaDto;  // Campos según la entidad
+        const { id, estaActivo, nombre } = updateRutaDto;
     
         const cleanUpdateData: any = {};
         Object.keys(updateRutaDto).forEach(key => {
@@ -69,7 +69,7 @@ export class RutaDataSourceImpl implements RutaDatasource {
         console.log('Datos a actualizar en la DB:', cleanUpdateData);
     
         const updatedDoc = await prisma.ruta.update({
-            where: { id },  // Actualiza por el id de la ruta
+            where: { id },
             data: cleanUpdateData,
         });
     
@@ -81,7 +81,7 @@ export class RutaDataSourceImpl implements RutaDatasource {
             include: {
                 pais: true,
             },
-            orderBy: { creadoEl: 'desc' },  // Ordena las tiendas por fecha de creación en orden descendente
+            orderBy: { creadoEl: 'desc' },
         })
         ;
         return rutaDB.map(data => Ruta.fromObject(data));

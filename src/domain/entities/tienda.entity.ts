@@ -17,7 +17,7 @@ export class Tienda {
     nombreRuta?: string;
     nombreDeu?: string;
     nombreCorrelativo?: string;
-    empresaId?: number;
+    //empresaId?: number;
 
     constructor({
         id,
@@ -37,7 +37,7 @@ export class Tienda {
         nombreRuta,
         nombreDeu,
         nombreCorrelativo,
-        empresaId, // Nuevo campo opcional
+        //empresaId, // Nuevo campo opcional
     }: Partial<Tienda>) {
 
         //console.log('Validando campos:', { id, nombre, descuento, estaActivo, usuarioCreadoPorId, deudorId, ciudadId, rutaId, zona, creadoEl, actualizadoEl });
@@ -67,7 +67,7 @@ export class Tienda {
         this.nombreRuta = nombreRuta;
         this.nombreDeu = nombreDeu;
         this.nombreCorrelativo = nombreCorrelativo;
-        this.empresaId = empresaId;
+        //this.empresaId = empresaId;
     }
 
     static fromObject(object: { [key: string]: any }): Tienda {
@@ -119,7 +119,7 @@ export class Tienda {
             nombreRuta,
             nombreDeu,
             nombreCorrelativo,
-            empresaId, // Asignar empresaId desde la relación
+            //empresaId, // Asignar empresaId desde la relación
         });
     }
 }

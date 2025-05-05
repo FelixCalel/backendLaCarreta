@@ -1,0 +1,155 @@
+import { Request, Response } from 'express';
+import { CustomError } from "../../../domain/errors/custom.error";
+import { DetalleOrdenRepository } from '../../../domain/repositories/detalleOrden.repository';
+import { GetAllDetalleOrdenCase } from '../../../domain/use-case/detalleOrden/get-detalleOrden';
+import { CreateDetalleOrdenDto } from '../../../domain/dtos/DetalleOrden/create-detalleOrden.dto';
+import { CreateDetalleOrdenCase } from '../../../domain/use-case/detalleOrden/create-detalleOrden';
+import { DeleteDetalleOrdenCase } from '../../../domain/use-case/detalleOrden/delete-detalleOrden';
+import { GetDetallesByPedidoIdCase } from '../../../domain/use-case/detalleOrden/buscar-detalleOrden';
+import { GetCommonProductsByUserCase } from '../../../domain/use-case/detalleOrden/get-pedidoComun';
+import { UpdateDetalleOrdenDto } from '../../../domain/dtos/DetalleOrden/actualizar-detalleOrden.dto';
+import { UpdateDetalleOrdenCase } from '../../../domain/use-case/detalleOrden/update-detalleOrden';
+import { CopyLastPedidoDetallesCase } from '../../../domain/use-case/detalleOrden/copy-last-detalles';
+
+
+export class DetalleOrdenController {
+
+    constructor(
+        private readonly detalleOrdenRepository: DetalleOrdenRepository) { }
+
+    private handleError = (error: unknown, res: Response) => {
+        if (error instanceof CustomError) {
+            return res.status(error.statusCode).json({ error: error.message });
+        }
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+
+    public getAll = async (req: Request, res: Response) => {
+        new GetAllDetalleOrdenCase(this.detalleOrdenRepository)
+            .execute()
+            .then(detallesOrden => res.json(detallesOrden))
+            .catch(error => this.handleError(error, res));
+    }
+
+    public getProveedores = async (req: Request, res: Response) => {
+        new GetAllDetalleOrdenCase(this.detalleOrdenRepository)
+            .execute()
+            .then(detallesOrden => res.json(detallesOrden))
+            .catch(error => this.handleError(error, res));
+    }
+
+    public create = async (req: Request, res: Response) => {
+        const [error, createDetalleOrdenDto] = CreateDetalleOrdenDto.create(req.body);
+        if (error) {
+            console.log('Error:', error);
+            return res.status(400).json({ message: error });
+        }
+
+        try {
+            const newDetalle = await new CreateDetalleOrdenCase(this.detalleOrdenRepository)
+                .execute(createDetalleOrdenDto!);
+
+            res.status(201).json(newDetalle);
+        } catch (error) {
+            console.error('Unexpected Error:', error);
+            res.status(500).json({ message: 'Error interno del servidor' });
+        }
+    };
+
+
+    public deleteById = async (req: Request, res: Response) => {
+        const { id } = req.params;
+
+        try {
+            await new DeleteDetalleOrdenCase(this.detalleOrdenRepository)
+                .execute(Number(id))
+                .then(() => res.status(200).json({ message: 'Detalle de orden eliminado exitosamente' }))
+                .catch((error) => this.handleError(error, res));
+        } catch (error) {
+            console.error('Error inesperado:', error);
+            res.status(500).json({ message: 'Error interno del servidor' });
+        }
+    };
+
+
+    public getByPedidoId = async (req: Request, res: Response) => {
+        const { pedidoId } = req.params;
+        try {
+            const detallesOrden = await new GetDetallesByPedidoIdCase(this.detalleOrdenRepository).execute(Number(pedidoId));
+
+            if (!detallesOrden || detallesOrden.length === 0) {
+                return res.status(200).json([]);
+            }
+
+            res.status(200).json(detallesOrden);
+        } catch (error) {
+            console.error('Error al obtener los detalles del pedido:', error);
+            this.handleError(error, res);
+        }
+    };
+
+
+    public getCommonProducts = async (req: Request, res: Response) => {
+        const { deudorId, pedidoId, tiendaId } = req.params;
+        try {
+            const commonProducts = await new GetCommonProductsByUserCase(this.detalleOrdenRepository).execute(Number(deudorId), Number(pedidoId), Number(tiendaId));
+            res.json(commonProducts);
+        } catch (error) {
+            console.error("Error al obtener productos comunes:", error);
+            res.status(500).json({ message: "Error al obtener productos comunes." });
+        }
+    };
+
+
+
+    public updateById = async (req: Request, res: Response) => {
+        const { id, pedidoId } = req.params;
+        const { cantidad } = req.body;
+
+        const [error, updateDetalleOrdenDto] = UpdateDetalleOrdenDto.create({
+            id: Number(id),
+            pedidoId: Number(pedidoId),
+            cantidad: cantidad
+        });
+
+        if (error || !updateDetalleOrdenDto) {
+            return res.status(400).json({ message: error || 'Datos de actualización inválidos' });
+        }
+
+        try {
+            new UpdateDetalleOrdenCase(this.detalleOrdenRepository)
+                .execute(updateDetalleOrdenDto)
+                .then((updatedDetalle) => res.status(200).json(updatedDetalle))
+                .catch((error) => this.handleError(error, res));
+        } catch (error) {
+            console.error('Error inesperado:', error);
+            res.status(500).json({ message: 'Error interno del servidor' });
+        }
+    };
+
+    public copyLastPedidoDetails = async (req: Request, res: Response) => {
+        const { ciudadId, deudorId, tiendaId, usuarioId } = req.body;
+
+        if (!ciudadId || !deudorId || !tiendaId) {
+            return res.status(400).json({ message: "Faltan parámetros" });
+        }
+
+        try {
+            const resultado = await new CopyLastPedidoDetallesCase(
+                this.detalleOrdenRepository
+            ).execute({
+                ciudadId: Number(ciudadId),
+                deudorId: Number(deudorId),
+                tiendaId: Number(tiendaId),
+                usuarioId: Number(usuarioId),
+            });
+
+            return res.status(201).json(resultado);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+
+
+
+}
