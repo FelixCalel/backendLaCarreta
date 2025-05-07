@@ -299,7 +299,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         });
 
         const pedidoAnterior = await prisma.pedido.findFirst({
-            where: { deudorId, tiendaId, estadoId: 3 },
+            where: { deudorId, tiendaId, estadoId: 2 },
             orderBy: { fechaOrden: "desc" },
             include: { detallesPedido: true },
         });
