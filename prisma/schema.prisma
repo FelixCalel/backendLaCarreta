@@ -366,29 +366,27 @@ model listar {
 }
 
 model Usuario {
-  id                   Int       @id @default(autoincrement())
-  nombre               String
-  apellido             String
-  correo               String
-  contrasena           String
-  telefono             Int
-  creadoEl             DateTime  @default(now())
-  actualizadoEl        DateTime  @updatedAt
-  firebase_uid         String    @unique
-  estaActivo           Boolean   @default(true)
-  correoValidado       Boolean   @default(false)
-  paisId               Int
-  roleId               Int
-  resetToken           String?
-  resetTokenExpiracion DateTime?
-  pedidos              Pedido[]  @relation("UsuarioPedido")
-  tiendasActualizado   Tienda[]  @relation("ActualizadoPorUsuarioTienda")
-  tiendasCreado        Tienda[]  @relation("CreadoPorUsuarioTienda")
-  tiendasEliminado     Tienda[]  @relation("EliminadoPorUsuarioTienda")
-  pais                 Pais      @relation("PaisUsuario", fields: [paisId], references: [id])
-  roles                Role      @relation("RoleUsuario", fields: [roleId], references: [id])
-  deudores             Deudor[]  @relation("UsuarioDeudores")
-  rutas                Ruta[]    @relation("UsuarioRutas")
+  id                 Int      @id @default(autoincrement())
+  nombre             String
+  apellido           String
+  correo             String
+  contrasena         String
+  telefono           Int
+  creadoEl           DateTime @default(now())
+  actualizadoEl      DateTime @updatedAt
+  firebase_uid       String   @unique
+  estaActivo         Boolean  @default(true)
+  correoValidado     Boolean  @default(false)
+  paisId             Int
+  roleId             Int
+  pedidos            Pedido[] @relation("UsuarioPedido")
+  tiendasActualizado Tienda[] @relation("ActualizadoPorUsuarioTienda")
+  tiendasCreado      Tienda[] @relation("CreadoPorUsuarioTienda")
+  tiendasEliminado   Tienda[] @relation("EliminadoPorUsuarioTienda")
+  pais               Pais     @relation("PaisUsuario", fields: [paisId], references: [id])
+  roles              Role     @relation("RoleUsuario", fields: [roleId], references: [id])
+  deudores           Deudor[] @relation("UsuarioDeudores")
+  rutas              Ruta[]   @relation("UsuarioRutas")
 
   @@unique([nombre, correo])
   @@map("usuarios")
