@@ -55,7 +55,7 @@ export class UsuarioRepositoryImpl implements UsuarioRepository {
                     actualizadoEl: true,
                     firebase_uid: true,
                     estaActivo: true,
-                    resetTokenExpiracion: true,
+                    //resetTokenExpiracion: true,
                 },
             });
 
