@@ -3,10 +3,20 @@ import { CreateDetalleOrdenDto } from "../dtos/DetalleOrden/create-detalleOrden.
 import { DetalleOrden } from "../entities/DetalleOrden.entity";
 import { Pedido } from "../entities/pedido.entity";
 
+
+export type ConsolidadoPorProducto = {
+  productoId: number;
+  nombreProducto: string;
+  codigo: string;
+  cantidadTotal: number;
+  items: DetalleOrden[];
+};
 export abstract class DetalleOrdenDatasource {
   abstract create(createDetalleOrdenDto: CreateDetalleOrdenDto): Promise<DetalleOrden>;
 
   abstract getAll(): Promise<DetalleOrden[]>;
+
+  abstract getAllByRoleId(roleId: number): Promise<ConsolidadoPorProducto[]>;
 
   abstract getByPedidoId(pedidoId: number): Promise<DetalleOrden[]>;
 

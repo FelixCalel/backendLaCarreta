@@ -1,5 +1,5 @@
 import { prisma } from "../../data/postgres";
-import { DetalleOrdenDatasource } from "../../domain/datasources/detalleOrden.datasource";
+import { ConsolidadoPorProducto, DetalleOrdenDatasource } from "../../domain/datasources/detalleOrden.datasource";
 import { UpdateDetalleOrdenDto } from "../../domain/dtos/DetalleOrden/actualizar-detalleOrden.dto";
 import { CreateDetalleOrdenDto } from "../../domain/dtos/DetalleOrden/create-detalleOrden.dto";
 import { DetalleOrden } from "../../domain/entities/DetalleOrden.entity";
@@ -340,6 +340,46 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                 }),
             ),
         };
+    }
+
+
+
+    async getAllByRoleId(roleId: number): Promise<ConsolidadoPorProducto[]> {
+        const detalles = await prisma.detalleOrden.findMany({
+            where: { pedido: { estadoId: 2 /* “aprobado” */ } },
+            include: {
+                producto: { select: { nombre: true, codigo: true, cantidadDisponible: true } },
+                pedido: { select: { deudorId: true, tiendaId: true, fechaOrden: true } }
+            }
+        });
+
+        const map = new Map<number, ConsolidadoPorProducto>();
+
+        for (const raw of detalles) {
+            const entidad = DetalleOrden.fromObject({
+                ...raw,
+                nombreProducto: raw.producto?.nombre,
+                codigo: raw.producto?.codigo,
+                cantidadDisponible: raw.producto?.cantidadDisponible?.toString(),
+            });
+
+            const key = raw.productoId;
+            if (!map.has(key)) {
+                map.set(key, {
+                    productoId: key,
+                    nombreProducto: raw.producto!.nombre,
+                    codigo: raw.producto!.codigo,
+                    cantidadTotal: entidad.cantidad,
+                    items: [entidad],
+                });
+            } else {
+                const grupo = map.get(key)!;
+                grupo.cantidadTotal += entidad.cantidad;
+                grupo.items.push(entidad);
+            }
+        }
+
+        return Array.from(map.values());
     }
 
 
