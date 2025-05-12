@@ -346,41 +346,80 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
 
     async getAllByRoleId(roleId: number): Promise<ConsolidadoPorProducto[]> {
         const detalles = await prisma.detalleOrden.findMany({
-            where: { pedido: { estadoId: 2 /* “aprobado” */ } },
+            where: { pedido: { estadoId: 5 } },
             include: {
-                producto: { select: { nombre: true, codigo: true, cantidadDisponible: true } },
-                pedido: { select: { deudorId: true, tiendaId: true, fechaOrden: true } }
+                producto: {
+                    select: { nombre: true, codigo: true, cantidadDisponible: true }
+                },
+                pedido: {
+                    select: {
+                        fechaOrden: true,
+                        deudorId: true,
+                        deudor: { select: { nombre: true } }
+                    }
+                },
+                proveedor: {
+                    select: { id: true, nombre: true }
+                }
             }
         });
 
-        const map = new Map<number, ConsolidadoPorProducto>();
+        const map = new Map<string, ConsolidadoPorProducto>();
 
         for (const raw of detalles) {
+            const fecha = raw.pedido.fechaOrden.toISOString();
+            const deudorId = raw.pedido.deudorId!;
+            const nombreDeudor = raw.pedido.deudor.nombre;
+            const provId = raw.proveedor?.id;
+            const provName = raw.proveedor?.nombre ?? 'Sin proveedores';
+            const key = `${raw.productoId}_${deudorId}_${fecha}`;
+
             const entidad = DetalleOrden.fromObject({
                 ...raw,
-                nombreProducto: raw.producto?.nombre,
-                codigo: raw.producto?.codigo,
-                cantidadDisponible: raw.producto?.cantidadDisponible?.toString(),
+                nombreProducto: raw.producto.nombre,
+                codigo: raw.producto.codigo,
+                cantidadDisponible: raw.producto.cantidadDisponible?.toString(),
             });
 
-            const key = raw.productoId;
             if (!map.has(key)) {
                 map.set(key, {
-                    productoId: key,
-                    nombreProducto: raw.producto!.nombre,
-                    codigo: raw.producto!.codigo,
+                    productoId: raw.productoId,
+                    nombreProducto: raw.producto.nombre,
+                    codigo: raw.producto.codigo,
+                    deudorId,
+                    nombreDeudor,
+                    fechaOrden: raw.pedido.fechaOrden,
                     cantidadTotal: entidad.cantidad,
                     items: [entidad],
+                    proveedorId: provId ? [provId] : [],
+                    proveedoresAsignados: provId
+                        ? [{ proveedorId: provId, nombre: provName, cantidad: entidad.cantidad }]
+                        : []
                 });
             } else {
                 const grupo = map.get(key)!;
                 grupo.cantidadTotal += entidad.cantidad;
                 grupo.items.push(entidad);
+
+                if (provId && !grupo.proveedorId.includes(provId)) {
+                    grupo.proveedorId.push(provId);
+                }
+
+                if (provId) {
+                    const existe = grupo.proveedoresAsignados.find(p => p.proveedorId === provId);
+                    if (existe) {
+                        existe.cantidad += entidad.cantidad;
+                    } else {
+                        grupo.proveedoresAsignados.push({
+                            proveedorId: provId,
+                            nombre: provName,
+                            cantidad: entidad.cantidad
+                        });
+                    }
+                }
             }
         }
 
         return Array.from(map.values());
     }
-
-
 }

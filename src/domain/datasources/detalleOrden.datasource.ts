@@ -8,8 +8,17 @@ export type ConsolidadoPorProducto = {
   productoId: number;
   nombreProducto: string;
   codigo: string;
+  deudorId: number;
+  nombreDeudor: string;
+  fechaOrden: Date;
   cantidadTotal: number;
   items: DetalleOrden[];
+  proveedorId: number[];
+  proveedoresAsignados: {
+    proveedorId: number;
+    nombre: string;
+    cantidad: number;
+  }[];
 };
 export abstract class DetalleOrdenDatasource {
   abstract create(createDetalleOrdenDto: CreateDetalleOrdenDto): Promise<DetalleOrden>;

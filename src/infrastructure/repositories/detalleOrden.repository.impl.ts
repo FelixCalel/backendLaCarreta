@@ -11,8 +11,17 @@ export type ConsolidadoPorProducto = {
     productoId: number;
     nombreProducto: string;
     codigo: string;
+    fechaOrden: Date;
+    deudorId: number;
+    nombreDeudor: string;
     cantidadTotal: number;
     items: DetalleOrden[];
+    proveedorId: number[];
+    proveedoresAsignados: {
+        proveedorId: number;
+        nombre: string;
+        cantidad: number;
+    }[];
 };
 export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
     constructor(private readonly datasource: DetalleOrdenDatasource) { }
