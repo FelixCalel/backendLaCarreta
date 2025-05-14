@@ -355,7 +355,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                     select: {
                         fechaOrden: true,
                         deudorId: true,
-                        deudor: { select: { nombre: true } }
+                        deudor: { select: { nombre: true, correlativo: true } }
                     }
                 },
                 proveedor: {
@@ -370,6 +370,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
             const fecha = raw.pedido.fechaOrden.toISOString();
             const deudorId = raw.pedido.deudorId!;
             const nombreDeudor = raw.pedido.deudor.nombre;
+            const nombreCorrelativo = raw.pedido.deudor.correlativo;
             const provId = raw.proveedor?.id;
             const provName = raw.proveedor?.nombre ?? 'Sin proveedores';
             const key = `${raw.productoId}_${deudorId}_${fecha}`;
@@ -388,6 +389,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                     codigo: raw.producto.codigo,
                     deudorId,
                     nombreDeudor,
+                    nombreCorrelativo,
                     fechaOrden: raw.pedido.fechaOrden,
                     cantidadTotal: entidad.cantidad,
                     items: [entidad],

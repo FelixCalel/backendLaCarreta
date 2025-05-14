@@ -10,6 +10,7 @@ export type ConsolidadoPorProducto = {
   codigo: string;
   deudorId: number;
   nombreDeudor: string;
+  nombreCorrelativo: string;
   fechaOrden: Date;
   cantidadTotal: number;
   items: DetalleOrden[];
