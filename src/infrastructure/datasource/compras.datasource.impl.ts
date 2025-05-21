@@ -132,10 +132,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
         },
       },
     });
-
-
     //console.log("Compras encontradas:", comprasDB.length);
-
     for (const compra of comprasDB) {
       const existeExportacion = await prisma.exportacionCompra.findFirst({
         where: {
@@ -199,10 +196,6 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       };
     });
   }
-
-
-
-
 
 
   async asignarProveedor(compraId: number, proveedorId: number, cantidad: number): Promise<void> {

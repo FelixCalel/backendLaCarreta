@@ -27,6 +27,7 @@ model Proveedor {
   nombre       String
   creadoEl     DateTime            @default(now())
   estaActivo   Boolean             @default(true)
+  detalleOrden DetalleOrden[]
   asignaciones ProveedorAsignado[]
 }
 
@@ -255,8 +256,10 @@ model DetalleOrden {
   precio             Decimal              @db.Decimal(10, 2)
   fecha_ingreso      DateTime?            @default(now())
   isConsolidated     Boolean              @default(false)
+  proveedorId        Int?
   compraDetalleOrden CompraDetalleOrden[]
   pedido             Pedido               @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  proveedor          Proveedor?           @relation(fields: [proveedorId], references: [id], onDelete: Cascade)
   producto           Producto             @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
 
   @@unique([pedidoId, productoId])

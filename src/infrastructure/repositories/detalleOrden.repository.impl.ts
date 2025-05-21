@@ -5,11 +5,34 @@ import { DetalleOrden } from "../../domain/entities/DetalleOrden.entity";
 import { Pedido } from "../../domain/entities/pedido.entity";
 import { DetalleOrdenRepository } from "../../domain/repositories/detalleOrden.repository";
 
+
+
+export type ConsolidadoPorProducto = {
+    productoId: number;
+    nombreProducto: string;
+    codigo: string;
+    fechaOrden: Date;
+    deudorId: number;
+    nombreDeudor: string;
+    nombreCorrelativo: string;
+    cantidadTotal: number;
+    items: DetalleOrden[];
+    proveedorId: number[];
+    proveedoresAsignados: {
+        proveedorId: number;
+        nombre: string;
+        cantidad: number;
+    }[];
+};
 export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
     constructor(private readonly datasource: DetalleOrdenDatasource) { }
 
     getAll(): Promise<DetalleOrden[]> {
         return this.datasource.getAll();
+    }
+
+    getAllByRoleId(roleId: number): Promise<ConsolidadoPorProducto[]> {
+        return this.datasource.getAllByRoleId(roleId);
     }
 
     async create(createDetalleOrdenDto: CreateDetalleOrdenDto): Promise<DetalleOrden> {

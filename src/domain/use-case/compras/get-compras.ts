@@ -9,6 +9,6 @@ export class GetAllComprasCase implements GetAllComprasUseCase {
     ) { }
 
     execute(roleId: number): Promise<Compras[]> {
-        return this.repository.getAll(roleId);  // Llamamos a repository.getAll con roleId
+        return this.repository.getAll(roleId);
     }
 }

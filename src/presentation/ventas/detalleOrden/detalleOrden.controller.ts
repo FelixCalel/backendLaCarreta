@@ -10,13 +10,12 @@ import { GetCommonProductsByUserCase } from '../../../domain/use-case/detalleOrd
 import { UpdateDetalleOrdenDto } from '../../../domain/dtos/DetalleOrden/actualizar-detalleOrden.dto';
 import { UpdateDetalleOrdenCase } from '../../../domain/use-case/detalleOrden/update-detalleOrden';
 import { CopyLastPedidoDetallesCase } from '../../../domain/use-case/detalleOrden/copy-last-detalles';
+import { GetAllDetalleOrdenByRoleIdCase } from '../../../domain/use-case/detalleOrden/getAllByRole-detalleOrden';
 
 
 export class DetalleOrdenController {
-
     constructor(
         private readonly detalleOrdenRepository: DetalleOrdenRepository) { }
-
     private handleError = (error: unknown, res: Response) => {
         if (error instanceof CustomError) {
             return res.status(error.statusCode).json({ error: error.message });
@@ -151,5 +150,20 @@ export class DetalleOrdenController {
     };
 
 
+    public getAllByRoleId = async (req: Request, res: Response) => {
+        try {
+            const roleId = parseInt(req.params.roleId, 10);
+
+            if (isNaN(roleId)) {
+                return res.status(400).json({ message: "roleId es necesario y debe ser un número valido." });
+            }
+
+            const detalleOrden = await new GetAllDetalleOrdenByRoleIdCase(this.detalleOrdenRepository).execute(roleId);
+
+            res.json(detalleOrden);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    }
 
 }
