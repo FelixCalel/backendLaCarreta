@@ -19,6 +19,7 @@ export class DetalleOrdenRoute {
     router.put('/actualizar/:pedidoId/:id', detalleOrdenController.updateById);
     router.get('/proveedores', detalleOrdenController.getProveedores);
     router.post('/copiar-ultimo', detalleOrdenController.copyLastPedidoDetails);
+    router.get('/todos/:roleId', detalleOrdenController.getAllByRoleId)
 
     return router;
   }

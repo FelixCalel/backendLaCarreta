@@ -1,3 +1,4 @@
+import { ConsolidadoPorProducto } from "../../datasources/detalleOrden.datasource";
 import { UpdateDetalleOrdenDto } from "../../dtos/DetalleOrden/actualizar-detalleOrden.dto";
 import { FindOneDetalleOrdenDto } from "../../dtos/DetalleOrden/buscar-detalleOrden.dto";
 import { CreateDetalleOrdenDto } from "../../dtos/DetalleOrden/create-detalleOrden.dto";
@@ -11,6 +12,10 @@ export interface CreateDetalleOrdenUseCase {
 
 export interface GetAllDetalleOrdenUseCase {
     execute(): Promise<DetalleOrden[]>;
+}
+
+export interface GetAllDetalleOrdenByRoleIdUseCase {
+    execute(roleId: number): Promise<ConsolidadoPorProducto[]>;
 }
 
 export interface GetDetalleOrdenUseCase {

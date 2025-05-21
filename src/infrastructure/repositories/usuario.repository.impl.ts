@@ -34,7 +34,6 @@ export class UsuarioRepositoryImpl implements UsuarioRepository {
         return raw ? new Usuario(raw) : null;     // adapta si tu entidad difiere
     }
 
-    // En UsuarioDataSourceImpl.ts
     async actualizarRolUsuario(userId: number, rolId: number): Promise<Usuario | null> {
         try {
             const usuario = await prisma.usuario.update({
@@ -65,7 +64,5 @@ export class UsuarioRepositoryImpl implements UsuarioRepository {
             throw error;
         }
     }
-
-
 
 }
