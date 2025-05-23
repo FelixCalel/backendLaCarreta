@@ -298,28 +298,29 @@ model PrecioProducto {
 }
 
 model Producto {
-  id                 Int                   @id @default(autoincrement())
-  nombre             String
-  codigo             String
-  codigoAlmacen      String
+  id                   Int                    @id @default(autoincrement())
+  nombre               String
+  codigo               String
+  codigoAlmacen        String
   //imagenPrincipal    String?
-  cantidadDisponible Int
-  congelado          Boolean
-  itemInventario     Boolean
-  estaActivo         Boolean
-  marca              String?
-  tipo               String?
-  empaque            String?
-  grupo              String?
-  subgrupo           String?
-  creadoEl           DateTime              @default(now())
-  actualizadoEl      DateTime              @updatedAt
-  empresaId          Int?
-  compras            Compras[]             @relation("ComprasProducto")
-  descripciones      DescripcionProducto[] @relation("ProductoDescripcion")
-  detallesOrden      DetalleOrden[]        @relation("DetalleOrdenProducto")
-  preciosEnProductos PrecioProducto?
-  empresas           Empresa?              @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  cantidadDisponible   Int
+  congelado            Boolean
+  itemInventario       Boolean
+  estaActivo           Boolean
+  marca                String?
+  tipo                 String?
+  empaque              String?
+  grupo                String?
+  subgrupo             String?
+  creadoEl             DateTime               @default(now())
+  actualizadoEl        DateTime               @updatedAt
+  empresaId            Int?
+  compras              Compras[]              @relation("ComprasProducto")
+  descripciones        DescripcionProducto[]  @relation("ProductoDescripcion")
+  detallesOrden        DetalleOrden[]         @relation("DetalleOrdenProducto")
+  prod_asignacion_area prod_asignacion_area[]
+  preciosEnProductos   PrecioProducto?
+  empresas             Empresa?               @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
   @@unique([codigo, empresaId])
   @@index([id])
@@ -534,6 +535,9 @@ model prod_asignacion_area {
   area      prod_area      @relation("AsignacionArea", fields: [id_area], references: [id])
   categoria prod_categoria @relation(fields: [id_categoria], references: [id])
   grupo     prod_grupo     @relation(fields: [id_grupo], references: [id])
+
+  Producto   Producto? @relation(fields: [productoId], references: [id])
+  productoId Int?
 }
 
 model prod_asignacion_area_mesa {

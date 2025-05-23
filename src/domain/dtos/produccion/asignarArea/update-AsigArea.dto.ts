@@ -2,20 +2,17 @@ export class UpdateAsignacionAreaDto {
     private constructor(
         public id: number,
         public id_area?: number,
-        public id_categoria?: number,
-        public id_grupo?: number,
+        public productoId?: number,
         public create_at?: Date,
         public update_at?: Date,
         public create_by?: number,
         public update_by?: number,
         public state?: boolean,
-        public comentario?: string
     ) {}
 
     get values() {
         const obj: { [key: string]: any } = {};
-        if (this.id_categoria !== undefined) obj.id_categoria = this.id_categoria;
-        if (this.id_grupo !== undefined) obj.id_grupo = this.id_grupo;
+        if (this.productoId !== undefined) obj.productoId = this.productoId;
         if (this.create_at !== undefined) obj.create_at = this.create_at;
         if (this.update_at !== undefined) obj.update_at = this.update_at;
         if (this.create_by !== undefined) obj.create_by = this.create_by;
@@ -25,7 +22,7 @@ export class UpdateAsignacionAreaDto {
     }
 
     static create(props: { [key: string]: any }): [string?, UpdateAsignacionAreaDto?] {
-        const { id, id_area, id_categoria, id_grupo, create_at, update_at, create_by, update_by, state, comentario } = props;
+        const { id, id_area, productoId, create_at, update_at, create_by, update_by, state } = props;
 
         const errores: string[] = [];
 
@@ -45,14 +42,12 @@ export class UpdateAsignacionAreaDto {
             new UpdateAsignacionAreaDto(
                 id,
                 id_area,
-                id_categoria,
-                id_grupo,
+                productoId,
                 create_at,
                 update_at ?? newUpdateAt,
                 create_by,
                 update_by,
-                state,
-                comentario
+                state
             )
         ];
     }

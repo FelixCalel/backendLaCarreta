@@ -21,7 +21,6 @@ export class MesaDataSourceImpl implements MesaDataSource {
             const mesas = await prisma.prod_mesa.findMany({
                 where: { state: true,
                     areaAsignada: {
-                        //Esto indica la asignacion que no este activa
                         none: {
                             state: true,
                         },

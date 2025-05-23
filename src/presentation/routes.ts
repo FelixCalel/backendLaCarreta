@@ -17,8 +17,6 @@ import { GrupoRoutes } from "./grupo/routes";
 import { AreaRoutes } from "./produccion/area/routes";
 import { AsignarAMRoutes } from "./produccion/asignarAM/routes";
 import { AsignarAreaRoutes } from "./produccion/asignarArea/routes";
-import { CategoriaRoutes } from "./produccion/categoria/routes";
-import { GrupoRoutes } from "./produccion/grupo/routes";
 
 export class AppRoutes {
 
@@ -53,8 +51,6 @@ export class AppRoutes {
         router.use('/area', AreaRoutes.routes);
         router.use('/asignarAM', AsignarAMRoutes.routes);
         router.use('/asignarArea', AsignarAreaRoutes.routes);
-        router.use('/categoria', CategoriaRoutes.routes);
-        router.use('/grupo', GrupoRoutes.routes);
 
         return router;
     }
