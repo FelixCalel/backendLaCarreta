@@ -6,6 +6,6 @@ export abstract class AsignacionAreaDataSource {
     abstract create(dto: CreateAsignacionAreaDto): Promise<AsignacionArea>;
     abstract update(id: number, dto: UpdateAsignacionAreaDto): Promise<AsignacionArea>;
     abstract getAllByAreaId(id_area: number): Promise<AsignacionArea[]>;
-    abstract existsAsignacionActiva(id_area: number, id_categoria: number, id_grupo: number): Promise<boolean>;
+    abstract existsAsignacionActiva( productoId: number): Promise<boolean>;
 
 }

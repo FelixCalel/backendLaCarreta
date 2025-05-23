@@ -315,6 +315,7 @@ model Producto {
   compras            Compras[]             @relation("ComprasProducto")
   descripciones      DescripcionProducto[] @relation("ProductoDescripcion")
   detallesOrden      DetalleOrden[]        @relation("DetalleOrdenProducto")
+  prod_asignacion_area      prod_asignacion_area[] 
   preciosEnProductos PrecioProducto?
   empresas           Empresa?              @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
@@ -497,38 +498,11 @@ model prod_mesa {
 
 }
 
-model prod_grupo {
-  id               Int                        @id @default(autoincrement())
-  name             String
-  create_at        DateTime @default(now())
-  update_at        DateTime @updatedAt
-  create_by        Int
-  update_by        Int?
-  state            Boolean
-
-  asignaciones     prod_asignacion_area[]
-
-}
-
-model prod_categoria {
-  id               Int                        @id @default(autoincrement())
-  name             String
-  create_at        DateTime @default(now())
-  update_at        DateTime @updatedAt
-  create_by        Int
-  update_by        Int?
-  state            Boolean
-
-  asignaciones     prod_asignacion_area[]
-
-}
 
 model prod_asignacion_area {
   id               Int              @id @default(autoincrement())
   id_area          Int
-  id_categoria     Int
-  id_grupo         Int
-  comentario       String?
+  productoId     Int
   create_at        DateTime @default(now())
   update_at        DateTime @updatedAt
   create_by        Int
@@ -536,9 +510,7 @@ model prod_asignacion_area {
   state            Boolean
 
   area             prod_area        @relation("AsignacionArea", fields: [id_area], references: [id])
-  categoria        prod_categoria   @relation(fields: [id_categoria], references: [id])
-  grupo            prod_grupo       @relation(fields: [id_grupo], references: [id])
-
+  producto     Producto     @relation(fields: [productoId], references: [id])
 }
 
 model prod_asignacion_area_mesa {

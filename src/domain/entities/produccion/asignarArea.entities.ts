@@ -1,9 +1,7 @@
 export class AsignacionArea{
     id: number;
     id_area: number;
-    id_grupo: number;
-    id_categoria: number;
-    comentario?: string;
+    productoId: number;
     create_at: Date;
     update_at: Date;
     create_by: number;
@@ -13,9 +11,7 @@ export class AsignacionArea{
     constructor({
         id,
         id_area,
-        id_grupo,
-        id_categoria,
-        comentario,
+        productoId,
         create_at = new Date(),
         update_at = new Date(),
         create_by,
@@ -24,15 +20,12 @@ export class AsignacionArea{
     }: Partial<AsignacionArea>) {
         if (id === undefined) throw new Error("El campo 'id' es obligatorio.");
         if (id_area === undefined) throw new Error("El campo 'id_area' es obligatorio.");
-        if (id_grupo === undefined) throw new Error("El campo 'id_grupo' es obligatorio.");
-        if (id_categoria === undefined) throw new Error("El campo 'id_categoria' es obligatorio.");
+        if (productoId === undefined) throw new Error("El campo 'productoId' es obligatorio.");
         if (create_by === undefined) throw new Error("El campo 'create_by' es obligatorio.");
 
         this.id = id;
         this.id_area = id_area;
-        this.id_grupo = id_grupo;
-        this.id_categoria = id_categoria;
-        this.comentario = comentario;
+        this.productoId = productoId;
         this.create_at = create_at;
         this.update_at = update_at;
         this.create_by = create_by;
@@ -48,9 +41,7 @@ export class AsignacionArea{
         return new AsignacionArea({
             id: object.id,
             id_area: object.id_area,
-            id_grupo: object.id_grupo,
-            id_categoria: object.id_categoria,
-            comentario: object.comentario,
+            productoId: object.productoId,
             create_at: object.create_at,
             update_at: object.update_at,
             create_by: object.create_by,
