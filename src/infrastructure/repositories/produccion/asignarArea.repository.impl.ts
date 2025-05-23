@@ -19,7 +19,7 @@ export class AsignarAreaRepositoryImpl implements AsignarAreaRepository {
         return this.datasource.getAllByAreaId(id_area);
     }
 
-    async existsAsignacionActiva(id_area: number, id_categoria: number, id_grupo: number): Promise<boolean> {
-        return this.datasource.existsAsignacionActiva(id_area, id_categoria, id_grupo);
+    async existsAsignacionActiva(productoId: number): Promise<boolean> {
+        return this.datasource.existsAsignacionActiva(productoId);
     }
 }

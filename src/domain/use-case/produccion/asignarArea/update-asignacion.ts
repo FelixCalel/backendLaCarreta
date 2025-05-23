@@ -8,9 +8,8 @@ export class UpdateAsignacionArea implements UpdateAsignacionAreaUseCase {
 
     async execute(id: number, dto: UpdateAsignacionAreaDto): Promise<AsignacionArea> {
         
-        // No deja actualizar el id_area, id_categoria o id_grupo
-        if (dto.id_area || dto.id_categoria || dto.id_grupo) {
-            throw new Error("No se puede actualizar el id_area, id_categoria o id_grupo.");
+        if (dto.id_area || dto.productoId ) {
+            throw new Error("No se puede actualizar el id_area.");
         }
         return await this.repository.update(id, dto);
     }

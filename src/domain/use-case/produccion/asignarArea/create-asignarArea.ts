@@ -7,7 +7,7 @@ export class CreateAsignacionArea implements CreateAsignacionAreaUseCase {
     constructor(private readonly repository: AsignarAreaRepository) {}
 
     async execute(dto: CreateAsignacionAreaDto): Promise<AsignacionArea> {
-        const exists = await this.repository.existsAsignacionActiva(dto.id_area, dto.id_categoria, dto.id_grupo);
+        const exists = await this.repository.existsAsignacionActiva( dto.productoId);
         if (exists) throw new Error("Ya existe una asignación activa con esos valores.");
 
         return await this.repository.create(dto);
