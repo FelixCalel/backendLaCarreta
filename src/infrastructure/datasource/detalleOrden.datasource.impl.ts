@@ -180,7 +180,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                     cantidad: "desc",
                 },
             },
-            take: 15,
+            take: 100,
         });
         console.log("Productos comunes agrupados:", productosComunes);
         const detallesPedidosCreados = await Promise.all(
@@ -299,10 +299,15 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         });
 
         const pedidoAnterior = await prisma.pedido.findFirst({
-            where: { deudorId, tiendaId, estadoId: 2 },
+            where: {
+                deudorId,
+                tiendaId,
+                estadoId: { in: [2, 3, 5] },
+            },
             orderBy: { fechaOrden: "desc" },
             include: { detallesPedido: true },
         });
+
 
         if (!pedidoAnterior)
             throw CustomError.notFound("No existe un pedido aprobado anterior.");
