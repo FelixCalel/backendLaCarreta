@@ -496,48 +496,18 @@ model prod_mesa {
   areaAsignada prod_asignacion_area_mesa[]
 }
 
-model prod_grupo {
-  id        Int      @id @default(autoincrement())
-  name      String
-  create_at DateTime @default(now())
-  update_at DateTime @updatedAt
-  create_by Int
-  update_by Int?
-  state     Boolean
-
-  asignaciones prod_asignacion_area[]
-}
-
-model prod_categoria {
-  id        Int      @id @default(autoincrement())
-  name      String
-  create_at DateTime @default(now())
-  update_at DateTime @updatedAt
-  create_by Int
-  update_by Int?
-  state     Boolean
-
-  asignaciones prod_asignacion_area[]
-}
-
 model prod_asignacion_area {
-  id           Int      @id @default(autoincrement())
-  id_area      Int
-  id_categoria Int
-  id_grupo     Int
-  comentario   String?
-  create_at    DateTime @default(now())
-  update_at    DateTime @updatedAt
-  create_by    Int
-  update_by    Int?
-  state        Boolean
+  id         Int      @id @default(autoincrement())
+  id_area    Int
+  productoId Int
+  create_at  DateTime @default(now())
+  update_at  DateTime @updatedAt
+  create_by  Int
+  update_by  Int?
+  state      Boolean
 
-  area      prod_area      @relation("AsignacionArea", fields: [id_area], references: [id])
-  categoria prod_categoria @relation(fields: [id_categoria], references: [id])
-  grupo     prod_grupo     @relation(fields: [id_grupo], references: [id])
-
-  Producto   Producto? @relation(fields: [productoId], references: [id])
-  productoId Int?
+  area     prod_area @relation("AsignacionArea", fields: [id_area], references: [id])
+  producto Producto  @relation(fields: [productoId], references: [id])
 }
 
 model prod_asignacion_area_mesa {
