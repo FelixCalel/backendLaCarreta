@@ -21,6 +21,9 @@ import { paisRoute } from "./catalogos/Paises/pais.routes";
 import { ModuloRoutes } from "./catalogos/modulos/modulos.routes";
 import { PermisoRoutes } from "./admin/permisos/permisos.routes";
 import { ProveedoresRoutes } from "./catalogos/proveedores/proveedor.routes";
+import { AreaRoutes } from "./produccion/area/routes";
+import { MesaRoutes } from "./produccion/mesa/routes";
+import { AsignarAMRoutes } from "./produccion/asignarAM/routes";
 
 export class AppRoutes {
 
@@ -51,6 +54,9 @@ export class AppRoutes {
         router.use('/api/roles', RoleRoutes.routes);
         router.use('/proveedor', ProveedoresRoutes.routes);
         router.use('/compras', ComprasRouter.routes);
+        router.use('/mesa', MesaRoutes.routes);
+        router.use('/area', AreaRoutes.routes);
+        router.use('/asignarAM', AsignarAMRoutes.routes);
 
         return router;
     }
