@@ -1,23 +1,46 @@
 import { UpdateDetalleOrdenDto } from "../dtos/DetalleOrden/actualizar-detalleOrden.dto";
 import { CreateDetalleOrdenDto } from "../dtos/DetalleOrden/create-detalleOrden.dto";
 import { DetalleOrden } from "../entities/DetalleOrden.entity";
+import { Pedido } from "../entities/pedido.entity";
 
+
+export type ConsolidadoPorProducto = {
+  productoId: number;
+  nombreProducto: string;
+  codigo: string;
+  deudorId: number;
+  nombreDeudor: string;
+  nombreCorrelativo: string;
+  fechaOrden: Date;
+  cantidadTotal: number;
+  items: DetalleOrden[];
+  proveedorId: number[];
+  proveedoresAsignados: {
+    proveedorId: number;
+    nombre: string;
+    cantidad: number;
+  }[];
+};
 export abstract class DetalleOrdenDatasource {
-  // Método para crear un nuevo detalle de pedido
   abstract create(createDetalleOrdenDto: CreateDetalleOrdenDto): Promise<DetalleOrden>;
 
-  // Método para obtener todos los detalles de pedido
   abstract getAll(): Promise<DetalleOrden[]>;
 
-  // Método para obtener detalles de pedido por pedidoId
+  abstract getAllByRoleId(roleId: number): Promise<ConsolidadoPorProducto[]>;
+
   abstract getByPedidoId(pedidoId: number): Promise<DetalleOrden[]>;
 
-  // Método para actualizar un detalle de pedido basado en su ID
   abstract updatedById(updateDetalleOrdenDto: UpdateDetalleOrdenDto): Promise<DetalleOrden>;
 
-  // Método para eliminar un detalle de pedido por id
-  abstract delete(id: number): Promise<void>; // Cambiado para aceptar solo id
+  abstract delete(id: number): Promise<void>;
 
-  // Método para obtener productos más comunes por usuarioId
   abstract getCommonProductsByDeudorId(deudorId: number, pedidoId: number, tiendaId: number): Promise<any[]>;
+
+  abstract copyLastPedidoDetalles(params: {
+    ciudadId: number;
+    deudorId: number;
+    tiendaId: number;
+    usuarioId: number;
+  }): Promise<{ pedido: Pedido; detalles: DetalleOrden[] }>;
+
 }

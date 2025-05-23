@@ -9,7 +9,8 @@ export class UpdatePedidosDto {
         public estadoId?: number,
         public creadoEl?: Date,
         public fechaOrden?: Date | string,
-        public actualizadoEl?: Date
+        public actualizadoEl?: Date,
+        public isActive?: boolean,
     ) { }
 
     get values() {
@@ -23,6 +24,7 @@ export class UpdatePedidosDto {
         if (this.creadoEl) returnObj.creadoEl = this.creadoEl;
         if (this.fechaOrden) returnObj.fechaOrden = this.fechaOrden;
         if (this.actualizadoEl) returnObj.actualizadoEl = this.actualizadoEl;
+        if (this.isActive) returnObj.isActive = this.isActive;
 
         return returnObj;
     }
@@ -37,7 +39,8 @@ export class UpdatePedidosDto {
             estadoId,
             creadoEl,
             fechaOrden,
-            actualizadoEl
+            actualizadoEl,
+            isActive,
         } = props
 
         let newUpdatedAt = new Date();
@@ -49,6 +52,6 @@ export class UpdatePedidosDto {
         }
 
         return [undefined, new UpdatePedidosDto(
-            id, ciudadId, deudorId, tiendaId, usuarioId, estadoId, creadoEl, fechaOrden, actualizadoEl)];
+            id, ciudadId, deudorId, tiendaId, usuarioId, estadoId, creadoEl, fechaOrden, actualizadoEl, isActive)];
     }
 }

@@ -26,7 +26,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             return Pedido.fromObject(newDoc);
 
         } catch (error) {
-            // Manejo de errores
             if (error instanceof CustomError) {
                 console.error(`CustomError: ${error.message}`);
                 throw error;
@@ -45,36 +44,40 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         const pedidosDB = await prisma.pedido.findMany({
             include: {
                 ciudad: {
-                    select: { nombre: true }, 
+                    select: { nombre: true },
                 },
                 deudor: {
                     select: {
                         correlativo: true,
-                        nombre: true, 
+                        nombre: true,
                     }
                 },
                 tienda: {
                     select: { nombre: true },
                 },
                 usuario: {
-                    select: { nombre: true }
+                    select: {
+                        nombre: true,
+                        apellido: true,
+                    },
                 }
             },
-            orderBy: { creadoEl: 'desc' }, 
-            take: 10, 
-            skip: 0,
+            orderBy: { creadoEl: 'desc' },
+            //take: 10,
+            //skip: 0,
         });
-    
+
         return pedidosDB.map(data => Pedido.fromObject({
             ...data,
-            nombreCiudad: data.ciudad?.nombre, 
-            nombreDeu: data.deudor?.nombre,    
-            nombreTienda: data.tienda?.nombre, 
+            nombreCiudad: data.ciudad?.nombre,
+            nombreDeu: data.deudor?.nombre,
+            nombreTienda: data.tienda?.nombre,
             nombreCorrelativo: data.deudor.correlativo,
-            nombreUsuario: data.usuario?.nombre 
+            nombreUsuario: data.usuario?.nombre,
+            apellidoUsuario: data.usuario?.apellido,
         }));
     }
-    
+
 
     async getById(id: number): Promise<Pedido> {
         const getOneData = await prisma.pedido.findFirst({
@@ -96,42 +99,41 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         await prisma.pedido.delete({ where: { id } });
         console.log('Pedido eliminado exitosamente');
     }
-    
+
 
     async updateFecha(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
         const { id, fechaOrden } = updatePedidosDto;
-        
-        console.log('Fecha recibida:', fechaOrden); 
-      
+
+        console.log('Fecha recibida:', fechaOrden);
+
         let fechaOrdenActualizada: Date;
-        
+
         if (typeof fechaOrden === 'string') {
-          const [dia, mes, anio] = fechaOrden.split('/').map(Number);
-          if (!dia || !mes || !anio) {
-            throw new CustomError(400, 'Formato de fecha inválido. Use dd/MM/yyyy');
-          }
-          fechaOrdenActualizada = new Date(anio, mes - 1, dia);
-          // Establecer la hora a medianoche
-          fechaOrdenActualizada.setHours(0, 0, 0, 0);
+            const [dia, mes, anio] = fechaOrden.split('/').map(Number);
+            if (!dia || !mes || !anio) {
+                throw new CustomError(400, 'Formato de fecha inválido. Use dd/MM/yyyy');
+            }
+            fechaOrdenActualizada = new Date(anio, mes - 1, dia);
+            //fechaOrdenActualizada.setHours(0, 0, 0, 0);
         } else {
-          throw new CustomError(400, 'La fecha debe ser una cadena en formato dd/MM/yyyy');
+            throw new CustomError(400, 'La fecha debe ser una cadena en formato dd/MM/yyyy');
         }
-      
+
         console.log('Fecha convertida:', fechaOrdenActualizada);
-      
+
         const updatedDoc = await prisma.pedido.update({
-          where: { id },
-          data: {
-            fechaOrden: fechaOrdenActualizada
-          }
+            where: { id },
+            data: {
+                fechaOrden: fechaOrdenActualizada
+            }
         });
-      
+
         return Pedido.fromObject(updatedDoc);
-      }
+    }
 
 
-      async updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
-        const { id } = updatePedidosDto;  // Campos según la entidad
+    async updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
+        const { id } = updatePedidosDto;
 
         const cleanUpdateData: any = {};
         Object.keys(updatePedidosDto).forEach(key => {
@@ -165,24 +167,24 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
     //                 fechaOrden: "desc",
     //             },
     //         });
-    
+
     //         if (!lastPedido) {
     //             throw new CustomError(404, "No se encontró un pedido anterior para este deudor y tienda.");
     //         }
-    
+
     //         console.log("Último pedido encontrado:", lastPedido);
-    
+
     //         // 2. Obtener los detalles del último pedido
     //         const lastPedidoDetalles = await prisma.detalleOrden.findMany({
     //             where: { pedidoId: lastPedido.id },
     //         });
-    
+
     //         if (lastPedidoDetalles.length === 0) {
     //             throw new CustomError(404, "El último pedido no tiene detalles.");
     //         }
-    
+
     //         console.log("Detalles del último pedido:", lastPedidoDetalles);
-    
+
     //         // 3. Crear un nuevo pedido con los datos básicos
     //         const newPedido = await prisma.pedido.create({
     //             data: {
@@ -196,9 +198,9 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
     //                 actualizadoEl: new Date(),
     //             },
     //         });
-    
+
     //         console.log("Nuevo pedido creado:", newPedido);
-    
+
     //         // 4. Copiar los detalles del último pedido al nuevo pedido
     //         const newDetalles = await prisma.$transaction(
     //             lastPedidoDetalles.map((detalle) =>
@@ -212,9 +214,9 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
     //                 })
     //             )
     //         );
-    
+
     //         console.log("Detalles copiados al nuevo pedido:", newDetalles);
-    
+
     //         // 5. Retornar el nuevo pedido con los detalles
     //         const newPedidoWithDetails = await prisma.pedido.findUnique({
     //             where: { id: newPedido.id },
@@ -222,7 +224,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
     //                 detalles: true, // Incluir los detalles copiados
     //             },
     //         });
-    
+
     //         return Pedido.fromObject(newPedidoWithDetails);
     //     } catch (error) {
     //         console.error("Error al copiar el último pedido:", error);
@@ -232,6 +234,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
     //         throw new CustomError(500, "Error inesperado al copiar el pedido.");
     //     }
     // }
-    
+
 
 }

@@ -10,6 +10,6 @@ export abstract class  EstadoDatasource {
 
     abstract create(createDeuDto: CreateEstadoDto): Promise<Estado>;
 
-    abstract updatedById(updateDeuDto: UpdateEstadoDto): Promise<Estado>;  // Añade este método
+    abstract updatedById(updateDeuDto: UpdateEstadoDto): Promise<Estado>;
 
 }

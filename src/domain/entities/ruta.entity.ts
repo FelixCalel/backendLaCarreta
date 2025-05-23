@@ -21,9 +21,6 @@ export class Ruta {
         actualizadoEl
     }: Partial<Ruta>) {
 
-        //console.log('Validando campos:', { id, nombre, estaActivo, creadoEl, actualizadoEl });
-
-        // Validación de campos obligatorios
         if (
             id === undefined ||
             nombre === undefined ||

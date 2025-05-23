@@ -1,8 +1,9 @@
 import { prisma } from "../../data/postgres";
-import { DetalleOrdenDatasource } from "../../domain/datasources/detalleOrden.datasource";
+import { ConsolidadoPorProducto, DetalleOrdenDatasource } from "../../domain/datasources/detalleOrden.datasource";
 import { UpdateDetalleOrdenDto } from "../../domain/dtos/DetalleOrden/actualizar-detalleOrden.dto";
 import { CreateDetalleOrdenDto } from "../../domain/dtos/DetalleOrden/create-detalleOrden.dto";
 import { DetalleOrden } from "../../domain/entities/DetalleOrden.entity";
+import { Pedido } from "../../domain/entities/pedido.entity";
 import { CustomError } from "../../domain/errors/custom.error";
 
 
@@ -82,7 +83,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
 
     async getByPedidoId(pedidoId: number): Promise<DetalleOrden[]> {
         const detallesOrdenDB = await prisma.detalleOrden.findMany({
-            where: { pedidoId }, // Filtrar por pedidoId
+            where: { pedidoId },
             include: {
                 producto: {
                     select: {
@@ -126,7 +127,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
 
     async delete(id: number): Promise<void> {
         const detalleExistente = await prisma.detalleOrden.findUnique({
-            where: { id: id }, // Solo buscar por id
+            where: { id: id },
         });
 
         if (!detalleExistente) {
@@ -179,7 +180,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                     cantidad: "desc",
                 },
             },
-            take: 15,
+            take: 100,
         });
         console.log("Productos comunes agrupados:", productosComunes);
         const detallesPedidosCreados = await Promise.all(
@@ -276,5 +277,156 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         }
     }
 
+    async copyLastPedidoDetalles(params: {
+        ciudadId: number;
+        deudorId: number;
+        tiendaId: number;
+        usuarioId: number;
+    }): Promise<{ pedido: Pedido; detalles: DetalleOrden[] }> {
 
+        const { ciudadId, deudorId, tiendaId, usuarioId } = params;
+
+        const pedidoNuevo = await prisma.pedido.create({
+            data: {
+                ciudadId,
+                deudorId,
+                tiendaId,
+                usuarioId,
+                estadoId: 1,
+                creadoEl: new Date(),
+                fechaOrden: new Date(),
+            },
+        });
+
+        const pedidoAnterior = await prisma.pedido.findFirst({
+            where: {
+                deudorId,
+                tiendaId,
+                estadoId: { in: [2, 3, 5] },
+            },
+            orderBy: { fechaOrden: "desc" },
+            include: { detallesPedido: true },
+        });
+
+
+        if (!pedidoAnterior)
+            throw CustomError.notFound("No existe un pedido aprobado anterior.");
+
+        if (pedidoAnterior.detallesPedido.length === 0)
+            throw CustomError.badRequest("El último pedido no tiene detalles que copiar.");
+
+        await prisma.detalleOrden.createMany({
+            data: pedidoAnterior.detallesPedido.map((d) => ({
+                pedidoId: pedidoNuevo.id,
+                productoId: d.productoId,
+                cantidad: d.cantidad,
+                precio: d.precio,
+            })),
+            skipDuplicates: true,
+        });
+
+        const detallesNuevos = await prisma.detalleOrden.findMany({
+            where: { pedidoId: pedidoNuevo.id },
+            include: {
+                producto: {
+                    select: { nombre: true, codigo: true, cantidadDisponible: true },
+                },
+            },
+        });
+
+        return {
+            pedido: pedidoNuevo,
+            detalles: detallesNuevos.map((d) =>
+                DetalleOrden.fromObject({
+                    ...d,
+                    nombreProducto: d.producto?.nombre,
+                    codigo: d.producto?.codigo,
+                    cantidadDisponible: d.producto?.cantidadDisponible,
+                }),
+            ),
+        };
+    }
+
+
+
+    async getAllByRoleId(roleId: number): Promise<ConsolidadoPorProducto[]> {
+        const detalles = await prisma.detalleOrden.findMany({
+            where: { pedido: { estadoId: 5 } },
+            include: {
+                producto: {
+                    select: { nombre: true, codigo: true, cantidadDisponible: true }
+                },
+                pedido: {
+                    select: {
+                        fechaOrden: true,
+                        deudorId: true,
+                        deudor: { select: { nombre: true, correlativo: true } }
+                    }
+                },
+                proveedor: {
+                    select: { id: true, nombre: true }
+                }
+            }
+        });
+
+        const map = new Map<string, ConsolidadoPorProducto>();
+
+        for (const raw of detalles) {
+            const fecha = raw.pedido.fechaOrden.toISOString();
+            const deudorId = raw.pedido.deudorId!;
+            const nombreDeudor = raw.pedido.deudor.nombre;
+            const nombreCorrelativo = raw.pedido.deudor.correlativo;
+            const provId = raw.proveedor?.id;
+            const provName = raw.proveedor?.nombre ?? 'Sin proveedores';
+            const key = `${raw.productoId}_${deudorId}_${fecha}`;
+
+            const entidad = DetalleOrden.fromObject({
+                ...raw,
+                nombreProducto: raw.producto.nombre,
+                codigo: raw.producto.codigo,
+                cantidadDisponible: raw.producto.cantidadDisponible?.toString(),
+            });
+
+            if (!map.has(key)) {
+                map.set(key, {
+                    productoId: raw.productoId,
+                    nombreProducto: raw.producto.nombre,
+                    codigo: raw.producto.codigo,
+                    deudorId,
+                    nombreDeudor,
+                    nombreCorrelativo,
+                    fechaOrden: raw.pedido.fechaOrden,
+                    cantidadTotal: entidad.cantidad,
+                    items: [entidad],
+                    proveedorId: provId ? [provId] : [],
+                    proveedoresAsignados: provId
+                        ? [{ proveedorId: provId, nombre: provName, cantidad: entidad.cantidad }]
+                        : []
+                });
+            } else {
+                const grupo = map.get(key)!;
+                grupo.cantidadTotal += entidad.cantidad;
+                grupo.items.push(entidad);
+
+                if (provId && !grupo.proveedorId.includes(provId)) {
+                    grupo.proveedorId.push(provId);
+                }
+
+                if (provId) {
+                    const existe = grupo.proveedoresAsignados.find(p => p.proveedorId === provId);
+                    if (existe) {
+                        existe.cantidad += entidad.cantidad;
+                    } else {
+                        grupo.proveedoresAsignados.push({
+                            proveedorId: provId,
+                            nombre: provName,
+                            cantidad: entidad.cantidad
+                        });
+                    }
+                }
+            }
+        }
+
+        return Array.from(map.values());
+    }
 }

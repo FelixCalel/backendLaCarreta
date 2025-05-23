@@ -1,14 +1,14 @@
 import { Request, Response } from 'express';
 import { CustomError } from '../../domain/errors';
 import { ComprasRepository } from '../../domain/repositories/compras.repository';
-import { GetAllComprasCase } from '../case-use/compras/get-compras';
+import { GetAllComprasCase } from '../../domain/use-case/compras/get-compras';
 import { CreateComprasDto } from '../../domain/dtos/compras/create-compras';
-import { CreateComprasCase } from '../case-use/compras/create-compras';
+import { CreateComprasCase } from '../../domain/use-case/compras/create-compras';
 import { UpdateComprasDto } from '../../domain/dtos/compras/update.compras';
-import { DeleteComprasCase } from '../case-use/compras/delete-compras';
-import { UpdateEstadoComprasCase } from '../case-use/compras/state-compras';
-import { UpdateComprasCase } from '../case-use/compras/update-compras';
-import { UpdateFechaIngresoCase } from '../case-use/compras/update-fecha';
+import { DeleteComprasCase } from '../../domain/use-case/compras/delete-compras';
+import { UpdateEstadoComprasCase } from '../../domain/use-case/compras/state-compras';
+import { UpdateComprasCase } from '../../domain/use-case/compras/update-compras';
+import { UpdateFechaIngresoCase } from '../../domain/use-case/compras/update-fecha';
 
 export class ComprasController {
     constructor(private readonly comprasRepository: ComprasRepository) { }
