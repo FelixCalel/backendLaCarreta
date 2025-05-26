@@ -11,12 +11,10 @@ import ItemRouter from "./catalogos/items/item.routes";
 import { OpcionRoutes } from "./catalogos/opciones/opciones.routes";
 import { AsignarRMOPRoutes } from "./admin/asignarRMOP/asignarRMOP.routes";
 import { ComprasRouter } from "./compras/compras.routes";
-<<<<<<< HEAD
 import { MesaRoutes } from './produccion/mesa/routes';
 import { AreaRoutes } from "./produccion/area/routes";
 import { AsignarAMRoutes } from "./produccion/asignarAM/routes";
 import { AsignarAreaRoutes } from "./produccion/asignarArea/routes";
-=======
 import { AsignarMORoutes } from "./admin/asignarMO/asignarMO.routes";
 import { AuthMicrosfot365Routes } from "./admin/auth/routes";
 import { UsuarioRoutes } from "./admin/auth_externos/routes";
@@ -27,7 +25,6 @@ import { paisRoute } from "./catalogos/Paises/pais.routes";
 import { ModuloRoutes } from "./catalogos/modulos/modulos.routes";
 import { PermisoRoutes } from "./admin/permisos/permisos.routes";
 import { ProveedoresRoutes } from "./catalogos/proveedores/proveedor.routes";
->>>>>>> dev_felix_back
 
 export class AppRoutes {
 
