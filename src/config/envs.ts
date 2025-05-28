@@ -63,5 +63,6 @@ export const envs = {
     TWILIO_ACCOUNT_SID: get('TWILIO_ACCOUNT_SID').required().asString(),
     TWILIO_AUTH_TOKEN: get('TWILIO_AUTH_TOKEN').required().asString(),
     TWILIO_MESSAGING_SERVICE_SID: get('TWILIO_MESSAGING_SERVICE_SID').required().asString(),
+    TWILIO_VERIFY_SERVICE_SID: get('TWILIO_VERIFY_SERVICE_SID').required().asString(),
     TWILIO_PHONE_NUMBER: get('TWILIO_PHONE_NUMBER').required().asString(),
 };

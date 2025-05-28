@@ -1,10 +1,11 @@
 export class CreatePaisDto {
     constructor(
         public nombre: string,
-        public estaActivo: boolean,  
-        public creadoEl: Date,       
-        public actualizadoEl: Date   
-    ) {}
+        public dialCode: string,
+        public estaActivo: boolean,
+        public creadoEl: Date,
+        public actualizadoEl: Date
+    ) { }
 
     static create(props: { [key: string]: any }): [string?, CreatePaisDto?] {
         let errores: string[] = [];
@@ -17,21 +18,22 @@ export class CreatePaisDto {
             return [errores.join(', '), undefined];
         }
 
-        const { nombre, estaActivo } = props;
-        const creadoEl = new Date();         
-        const actualizadoEl = new Date();   
+        const { nombre, dialCode, estaActivo } = props;
+        const creadoEl = new Date();
+        const actualizadoEl = new Date();
 
         return [undefined, new CreatePaisDto(
-            nombre, estaActivo, creadoEl, actualizadoEl
+            nombre, dialCode, estaActivo, creadoEl, actualizadoEl
         )];
     }
 
     toPlainObject() {
         return {
             nombre: this.nombre,
-            estaActivo: this.estaActivo,   
-            creadoEl: this.creadoEl,        
-            actualizadoEl: this.actualizadoEl 
+            dialCode: this.dialCode,
+            estaActivo: this.estaActivo,
+            creadoEl: this.creadoEl,
+            actualizadoEl: this.actualizadoEl
         };
     }
 }

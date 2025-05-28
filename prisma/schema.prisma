@@ -11,6 +11,7 @@ datasource db {
 model Pais {
   id            Int       @id @default(autoincrement())
   nombre        String
+  dialCode      String
   creadoEl      DateTime  @default(now())
   actualizadoEl DateTime  @updatedAt
   estaActivo    Boolean   @default(true)
@@ -298,29 +299,29 @@ model PrecioProducto {
 }
 
 model Producto {
-  id                 Int                   @id @default(autoincrement())
-  nombre             String
-  codigo             String
-  codigoAlmacen      String
+  id                   Int                    @id @default(autoincrement())
+  nombre               String
+  codigo               String
+  codigoAlmacen        String
   //imagenPrincipal    String?
-  cantidadDisponible Int
-  congelado          Boolean
-  itemInventario     Boolean
-  estaActivo         Boolean
-  marca              String?
-  tipo               String?
-  empaque            String?
-  grupo              String?
-  subgrupo           String?
-  creadoEl           DateTime              @default(now())
-  actualizadoEl      DateTime              @updatedAt
-  empresaId          Int?
-  compras            Compras[]             @relation("ComprasProducto")
-  descripciones      DescripcionProducto[] @relation("ProductoDescripcion")
-  detallesOrden      DetalleOrden[]        @relation("DetalleOrdenProducto")
-  prod_asignacion_area      prod_asignacion_area[] 
-  preciosEnProductos PrecioProducto?
-  empresas           Empresa?              @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  cantidadDisponible   Int
+  congelado            Boolean
+  itemInventario       Boolean
+  estaActivo           Boolean
+  marca                String?
+  tipo                 String?
+  empaque              String?
+  grupo                String?
+  subgrupo             String?
+  creadoEl             DateTime               @default(now())
+  actualizadoEl        DateTime               @updatedAt
+  empresaId            Int?
+  compras              Compras[]              @relation("ComprasProducto")
+  descripciones        DescripcionProducto[]  @relation("ProductoDescripcion")
+  detallesOrden        DetalleOrden[]         @relation("DetalleOrdenProducto")
+  prod_asignacion_area prod_asignacion_area[]
+  preciosEnProductos   PrecioProducto?
+  empresas             Empresa?               @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
   @@unique([codigo, empresaId])
   @@index([id])
@@ -342,7 +343,6 @@ model DescripcionProducto {
   @@map("descripciones_productos")
 }
 
-
 model listar {
   id            Int      @id @default(autoincrement())
   nombre        String   @unique
@@ -359,9 +359,9 @@ model Usuario {
   id                 Int         @id @default(autoincrement())
   nombre             String
   apellido           String
-  correo             String
+  correo             String?
   contrasena         String
-  telefono           Int
+  telefono           String?
   creadoEl           DateTime    @default(now())
   actualizadoEl      DateTime    @updatedAt
   firebase_uid       String      @unique
@@ -369,17 +369,17 @@ model Usuario {
   correoValidado     Boolean     @default(false)
   paisId             Int
   roleId             Int
-  pedidos            Pedido[] @relation("UsuarioPedido")
-  tiendasActualizado Tienda[] @relation("ActualizadoPorUsuarioTienda")
-  tiendasCreado      Tienda[] @relation("CreadoPorUsuarioTienda")
-  tiendasEliminado   Tienda[] @relation("EliminadoPorUsuarioTienda")
-  pais               Pais     @relation("PaisUsuario", fields: [paisId], references: [id])
-  roles              Role     @relation("RoleUsuario", fields: [roleId], references: [id])
-  deudores           Deudor[] @relation("UsuarioDeudores")
-  rutas              Ruta[]   @relation("UsuarioRutas")
-  prod_area           prod_area[] @relation("EncargadoArea")
+  pedidos            Pedido[]    @relation("UsuarioPedido")
+  tiendasActualizado Tienda[]    @relation("ActualizadoPorUsuarioTienda")
+  tiendasCreado      Tienda[]    @relation("CreadoPorUsuarioTienda")
+  tiendasEliminado   Tienda[]    @relation("EliminadoPorUsuarioTienda")
+  pais               Pais        @relation("PaisUsuario", fields: [paisId], references: [id])
+  roles              Role        @relation("RoleUsuario", fields: [roleId], references: [id])
+  deudores           Deudor[]    @relation("UsuarioDeudores")
+  rutas              Ruta[]      @relation("UsuarioRutas")
+  prod_area          prod_area[] @relation("EncargadoArea")
 
-  @@unique([nombre, correo])
+  @@unique([correo])
   @@map("usuarios")
 }
 
@@ -425,7 +425,7 @@ model opcion {
   updated_by                         Int
   asignar_opcion_modulo              asignar_opcion_modulo[]
   asignar_role_modulo_opcion_permiso asignar_role_modulo_opcion_permiso[]
-  prod_area                          prod_area[] @relation("OpcionArea")
+  prod_area                          prod_area[]                          @relation("OpcionArea")
 }
 
 model permiso {
@@ -468,64 +468,60 @@ model asignar_role_modulo_opcion_permiso {
   Role       Role     @relation(fields: [role_id], references: [id])
 }
 
-
 model prod_area {
-  id               Int                        @id @default(autoincrement())
-  encargado_id     Int
-  opcion_id        Int
-  create_at        DateTime @default(now())
-  update_at        DateTime @updatedAt
-  create_by        Int
-  update_by        Int?
-  state            Boolean
+  id           Int      @id @default(autoincrement())
+  encargado_id Int
+  opcion_id    Int
+  create_at    DateTime @default(now())
+  update_at    DateTime @updatedAt
+  create_by    Int
+  update_by    Int?
+  state        Boolean
 
-  usuario        Usuario? @relation("EncargadoArea", fields: [encargado_id], references: [id])
-  opcion        opcion?  @relation("OpcionArea", fields: [opcion_id], references: [id])
-  asignaciones   prod_asignacion_area[] @relation("AsignacionArea")
+  usuario          Usuario?                    @relation("EncargadoArea", fields: [encargado_id], references: [id])
+  opcion           opcion?                     @relation("OpcionArea", fields: [opcion_id], references: [id])
+  asignaciones     prod_asignacion_area[]      @relation("AsignacionArea")
   aignaciones_mesa prod_asignacion_area_mesa[] @relation("AsignacionArea")
 }
 
 model prod_mesa {
-  id               Int                        @id @default(autoincrement())
-  name             String
-  descripcion      String
-  create_at        DateTime @default(now())
-  update_at        DateTime @updatedAt
-  create_by        Int
-  update_by        Int?
-  state            Boolean
+  id          Int      @id @default(autoincrement())
+  name        String
+  descripcion String
+  create_at   DateTime @default(now())
+  update_at   DateTime @updatedAt
+  create_by   Int
+  update_by   Int?
+  state       Boolean
 
-  areaAsignada     prod_asignacion_area_mesa[]
-
+  areaAsignada prod_asignacion_area_mesa[]
 }
 
-
 model prod_asignacion_area {
-  id               Int              @id @default(autoincrement())
-  id_area          Int
-  productoId     Int
-  create_at        DateTime @default(now())
-  update_at        DateTime @updatedAt
-  create_by        Int
-  update_by        Int?
-  state            Boolean
+  id         Int      @id @default(autoincrement())
+  id_area    Int
+  productoId Int
+  create_at  DateTime @default(now())
+  update_at  DateTime @updatedAt
+  create_by  Int
+  update_by  Int?
+  state      Boolean
 
-  area             prod_area        @relation("AsignacionArea", fields: [id_area], references: [id])
-  producto     Producto     @relation(fields: [productoId], references: [id])
+  area     prod_area @relation("AsignacionArea", fields: [id_area], references: [id])
+  producto Producto  @relation(fields: [productoId], references: [id])
 }
 
 model prod_asignacion_area_mesa {
-  id               Int          @id @default(autoincrement())
-  id_area          Int
-  id_mesa          Int
-  comentario       String?
-  create_at        DateTime @default(now())
-  update_at        DateTime @updatedAt
-  create_by        Int
-  update_by        Int?
-  state            Boolean
+  id         Int      @id @default(autoincrement())
+  id_area    Int
+  id_mesa    Int
+  comentario String?
+  create_at  DateTime @default(now())
+  update_at  DateTime @updatedAt
+  create_by  Int
+  update_by  Int?
+  state      Boolean
 
-  area             prod_area    @relation("AsignacionArea",fields: [id_area], references: [id])
-  mesa             prod_mesa    @relation(fields: [id_mesa], references: [id])
-
+  area prod_area @relation("AsignacionArea", fields: [id_area], references: [id])
+  mesa prod_mesa @relation(fields: [id_mesa], references: [id])
 }

@@ -1,3 +1,4 @@
+// src/presentation/middleware/sms.routes.ts
 import { Router } from 'express';
 import { SmsController } from './sms.controller';
 
@@ -6,8 +7,8 @@ export class SmsRoutes {
     const router = Router();
     const ctrl = new SmsController();
 
-    // POST /sms/send
     router.post('/send', ctrl.sendSms);
+    router.post('/verify', ctrl.verifyCode);
 
     return router;
   }
