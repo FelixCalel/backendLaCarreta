@@ -25,6 +25,7 @@ import { ProveedoresRoutes } from "./catalogos/proveedores/proveedor.routes";
 import { AreaRoutes } from "./produccion/area/routes";
 import { MesaRoutes } from "./produccion/mesa/routes";
 import { AsignarAMRoutes } from "./produccion/asignarAM/routes";
+import { SmsRoutes } from "./middleware/sms.routes";
 
 export class AppRoutes {
 
@@ -40,6 +41,7 @@ export class AppRoutes {
         router.use('/api/asignacionMO', AsignarMORoutes.routes);
         router.use('/api/asignarRMOP', AsignarRMOPRoutes.routes);
         router.use('/usuarios', UsuarioRoutes.routes)
+        router.use('/sms/', SmsRoutes.routes)
         router.use('/empresa', EmpresaRoute.routes)
         router.use('/deus', DeuRouter.routes)
         router.use('/items', ItemRouter.routes)
