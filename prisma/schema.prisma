@@ -11,6 +11,7 @@ datasource db {
 model Pais {
   id            Int       @id @default(autoincrement())
   nombre        String
+  dialCode      String?
   creadoEl      DateTime  @default(now())
   actualizadoEl DateTime  @updatedAt
   estaActivo    Boolean   @default(true)
@@ -360,9 +361,9 @@ model Usuario {
   id                 Int         @id @default(autoincrement())
   nombre             String
   apellido           String
-  correo             String
+  correo             String?
   contrasena         String
-  telefono           Int
+  telefono           String?
   creadoEl           DateTime    @default(now())
   actualizadoEl      DateTime    @updatedAt
   firebase_uid       String      @unique

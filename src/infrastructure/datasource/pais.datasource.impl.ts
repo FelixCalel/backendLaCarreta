@@ -12,17 +12,20 @@ export class PaisDataSourceImpl implements PaisDatasource {
         try {
             const { nombre } = createPaisDto;
             const dataExist = await prisma.pais.findFirst({ where: { nombre } });
-    
+
             if (dataExist) {
                 throw CustomError.badRequest("El Pais ya existe");
             }
-    
-            const newDoc = await prisma.pais.create({ data: {
-                nombre: createPaisDto.nombre,
-                estaActivo: createPaisDto.estaActivo,
-                creadoEl: createPaisDto.creadoEl,
-                actualizadoEl: createPaisDto.actualizadoEl
-            }});
+
+            const newDoc = await prisma.pais.create({
+                data: {
+                    nombre: createPaisDto.nombre,
+                    dialCode: createPaisDto.dialCode,
+                    estaActivo: createPaisDto.estaActivo,
+                    creadoEl: createPaisDto.creadoEl,
+                    actualizadoEl: createPaisDto.actualizadoEl
+                }
+            });
             console.log('Pais creado exitosamente');
             return Pais.fromObject(newDoc);
         } catch (error) {
@@ -34,10 +37,10 @@ export class PaisDataSourceImpl implements PaisDatasource {
             throw error;
         }
     }
-    
+
     async updatedById(updatePaisDto: UpdatePaisDto): Promise<Pais> {
-        const { id, nombre, estaActivo } = updatePaisDto;  // Cambiado de isActive a estaActivo
-    
+        const { id, nombre, dialCode, estaActivo } = updatePaisDto;
+
         const cleanUpdateData: any = {};
         Object.keys(updatePaisDto).forEach(key => {
             const keyTyped = key as keyof typeof updatePaisDto;
@@ -45,49 +48,50 @@ export class PaisDataSourceImpl implements PaisDatasource {
                 cleanUpdateData[keyTyped] = updatePaisDto[keyTyped];
             }
         });
-    
+
         if (nombre !== undefined) {
             const duplicate = await prisma.pais.findFirst({
                 where: {
                     AND: [
                         { id: { not: id } },
                         { nombre },
-                        { estaActivo: true }  // Cambiado de isActive a estaActivo
+                        { dialCode },
+                        { estaActivo: true }
                     ]
                 }
             });
-    
+
             if (duplicate) {
                 throw CustomError.badRequest('Ya existe un registro con los mismos datos activos');
             }
         }
-    
+
         const updatedDoc = await prisma.pais.update({
             where: { id },
             data: cleanUpdateData,
         });
-    
+
         return Pais.fromObject(updatedDoc);
     }
-    
+
     async getAll(): Promise<Pais[]> {
         const paisDB = await prisma.pais.findMany();
         return paisDB.map(data => Pais.fromObject(data));
     }
-    
+
     async getById(findOnePaisDto: FindOnePaisDto): Promise<Pais> {
         const { id } = findOnePaisDto;
-        const getOneData = await prisma.pais.findFirst({ where: { id, estaActivo: true } });  // Cambiado de isActive a estaActivo
-    
+        const getOneData = await prisma.pais.findFirst({ where: { id, estaActivo: true } });
+
         if (getOneData?.estaActivo === false) throw CustomError.badRequest('Datos no disponibles revisar documentos en la DB');
         if (!getOneData) throw CustomError.badRequest('Datos no encontrados o no existen en la db :C');
-    
+
         return Pais.fromObject(getOneData);
     }
-    
+
     async delete(id: number): Promise<void> {
         await prisma.pais.delete({ where: { id } });
         console.log('Pais eliminado exitosamente');
     }
-    
+
 }

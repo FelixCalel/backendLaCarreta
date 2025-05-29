@@ -11,9 +11,6 @@ import ItemRouter from "./catalogos/items/item.routes";
 import { OpcionRoutes } from "./catalogos/opciones/opciones.routes";
 import { AsignarRMOPRoutes } from "./admin/asignarRMOP/asignarRMOP.routes";
 import { ComprasRouter } from "./compras/compras.routes";
-import { MesaRoutes } from './produccion/mesa/routes';
-import { AreaRoutes } from "./produccion/area/routes";
-import { AsignarAMRoutes } from "./produccion/asignarAM/routes";
 import { AsignarAreaRoutes } from "./produccion/asignarArea/routes";
 import { AsignarMORoutes } from "./admin/asignarMO/asignarMO.routes";
 import { AuthMicrosfot365Routes } from "./admin/auth/routes";
@@ -25,6 +22,10 @@ import { paisRoute } from "./catalogos/Paises/pais.routes";
 import { ModuloRoutes } from "./catalogos/modulos/modulos.routes";
 import { PermisoRoutes } from "./admin/permisos/permisos.routes";
 import { ProveedoresRoutes } from "./catalogos/proveedores/proveedor.routes";
+import { AreaRoutes } from "./produccion/area/routes";
+import { MesaRoutes } from "./produccion/mesa/routes";
+import { AsignarAMRoutes } from "./produccion/asignarAM/routes";
+import { SmsRoutes } from "./middleware/sms.routes";
 
 export class AppRoutes {
 
@@ -40,6 +41,7 @@ export class AppRoutes {
         router.use('/api/asignacionMO', AsignarMORoutes.routes);
         router.use('/api/asignarRMOP', AsignarRMOPRoutes.routes);
         router.use('/usuarios', UsuarioRoutes.routes)
+        router.use('/sms/', SmsRoutes.routes)
         router.use('/empresa', EmpresaRoute.routes)
         router.use('/deus', DeuRouter.routes)
         router.use('/items', ItemRouter.routes)
@@ -59,6 +61,7 @@ export class AppRoutes {
         router.use('/area', AreaRoutes.routes);
         router.use('/asignarAM', AsignarAMRoutes.routes);
         router.use('/asignarArea', AsignarAreaRoutes.routes);
+
         return router;
     }
 }

@@ -1,6 +1,5 @@
 import { usuarioDataSource } from "../../domain/datasources/usuario.datasource";
 import { ValidateUsuarioDto } from "../../domain/dtos/socios/auth_externos/validate-usuario.dto";
-
 import { RecuperarClaveDto } from "../../domain/dtos/socios/auth_externos/recuperar_clave.dto";
 import { UsuarioRepository } from "../../domain/repositories/usuario.repository";
 import { Usuario } from "../../domain/entities/usuarios.entity";
@@ -31,7 +30,7 @@ export class UsuarioRepositoryImpl implements UsuarioRepository {
 
     async obtenerDatosPorCorreo(correo: string): Promise<Usuario | null> {
         const raw = await this.datasoruce.buscarPorCorreo(correo);
-        return raw ? new Usuario(raw) : null;     // adapta si tu entidad difiere
+        return raw ? new Usuario(raw) : null;
     }
 
     async actualizarRolUsuario(userId: number, rolId: number): Promise<Usuario | null> {
