@@ -36,10 +36,6 @@ export class RegistroUsuarioDto {
         if (!correo && !telefono) {
             return ["Debe proporcionar correo o teléfono."];
         }
-        if (correo && telefono) {
-            return ["Solo uno: correo o teléfono, no ambos."];
-        }
-
         return [
             undefined,
             new RegistroUsuarioDto(

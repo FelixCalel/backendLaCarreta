@@ -20,9 +20,6 @@ export class AuthExternoService {
         if (!dto.paisId) throw CustomError.badRequest("El campo paisId es requerido.");
         if (!dto.correo && !dto.telefono)
             throw CustomError.badRequest("Debe proporcionar correo o teléfono.");
-        if (dto.correo && dto.telefono)
-            throw CustomError.badRequest("Solo uno: correo o teléfono.");
-
         if (dto.correo) {
             const dup = await prisma.usuario.findFirst({ where: { correo: dto.correo } });
             if (dup) throw CustomError.badRequest("El correo ya existe");
