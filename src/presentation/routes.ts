@@ -59,7 +59,6 @@ export class AppRoutes {
         router.use('/area', AreaRoutes.routes);
         router.use('/asignarAM', AsignarAMRoutes.routes);
         router.use('/asignarArea', AsignarAreaRoutes.routes);
-
         return router;
     }
 }

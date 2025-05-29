@@ -344,7 +344,6 @@ model DescripcionProducto {
   @@map("descripciones_productos")
 }
 
-
 model listar {
   id            Int      @id @default(autoincrement())
   nombre        String   @unique
@@ -358,17 +357,17 @@ model listar {
 }
 
 model Usuario {
-  id                 Int      @id @default(autoincrement())
+  id                 Int         @id @default(autoincrement())
   nombre             String
   apellido           String
   correo             String
   contrasena         String
   telefono           Int
-  creadoEl           DateTime @default(now())
-  actualizadoEl      DateTime @updatedAt
-  firebase_uid       String   @unique
-  estaActivo         Boolean  @default(true)
-  correoValidado     Boolean  @default(false)
+  creadoEl           DateTime    @default(now())
+  actualizadoEl      DateTime    @updatedAt
+  firebase_uid       String      @unique
+  estaActivo         Boolean     @default(true)
+  correoValidado     Boolean     @default(false)
   paisId             Int
   roleId             Int
   pedidos            Pedido[] @relation("UsuarioPedido")
