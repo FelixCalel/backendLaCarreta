@@ -22,6 +22,8 @@ export class PedidosRoute {
         // Para actualizar la fecha de orden de un Pedido
         router.patch('/actualizar-fecha/:id', pedidosController.updateFechaOrden);
         router.patch('/actualizar-activacion/:id', pedidosController.updateActivacionById);
+        // Para obtener pedidos por estado
+        router.get('/estado/:estadoId', pedidosController.getByEstadoId);
 
         return router;
     }

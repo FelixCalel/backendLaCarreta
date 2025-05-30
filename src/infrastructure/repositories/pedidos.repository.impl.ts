@@ -14,6 +14,10 @@ export class PedidosRepositoryImpl implements PedidosRepository {
         return this.datasource.getAll();
     }
 
+    getByEstadoId(estadoId: number): Promise<Pedido[]> {
+        return this.datasource.getByEstadoId(estadoId);
+    }
+
     async create(createPedidosDto: CreatePedidosDto): Promise<Pedido> {
         return await this.datasource.create(createPedidosDto);
     }

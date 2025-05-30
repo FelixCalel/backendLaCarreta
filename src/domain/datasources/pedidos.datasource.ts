@@ -8,6 +8,7 @@ export abstract class PedidosDatasource {
   abstract updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido>;
   abstract updateFecha(updatePedidosDto: UpdatePedidosDto): Promise<Pedido>;
   abstract getAll(): Promise<Pedido[]>;
+  abstract getByEstadoId(estadoId: number): Promise<Pedido[]>;
   abstract getById(id: number): Promise<Pedido | null>;
   abstract delete(id: number): Promise<void>;
 }
