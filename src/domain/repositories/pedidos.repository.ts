@@ -5,6 +5,7 @@ import { UpdatePedidosDto } from "../dtos/Pedidos/update.pedidos";
 export abstract class PedidosRepository {
   
   abstract getAll(): Promise<Pedido[]>;
+  abstract getByEstadoId(estadoId: number): Promise<Pedido[]>;
   abstract create(createPedidosDto: CreatePedidosDto): Promise<Pedido>;
   abstract updatedById(updatePedidosDto: UpdatePedidosDto): Promise<Pedido>;
   abstract updateFecha(updatePedidosDto: UpdatePedidosDto): Promise<Pedido>;
