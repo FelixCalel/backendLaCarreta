@@ -57,4 +57,3 @@ Dockerfile
 postgres_data/
 src/data/logs/logs.txt
 prisma/migrations/
-prisma/migrations

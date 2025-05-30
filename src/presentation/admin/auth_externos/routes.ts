@@ -1,5 +1,4 @@
 import { Router } from 'express';
-
 import { UsuarioController } from './controller';
 import { EmailService } from '../../services/email.services';
 import { UsuarioDataSourceImpl } from '../../../infrastructure/datasource/usuario.datasource.impl';

@@ -78,6 +78,28 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         }));
     }
 
+    async getByEstadoId(estadoId: number): Promise<Pedido[]> {
+        const pedidosDB = await prisma.pedido.findMany({
+            where: { estadoId },
+            include: { 
+                ciudad: { select: { nombre: true } },
+                deudor: { select: { nombre: true, correlativo: true } },
+                tienda: { select: { nombre: true } },
+                usuario: { select: { nombre: true, apellido: true } }
+            },
+            orderBy: { creadoEl: 'desc' }
+        });
+        return pedidosDB.map(data => Pedido.fromObject({
+            ...data,
+            nombreCiudad: data.ciudad?.nombre,
+            nombreDeu: data.deudor?.nombre,
+            nombreTienda: data.tienda?.nombre,
+            nombreCorrelativo: data.deudor.correlativo,
+            nombreUsuario: data.usuario?.nombre,
+            apellidoUsuario: data.usuario?.apellido,
+        }));
+    }
+
 
     async getById(id: number): Promise<Pedido> {
         const getOneData = await prisma.pedido.findFirst({

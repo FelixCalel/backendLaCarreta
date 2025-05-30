@@ -16,60 +16,54 @@ export class AuthExternoService {
         readonly usuarioRepository: UsuarioRepositoryImpl,
     ) { }
 
-    public async registroUsuario(registroUsuarioDto: RegistroUsuarioDto) {
-        console.log('RegistroUsuarioDto recibido en el servicio:', registroUsuarioDto);
-
-        if (!registroUsuarioDto.paisId) {
-            throw CustomError.badRequest('El campo paisId es requerido.');
+    public async registroUsuario(dto: RegistroUsuarioDto) {
+        if (!dto.paisId) throw CustomError.badRequest("El campo paisId es requerido.");
+        if (!dto.correo && !dto.telefono)
+            throw CustomError.badRequest("Debe proporcionar correo o teléfono.");
+        if (dto.correo) {
+            const dup = await prisma.usuario.findFirst({ where: { correo: dto.correo } });
+            if (dup) throw CustomError.badRequest("El correo ya existe");
         }
 
-        const existUsuario = await prisma.usuario.findFirst({ where: { correo: registroUsuarioDto.correo } });
-        if (existUsuario) return CustomError.badRequest('El correo ya existe');
+        const hashed = bcrypAdapter.hash(dto.contrasena);
 
         try {
-            const userRecord = await firebaseAdmin.auth().createUser({
-                email: registroUsuarioDto.correo,
-                password: registroUsuarioDto.contrasena,
-                displayName: `${registroUsuarioDto.nombre} ${registroUsuarioDto.apellido}`,
+            let userRecord;
+            if (dto.correo) {
+                userRecord = await firebaseAdmin.auth().createUser({
+                    email: dto.correo,
+                    password: dto.contrasena,
+                    displayName: `${dto.nombre} ${dto.apellido}`,
+                });
+                await this.enviarCorreoVerificacion(userRecord.email!);
+            } else {
+                userRecord = await firebaseAdmin.auth().createUser({
+                    phoneNumber: dto.telefono!,
+                    password: dto.contrasena,
+                    displayName: `${dto.nombre} ${dto.apellido}`,
+                });
+            }
+
+            const usuario = await prisma.usuario.create({
+                data: {
+                    nombre: dto.nombre,
+                    apellido: dto.apellido,
+                    correo: dto.correo ?? undefined,
+                    telefono: dto.telefono ?? undefined,
+                    contrasena: hashed,
+                    estaActivo: dto.estaActivo,
+                    correoValidado: dto.correo ? false : true,
+                    firebase_uid: userRecord.uid,
+                    paisId: Number(dto.paisId),
+                    roleId: dto.roleId ?? 2,
+                },
             });
 
-            try {
-                await this.enviarCorreoVerificacion(userRecord.email!);
-            } catch (emailError) {
-                console.error('Error al enviar el correo de verificación:', emailError);
-            }
-
-            registroUsuarioDto.contrasena = bcrypAdapter.hash(registroUsuarioDto.contrasena);
-
-            try {
-                registroUsuarioDto.firebase_uid = userRecord.uid;
-
-                const usuario = await prisma.usuario.create({
-                    data: {
-                        nombre: registroUsuarioDto.nombre,
-                        apellido: registroUsuarioDto.apellido,
-                        correo: registroUsuarioDto.correo,
-                        contrasena: registroUsuarioDto.contrasena,
-                        telefono: registroUsuarioDto.telefono,
-                        estaActivo: registroUsuarioDto.estaActivo,
-                        creadoEl: new Date(),
-                        actualizadoEl: new Date(),
-                        correoValidado: registroUsuarioDto.correoValidado,
-                        firebase_uid: registroUsuarioDto.firebase_uid,
-                        paisId: registroUsuarioDto.paisId,
-                        roleId: registroUsuarioDto.roleId,
-                    },
-                });
-
-                const { contrasena, ...rest } = usuario;
-                return { usuario: rest, token: "" };
-            } catch (dbError) {
-                console.error('Error al guardar el usuario en la base de datos:', dbError);
-                throw CustomError.internalServer('Error al registrar el usuario.');
-            }
-        } catch (firebaseError) {
-            console.error('Error al crear el usuario en Firebase:', firebaseError);
-            throw CustomError.internalServer('Error al registrar el usuario.');
+            const { contrasena, ...rest } = usuario;
+            return { usuario: rest, token: "" };
+        } catch (e) {
+            console.error("registroUsuario error:", e);
+            throw CustomError.internalServer("Error al registrar el usuario.");
         }
     }
 

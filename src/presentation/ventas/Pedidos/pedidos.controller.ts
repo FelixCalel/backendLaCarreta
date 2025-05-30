@@ -31,6 +31,20 @@ export class PedidosController {
             .catch(error => this.handleError(error, res));
     }
 
+    public getByEstadoId = async (req: Request, res: Response) => {
+        const { estadoId } = req.params;
+        try {
+            const pedidos = await this.pedidosRepository.getByEstadoId(Number(estadoId));
+            if (pedidos.length === 0) {
+                return res.status(404).json({ message: 'No se encontraron pedidos con el estado especificado' });
+            }
+            res.json(pedidos);
+        } catch (error) {
+            console.error('Error al obtener pedidos por estado:', error);
+            this.handleError(error, res);
+        }
+    }
+
 
     public create = async (req: Request, res: Response) => {
         const [error, createPedidosDto] = CreatePedidosDto.create(req.body);
