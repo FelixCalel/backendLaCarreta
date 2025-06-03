@@ -254,18 +254,19 @@ model Pedido {
 }
 
 model DetalleOrden {
-  id                 Int                  @id @default(autoincrement())
-  pedidoId           Int
-  productoId         Int
-  cantidad           Int
-  precio             Decimal              @db.Decimal(10, 2)
-  fecha_ingreso      DateTime?            @default(now())
-  isConsolidated     Boolean              @default(false)
-  proveedorId        Int?
-  compraDetalleOrden CompraDetalleOrden[]
-  pedido             Pedido               @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
-  proveedor          Proveedor?           @relation(fields: [proveedorId], references: [id], onDelete: Cascade)
-  producto           Producto             @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
+  id                    Int                            @id @default(autoincrement())
+  pedidoId              Int
+  productoId            Int
+  cantidad              Int
+  precio                Decimal                        @db.Decimal(10, 2)
+  fecha_ingreso         DateTime?                      @default(now())
+  isConsolidated        Boolean                        @default(false)
+  proveedorId           Int?
+  compraDetalleOrden    CompraDetalleOrden[]
+  pedido                Pedido                         @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  proveedor             Proveedor?                     @relation(fields: [proveedorId], references: [id], onDelete: Cascade)
+  producto              Producto                       @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
+  procesoDetalle_Pedido proceso_etapa_detalle_Pedido[]
 
   @@unique([pedidoId, productoId])
   @@index([pedidoId, productoId])
@@ -629,9 +630,11 @@ model proceso_etapa_detalle_Pedido {
   create_at  DateTime  @default(now())
   update_at  DateTime? @updatedAt
 
-  etapa   etapa_detalle_Pedido @relation(fields: [etapa_id], references: [id])
-  pedido  Pedido?              @relation(fields: [pedido_id], references: [id])
-  usuario Usuario              @relation(fields: [usuario_id], references: [id])
+  etapa          etapa_detalle_Pedido @relation(fields: [etapa_id], references: [id])
+  pedido         Pedido?              @relation(fields: [pedido_id], references: [id])
+  usuario        Usuario              @relation(fields: [usuario_id], references: [id])
+  DetalleOrden   DetalleOrden?        @relation(fields: [detalleOrdenId], references: [id])
+  detalleOrdenId Int?
 
   @@map("proceso_etapa_detalle_Pedido")
 }
