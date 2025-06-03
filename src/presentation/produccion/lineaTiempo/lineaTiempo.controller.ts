@@ -1,32 +1,25 @@
 import { Request, Response } from "express";
+import { LineaTiempoRepository } from "../../../domain/repositories/produccion/linea-tiempo.repository";
 import { CustomError } from "../../../domain/errors/custom.error";
-import { ProcesarPedidosLineaTiempoCase } from "../../../domain/use-case/produccion/linea-tiempo/procesar-pedidos";
-import { LineaTiempoDataSourceImpl } from "../../../infrastructure/datasource/produccion/linea-tiempo.datasource.impl";
-import { LineaTiempoRepositoryImpl } from "../../../infrastructure/repositories/produccion/linea-tiempo.repository.impl";
+import { ProcessPedidosCase } from "../../../domain/use-case/lineaTiempo/lineaTiempo.case";
 
 export class LineaTiempoController {
-    private readonly useCase: ProcesarPedidosLineaTiempoCase;
+    constructor(private readonly lineaTiempoRepository: LineaTiempoRepository) { }
 
-    constructor() {
-        const ds = new LineaTiempoDataSourceImpl();
-        const repo = new LineaTiempoRepositoryImpl(ds);
-        this.useCase = new ProcesarPedidosLineaTiempoCase(repo);
-    }
-
-    private handleError(err: unknown, res: Response) {
-        if (err instanceof CustomError) {
-            return res.status(err.statusCode).json({ error: err.message });
+    private handleError(error: unknown, res: Response) {
+        if (error instanceof CustomError) {
+            return res.status(error.statusCode).json({ error: error.message });
         }
-        console.error(err);
-        res.status(500).json({ error: "Error interno del servidor" });
+        return res.status(500).json({ error: "Internal Server Error" });
     }
 
-    procesar = async (_req: Request, res: Response) => {
+    public procesarPedidos = async (req: Request, res: Response) => {
         try {
-            const resultado = await this.useCase.execute();
-            res.json(resultado);
-        } catch (err) {
-            this.handleError(err, res);
+            const useCase = new ProcessPedidosCase(this.lineaTiempoRepository);
+            const resultado = await useCase.execute();
+            return res.status(200).json(resultado);
+        } catch (error) {
+            return this.handleError(error, res);
         }
     };
 }

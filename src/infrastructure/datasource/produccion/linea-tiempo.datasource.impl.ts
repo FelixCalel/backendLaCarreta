@@ -1,8 +1,12 @@
 import { prisma } from "../../../data/postgres";
 import { CustomError } from "../../../domain/errors/custom.error";
 
-export class LineaTiempoDataSourceImpl {
-    async procesarPedidosEstado5() {
+export interface ILineaTiempoDataSource {
+    procesarPedidosEstado5(): Promise<{ procesados: number; errores: string[] }>;
+}
+
+export class LineaTiempoDataSourceImpl implements ILineaTiempoDataSource {
+    async procesarPedidosEstado5(): Promise<{ procesados: number; errores: string[] }> {
         const pedidos = await prisma.pedido.findMany({
             where: { estadoId: 5 },
             include: { detallesPedido: true },
