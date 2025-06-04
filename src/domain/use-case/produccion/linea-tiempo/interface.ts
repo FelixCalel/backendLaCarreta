@@ -1,5 +1,4 @@
-
-import { LineaTiempoRepository } from "../../repositories/produccion/linea-tiempo.repository";
+import { LineaTiempoRepository } from "../../../repositories/produccion/linea-tiempo.repository";
 
 export interface ResultadoProceso {
     procesados: number;

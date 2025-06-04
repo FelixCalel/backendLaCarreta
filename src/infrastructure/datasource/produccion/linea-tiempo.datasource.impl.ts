@@ -1,11 +1,10 @@
 import { prisma } from "../../../data/postgres";
 import { CustomError } from "../../../domain/errors/custom.error";
+import { LineaTiempoDataSource } from "../../../domain/datasources/lineaTeimpo.datasource";
 
-export interface ILineaTiempoDataSource {
-    procesarPedidosEstado5(): Promise<{ procesados: number; errores: string[] }>;
-}
 
-export class LineaTiempoDataSourceImpl implements ILineaTiempoDataSource {
+
+export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
     async procesarPedidosEstado5(): Promise<{ procesados: number; errores: string[] }> {
         const pedidos = await prisma.pedido.findMany({
             where: { estadoId: 5 },
@@ -63,4 +62,39 @@ export class LineaTiempoDataSourceImpl implements ILineaTiempoDataSource {
 
         return { procesados, errores };
     }
+
+    async avanzarEtapa(pedidoId: number, usuarioId: number): Promise<string> {
+    const etapaActual = await prisma.proceso_etapa.findFirst({
+      where: { pedido_id: pedidoId, estado: true },
+      orderBy: { id: "desc" },
+    });
+
+    if (!etapaActual) throw new Error("No hay etapa activa para este pedido");
+
+    const siguienteEtapa = await prisma.etapa.findFirst({
+      where: { orden: etapaActual.etapa_id + 1 },
+    });
+
+    if (!siguienteEtapa) throw new Error("No hay una siguiente etapa definida");
+
+    await prisma.$transaction(async (tx) => {
+      await tx.proceso_etapa.updateMany({
+        where: { pedido_id: pedidoId, estado: true },
+        data: { estado: false, update_by: usuarioId },
+      });
+
+      await tx.proceso_etapa.create({
+        data: {
+          etapa_id: siguienteEtapa.id,
+          pedido_id: pedidoId,
+          usuario_id: usuarioId,
+          comentario: `Cambio de etapa automática a ${siguienteEtapa.id}`,
+          estado: true,
+          create_by: usuarioId,
+        },
+      });
+    });
+
+    return `Pedido ${pedidoId} pasó a etapa ${siguienteEtapa.id}`;
+  }
 }
