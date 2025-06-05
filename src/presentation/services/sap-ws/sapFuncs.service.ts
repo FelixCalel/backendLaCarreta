@@ -1,9 +1,16 @@
-import { consultaClientesAsync, listaCatalogoSap, enviarPedidoAsync } from "../../../config/soapCliente.adapter";
+import { consultaClientesAsync, listaCatalogoSap, crearOrdenVentaAdapter, CrearOrdenArgs } from "../../../config/soapCliente.adapter";
 import { prisma } from "../../../data/postgres";
 import { ClientWS } from "../../../domain/entities/ws/sapClients";
 
+export interface ResultadoExport {
+    pedidoId: number;
+    status: "SUCCESS" | "ERROR";
+    sapResponse?: any;
+    message?: string;
+}
 export class SapFunctionsService {
     public readonly clientes: ClientWS[] = [];
+
 
     parseDate = (dateString: string): Date => {
         const parts = dateString.split('/');
@@ -16,10 +23,11 @@ export class SapFunctionsService {
         return new Date('1900-01-01');
     };
 
+
+
     public async listarClientes(args: object, empresaId: number) {
         console.log("Iniciando la obtención de datos de clientes de SAP con argumentos:", args);
         try {
-            // Obtener los clientes de SAP
             const data = await consultaClientesAsync(args);
             const objects = JSON.parse(data);
             console.log("Datos recibidos de SAP para clientes:", objects.length);
@@ -53,13 +61,11 @@ export class SapFunctionsService {
                 });
 
                 if (!deuExist) {
-                    // Si no existe, creamos un nuevo registro
                     await prisma.deudor.create({
                         data: deu
                     });
                     console.log(`Cliente creado con correlativo: ${deu.correlativo} y empresaId: ${deu.empresaId}`);
                 } else {
-                    // Si ya existe, lo actualizamos
                     await prisma.deudor.update({
                         where: { id: deuExist.id },
                         data: {
@@ -90,78 +96,59 @@ export class SapFunctionsService {
     }
 
 
-
-    public async exportarPedidosPendientes(dbsap: string, ipsap: string) {
-        if (!dbsap || !ipsap) throw new Error("dbsap e ipsap son requeridos");
-
+    async exportarPedidosPendientes(dbsap: string, ipsap: string): Promise<ResultadoExport[]> {
         const pedidos = await prisma.pedido.findMany({
             where: { estadoId: 3 },
             include: {
                 deudor: true,
-                detallesPedido: { include: { producto: true } },
-            },
-        });
+                detallesPedido: { include: { producto: true } }
+            }
+        })
 
-        const resultados: {
-            pedidoId: number;
-            status: "SUCCESS" | "ERROR";
-            docNum?: string;
-            message?: string;
-        }[] = [];
+        const resultados: ResultadoExport[] = []
 
         for (const pedido of pedidos) {
-            const items = pedido.detallesPedido.map((d) => ({
-                ItemCode: d.producto.codigo,  // usa tu campo real
-                Quantity: d.cantidad,
-            }));
+            const lineas = pedido.detallesPedido.map(d => ({
+                itemcode: d.producto.codigo,
+                cantidad: d.cantidad,
+                precio: Number(d.precio ?? 0)
+            }))
 
-            const args = {
+            const args: CrearOrdenArgs = {
                 dbsap,
                 ipsap,
-                Pedido: {
-                    DocDate: pedido.fechaOrden.toISOString().split("T")[0],
-                    CardCode: pedido.deudor.correlativo,
-                    Comments: `Pedido ${pedido.id} exportado desde sistema interno`,
-                    Items: items,
-                },
-            };
+                moneda: 'QTZ',
+                cardcode: pedido.deudor.correlativo,
+                fechaEntrega: pedido.fechaOrden.toISOString().slice(0, 10),
+                comentarios: `Pedido interno #${pedido.id}`,
+                detalles: JSON.stringify(lineas)
+            }
 
             try {
-                const sapResp = await enviarPedidoAsync(args);
+                const resp = await crearOrdenVentaAdapter(args)
+                const ok = typeof resp === 'string' && resp.startsWith('OK')
 
-                if (sapResp?.DocNum) {
-                    // 2. Al éxito → estadoId = 5
-                    await prisma.pedido.update({
-                        where: { id: pedido.id },
-                        data: { estadoId: 5 },
-                    });
-                    resultados.push({
-                        pedidoId: pedido.id,
-                        status: "SUCCESS",
-                        docNum: sapResp.DocNum,
-                    });
-                } else {
-                    const msg = sapResp?.error?.message ?? "Respuesta desconocida";
-                    resultados.push({
-                        pedidoId: pedido.id,
-                        status: "ERROR",
-                        message: msg,
-                    });
-                }
-            } catch (e) {
-                const msg = e instanceof Error ? e.message : JSON.stringify(e);
                 resultados.push({
                     pedidoId: pedido.id,
-                    status: "ERROR",
-                    message: msg,
-                });
+                    status: ok ? 'SUCCESS' : 'ERROR',
+                    sapResponse: resp
+                })
+
+                if (ok) {
+                    await prisma.pedido.update({
+                        where: { id: pedido.id },
+                        data: { estadoId: 5 }
+                    })
+                }
+            } catch (e: any) {
+                resultados.push({
+                    pedidoId: pedido.id,
+                    status: 'ERROR',
+                    message: e?.message ?? String(e)
+                })
             }
         }
-
-        // Opcional: escribir en archivo para auditoría
-        // await fs.promises.writeFile("logs/exportSap.json", JSON.stringify(resultados, null, 2));
-
-        return resultados;
+        return resultados
     }
 
 

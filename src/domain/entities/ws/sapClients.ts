@@ -15,10 +15,9 @@ export interface ClientWS {
     NombreVendedor: string
     validTo: string
     empresaId: number
-      
 }
 
-  
+
 export interface ClientEntry {
     correlativo: string;
     nit: string;
