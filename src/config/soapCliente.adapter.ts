@@ -3,16 +3,11 @@ import * as soap from 'soap';
 import { envs } from './envs';
 
 
-// URL del WSDL del servicio SOAP
 const wsdlUrl = envs.WSDLURL.toString();
 
-// Parámetros para la función querySAP
 export async function consultaClientesAsync(args: {}) {
   try {
-    // Crear el cliente SOAP basado en el WSDL
     const client = await soap.createClientAsync(wsdlUrl);
-
-    // Realizar la llamada al servicio SOAP específico
     const result2 = await client.vpyConsultaItmesInventarioAsync(args);
 
     const result = await client.consultaClientesAsync(args);
@@ -21,7 +16,6 @@ export async function consultaClientesAsync(args: {}) {
     const datos = JSON.parse(datosSerializados);
     return datos;
   } catch (error) {
-    // Modificación aquí: simplemente devolver el error como un objeto JSON
     return { error: { message: error } };
   }
 }
@@ -43,14 +37,12 @@ export async function consultaClientes() {
 }
 
 
-
 export async function listaCatalogoSap() {
 
   try {
     const client = await soap.createClientAsync(wsdlUrl);
     const descripcion = client.describe();
     const catalogo = descripcion['ConsultaSAP']['ConsultaSAPSoap']
-
 
     return catalogo;
 
@@ -65,7 +57,6 @@ export async function listarEmpresas() {
   try {
     const client = await soap.createClientAsync(wsdlUrl);
     const empresas = client.queryGetEmpresasAsync();
-    //console.log(empresas);
   } catch (error) {
 
   }
@@ -77,11 +68,7 @@ export async function consultaSociosNegocioPorFechas(args: {}) {
   try {
 
     const client = await soap.createClientAsync(wsdlUrl);
-
     const result = await client.consultaSociosNegocioPorFechasAsync(args);
-
-
-
     const datosSerializados = JSON.stringify(result[0]['consultaSociosNegocioPorFechasResult'], null, 2);
     const datos = JSON.parse(datosSerializados);
 
@@ -97,38 +84,33 @@ export async function consultaSociosNegocioPorFechas(args: {}) {
 
 export async function priceListClient(args: object) {
   try {
-    // Crear el cliente SOAP basado en el WSDL
     const client = await soap.createClientAsync(wsdlUrl);
-    // Realizar la llamada al servicio SOAP específico
     const result = await client.vpyConsultaPriceListsAsync(args);
 
     const dataSeralize = JSON.stringify(
       result[0]['vpyConsultaPriceListsResult'],
       null,
       2,
-    ); //are the space to return the data
+    );
     const data = JSON.parse(dataSeralize);
     return data;
   } catch (error) {
     return {
       error: `THIS ERROR IS IN CONFIG PriceList ${error}`,
-      //  error: { message: error }
     };
   }
 }
 
 export async function priceByListClient(args: object) {
   try {
-    // Create the SOAP client based on the WSDL
     const client = await soap.createClientAsync(wsdlUrl);
-    // Make the call to the specific SOAP service
     const result = await client.vpyConsultaPreciosxListaAsync(args);
 
     const dataSeralize = JSON.stringify(
       result[0]['vpyConsultaPreciosxListaResult'],
       null,
       2,
-    ); //are the space to return the data
+    );
     const data = JSON.parse(dataSeralize);
 
     return data
@@ -160,17 +142,42 @@ export async function ItemsResultClient(args: object) {
   }
 }
 
-export async function enviarPedidoAsync(args: object) {
-  try {
-    const client = await soap.createClientAsync(wsdlUrl);
-
-    const result = await client.vpyEnviarPedidoAsync(args);
-
-    const data = JSON.parse(
-      JSON.stringify(result[0]['vpyEnviarPedidoResult'], null, 2)
-    );
-    return data;
-  } catch (error) {
-    return { error: { message: error instanceof Error ? error.message : error } };
-  }
+export interface CrearOrdenArgs {
+  dbsap: string
+  ipsap: string
+  moneda: string
+  cardcode: string
+  fechaEntrega: string
+  comentarios: string
+  detalles: string
 }
+export async function crearOrdenVentaAdapter(a: CrearOrdenArgs): Promise<string> {
+  const client = await soap.createClientAsync(wsdlUrl, { escapeXML: false })
+  const [resp] = await client.crear_orden_ventaAsync({
+    ...a,
+    detalles: `<![CDATA[${a.detalles}]]>`
+  })
+  return (resp as any).crear_orden_ventaResult
+}
+
+
+// const WSDL = 'http://10.111.110.10:8080/ConsultaSAP.asmx?WSDL';
+
+// (async () => {
+//   const c = await soap.createClientAsync(WSDL, { escapeXML: false });
+
+//   const payload = {
+//     dbsap: 'WPruebas_PY',
+//     ipsap: 'SAP-TEM',
+//     moneda: 'QTZ',
+//     cardcode: 'DEU-0260',
+//     fechaEntrega: '2025-06-30',
+//     comentarios: 'PRUEBA AISLADA',
+//     detalles: '[{"itemcode":"300.045.026","cantidad":1,"precio":10}]'
+//   };
+
+//   c.on('request', xml => console.log('\n===== XML ENVIADO =====\n' + xml + '\n=======================\n'));
+
+//   const [r] = await c.crear_orden_ventaAsync(payload);
+//   console.log('\n========= RESPUESTA =========\n', r.crear_orden_ventaResult, '\n=============================\n');
+// })();

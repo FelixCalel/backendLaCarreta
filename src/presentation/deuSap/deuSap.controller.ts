@@ -37,23 +37,22 @@ export class SapController {
 
     public exportarPedidosSAP = async (req: Request, res: Response) => {
         const { dbsap, ipsap } = req.body;
-
         if (!dbsap || !ipsap) {
             return res.status(400).json({
-                msg: "Debe enviar dbsap e ipsap en el cuerpo de la petición",
+                msg: 'Debe enviar "dbsap" e "ipsap" en el cuerpo de la petición',
             });
         }
-
         try {
             const resultado = await this.clientes.exportarPedidosPendientes(dbsap, ipsap);
-            res.status(200).json({ enviados: resultado });
+            return res.status(200).json({ enviados: resultado });
         } catch (error) {
-            res.status(500).send({
-                error,
+            return res.status(500).json({
+                error: error instanceof Error ? error.message : error,
                 msg: "Error al exportar los pedidos a SAP",
             });
         }
     };
+
 
     public crearSocioNegocio = async (req: Request, res: Response) => {
         res.json('Crear socio de negocios SAP');
