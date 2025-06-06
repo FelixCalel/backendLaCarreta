@@ -2,8 +2,6 @@ import { prisma } from "../../../data/postgres";
 import { CustomError } from "../../../domain/errors/custom.error";
 import { LineaTiempoDataSource } from "../../../domain/datasources/lineaTeimpo.datasource";
 
-
-
 export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
     async procesarPedidosEstado5(): Promise<{ procesados: number; errores: string[] }> {
         const pedidos = await prisma.pedido.findMany({
@@ -21,7 +19,7 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
         for (const pedido of pedidos) {
             try {
                 await prisma.$transaction(async (tx) => {
-                    const cab = await tx.proceso_etapa.create({
+                    await tx.proceso_etapa.create({
                         data: {
                             etapa_id: 1,
                             pedido_id: pedido.id,
@@ -32,16 +30,42 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
                         },
                     });
 
-                    if (pedido.detallesPedido.length) {
-                        await tx.proceso_etapa_detalle_Pedido.createMany({
-                            data: pedido.detallesPedido.map((d) => ({
-                                etapa_id: 1,
-                                pedido_id: pedido.id,
-                                usuario_id: pedido.usuarioId ?? 1,
-                                comentario: `Producto ${d.productoId} ×${d.cantidad}`,
-                                estado: true,
+                    const detalles = pedido.detallesPedido;
+
+                    await tx.proceso_etapa_detalle_Pedido.createMany({
+                        data: detalles.map((d) => ({
+                            etapa_id: 1,
+                            detalleorden_id: d.id,
+                            usuario_id: pedido.usuarioId ?? 1,
+                            comentario: `Producto ${d.productoId} ×${d.cantidad}`,
+                            estado: true,
+                            create_by: pedido.usuarioId ?? 1,
+                        })),
+                    });
+
+                    const asignaciones = await tx.prod_asignacion_area.findMany({
+                        where: {
+                            productoId: { in: detalles.map((d) => d.productoId) },
+                            state: true,
+                        },
+                    });
+
+                    for (const d of detalles) {
+                        const asignacion = asignaciones.find((a) => a.productoId === d.productoId);
+                        if (!asignacion) continue;
+
+                        await tx.prod_pedido_produccion.create({
+                            data: {
+                                id_asigArea: asignacion.id,
+                                cantidadUnidad: d.cantidad,
+                                id_unidadMedida: 1,
+                                id_detallePedido: d.id,
                                 create_by: pedido.usuarioId ?? 1,
-                            })),
+                                state: true,
+                                completo: false,
+                                despacho: 0,
+                                faltante: 0,
+                            },
                         });
                     }
 
@@ -54,47 +78,46 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
                 procesados++;
             } catch (err) {
                 console.error(`Pedido ${pedido.id} falló:`, err);
-                errores.push(
-                    `Pedido ${pedido.id}: ${err instanceof Error ? err.message : err}`
-                );
+                errores.push(`Pedido ${pedido.id}: ${err instanceof Error ? err.message : err}`);
             }
         }
+
 
         return { procesados, errores };
     }
 
     async avanzarEtapa(pedidoId: number, usuarioId: number): Promise<string> {
-    const etapaActual = await prisma.proceso_etapa.findFirst({
-      where: { pedido_id: pedidoId, estado: true },
-      orderBy: { id: "desc" },
-    });
+        const etapaActual = await prisma.proceso_etapa.findFirst({
+            where: { pedido_id: pedidoId, estado: true },
+            orderBy: { id: "desc" },
+        });
 
-    if (!etapaActual) throw new Error("No hay etapa activa para este pedido");
+        if (!etapaActual) throw new Error("No hay etapa activa para este pedido");
 
-    const siguienteEtapa = await prisma.etapa.findFirst({
-      where: { orden: etapaActual.etapa_id + 1 },
-    });
+        const siguienteEtapa = await prisma.etapa.findFirst({
+            where: { orden: etapaActual.etapa_id + 1 },
+        });
 
-    if (!siguienteEtapa) throw new Error("No hay una siguiente etapa definida");
+        if (!siguienteEtapa) throw new Error("No hay una siguiente etapa definida");
 
-    await prisma.$transaction(async (tx) => {
-      await tx.proceso_etapa.updateMany({
-        where: { pedido_id: pedidoId, estado: true },
-        data: { estado: false, update_by: usuarioId },
-      });
+        await prisma.$transaction(async (tx) => {
+            await tx.proceso_etapa.updateMany({
+                where: { pedido_id: pedidoId, estado: true },
+                data: { estado: false, update_by: usuarioId },
+            });
 
-      await tx.proceso_etapa.create({
-        data: {
-          etapa_id: siguienteEtapa.id,
-          pedido_id: pedidoId,
-          usuario_id: usuarioId,
-          comentario: `Cambio de etapa automática a ${siguienteEtapa.id}`,
-          estado: true,
-          create_by: usuarioId,
-        },
-      });
-    });
+            await tx.proceso_etapa.create({
+                data: {
+                    etapa_id: siguienteEtapa.id,
+                    pedido_id: pedidoId,
+                    usuario_id: usuarioId,
+                    comentario: `Cambio de etapa automática a ${siguienteEtapa.id}`,
+                    estado: true,
+                    create_by: usuarioId,
+                },
+            });
+        });
 
-    return `Pedido ${pedidoId} pasó a etapa ${siguienteEtapa.id}`;
-  }
+        return `Pedido ${pedidoId} pasó a etapa ${siguienteEtapa.id}`;
+    }
 }
