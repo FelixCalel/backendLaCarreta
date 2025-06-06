@@ -2,8 +2,6 @@ import { prisma } from "../../../data/postgres";
 import { CustomError } from "../../../domain/errors/custom.error";
 import { LineaTiempoDataSource } from "../../../domain/datasources/lineaTeimpo.datasource";
 
-
-
 export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
     async procesarPedidosEstado5(): Promise<{ procesados: number; errores: string[] }> {
         const pedidos = await prisma.pedido.findMany({
@@ -54,12 +52,11 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
 
                     for (const d of detalles) {
                         const asignacion = asignaciones.find((a) => a.productoId === d.productoId);
-
-                        const idAsigArea = asignacion ? asignacion.id : 1;
+                        if (!asignacion) continue;
 
                         await tx.prod_pedido_produccion.create({
                             data: {
-                                id_asigArea: idAsigArea,
+                                id_asigArea: asignacion.id,
                                 cantidadUnidad: d.cantidad,
                                 id_unidadMedida: 1,
                                 id_detallePedido: d.id,
@@ -84,6 +81,7 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
                 errores.push(`Pedido ${pedido.id}: ${err instanceof Error ? err.message : err}`);
             }
         }
+
 
         return { procesados, errores };
     }
