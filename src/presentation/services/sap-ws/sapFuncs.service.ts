@@ -123,7 +123,7 @@ export class SapFunctionsService {
                 comentarios: `Pedido interno #${pedido.id}`,
                 detalles: JSON.stringify(lineas)
             }
-
+            console.log('Enviando a SAP crear_orden_venta con args:', args);
             try {
                 const resp = await crearOrdenVentaAdapter(args)
                 const ok = typeof resp === 'string' && resp.startsWith('OK')
