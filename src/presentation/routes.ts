@@ -33,11 +33,9 @@ export class AppRoutes {
     static get routers(): Router {
 
         const router = Router();
-        // Apis de SAP
         router.use('/sap/api', SapRoutes.routes)
         router.use('/sap/items', ItemsSapRoutes.routes);
         router.use('/sap/deus', DeuSapRoutes.routes);
-        // Apis Admind
         router.use('/login', AuthMicrosfot365Routes.routes)
         router.use('/api/asignacionMO', AsignarMORoutes.routes);
         router.use('/api/asignarRMOP', AsignarRMOPRoutes.routes);
