@@ -16,6 +16,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     tiendaId: createPedidosDto.tiendaId,
                     usuarioId: createPedidosDto.usuarioId,
                     estadoId: createPedidosDto.estadoId,
+                    comentario: createPedidosDto.comentario ?? "",
                     creadoEl: new Date(),
                     fechaOrden: createPedidosDto.fechaOrden ?? new Date(),
                     actualizadoEl: new Date()
@@ -102,7 +103,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
 
     async updateFecha(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
-        const { id, fechaOrden } = updatePedidosDto;
+        const { id, fechaOrden, comentario } = updatePedidosDto;
 
         console.log('Fecha recibida:', fechaOrden);
 
@@ -124,7 +125,8 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         const updatedDoc = await prisma.pedido.update({
             where: { id },
             data: {
-                fechaOrden: fechaOrdenActualizada
+                fechaOrden: fechaOrdenActualizada,
+                ...(comentario != undefined && { comentario }),
             }
         });
 
@@ -152,88 +154,5 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
         return Pedido.fromObject(updatedDoc);
     }
-
-
-    // async copyLastPedido(deudorId: number, tiendaId: number, usuarioId: number): Promise<Pedido> {
-    //     try {
-    //         // 1. Obtener el último pedido aprobado o pendiente del mismo deudor y tienda
-    //         const lastPedido = await prisma.pedido.findFirst({
-    //             where: {
-    //                 deudorId,
-    //                 tiendaId,
-    //                 estadoId: { in: [2, 3] }, // Estados 2 (Pendiente) y 3 (Aprobado)
-    //             },
-    //             orderBy: {
-    //                 fechaOrden: "desc",
-    //             },
-    //         });
-
-    //         if (!lastPedido) {
-    //             throw new CustomError(404, "No se encontró un pedido anterior para este deudor y tienda.");
-    //         }
-
-    //         console.log("Último pedido encontrado:", lastPedido);
-
-    //         // 2. Obtener los detalles del último pedido
-    //         const lastPedidoDetalles = await prisma.detalleOrden.findMany({
-    //             where: { pedidoId: lastPedido.id },
-    //         });
-
-    //         if (lastPedidoDetalles.length === 0) {
-    //             throw new CustomError(404, "El último pedido no tiene detalles.");
-    //         }
-
-    //         console.log("Detalles del último pedido:", lastPedidoDetalles);
-
-    //         // 3. Crear un nuevo pedido con los datos básicos
-    //         const newPedido = await prisma.pedido.create({
-    //             data: {
-    //                 ciudadId: lastPedido.ciudadId,
-    //                 deudorId: lastPedido.deudorId,
-    //                 tiendaId: lastPedido.tiendaId,
-    //                 usuarioId: usuarioId, // Usuario que solicita la copia
-    //                 estadoId: 1, // Nuevo estado: Creado
-    //                 creadoEl: new Date(),
-    //                 fechaOrden: new Date(),
-    //                 actualizadoEl: new Date(),
-    //             },
-    //         });
-
-    //         console.log("Nuevo pedido creado:", newPedido);
-
-    //         // 4. Copiar los detalles del último pedido al nuevo pedido
-    //         const newDetalles = await prisma.$transaction(
-    //             lastPedidoDetalles.map((detalle) =>
-    //                 prisma.detalleOrden.create({
-    //                     data: {
-    //                         pedidoId: newPedido.id, // Asociar al nuevo pedido
-    //                         productoId: detalle.productoId,
-    //                         cantidad: detalle.cantidad,
-    //                         cantidadDisponible: detalle.cantidadDisponible,
-    //                     },
-    //                 })
-    //             )
-    //         );
-
-    //         console.log("Detalles copiados al nuevo pedido:", newDetalles);
-
-    //         // 5. Retornar el nuevo pedido con los detalles
-    //         const newPedidoWithDetails = await prisma.pedido.findUnique({
-    //             where: { id: newPedido.id },
-    //             include: {
-    //                 detalles: true, // Incluir los detalles copiados
-    //             },
-    //         });
-
-    //         return Pedido.fromObject(newPedidoWithDetails);
-    //     } catch (error) {
-    //         console.error("Error al copiar el último pedido:", error);
-    //         if (error instanceof CustomError) {
-    //             throw error;
-    //         }
-    //         throw new CustomError(500, "Error inesperado al copiar el pedido.");
-    //     }
-    // }
-
 
 }

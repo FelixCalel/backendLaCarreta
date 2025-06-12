@@ -114,6 +114,7 @@ model Empresa {
   nombre        String
   alias         String
   nit           String
+  serie         String?
   baseDatos     String
   ipBaseDatos   String
   estaActivo    Boolean    @default(true)
@@ -234,6 +235,7 @@ model Pedido {
   tiendaId              Int
   usuarioId             Int?
   estadoId              Int
+  comentario            String?
   creadoEl              DateTime                       @default(now())
   fechaOrden            DateTime
   actualizadoEl         DateTime                       @updatedAt
@@ -618,7 +620,7 @@ model etapa_detalle_Pedido {
 model proceso_etapa_detalle_Pedido {
   id         Int       @id @default(autoincrement())
   etapa_id   Int
-  pedido_id  Int
+  pedido_id  Int?
   usuario_id Int
   comentario String?
   estado     Boolean
@@ -628,7 +630,7 @@ model proceso_etapa_detalle_Pedido {
   update_at  DateTime? @updatedAt
 
   etapa   etapa_detalle_Pedido @relation(fields: [etapa_id], references: [id])
-  pedido  Pedido               @relation(fields: [pedido_id], references: [id])
+  pedido  Pedido?              @relation(fields: [pedido_id], references: [id])
   usuario Usuario              @relation(fields: [usuario_id], references: [id])
 
   @@map("proceso_etapa_detalle_Pedido")

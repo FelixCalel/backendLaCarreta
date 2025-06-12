@@ -293,6 +293,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                 tiendaId,
                 usuarioId,
                 estadoId: 1,
+                comentario: "",
                 creadoEl: new Date(),
                 fechaOrden: new Date(),
             },
