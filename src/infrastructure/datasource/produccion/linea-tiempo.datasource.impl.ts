@@ -52,11 +52,12 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
 
                     for (const d of detalles) {
                         const asignacion = asignaciones.find((a) => a.productoId === d.productoId);
-                        if (!asignacion) continue;
+
+                        const idAsigArea = asignacion ? asignacion.id : 1;
 
                         await tx.prod_pedido_produccion.create({
                             data: {
-                                id_asigArea: asignacion.id,
+                                id_asigArea: idAsigArea,
                                 cantidadUnidad: d.cantidad,
                                 id_unidadMedida: 1,
                                 id_detallePedido: d.id,
@@ -81,7 +82,6 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
                 errores.push(`Pedido ${pedido.id}: ${err instanceof Error ? err.message : err}`);
             }
         }
-
 
         return { procesados, errores };
     }
