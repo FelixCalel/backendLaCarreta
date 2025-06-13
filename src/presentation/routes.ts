@@ -28,7 +28,7 @@ import { AsignarAMRoutes } from "./produccion/asignarAM/routes";
 import { SmsRoutes } from "./middleware/sms.routes";
 import { LineaTiempoRoutes } from "./produccion/lineaTiempo/lineaTiempo.routes";
 import { LineaTiempoDetalleRoutes } from "./produccion/lineaTiempoDetalle/lineaTiempoDetalle.routes";
-
+import { PedidoProduccionRoutes } from "./produccion/pedidoProd/routes";
 
 export class AppRoutes {
 
@@ -64,6 +64,7 @@ export class AppRoutes {
         router.use('/asignarArea', AsignarAreaRoutes.routes);
         router.use('/lineaTiempo', LineaTiempoRoutes.routes);
         router.use('/lineaTiempoDetalle', LineaTiempoDetalleRoutes.routes);
+        router.use('/pedidoProduccion', PedidoProduccionRoutes.routes);
 
         return router;
     }

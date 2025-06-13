@@ -1,0 +1,151 @@
+export class PedidoProduccion {
+    id: number;
+    id_asigArea: number;
+    cantidadUnidad?: number;
+    id_unidadMedida: number;
+    NoBatch?: number;
+    completo: boolean;
+    despacho?: number;
+    faltante?: number;
+    cantidad?: number;
+    trazabilidad_Prod?: string;
+    trazabilidad_Dig?: string;
+    mpUtilizada?: number;
+    mpSobrante?: number;
+    rechazo?: number;
+    basura?: number;
+    detergente?: number;
+    Desinfectante?: number;
+    conservante?: number;
+    Antioxidante?: number;
+    create_at: Date;
+    update_at?: Date;
+    create_by: number;
+    update_by?: number;
+    state: boolean;
+    id_detallePedido: number;
+
+    constructor({
+        id,
+        id_asigArea,
+        cantidadUnidad,
+        id_unidadMedida,
+        NoBatch,
+        completo = false,
+        despacho,
+        faltante,
+        cantidad,
+        trazabilidad_Prod,
+        trazabilidad_Dig,
+        mpUtilizada,
+        mpSobrante,
+        rechazo,
+        basura,
+        detergente,
+        Desinfectante,
+        conservante,
+        Antioxidante,
+        create_at = new Date(),
+        update_at,
+        create_by,
+        update_by,
+        state = true,
+        id_detallePedido,
+    }: Partial<PedidoProduccion>) {
+        if (id === undefined) throw new Error("El campo 'id' es obligatorio");
+        if (id_asigArea === undefined) throw new Error("El campo 'id_asigArea' es obligatorio");
+        if (id_unidadMedida === undefined) throw new Error("El campo 'id_unidadMedida' es obligatorio");
+        if (create_by === undefined) throw new Error("El campo 'create_by' es obligatorio");
+        if (id_detallePedido === undefined) throw new Error("El campo 'id_detallePedido' es obligatorio");
+
+        this.id = id;
+        this.id_asigArea = id_asigArea;
+        this.cantidadUnidad = cantidadUnidad;
+        this.id_unidadMedida = id_unidadMedida;
+        this.NoBatch = NoBatch;
+        this.completo = completo;
+        this.despacho = despacho;
+        this.faltante = faltante;
+        this.cantidad = cantidad;
+        this.trazabilidad_Prod = trazabilidad_Prod;
+        this.trazabilidad_Dig = trazabilidad_Dig;
+        this.mpUtilizada = mpUtilizada;
+        this.mpSobrante = mpSobrante;
+        this.rechazo = rechazo;
+        this.basura = basura;
+        this.detergente = detergente;
+        this.Desinfectante = Desinfectante;
+        this.conservante = conservante;
+        this.Antioxidante = Antioxidante;
+        this.create_at = create_at;
+        this.update_at = update_at;
+        this.create_by = create_by;
+        this.update_by = update_by;
+        this.state = state;
+        this.id_detallePedido = id_detallePedido;
+    }
+
+    static fromJson(json: Partial<PedidoProduccion>): PedidoProduccion {
+        return new PedidoProduccion(json);
+    }
+
+    static fromObject(obj: Record<string, any>): PedidoProduccion {
+        return new PedidoProduccion({
+            id: obj.id,
+            id_asigArea: obj.id_asigArea,
+            cantidadUnidad: obj.cantidadUnidad,
+            id_unidadMedida: obj.id_unidadMedida,
+            NoBatch: obj.NoBatch,
+            completo: obj.completo,
+            despacho: obj.despacho,
+            faltante: obj.faltante,
+            cantidad: obj.cantidad,
+            trazabilidad_Prod: obj.trazabilidad_Prod,
+            trazabilidad_Dig: obj.trazabilidad_Dig,
+            mpUtilizada: obj.mpUtilizada,
+            mpSobrante: obj.mpSobrante,
+            rechazo: obj.rechazo,
+            basura: obj.basura,
+            detergente: obj.detergente,
+            Desinfectante: obj.Desinfectante,
+            conservante: obj.conservante,
+            Antioxidante: obj.Antioxidante,
+            create_at: obj.create_at,
+            update_at: obj.update_at,
+            create_by: obj.create_by,
+            update_by: obj.update_by,
+            state: obj.state,
+            id_detallePedido: obj.id_detallePedido,
+        });
+    }
+
+    toPlainObject() {
+        return {
+            id: this.id,
+            id_asigArea: this.id_asigArea,
+            cantidadUnidad: this.cantidadUnidad,
+            id_unidadMedida: this.id_unidadMedida,
+            NoBatch: this.NoBatch,
+            completo: this.completo,
+            despacho: this.despacho,
+            faltante: this.faltante,
+            cantidad: this.cantidad,
+            trazabilidad_Prod: this.trazabilidad_Prod,
+            trazabilidad_Dig: this.trazabilidad_Dig,
+            mpUtilizada: this.mpUtilizada,
+            mpSobrante: this.mpSobrante,
+            rechazo: this.rechazo,
+            basura: this.basura,
+            detergente: this.detergente,
+            Desinfectante: this.Desinfectante,
+            conservante: this.conservante,
+            Antioxidante: this.Antioxidante,
+            create_at: this.create_at,
+            update_at: this.update_at,
+            create_by: this.create_by,
+            update_by: this.update_by,
+            state: this.state,
+            id_detallePedido: this.id_detallePedido,
+        };
+    }
+}
