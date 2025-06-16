@@ -35,7 +35,7 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
                     await tx.proceso_etapa_detalle_Pedido.createMany({
                         data: detalles.map((d) => ({
                             etapa_id: 1,
-                            detalleorden_id: d.id,
+                            detalleOrden_id: d.id,
                             usuario_id: pedido.usuarioId ?? 1,
                             comentario: `Producto ${d.productoId} ×${d.cantidad}`,
                             estado: true,

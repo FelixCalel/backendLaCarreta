@@ -5,7 +5,7 @@ import { LineaTiempoDetalleDataSource } from "../../../domain/datasources/lineaT
 export class LineaTiempoDetalleDataSourceImpl implements LineaTiempoDetalleDataSource {
   async avanzarEtapaDetalle(detalleOrdenId: number, usuarioId: number): Promise<string> {
     const etapaActual = await prisma.proceso_etapa_detalle_Pedido.findFirst({
-      where: { detalleOrdenId: detalleOrdenId, estado: true },
+      where: { detalleOrden_id: detalleOrdenId, estado: true },
       orderBy: { id: "desc" },
     });
 
@@ -32,7 +32,7 @@ export class LineaTiempoDetalleDataSourceImpl implements LineaTiempoDetalleDataS
       await tx.proceso_etapa_detalle_Pedido.create({
         data: {
           etapa_id: etapaSiguiente.id,
-          detalleOrdenId: detalleOrdenId,
+          detalleOrden_id: detalleOrdenId,
           usuario_id: usuarioId,
           comentario: `Avance automático a etapa ${etapaSiguiente.nombre}`,
           estado: true,
