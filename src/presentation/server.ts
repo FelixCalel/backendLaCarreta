@@ -52,12 +52,15 @@ export class Server {
     const wss = new WebSocketServer({ server });
 
     wss.on('connection', (ws: WebSocket) => {
+      ws.on('message', (msg) => logger.info('Mensaje recibido:', msg));
 
-      ws.on('message', (message: WebSocket.Data) => {
-        logger.info('Mensaje recibido: %s', message);
-      });
-
-      ws.send('Bienvenid@ al WebSocket server!');
+      ws.send(
+        JSON.stringify({
+          type: 'WELCOME',
+          message: 'Bienvenid@ al WebSocket server!',
+          timestamp: Date.now(),
+        }),
+      );
     });
 
     server.listen(this.port, this.host, () => {
