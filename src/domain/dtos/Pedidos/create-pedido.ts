@@ -3,10 +3,11 @@ export class CreatePedidosDto {
         public ciudadId: number,
         public deudorId: number,
         public tiendaId: number,
-        public usuarioId: number | null, 
-        public estadoId: number,            
+        public usuarioId: number | null,
+        public estadoId: number,
+        public comentario: string,
         public fechaOrden: Date
-    ) {}
+    ) { }
 
     static create(props: { [key: string]: any }): [string?, CreatePedidosDto?] {
         let errores: string[] = [];
@@ -23,16 +24,19 @@ export class CreatePedidosDto {
         if (props.estadoId === undefined || props.estadoId === null) {
             errores.push('El estado del pedido es obligatorio.');
         }
+        if (props.comentario === undefined || props.comentario === null) {
+            errores.push('El comentario debe ser obligatorio.');
+        }
 
         if (errores.length > 0) {
             return [errores.join(', '), undefined];
         }
 
-        const { ciudadId, deudorId, tiendaId, usuarioId, estadoId } = props;
+        const { ciudadId, deudorId, tiendaId, usuarioId, estadoId, comentario } = props;
         const fechaOrden = props.fechaOrden ?? new Date();
 
         return [undefined, new CreatePedidosDto(
-            ciudadId, deudorId, tiendaId, usuarioId ?? null, estadoId, fechaOrden
+            ciudadId, deudorId, tiendaId, usuarioId ?? null, estadoId, comentario, fechaOrden
         )];
     }
 
@@ -43,6 +47,7 @@ export class CreatePedidosDto {
             tiendaId: this.tiendaId,
             usuarioId: this.usuarioId,
             estadoId: this.estadoId,
+            comentario: this.comentario,
             fechaOrden: this.fechaOrden
         };
     }

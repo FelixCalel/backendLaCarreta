@@ -114,6 +114,7 @@ model Empresa {
   nombre        String
   alias         String
   nit           String
+  serie         String?
   baseDatos     String
   ipBaseDatos   String
   estaActivo    Boolean    @default(true)
@@ -228,42 +229,44 @@ model Ciudad {
 }
 
 model Pedido {
-  id                    Int                            @id @default(autoincrement())
-  ciudadId              Int
-  deudorId              Int
-  tiendaId              Int
-  usuarioId             Int?
-  estadoId              Int
-  creadoEl              DateTime                       @default(now())
-  fechaOrden            DateTime
-  actualizadoEl         DateTime                       @updatedAt
-  isActive              Boolean                        @default(true)
-  detallesPedido        DetalleOrden[]
-  ciudad                Ciudad                         @relation("CiudadPedido", fields: [ciudadId], references: [id])
-  deudor                Deudor                         @relation("DeudorPedido", fields: [deudorId], references: [id])
-  tipoEstado            TipoEstado                     @relation("EstadoPedido", fields: [estadoId], references: [id])
-  tienda                Tienda                         @relation("TiendaPedido", fields: [tiendaId], references: [id])
-  usuario               Usuario?                       @relation("UsuarioPedido", fields: [usuarioId], references: [id])
-  procesoEtapa          proceso_etapa[]
-  procesoDetalle_Pedido proceso_etapa_detalle_Pedido[]
+  id             Int             @id @default(autoincrement())
+  ciudadId       Int
+  deudorId       Int
+  tiendaId       Int
+  usuarioId      Int?
+  estadoId       Int
+  comentario     String?
+  creadoEl       DateTime        @default(now())
+  fechaOrden     DateTime
+  actualizadoEl  DateTime        @updatedAt
+  isActive       Boolean         @default(true)
+  detallesPedido DetalleOrden[]
+  ciudad         Ciudad          @relation("CiudadPedido", fields: [ciudadId], references: [id])
+  deudor         Deudor          @relation("DeudorPedido", fields: [deudorId], references: [id])
+  tipoEstado     TipoEstado      @relation("EstadoPedido", fields: [estadoId], references: [id])
+  tienda         Tienda          @relation("TiendaPedido", fields: [tiendaId], references: [id])
+  usuario        Usuario?        @relation("UsuarioPedido", fields: [usuarioId], references: [id])
+  procesoEtapa   proceso_etapa[]
 
   @@index([usuarioId])
   @@map("pedidos")
 }
 
 model DetalleOrden {
-  id                 Int                  @id @default(autoincrement())
-  pedidoId           Int
-  productoId         Int
-  cantidad           Int
-  precio             Decimal              @db.Decimal(10, 2)
-  fecha_ingreso      DateTime?            @default(now())
-  isConsolidated     Boolean              @default(false)
-  proveedorId        Int?
-  compraDetalleOrden CompraDetalleOrden[]
-  pedido             Pedido               @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
-  proveedor          Proveedor?           @relation(fields: [proveedorId], references: [id], onDelete: Cascade)
-  producto           Producto             @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
+  id                    Int                            @id @default(autoincrement())
+  pedidoId              Int
+  productoId            Int
+  cantidad              Int
+  precio                Decimal                        @db.Decimal(10, 2)
+  fecha_ingreso         DateTime?                      @default(now())
+  isConsolidated        Boolean                        @default(false)
+  proveedorId           Int?
+  compraDetalleOrden    CompraDetalleOrden[]
+  pedido                Pedido                         @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  proveedor             Proveedor?                     @relation(fields: [proveedorId], references: [id], onDelete: Cascade)
+  producto              Producto                       @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
+  procesoDetalle_Pedido proceso_etapa_detalle_Pedido[]
+  pedidoProduccion      prod_pedido_produccion[]
 
   @@unique([pedidoId, productoId])
   @@index([pedidoId, productoId])
@@ -322,6 +325,7 @@ model Producto {
   descripciones        DescripcionProducto[]  @relation("ProductoDescripcion")
   detallesOrden        DetalleOrden[]         @relation("DetalleOrdenProducto")
   prod_asignacion_area prod_asignacion_area[]
+  recetas              prod_receta[]
   preciosEnProductos   PrecioProducto?
   empresas             Empresa?               @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
@@ -473,15 +477,14 @@ model asignar_role_modulo_opcion_permiso {
 }
 
 model prod_area {
-  id           Int      @id @default(autoincrement())
-  encargado_id Int
-  opcion_id    Int
-  create_at    DateTime @default(now())
-  update_at    DateTime @updatedAt
-  create_by    Int
-  update_by    Int?
-  state        Boolean
-
+  id               Int                         @id @default(autoincrement())
+  encargado_id     Int
+  opcion_id        Int
+  create_at        DateTime                    @default(now())
+  update_at        DateTime                    @updatedAt
+  create_by        Int
+  update_by        Int?
+  state            Boolean
   usuario          Usuario?                    @relation("EncargadoArea", fields: [encargado_id], references: [id])
   opcion           opcion?                     @relation("OpcionArea", fields: [opcion_id], references: [id])
   asignaciones     prod_asignacion_area[]      @relation("AsignacionArea")
@@ -489,45 +492,43 @@ model prod_area {
 }
 
 model prod_mesa {
-  id          Int      @id @default(autoincrement())
-  name        String
-  descripcion String
-  create_at   DateTime @default(now())
-  update_at   DateTime @updatedAt
-  create_by   Int
-  update_by   Int?
-  state       Boolean
-
+  id           Int                         @id @default(autoincrement())
+  name         String
+  descripcion  String
+  create_at    DateTime                    @default(now())
+  update_at    DateTime                    @updatedAt
+  create_by    Int
+  update_by    Int?
+  state        Boolean
   areaAsignada prod_asignacion_area_mesa[]
 }
 
 model prod_asignacion_area {
-  id         Int      @id @default(autoincrement())
-  id_area    Int
-  productoId Int
-  create_at  DateTime @default(now())
-  update_at  DateTime @updatedAt
-  create_by  Int
-  update_by  Int?
-  state      Boolean
-
-  area     prod_area @relation("AsignacionArea", fields: [id_area], references: [id])
-  producto Producto  @relation(fields: [productoId], references: [id])
+  id           Int                      @id @default(autoincrement())
+  id_area      Int
+  productoId   Int
+  create_at    DateTime                 @default(now())
+  update_at    DateTime                 @updatedAt
+  create_by    Int
+  update_by    Int?
+  state        Boolean
+  area         prod_area                @relation("AsignacionArea", fields: [id_area], references: [id])
+  producto     Producto                 @relation(fields: [productoId], references: [id])
+  pedidoProduc prod_pedido_produccion[]
 }
 
 model prod_asignacion_area_mesa {
-  id         Int      @id @default(autoincrement())
+  id         Int       @id @default(autoincrement())
   id_area    Int
   id_mesa    Int
   comentario String?
-  create_at  DateTime @default(now())
-  update_at  DateTime @updatedAt
+  create_at  DateTime  @default(now())
+  update_at  DateTime  @updatedAt
   create_by  Int
   update_by  Int?
   state      Boolean
-
-  area prod_area @relation("AsignacionArea", fields: [id_area], references: [id])
-  mesa prod_mesa @relation(fields: [id_mesa], references: [id])
+  area       prod_area @relation("AsignacionArea", fields: [id_area], references: [id])
+  mesa       prod_mesa @relation(fields: [id_mesa], references: [id])
 }
 
 model proceso {
@@ -538,8 +539,7 @@ model proceso {
   update_at DateTime? @updatedAt
   create_by Int
   update_by Int?
-
-  etapa etapa[]
+  etapa     etapa[]
 
   @@map("proceso")
 }
@@ -616,20 +616,188 @@ model etapa_detalle_Pedido {
 }
 
 model proceso_etapa_detalle_Pedido {
-  id         Int       @id @default(autoincrement())
-  etapa_id   Int
-  pedido_id  Int
-  usuario_id Int
-  comentario String?
-  estado     Boolean
-  create_by  Int
-  update_by  Int?
-  create_at  DateTime  @default(now())
-  update_at  DateTime? @updatedAt
+  id              Int       @id @default(autoincrement())
+  etapa_id        Int
+  detalleOrden_id Int?
+  usuario_id      Int
+  comentario      String
+  estado          Boolean
+  create_by       Int
+  update_by       Int?
+  create_at       DateTime  @default(now())
+  update_at       DateTime? @updatedAt
 
-  etapa   etapa_detalle_Pedido @relation(fields: [etapa_id], references: [id])
-  pedido  Pedido               @relation(fields: [pedido_id], references: [id])
-  usuario Usuario              @relation(fields: [usuario_id], references: [id])
+  etapa        etapa_detalle_Pedido @relation(fields: [etapa_id], references: [id])
+  detalleOrden DetalleOrden?        @relation(fields: [detalleOrden_id], references: [id])
+  usuario      Usuario              @relation(fields: [usuario_id], references: [id])
 
   @@map("proceso_etapa_detalle_Pedido")
+}
+
+model prod_receta {
+  id                 Int      @id @default(autoincrement())
+  item               Int
+  descripcion        String?
+  cantidad_base      Decimal
+  cantidad_requerida Decimal
+  nombre_unidad      String
+  Almacen            String
+  create_at          DateTime @default(now())
+  update_at          DateTime @updatedAt
+  create_by          Int
+  update_by          Int?
+  state              Boolean  @default(true)
+  productos_id       Int
+
+  producto Producto @relation(fields: [productos_id], references: [id])
+}
+
+model prod_pedido_receta {
+  id                  Int      @id @default(autoincrement())
+  item                Int
+  id_almacen          Int
+  descripcion         String?
+  cantidad_base       Decimal
+  cantidad_requerida  Decimal
+  nombre_unidad       String
+  create_at           DateTime @default(now())
+  update_at           DateTime @updatedAt
+  create_by           Int
+  update_by           Int?
+  state               Boolean  @default(true)
+  pedido_produccionid Int
+
+  almacen          prod_almacen           @relation("almacenPedidoReceta", fields: [id_almacen], references: [id])
+  pedidoProduccion prod_pedido_produccion @relation(fields: [pedido_produccionid], references: [id])
+}
+
+model prod_almacen {
+  id        Int      @id @default(autoincrement())
+  name      String
+  create_at DateTime @default(now())
+  update_at DateTime @updatedAt
+  create_by Int
+  update_by Int?
+  state     Boolean
+
+  recetas prod_pedido_receta[] @relation("almacenPedidoReceta")
+}
+
+model prod_mp_Solicitada {
+  id            Int      @id @default(autoincrement())
+  id_pedidoProd Int
+  calibre       String
+  cantidad      Decimal
+  create_at     DateTime @default(now())
+  update_at     DateTime @updatedAt
+  create_by     Int
+  update_by     Int?
+  state         Boolean
+
+  pedidoProduccion prod_pedido_produccion @relation(fields: [id_pedidoProd], references: [id])
+}
+
+model prod_unidad_medida {
+  id        Int      @id @default(autoincrement())
+  unidad    String
+  create_at DateTime @default(now())
+  update_at DateTime @updatedAt
+  create_by Int
+  update_by Int?
+  state     Boolean
+
+  pedidosProduccion prod_pedido_produccion[]
+}
+
+model prod_pedido_produccion {
+  id                Int      @id @default(autoincrement())
+  id_asigArea       Int
+  cantidadUnidad    Decimal?
+  id_unidadMedida   Int
+  NoBatch           Int?
+  completo          Boolean
+  despacho          Int?
+  faltante          Int?
+  cantidad          Decimal?
+  trazabilidad_Prod String?
+  trazabilidad_Dig  String?
+  mpUtilizada       Int?
+  mpSobrante        Int?
+  rechazo           Int?
+  basura            Int?
+  detergente        Decimal?
+  Desinfectante     Decimal?
+  conservante       Decimal?
+  Antioxidante      Decimal?
+  create_at         DateTime @default(now())
+  update_at         DateTime @updatedAt
+  create_by         Int
+  update_by         Int?
+  state             Boolean
+  id_detallePedido  Int
+
+  unidadMedida   prod_unidad_medida   @relation(fields: [id_unidadMedida], references: [id])
+  detallePedido  DetalleOrden         @relation(fields: [id_detallePedido], references: [id])
+  mpSolicitada   prod_mp_Solicitada[]
+  asignacionArea prod_asignacion_area @relation(fields: [id_asigArea], references: [id])
+  pedidoReceta   prod_pedido_receta[]
+}
+
+model pedido_receta {
+  id                  Int      @id @default(autoincrement())
+  item                Int
+  descripcion         String
+  cantidad_base       Decimal  @db.Decimal(10, 2)
+  cantidad_requerida  Decimal  @db.Decimal(10, 2)
+  nombre_unidad       String
+  Almacen             Int
+  create_at           DateTime @default(now())
+  update_at           DateTime @updatedAt
+  state               Boolean
+  pedido_produccionId Int
+}
+
+model almacen {
+  id        Int      @id @default(autoincrement())
+  create_at DateTime @default(now())
+  update_at DateTime @updatedAt
+  create_by Int
+  update_by Int
+  state     Boolean
+}
+
+model mp_solicitada {
+  id            Int      @id @default(autoincrement())
+  id_pedidoProd Int
+  calibre       String
+  cantidad      Int
+  create_at     DateTime @default(now())
+  update_at     DateTime @updatedAt
+  create_by     Int
+  update_by     Int
+  state         Boolean
+}
+
+model unidad_medida {
+  id        Int      @id @default(autoincrement())
+  unidad    String
+  create_at DateTime @default(now())
+  update_at DateTime @updatedAt
+  create_by Int
+  update_by Int
+  state     Boolean
+}
+
+model receta {
+  id                 Int      @id @default(autoincrement())
+  item               Int
+  descripcion        String
+  cantidad_base      Decimal  @db.Decimal(10, 2)
+  cantidad_requerida Decimal  @db.Decimal(10, 2)
+  nombre_unidad      String
+  Almacen            String
+  create_at          DateTime @default(now())
+  update_at          DateTime @updatedAt
+  state              Boolean
+  productos_id       Int
 }

@@ -1,7 +1,8 @@
 import { Request, Response } from "express";
 import { LineaTiempoRepository } from "../../../domain/repositories/produccion/linea-tiempo.repository";
 import { CustomError } from "../../../domain/errors/custom.error";
-import { ProcessPedidosCase } from "../../../domain/use-case/lineaTiempo/lineaTiempo.case";
+import { ProcessPedidosCase } from "../../../domain/use-case/produccion/linea-tiempo/interface";
+import { AvanzarEtapaUseCase } from "../../../domain/use-case/produccion/linea-tiempo/avanzarEtapas";
 
 export class LineaTiempoController {
     constructor(private readonly lineaTiempoRepository: LineaTiempoRepository) { }
@@ -18,6 +19,22 @@ export class LineaTiempoController {
             const useCase = new ProcessPedidosCase(this.lineaTiempoRepository);
             const resultado = await useCase.execute();
             return res.status(200).json(resultado);
+        } catch (error) {
+            return this.handleError(error, res);
+        }
+    };
+
+    public avanzarEtapa = async (req: Request, res: Response) => {
+        const { pedidoId, usuarioId } = req.body;
+
+        if (!pedidoId || !usuarioId) {
+            return res.status(400).json({ error: "Faltan campos requeridos: pedidoId y usuarioId" });
+        }
+
+        try {
+            const useCase = new AvanzarEtapaUseCase(this.lineaTiempoRepository);
+            const resultado = await useCase.execute(pedidoId, usuarioId);
+            return res.status(200).json({ message: resultado });
         } catch (error) {
             return this.handleError(error, res);
         }

@@ -120,7 +120,7 @@ export class SapFunctionsService {
                 moneda: 'QTZ',
                 cardcode: pedido.deudor.correlativo,
                 fechaEntrega: pedido.fechaOrden.toISOString().slice(0, 10),
-                comentarios: `Pedido interno #${pedido.id}`,
+                comentarios: pedido.comentario?.trim() ?? '',
                 detalles: JSON.stringify(lineas)
             }
             console.log('Enviando a SAP crear_orden_venta con args:', args);

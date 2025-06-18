@@ -6,6 +6,7 @@ export class Pedido {
     tiendaId: number;
     usuarioId?: number | null;
     estadoId: number;
+    comentario?: string | null;
     creadoEl: Date;
     fechaOrden: Date;
     actualizadoEl: Date;
@@ -26,6 +27,7 @@ export class Pedido {
         tiendaId,
         usuarioId = null,
         estadoId,
+        comentario,
         creadoEl,
         fechaOrden,
         actualizadoEl,
@@ -38,9 +40,9 @@ export class Pedido {
         isActive,
     }: Partial<Pedido>) {
         if (
-            id === undefined || ciudadId === undefined || deudorId === undefined || tiendaId === undefined || estadoId === undefined
-            || creadoEl === undefined || fechaOrden === undefined || actualizadoEl === undefined ||
-            isActive === undefined
+            id === undefined || ciudadId === undefined || deudorId === undefined || tiendaId === undefined
+            || estadoId === undefined || comentario === undefined || creadoEl === undefined
+            || fechaOrden === undefined || actualizadoEl === undefined || isActive === undefined
         ) {
             throw new Error("Faltan algunos campos requeridos");
         }
@@ -51,6 +53,7 @@ export class Pedido {
         this.tiendaId = tiendaId;
         this.usuarioId = usuarioId;
         this.estadoId = estadoId;
+        this.comentario = comentario;
         this.creadoEl = creadoEl;
         this.fechaOrden = fechaOrden;
         this.actualizadoEl = actualizadoEl;
@@ -70,6 +73,7 @@ export class Pedido {
             deudorId,
             tiendaId,
             usuarioId,
+            comentario,
             estadoId,
             creadoEl,
             fechaOrden,
@@ -90,6 +94,7 @@ export class Pedido {
             tiendaId,
             usuarioId: usuarioId ?? null,
             estadoId,
+            comentario,
             creadoEl,
             fechaOrden,
             actualizadoEl,

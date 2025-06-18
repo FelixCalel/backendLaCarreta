@@ -10,10 +10,8 @@ export class EmpresaDataSourceImpl implements EmpresaDatasource {
   async create(createEmpresaDto: CreateEmpresaDto): Promise<Empresa> {
     try {
       const { nombre, nit } = createEmpresaDto;
-
-      // Si NIT está definido, verifica si ya existe una empresa con ese NIT
-      if (nit) {
-        const dataExist = await prisma.empresa.findFirst({ where: { nit } });
+      if (nombre) {
+        const dataExist = await prisma.empresa.findFirst({ where: { nombre } });
 
         if (dataExist) {
           throw CustomError.badRequest("La Empresa ya existe");
@@ -27,9 +25,8 @@ export class EmpresaDataSourceImpl implements EmpresaDatasource {
           nit: nit ?? '',
           baseDatos: createEmpresaDto.baseDatos,
           ipBaseDatos: createEmpresaDto.ipBaseDatos,
+          serie: createEmpresaDto.serie,
           estaActivo: createEmpresaDto.estaActivo,
-          creadoEl: createEmpresaDto.creadoEl,
-          actualizadoEl: createEmpresaDto.actualizadoEl,
           paisId: createEmpresaDto.paisId,
         },
       });
@@ -46,7 +43,7 @@ export class EmpresaDataSourceImpl implements EmpresaDatasource {
   }
 
   async updatedById(updateEmpresaDto: UpdateEmpresaDto): Promise<Empresa> {
-    const { id, nombre, alias, nit, baseDatos, ipBaseDatos, estaActivo, paisId } = updateEmpresaDto;
+    const { id, nombre, alias, nit, baseDatos, ipBaseDatos, serie, estaActivo, paisId } = updateEmpresaDto;
 
     const cleanUpdateData: any = {};
     Object.keys(updateEmpresaDto).forEach(key => {

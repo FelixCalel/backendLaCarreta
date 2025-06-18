@@ -27,17 +27,17 @@ import { MesaRoutes } from "./produccion/mesa/routes";
 import { AsignarAMRoutes } from "./produccion/asignarAM/routes";
 import { SmsRoutes } from "./middleware/sms.routes";
 import { LineaTiempoRoutes } from "./produccion/lineaTiempo/lineaTiempo.routes";
+import { LineaTiempoDetalleRoutes } from "./produccion/lineaTiempoDetalle/lineaTiempoDetalle.routes";
+import { PedidoProduccionRoutes } from "./produccion/pedidoProd/routes";
 
 export class AppRoutes {
 
     static get routers(): Router {
 
         const router = Router();
-        // Apis de SAP
         router.use('/sap/api', SapRoutes.routes)
         router.use('/sap/items', ItemsSapRoutes.routes);
         router.use('/sap/deus', DeuSapRoutes.routes);
-        // Apis Admind
         router.use('/login', AuthMicrosfot365Routes.routes)
         router.use('/api/asignacionMO', AsignarMORoutes.routes);
         router.use('/api/asignarRMOP', AsignarRMOPRoutes.routes);
@@ -63,6 +63,8 @@ export class AppRoutes {
         router.use('/asignarAM', AsignarAMRoutes.routes);
         router.use('/asignarArea', AsignarAreaRoutes.routes);
         router.use('/lineaTiempo', LineaTiempoRoutes.routes);
+        router.use('/lineaTiempoDetalle', LineaTiempoDetalleRoutes.routes);
+        router.use('/pedidoProduccion', PedidoProduccionRoutes.routes);
 
         return router;
     }

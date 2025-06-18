@@ -106,7 +106,7 @@ export class PedidosController {
 
     public updateFechaOrden = async (req: Request, res: Response) => {
         const { id } = req.params;
-        const { fechaOrden } = req.body;
+        const { fechaOrden, comentario } = req.body;
 
         console.log('ID recibido:', id);
         console.log('Fecha recibida en el controlador:', fechaOrden);
@@ -121,7 +121,8 @@ export class PedidosController {
 
             const [error, updatePedidosDto] = UpdatePedidosDto.create({
                 id: Number(id),
-                fechaOrden
+                fechaOrden,
+                comentario
             });
 
             if (error) {

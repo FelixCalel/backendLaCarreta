@@ -54,8 +54,6 @@ export class DeusDataSourceImpl implements DeuDatasource {
     }
 
 
-
-
     async findById(findOneDeuDto: FindOneDeuDto): Promise<Deudor> {
         const { id } = findOneDeuDto;
         const getOneData = await prisma.deudor.findFirst({ where: { id, estaActivo: 'Y' } });

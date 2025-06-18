@@ -180,7 +180,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                     cantidad: "desc",
                 },
             },
-            take: 100,
+            take: 10,
         });
         console.log("Productos comunes agrupados:", productosComunes);
         const detallesPedidosCreados = await Promise.all(
@@ -293,6 +293,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                 tiendaId,
                 usuarioId,
                 estadoId: 1,
+                comentario: "",
                 creadoEl: new Date(),
                 fechaOrden: new Date(),
             },
