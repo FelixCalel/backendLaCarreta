@@ -180,7 +180,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                     cantidad: "desc",
                 },
             },
-            take: 100,
+            take: 10,
         });
         console.log("Productos comunes agrupados:", productosComunes);
         const detallesPedidosCreados = await Promise.all(
