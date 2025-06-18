@@ -24,9 +24,6 @@ export class CreatePedidosDto {
         if (props.estadoId === undefined || props.estadoId === null) {
             errores.push('El estado del pedido es obligatorio.');
         }
-        if (props.comentario === undefined || props.comentario === null) {
-            errores.push('El comentario debe ser obligatorio.');
-        }
 
         if (errores.length > 0) {
             return [errores.join(', '), undefined];
