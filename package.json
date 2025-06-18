@@ -1,14 +1,13 @@
 {
-  "name": "proveedores_backend",
+  "name": "lacarreta_backend",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
     "dev": "ts-node-dev --respawn --clear --poll src/app.ts",
-    "build": "rimraf ./dist && tsc",
-    "clean": "rimraf \"dist/*\"",
-    "start": "npm run build && node dist/app.js",
-    "prisma:generate": ".env npx prisma generate"
+    "build": "npm run clean && tsc",
+    "clean": "del-cli dist --recursive --force",
+    "start": "node dist/app.js"
   },
   "keywords": [],
   "author": "Ing. Felix Calel",
@@ -29,6 +28,7 @@
     "@types/react": "^18.2.48",
     "@types/uuid": "^10.0.0",
     "@types/ws": "^8.5.14",
+    "cross-env": "^7.0.3",
     "del-cli": "^5.1.0",
     "prisma": "^5.9.1",
     "rimraf": "^5.0.5",
