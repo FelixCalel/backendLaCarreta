@@ -17,37 +17,37 @@ export const validJwt = async (
 
     const token = req.header('x-token');
 
-    if( !token ) return res.status(400).json({
-        msg:'Missing Token'
-    })    
+    if (!token) return res.status(400).json({
+        msg: 'Missing Token'
+    })
 
     try {
 
         const secretOrKey = process.env.SECRETORPRIVATEKEY || '';
 
-        const { uid } = verify( token, secretOrKey ) as JwtPayload;
+        const { uid } = verify(token, secretOrKey) as JwtPayload;
 
-        const userJWT = await prisma.users.findFirst({
-            where:{
-                id: uid
-            }
-        })
+        // const userJWT = await prisma.users.findFirst({
+        //     where:{
+        //         id: uid
+        //     }
+        // })
 
-        if( !userJWT ){
-            return res.status(401).json({
-                msg:'Token no valid or User Id not valid'
-            })
-        }
+        // if( !userJWT ){
+        //     return res.status(401).json({
+        //         msg:'Token no valid or User Id not valid'
+        //     })
+        // }
 
-        req.user = userJWT;
+        //req.user = userJWT;
 
         next();
-        
+
     } catch (error) {
 
         next(error)
 
-        res.status(401).json({msg:'No valid Token'})
+        res.status(401).json({ msg: 'No valid Token' })
     }
 
 }

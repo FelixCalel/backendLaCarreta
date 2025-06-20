@@ -36,20 +36,20 @@ export class AuthMiddleware {
             if (isNaN(userId)) throw CustomError.unauthorized("Invalid user ID");
 
             // Check if user still exists
-            const userJWT = await prisma.users.findFirst({
-                where: {
-                    id: userId,
-                    isActive: true
-                }
-            });
+            // const userJWT = await prisma.users.findFirst({
+            //     where: {
+            //         id: userId,
+            //         isActive: true
+            //     }
+            // });
 
-            if (!userJWT) {
-                return next(CustomError.unauthorized('User with that token no longer exists'));
-            }
+            // if (!userJWT) {
+            //     return next(CustomError.unauthorized('User with that token no longer exists'));
+            // }
 
             // This is really important (Helps us know if the user is logged in from other controllers)
             // You can do: (req.user or res.locals.user)
-            res.locals.user = userJWT;
+            //res.locals.user = userJWT;
 
             next();
 

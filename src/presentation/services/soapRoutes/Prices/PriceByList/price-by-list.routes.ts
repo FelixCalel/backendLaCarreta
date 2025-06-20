@@ -1,21 +1,21 @@
-import { Router } from 'express';
-import { PriceByListController } from './price-by-list.controller';
-import { PriceByListPath } from '../../../../ts'
-import { AuthMiddleware } from '../../../middleware';
+// import { Router } from 'express';
+// import { PriceByListController } from './price-by-list.controller';
+// import { PriceByListPath } from '../../../../ts'
+// import { AuthMiddleware } from '../../../middleware';
 
-class PriceByListRoutes {
+// class PriceByListRoutes {
     
-    static get routes(): Router {
+//     static get routes(): Router {
 
-        const router = Router()
-        const controller = new PriceByListController()
+//         const router = Router()
+//         const controller = new PriceByListController()
 
-        router.post( PriceByListPath.getAll , [
-            AuthMiddleware.validateJwt
-         ], controller.queryPriceList )
+//         router.post( PriceByListPath.getAll , [
+//             AuthMiddleware.validateJwt
+//          ], controller.queryPriceList )
 
-        return router
-    }
-}
+//         return router
+//     }
+// }
 
-export default PriceByListRoutes
+// export default PriceByListRoutes

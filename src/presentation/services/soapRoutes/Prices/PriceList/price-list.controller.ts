@@ -1,36 +1,36 @@
-import { Request, Response, NextFunction} from 'express';
+// import { Request, Response, NextFunction} from 'express';
 
-import { PriceListService } from '../../../services';
+// import { PriceListService } from '../../../services';
 
-export class PriceListController {
+// export class PriceListController {
 
-    constructor(
-        private readonly pricelist = new PriceListService()
-    ){}
+//     constructor(
+//         private readonly pricelist = new PriceListService()
+//     ){}
 
-    public queryPriceList = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
+//     public queryPriceList = async (
+//         req: Request,
+//         res: Response,
+//         next: NextFunction
+//     ) => {
 
-        const dbsap = req.body.dbsap;
-        const ipsap = req.body.ipsap;
+//         const dbsap = req.body.dbsap;
+//         const ipsap = req.body.ipsap;
 
-        try {
+//         try {
 
-            const data = await this.pricelist.priceListWS({
-                dbsap: dbsap,
-                ipsap: ipsap
-            })
+//             const data = await this.pricelist.priceListWS({
+//                 dbsap: dbsap,
+//                 ipsap: ipsap
+//             })
             
-            res.status(200).json(data)
+//             res.status(200).json(data)
 
-        } catch (error) {
-            res.status(400).send({
-                error: error,
-                msg: 'Cannot get info with the body sent' + error,
-              });
-        }
-    }
-}
+//         } catch (error) {
+//             res.status(400).send({
+//                 error: error,
+//                 msg: 'Cannot get info with the body sent' + error,
+//               });
+//         }
+//     }
+// }
