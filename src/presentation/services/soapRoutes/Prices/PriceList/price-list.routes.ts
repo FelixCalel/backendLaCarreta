@@ -1,21 +1,21 @@
-import { Router } from 'express';
-import { PriceListController } from './price-list.controller';
-import { PriceListPath } from '../../../../ts'
-import { AuthMiddleware } from '../../../middleware';
+// import { Router } from 'express';
+// import { PriceListController } from './price-list.controller';
+// import { PriceListPath } from '../../../../ts'
+// import { AuthMiddleware } from '../../../middleware';
 
-class PriceListRoutes {
+// class PriceListRoutes {
     
-    static get routes(): Router {
+//     static get routes(): Router {
 
-        const router = Router()
-        const controller = new PriceListController()
+//         const router = Router()
+//         const controller = new PriceListController()
 
-        router.post( PriceListPath.getAll , [
-            AuthMiddleware.validateJwt
-         ], controller.queryPriceList )
+//         router.post( PriceListPath.getAll , [
+//             AuthMiddleware.validateJwt
+//          ], controller.queryPriceList )
 
-        return router
-    }
-}
+//         return router
+//     }
+// }
 
-export default PriceListRoutes
+// export default PriceListRoutes

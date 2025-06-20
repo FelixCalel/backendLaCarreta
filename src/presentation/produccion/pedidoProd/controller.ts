@@ -5,11 +5,12 @@ import { GetAllPedidosProduccion } from "../../../domain/use-case/produccion/ped
 import { GetPedidoProduccionByPedidoId } from "../../../domain/use-case/produccion/pedidosProduccion/get-ByPedido";
 import { UpdatePedidosProduccion } from "../../../domain/use-case/produccion/pedidosProduccion/update-pedido";
 import { GetDetallesYProduccion } from "../../../domain/use-case/produccion/pedidosProduccion/get-detalles-produccion"; // Nuevo caso de uso
+import { GetPedidoProductionMetadataUseCase } from "../../../domain/use-case/pedido/get-pedidoProduction-metadata";
 
 export class PedidoProduccionController {
   constructor(
     private readonly pedidoProduccionRepository: PedidoPRepositoryImpl
-  ) {}
+  ) { }
 
   private handleError(error: unknown, res: Response) {
     if (error instanceof Error) {
@@ -34,7 +35,7 @@ export class PedidoProduccionController {
     try {
       const useCase = new GetPedidoProduccionByPedidoId(this.pedidoProduccionRepository);
       const result = await useCase.execute(Number(id));
-      
+
       if (!result) {
         return res.status(404).json({ error: "Pedido no encontrado." });
       }
@@ -70,10 +71,22 @@ export class PedidoProduccionController {
     try {
       const useCase = new UpdatePedidosProduccion(this.pedidoProduccionRepository);
       const result = await useCase.execute(Number(id), data);
-      
+
       return res.status(200).json(result);
     } catch (error) {
       return this.handleError(error, res);
     }
   };
+
+
+  public getPedidoProductionMetada = async (_req: Request, res: Response) => {
+    try {
+      const useCase = new GetPedidoProductionMetadataUseCase();
+      const metadata = await useCase.execute("prod_pedido_produccion");
+      return res.status(200).json(metadata);
+    } catch (error: any) {
+      return this.handleError(error, res);
+    }
+  };
+
 }

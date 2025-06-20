@@ -11,10 +11,9 @@ export class GetModuloMetadataUseCase {
             WHERE table_name = 'modulo';
         `;
 
-        console.log("Metadata Result:", result); // Verifica el resultado de la consulta en la consola
+        console.log("Metadata Result:", result);
 
-        // Mapeamos los resultados al DTO
-        const metadata = result.map((column) => 
+        const metadata = result.map((column) =>
             new ModuloMetadataDTO(column.column_name, column.data_type)
         );
 

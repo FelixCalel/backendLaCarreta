@@ -24,8 +24,6 @@ export class ModuloController {
             .execute()
             .then(modulo => res.json(modulo))
             .catch(error => res.status(400).json({ error }))
-
-
     }
 
 
