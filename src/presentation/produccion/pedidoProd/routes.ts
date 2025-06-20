@@ -11,11 +11,11 @@ export class PedidoProduccionRoutes {
     const repository = new PedidoPRepositoryImpl(datasource);
     const controller = new PedidoProduccionController(repository);
 
+    router.get("/metadata", controller.getPedidoProductionMetada);
     router.get("/", controller.getAllPedidos);
     router.get("/:id", controller.getPedidoById);
     router.get("/:id/detalles", controller.getDetallesYProduccion);
     router.put("/:id", controller.updatePedido);
-    router.get("/metadata", controller.getPedidoProductionMetada);
 
     return router;
   }
