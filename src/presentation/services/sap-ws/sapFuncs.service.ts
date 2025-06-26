@@ -101,6 +101,7 @@ export class SapFunctionsService {
             where: { estadoId: 3 },
             include: {
                 deudor: true,
+                tienda: true,
                 detallesPedido: { include: { producto: true } }
             }
         })
@@ -119,6 +120,9 @@ export class SapFunctionsService {
                 ipsap,
                 moneda: 'QTZ',
                 cardcode: pedido.deudor.correlativo,
+                U_FacNom: pedido.deudor.nombre,
+                U_SubCliente: pedido.tienda.nombre.toUpperCase(),
+                nit: pedido.deudor.nit,
                 fechaEntrega: pedido.fechaOrden.toISOString().slice(0, 10),
                 comentarios: pedido.comentario?.trim() ?? '',
                 detalles: JSON.stringify(lineas)

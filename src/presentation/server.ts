@@ -5,6 +5,7 @@ import cors from 'cors';
 import { createServer } from 'http';
 import WebSocket, { Server as WebSocketServer } from 'ws';
 import { logger } from '../config/logger';
+import { initDB, prisma } from '../config/database';
 
 interface Options {
   port: number;
@@ -29,6 +30,9 @@ export class Server {
   }
 
   async start() {
+
+    await initDB();
+
     this.app.use(cors({ origin: '*' }));
 
     //* Middlewares
@@ -39,11 +43,22 @@ export class Server {
     //* Public Folder
     this.app.use(express.static(this.publicPath));
 
+    //* Conexion DB
+    this.app.get('/health', async (_req, res) => {
+      try {
+        await prisma.$queryRaw`SELECT 1`;
+        res.status(200).send('OK');
+      } catch (err) {
+        logger.error('BD sin respuesta 🔴', { err });
+        res.status(500).send('DB DOWN');
+      }
+    });
+
     //* Routes
     this.app.use('/api', this.routes);
 
     //* SPA
-    this.app.get('*', (req, res) => {
+    this.app.get('*', (_req, res) => {
       const indexPath = path.join(__dirname + `../../../${this.publicPath}/index.html`);
       res.sendFile(indexPath);
     });
@@ -63,8 +78,12 @@ export class Server {
       );
     });
 
+
+
     server.listen(this.port, this.host, () => {
       logger.info(`✅ Servidor corriendo en "http://${this.host}:${this.port}"`);
     });
+
+
   }
 }
