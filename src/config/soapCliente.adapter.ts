@@ -147,6 +147,9 @@ export interface CrearOrdenArgs {
   ipsap: string
   moneda: string
   cardcode: string
+  U_FacNom: string
+  U_SubCliente: string
+  nit: string
   fechaEntrega: string
   comentarios: string
   detalles: string

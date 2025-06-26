@@ -4,7 +4,7 @@ import { ItemRepositoryImpl } from '../../../infrastructure/repositories/item.re
 import { ItemController } from './item.controller';
 
 export class ItemRouter {
-  
+
   static get routes(): Router {
 
     const router = Router();
@@ -13,6 +13,7 @@ export class ItemRouter {
     const controller = new ItemController(itemRepository);
 
     router.get('/todos', controller.getAll);
+    router.get('/metadata', controller.getItemsMetadata);
 
     return router;
   }
