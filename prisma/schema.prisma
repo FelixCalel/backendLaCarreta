@@ -10,7 +10,7 @@ datasource db {
 
 model Pais {
   id            Int       @id @default(autoincrement())
-  nombre        String
+  nombre        String    @unique
   dialCode      String?
   creadoEl      DateTime  @default(now())
   actualizadoEl DateTime  @updatedAt
@@ -130,7 +130,7 @@ model Empresa {
 
 model Tienda {
   id                      Int         @id @default(autoincrement())
-  nombre                  String
+  nombre                  String      @unique
   descuento               Decimal?    @db.Decimal(10, 2)
   estaActivo              Boolean     @default(true)
   usuarioCreadoPorId      Int?
@@ -204,7 +204,7 @@ model Direccion {
 
 model TipoEstado {
   id          Int      @id @default(autoincrement())
-  nombre      String
+  nombre      String   @unique
   descripcion String?
   pedidos     Pedido[] @relation("EstadoPedido")
 
