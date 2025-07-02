@@ -1,3 +1,4 @@
+import { paisRoute } from '../../../presentation/catalogos/Paises/pais.routes';
 export class PedidoProduccion {
     id: number;
     id_asigArea: number;
@@ -25,6 +26,12 @@ export class PedidoProduccion {
     state: boolean;
     id_detallePedido: number;
 
+    itemCode?: string;
+    productoNombre?: string;
+    tienda?: string;
+    pais?: string;
+    unidadMedida?: string;
+
     constructor({
         id,
         id_asigArea,
@@ -51,6 +58,12 @@ export class PedidoProduccion {
         update_by,
         state = true,
         id_detallePedido,
+
+        itemCode,
+        productoNombre,
+        tienda,
+        pais,
+        unidadMedida,
     }: Partial<PedidoProduccion>) {
         if (id === undefined) throw new Error("El campo 'id' es obligatorio");
         if (id_asigArea === undefined) throw new Error("El campo 'id_asigArea' es obligatorio");
@@ -83,6 +96,12 @@ export class PedidoProduccion {
         this.update_by = update_by;
         this.state = state;
         this.id_detallePedido = id_detallePedido;
+
+        this.itemCode = itemCode;
+        this.productoNombre = productoNombre;
+        this.tienda = tienda;
+        this.pais = pais;
+        this.unidadMedida = unidadMedida;
     }
 
     static fromJson(json: Partial<PedidoProduccion>): PedidoProduccion {
@@ -116,6 +135,12 @@ export class PedidoProduccion {
             update_by: obj.update_by,
             state: obj.state,
             id_detallePedido: obj.id_detallePedido,
+
+            itemCode: obj.itemCode,
+            productoNombre: obj.productoNombre,
+            tienda: obj.tienda,
+            pais: obj.pais,
+            unidadMedida: obj.unidadMedida
         });
     }
 
@@ -146,6 +171,13 @@ export class PedidoProduccion {
             update_by: this.update_by,
             state: this.state,
             id_detallePedido: this.id_detallePedido,
+
+            itemCode: this.itemCode,
+            productoNombre: this.productoNombre,
+            tienda: this.tienda,
+            pais: this.pais,
+            unidadMedida: this.unidadMedida,
+
         };
     }
 }
