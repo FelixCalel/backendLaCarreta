@@ -78,7 +78,14 @@ MAILER_SECRET_KEY=I5yV0EC%4B;o
 
 ```sh
 $ npm run dev
+
 ```
+
+4.5 Poblar datos iniciales (seeders)
+
+````
+$ npm run seed
+````
 
 Servidor disponible en: **http://localhost:3000**
 
