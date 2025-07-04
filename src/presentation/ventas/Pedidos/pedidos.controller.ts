@@ -55,7 +55,8 @@ export class PedidosController {
         try {
             new CreatePedidosCase(this.pedidosRepository)
                 .execute(createPedidosDto!)
-                .then(() => res.status(201).json({ message: 'Pedido creado exitosamente' }))
+                // .then(() => res.status(201).json({ message: 'Pedido creado exitosamente' }))
+                .then((nuevoPedido) => res.status(201).json(nuevoPedido))
                 .catch((error) => this.handleError(error, res));
         } catch (error) {
             console.error('Unexpected Error:', error);
