@@ -54,8 +54,8 @@ model Compras {
   cantidadAsignada   Int?                 @default(0)
   fechaIngreso       DateTime             @default(now())
   compraDetalleOrden CompraDetalleOrden[]
-  deudor             Deudor               @relation("ComprasDeudor", fields: [deudorId], references: [id])
-  producto           Producto             @relation("ComprasProducto", fields: [productoId], references: [id])
+  deudor             Deudor               @relation("ComprasDeudor", fields: [deudorId], references: [id], onDelete: Cascade)
+  producto           Producto             @relation("ComprasProducto", fields: [productoId], references: [id], onDelete: Cascade)
   ExportacionCompra  ExportacionCompra[]
   asignaciones       ProveedorAsignado[]
 
@@ -122,7 +122,7 @@ model Empresa {
   actualizadoEl DateTime   @updatedAt
   paisId        Int
   deudores      Deudor[]
-  pais          Pais       @relation("PaisEmpresa", fields: [paisId], references: [id])
+  pais          Pais       @relation("PaisEmpresa", fields: [paisId], references: [id], onDelete: Cascade)
   productos     Producto[]
 
   @@map("empresas")
@@ -649,7 +649,7 @@ model prod_receta {
   state              Boolean  @default(true)
   productos_id       Int
 
-  producto Producto @relation(fields: [productos_id], references: [id])
+  producto Producto @relation(fields: [productos_id], references: [id], onDelete: Cascade)
 }
 
 model prod_pedido_receta {
@@ -724,7 +724,7 @@ model prod_pedido_produccion {
   mpUtilizada       Int?
   mpSobrante        Int?
   rechazo           Int?
-  basura            Int?
+  basura            Int
   detergente        Decimal?
   Desinfectante     Decimal?
   conservante       Decimal?
@@ -736,68 +736,9 @@ model prod_pedido_produccion {
   state             Boolean
   id_detallePedido  Int
 
-  unidadMedida   prod_unidad_medida   @relation(fields: [id_unidadMedida], references: [id])
-  detallePedido  DetalleOrden         @relation(fields: [id_detallePedido], references: [id])
+  unidadMedida   prod_unidad_medida   @relation(fields: [id_unidadMedida], references: [id], onDelete: Cascade)
+  detallePedido  DetalleOrden         @relation(fields: [id_detallePedido], references: [id], onDelete: Cascade)
   mpSolicitada   prod_mp_Solicitada[]
-  asignacionArea prod_asignacion_area @relation(fields: [id_asigArea], references: [id])
+  asignacionArea prod_asignacion_area @relation(fields: [id_asigArea], references: [id], onDelete: Cascade)
   pedidoReceta   prod_pedido_receta[]
-}
-
-model pedido_receta {
-  id                  Int      @id @default(autoincrement())
-  item                Int
-  descripcion         String
-  cantidad_base       Decimal  @db.Decimal(10, 2)
-  cantidad_requerida  Decimal  @db.Decimal(10, 2)
-  nombre_unidad       String
-  Almacen             Int
-  create_at           DateTime @default(now())
-  update_at           DateTime @updatedAt
-  state               Boolean
-  pedido_produccionId Int
-}
-
-model almacen {
-  id        Int      @id @default(autoincrement())
-  create_at DateTime @default(now())
-  update_at DateTime @updatedAt
-  create_by Int
-  update_by Int
-  state     Boolean
-}
-
-model mp_solicitada {
-  id            Int      @id @default(autoincrement())
-  id_pedidoProd Int
-  calibre       String
-  cantidad      Int
-  create_at     DateTime @default(now())
-  update_at     DateTime @updatedAt
-  create_by     Int
-  update_by     Int
-  state         Boolean
-}
-
-model unidad_medida {
-  id        Int      @id @default(autoincrement())
-  unidad    String
-  create_at DateTime @default(now())
-  update_at DateTime @updatedAt
-  create_by Int
-  update_by Int
-  state     Boolean
-}
-
-model receta {
-  id                 Int      @id @default(autoincrement())
-  item               Int
-  descripcion        String
-  cantidad_base      Decimal  @db.Decimal(10, 2)
-  cantidad_requerida Decimal  @db.Decimal(10, 2)
-  nombre_unidad      String
-  Almacen            String
-  create_at          DateTime @default(now())
-  update_at          DateTime @updatedAt
-  state              Boolean
-  productos_id       Int
 }

@@ -8,10 +8,8 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
         try {
             const registros = await prisma.prod_pedido_produccion.findMany({
                 include: {
-                    // TRAE TODOS LOS CAMPOS de prod_pedido_produccion
                     detallePedido: {
                         include: {
-                            // TRAE SÓLO CÓDIGO y NOMBRE del producto
                             producto: { select: { codigo: true, nombre: true } },
                             pedido: {
                                 include: {
@@ -19,7 +17,6 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                                         include: {
                                             ciudad: {
                                                 include: {
-                                                    // TRAE sólo NOMBRE del país
                                                     pais: { select: { nombre: true } }
                                                 }
                                             }
@@ -29,7 +26,6 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                             }
                         }
                     },
-                    // PARA NO ROMPER EL CONSTRUCTOR
                     unidadMedida: true,
                     asignacionArea: true,
                 }
@@ -41,17 +37,12 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 const pedido = dp.pedido;
                 const tienda = pedido.tienda;
                 const pais = tienda.ciudad.pais;
-
-                // “Aplana” r + nuestras propiedades extra
                 return PedidoProduccion.fromObject({
                     ...r,
-                    // campos obligatorios para no romper tu entidad:
                     id_asigArea: r.id_asigArea,
                     id_unidadMedida: r.id_unidadMedida,
                     create_by: r.create_by,
                     id_detallePedido: r.id_detallePedido,
-
-                    // NUEVOS campos “humanos”:
                     itemCode: prod.codigo,
                     productoNombre: prod.nombre,
                     tienda: tienda.nombre,
@@ -67,7 +58,6 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
     }
 
 
-    // Obtener un pedido de producción por su ID
     async getById(pedidoId: number): Promise<PedidoProduccion | null> {
         try {
             const r = await prisma.prod_pedido_produccion.findUnique({
@@ -123,7 +113,6 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
         }
     }
 
-    // Actualizar un pedido de producción
     async update(
         id: number,
         cambios: Partial<{
@@ -154,7 +143,6 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
         return PedidoProduccion.fromObject(updated);
     }
 
-    // Método para obtener los detalles de un pedido y verificar si están en producción
     async getDetallesYProduccion(pedidoId: number): Promise<any[]> {
         try {
             const detalles = await prisma.detalleOrden.findMany({
