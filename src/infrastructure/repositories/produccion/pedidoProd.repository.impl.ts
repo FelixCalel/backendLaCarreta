@@ -1,12 +1,12 @@
 import { PrismaClient } from "@prisma/client";
 import { PedidoPRespository } from "../../../domain/repositories/produccion/pedidoP.repository";
 import { PedidoProduccion } from "../../../domain/entities/produccion/pedidoP.entities";
-import { PedidoPDataSourceImpl } from "../../datasource/produccion/pedidoProd.datasource.impl";
+import { PedidoAgrupado, PedidoPDataSourceImpl } from "../../datasource/produccion/pedidoProd.datasource.impl";
 
 const prisma = new PrismaClient();
 
 export class PedidoPRepositoryImpl implements PedidoPRespository {
-  constructor(private readonly dataSource: PedidoPDataSourceImpl) {}
+  constructor(private readonly dataSource: PedidoPDataSourceImpl) { }
 
   // Métodos existentes...
   async getAll(): Promise<PedidoProduccion[]> {
@@ -17,6 +17,18 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
       console.error("Error al obtener pedidos de producción:", error);
       throw new Error("Error en el repositorio al obtener pedidos.");
     }
+  }
+
+  async getAllGroupedByPedido(): Promise<PedidoAgrupado[]> {
+    // Delegamos la agrupación al data source
+    const agrupados = await this.dataSource.getAllGroupedByPedido();
+    // Opcionalmente, podrías volver a mapear cada item con fromObject si fuera necesario:
+    return agrupados.map(g => ({
+      pedidoId: g.pedidoId,
+      tienda: g.tienda,
+      pais: g.pais,
+      items: g.items.map(i => PedidoProduccion.fromObject(i)),
+    }));
   }
 
   async getById(pedidoId: number): Promise<PedidoProduccion | null> {

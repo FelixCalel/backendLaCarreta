@@ -662,8 +662,8 @@ model prod_pedido_receta {
   nombre_unidad       String
   create_at           DateTime @default(now())
   update_at           DateTime @updatedAt
-  create_by           Int
-  update_by           Int?
+  create_by           Int?     @default(1)
+  update_by           Int?     @default(1)
   state               Boolean  @default(true)
   pedido_produccionid Int
 
@@ -721,10 +721,13 @@ model prod_pedido_produccion {
   cantidad          Decimal?
   trazabilidad_Prod String?
   trazabilidad_Dig  String?
+  mp1ra             Int?     @default(0)
+  mp2da             Int?     @default(0)
+  mp3ra             Int?     @default(0)
   mpUtilizada       Int?
   mpSobrante        Int?
   rechazo           Int?
-  basura            Int
+  basura            Int?
   detergente        Decimal?
   Desinfectante     Decimal?
   conservante       Decimal?

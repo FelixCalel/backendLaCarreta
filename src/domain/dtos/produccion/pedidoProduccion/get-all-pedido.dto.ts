@@ -11,6 +11,9 @@ export class GetAllPedidoProduccionDto {
     public cantidad: number | null,
     public trazabilidad_Prod: string | null,
     public trazabilidad_Dig: string | null,
+    public mp1ra: number | null,
+    public mp2da: number | null,
+    public mp3ra: number | null,
     public mpUtilizada: number | null,
     public mpSobrante: number | null,
     public rechazo: number | null,
@@ -23,7 +26,7 @@ export class GetAllPedidoProduccionDto {
     public update_by: number | null,
     public state: boolean,
     public id_detallePedido: number
-  ) {}
+  ) { }
 
   static create(props: { [key: string]: any }): [string?, GetAllPedidoProduccionDto?] {
     if (!props.id || !props.id_asigArea || !props.id_unidadMedida || !props.id_detallePedido || typeof props.state !== "boolean" || !props.create_by) {
@@ -42,6 +45,9 @@ export class GetAllPedidoProduccionDto {
       props.cantidad ?? null,
       props.trazabilidad_Prod ?? null,
       props.trazabilidad_Dig ?? null,
+      props.mp1ra ?? null,
+      props.mp2da ?? null,
+      props.mp3ra ?? null,
       props.mpUtilizada ?? null,
       props.mpSobrante ?? null,
       props.rechazo ?? null,

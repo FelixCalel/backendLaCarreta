@@ -11,6 +11,9 @@ export class PedidoProduccion {
     cantidad?: number;
     trazabilidad_Prod?: string;
     trazabilidad_Dig?: string;
+    mp1ra?: number;
+    mp2da?: number;
+    mp3ra?: number;
     mpUtilizada?: number;
     mpSobrante?: number;
     rechazo?: number;
@@ -25,7 +28,6 @@ export class PedidoProduccion {
     update_by?: number;
     state: boolean;
     id_detallePedido: number;
-
     itemCode?: string;
     productoNombre?: string;
     tienda?: string;
@@ -44,6 +46,9 @@ export class PedidoProduccion {
         cantidad,
         trazabilidad_Prod,
         trazabilidad_Dig,
+        mp1ra = 0,
+        mp2da = 0,
+        mp3ra = 0,
         mpUtilizada,
         mpSobrante,
         rechazo,
@@ -58,7 +63,6 @@ export class PedidoProduccion {
         update_by,
         state = true,
         id_detallePedido,
-
         itemCode,
         productoNombre,
         tienda,
@@ -82,6 +86,9 @@ export class PedidoProduccion {
         this.cantidad = cantidad;
         this.trazabilidad_Prod = trazabilidad_Prod;
         this.trazabilidad_Dig = trazabilidad_Dig;
+        this.mp1ra = mp1ra;
+        this.mp2da = mp2da;
+        this.mp3ra = mp3ra;
         this.mpUtilizada = mpUtilizada;
         this.mpSobrante = mpSobrante;
         this.rechazo = rechazo;
@@ -96,7 +103,6 @@ export class PedidoProduccion {
         this.update_by = update_by;
         this.state = state;
         this.id_detallePedido = id_detallePedido;
-
         this.itemCode = itemCode;
         this.productoNombre = productoNombre;
         this.tienda = tienda;
@@ -121,6 +127,9 @@ export class PedidoProduccion {
             cantidad: obj.cantidad,
             trazabilidad_Prod: obj.trazabilidad_Prod,
             trazabilidad_Dig: obj.trazabilidad_Dig,
+            mp1ra: obj.mp1ra,
+            mp2da: obj.mp2da,
+            mp3ra: obj.mp3ra,
             mpUtilizada: obj.mpUtilizada,
             mpSobrante: obj.mpSobrante,
             rechazo: obj.rechazo,
@@ -135,7 +144,6 @@ export class PedidoProduccion {
             update_by: obj.update_by,
             state: obj.state,
             id_detallePedido: obj.id_detallePedido,
-
             itemCode: obj.itemCode,
             productoNombre: obj.productoNombre,
             tienda: obj.tienda,
@@ -157,6 +165,9 @@ export class PedidoProduccion {
             cantidad: this.cantidad,
             trazabilidad_Prod: this.trazabilidad_Prod,
             trazabilidad_Dig: this.trazabilidad_Dig,
+            mp1ra: this.mp1ra,
+            mp2da: this.mp2da,
+            mp3ra: this.mp3ra,
             mpUtilizada: this.mpUtilizada,
             mpSobrante: this.mpSobrante,
             rechazo: this.rechazo,
@@ -171,7 +182,6 @@ export class PedidoProduccion {
             update_by: this.update_by,
             state: this.state,
             id_detallePedido: this.id_detallePedido,
-
             itemCode: this.itemCode,
             productoNombre: this.productoNombre,
             tienda: this.tienda,

@@ -70,8 +70,21 @@ export class PedidoRecetaService {
             });
 
             const creados = await prisma.$transaction(
-                recetas.map(r => prisma.pedido_receta.create({ data: r }))
+                recetas.map(r =>
+                    prisma.prod_pedido_receta.create({
+                        data: {
+                            item: r.item,
+                            id_almacen: r.Almacen,
+                            descripcion: r.descripcion,
+                            cantidad_base: r.cantidad_base,
+                            cantidad_requerida: r.cantidad_requerida,
+                            nombre_unidad: r.nombre_unidad,
+                            pedido_produccionid: pedidoProduccionId,
+                        }
+                    })
+                )
             );
+
             console.log(`💾 Recetas insertadas: ${creados.length}`, creados.map(r => r.id));
 
             resultados[resultados.length - 1].sapResponse = {

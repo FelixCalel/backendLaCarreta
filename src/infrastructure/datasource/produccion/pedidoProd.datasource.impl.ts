@@ -3,58 +3,120 @@ import { PedidoPDataSource } from "../../../domain/datasources/produccion/pedido
 import { PedidoProduccion } from "../../../domain/entities/produccion/pedidoP.entities";
 const prisma = new PrismaClient();
 
+export interface PedidoAgrupado {
+    pedidoId: number;
+    tienda: string;
+    pais: string;
+    items: PedidoProduccion[];
+}
+
 export class PedidoPDataSourceImpl implements PedidoPDataSource {
     async getAll(): Promise<PedidoProduccion[]> {
-        try {
-            const registros = await prisma.prod_pedido_produccion.findMany({
-                include: {
-                    detallePedido: {
-                        include: {
-                            producto: { select: { codigo: true, nombre: true } },
-                            pedido: {
-                                include: {
-                                    tienda: {
-                                        include: {
-                                            ciudad: {
-                                                include: {
-                                                    pais: { select: { nombre: true } }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+        const registros = await prisma.prod_pedido_produccion.findMany({
+            include: {
+                detallePedido: {
+                    include: {
+                        producto: { select: { codigo: true, nombre: true } },
+                        pedido: {
+                            include: {
+                                tienda: {
+                                    include: {
+                                        ciudad: {
+                                            include: {
+                                                pais: { select: { nombre: true } },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
                     },
-                    unidadMedida: true,
-                    asignacionArea: true,
-                }
+                },
+                unidadMedida: true,
+                asignacionArea: true,
+            },
+        });
+
+        return registros.map((r) => {
+            const dp = r.detallePedido;
+            const prod = dp.producto;
+            const ped = dp.pedido;
+            const tienda = ped.tienda;
+            const pais = tienda.ciudad.pais;
+            return PedidoProduccion.fromObject({
+                ...r,
+                itemCode: prod.codigo,
+                productoNombre: prod.nombre,
+                tienda: tienda.nombre,
+                pais: pais.nombre,
+                unidadMedida: r.unidadMedida.unidad,
+            });
+        });
+    }
+
+
+    async getAllGroupedByPedido(): Promise<PedidoAgrupado[]> {
+        // 1) Traemos los registros planos (con relaciones)
+        const registros = await prisma.prod_pedido_produccion.findMany({
+            include: {
+                detallePedido: {
+                    include: {
+                        producto: { select: { codigo: true, nombre: true } },
+                        pedido: {
+                            include: {
+                                tienda: {
+                                    include: {
+                                        ciudad: {
+                                            include: {
+                                                pais: { select: { nombre: true } },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+                unidadMedida: true,
+                asignacionArea: true,
+            },
+        });
+
+        // 2) Agrupamos usando un mapa en memoria
+        const mapa: Record<number, PedidoAgrupado> = {};
+
+        for (const r of registros) {
+            const ped = r.detallePedido.pedido;
+            const pedidoId = ped.id;
+            const tiendaName = ped.tienda?.nombre ?? "";
+            const paisName = ped.tienda?.ciudad?.pais?.nombre ?? "";
+
+            if (!mapa[pedidoId]) {
+                mapa[pedidoId] = {
+                    pedidoId,
+                    tienda: tiendaName,
+                    pais: paisName,
+                    items: [],
+                };
+            }
+
+            // Convertimos el r a tu entidad de dominio
+            const dp = r.detallePedido;
+            const prod = dp.producto;
+            const entidad = PedidoProduccion.fromObject({
+                ...r,
+                itemCode: prod.codigo,
+                productoNombre: prod.nombre,
+                tienda: tiendaName,
+                pais: paisName,
+                unidadMedida: r.unidadMedida.unidad,
             });
 
-            return registros.map(r => {
-                const dp = r.detallePedido;
-                const prod = dp.producto;
-                const pedido = dp.pedido;
-                const tienda = pedido.tienda;
-                const pais = tienda.ciudad.pais;
-                return PedidoProduccion.fromObject({
-                    ...r,
-                    id_asigArea: r.id_asigArea,
-                    id_unidadMedida: r.id_unidadMedida,
-                    create_by: r.create_by,
-                    id_detallePedido: r.id_detallePedido,
-                    itemCode: prod.codigo,
-                    productoNombre: prod.nombre,
-                    tienda: tienda.nombre,
-                    pais: pais.nombre,
-                    unidadMedida: r.unidadMedida.unidad,
-                });
-            });
-
-        } catch (error) {
-            console.error("Error al encontrar pedidos de producción: ", error);
-            return [];
+            mapa[pedidoId].items.push(entidad);
         }
+
+        // 3) Devolvemos el array de agrupados
+        return Object.values(mapa);
     }
 
 
