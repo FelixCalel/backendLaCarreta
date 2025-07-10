@@ -11,10 +11,8 @@ export class LineaTiempoDetalleRoutes {
         const repository = new LineaTiempoDetalleRepositoryImpl(datasource);
         const controller = new LineaTiempoDetalleController(repository);
 
-        // Ruta para avanzar un solo detalle
         router.post("/avanzar", controller.avanzarDetalle);
 
-        // Ruta para avanzar múltiples detalles
         router.post("/avanzar-multiples", controller.avanzarDetalles);
 
         return router;

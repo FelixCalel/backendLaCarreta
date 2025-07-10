@@ -8,7 +8,6 @@ const prisma = new PrismaClient();
 export class PedidoPRepositoryImpl implements PedidoPRespository {
   constructor(private readonly dataSource: PedidoPDataSourceImpl) { }
 
-  // Métodos existentes...
   async getAll(): Promise<PedidoProduccion[]> {
     try {
       const pedidos = await this.dataSource.getAll();
@@ -20,9 +19,7 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
   }
 
   async getAllGroupedByPedido(): Promise<PedidoAgrupado[]> {
-    // Delegamos la agrupación al data source
     const agrupados = await this.dataSource.getAllGroupedByPedido();
-    // Opcionalmente, podrías volver a mapear cada item con fromObject si fuera necesario:
     return agrupados.map(g => ({
       pedidoId: g.pedidoId,
       tienda: g.tienda,
@@ -51,10 +48,8 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
     }
   }
 
-  // Nuevos métodos
   async getDetallesPorPedido(pedidoId: number): Promise<any[]> {
     try {
-      // Ahora usamos la relación correcta con el campo `id_detallePedido` para obtener los detalles
       const detalles = await prisma.detalleOrden.findMany({
         where: { pedidoId: pedidoId },
       });
@@ -67,7 +62,6 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
 
   async getDetallesProduccionPorPedido(pedidoId: number): Promise<any[]> {
     try {
-      // Aquí estamos utilizando el campo `id_detallePedido` para filtrar por los detalles del pedido
       const detallesProduccion = await prisma.prod_pedido_produccion.findMany({
         where: { id_detallePedido: { in: [pedidoId] } }, // Usamos `id_detallePedido` para filtrar
       });

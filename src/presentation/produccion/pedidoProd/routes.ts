@@ -13,7 +13,7 @@ export class PedidoProduccionRoutes {
 
     router.get("/metadata", controller.getPedidoProductionMetada);
     router.get("/", controller.getAllPedidos);
-    router.get("/grouped", controller.getPedidosAgrupados);
+    router.get("/agrupados", controller.getPedidosAgrupados);
     router.get("/:id", controller.getPedidoById);
     router.get("/:id/detalles", controller.getDetallesYProduccion);
     router.put("/:id", controller.updatePedido);

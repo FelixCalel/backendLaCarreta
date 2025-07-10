@@ -6,6 +6,6 @@ export interface PedidoPRespository {
   getById(pedidoId: number): Promise<PedidoProduccion | null>;
   update(id: number, data: Partial<PedidoProduccion>): Promise<PedidoProduccion>;
   getAllGroupedByPedido(): Promise<PedidoAgrupado[]>;
-  getDetallesPorPedido(pedidoId: number): Promise<any[]>; // Obtener los detalles del pedido
-  getDetallesProduccionPorPedido(pedidoId: number): Promise<any[]>; // Obtener los detalles de producción relacionados al pedido
+  getDetallesPorPedido(pedidoId: number): Promise<any[]>;
+  getDetallesProduccionPorPedido(pedidoId: number): Promise<any[]>;
 }

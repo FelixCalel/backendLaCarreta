@@ -30,6 +30,11 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                                 },
                             },
                         },
+                        procesoDetalle_Pedido: {
+                            orderBy: { id: 'desc' },
+                            take: 1,
+                            select: { etapa: { select: { id: true, nombre: true } } },
+                        },
                     },
                 },
                 unidadMedida: true,
@@ -40,6 +45,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
         return registros.map((r) => {
             const dp = r.detallePedido;
             const prod = dp.producto;
+            const etapaActual = r.detallePedido.procesoDetalle_Pedido[0]?.etapa;
             const ped = dp.pedido;
             const tienda = ped.tienda;
             const pais = tienda.ciudad.pais;
@@ -50,13 +56,14 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 tienda: tienda.nombre,
                 pais: pais.nombre,
                 unidadMedida: r.unidadMedida.unidad,
+                etapaId: etapaActual?.id ?? 1,          // 1 = 'Orden Pedido'
+                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido'
             });
         });
     }
 
 
     async getAllGroupedByPedido(): Promise<PedidoAgrupado[]> {
-        // 1) Traemos los registros planos (con relaciones)
         const registros = await prisma.prod_pedido_produccion.findMany({
             include: {
                 detallePedido: {
@@ -75,6 +82,11 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                                 },
                             },
                         },
+                        procesoDetalle_Pedido: {
+                            orderBy: { id: 'desc' },
+                            take: 1,
+                            select: { etapa: { select: { id: true, nombre: true } } },
+                        },
                     },
                 },
                 unidadMedida: true,
@@ -82,7 +94,6 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
             },
         });
 
-        // 2) Agrupamos usando un mapa en memoria
         const mapa: Record<number, PedidoAgrupado> = {};
 
         for (const r of registros) {
@@ -100,9 +111,9 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 };
             }
 
-            // Convertimos el r a tu entidad de dominio
             const dp = r.detallePedido;
             const prod = dp.producto;
+            const etapaActual = r.detallePedido.procesoDetalle_Pedido[0]?.etapa;
             const entidad = PedidoProduccion.fromObject({
                 ...r,
                 itemCode: prod.codigo,
@@ -110,12 +121,13 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 tienda: tiendaName,
                 pais: paisName,
                 unidadMedida: r.unidadMedida.unidad,
+                etapaId: etapaActual?.id ?? 1,          // 1 = 'Orden Pedido'
+                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido'
             });
 
             mapa[pedidoId].items.push(entidad);
         }
 
-        // 3) Devolvemos el array de agrupados
         return Object.values(mapa);
     }
 
@@ -140,7 +152,12 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                                         }
                                     }
                                 }
-                            }
+                            },
+                            procesoDetalle_Pedido: {
+                                orderBy: { id: 'desc' },
+                                take: 1,
+                                select: { etapa: { select: { id: true, nombre: true } } },
+                            },
                         }
                     },
                     unidadMedida: true,
@@ -152,6 +169,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
 
             const dp = r.detallePedido;
             const prod = dp.producto;
+            const etapaActual = r.detallePedido.procesoDetalle_Pedido[0]?.etapa;
             const tienda = dp.pedido.tienda;
             const pais = tienda.ciudad.pais;
 
@@ -161,12 +179,13 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 id_unidadMedida: r.id_unidadMedida,
                 create_by: r.create_by,
                 id_detallePedido: r.id_detallePedido,
-
                 itemCode: prod.codigo,
                 productoNombre: prod.nombre,
                 tienda: tienda.nombre,
                 pais: pais.nombre,
                 unidadMedida: r.unidadMedida.unidad,
+                etapaId: etapaActual?.id ?? 1,          // 1 = 'Orden Pedido'
+                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido'
             });
 
         } catch (error) {
