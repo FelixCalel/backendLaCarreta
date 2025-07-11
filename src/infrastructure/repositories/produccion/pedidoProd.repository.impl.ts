@@ -1,14 +1,13 @@
 import { PrismaClient } from "@prisma/client";
 import { PedidoPRespository } from "../../../domain/repositories/produccion/pedidoP.repository";
 import { PedidoProduccion } from "../../../domain/entities/produccion/pedidoP.entities";
-import { PedidoPDataSourceImpl } from "../../datasource/produccion/pedidoProd.datasource.impl";
+import { PedidoAgrupado, PedidoPDataSourceImpl } from "../../datasource/produccion/pedidoProd.datasource.impl";
 
 const prisma = new PrismaClient();
 
 export class PedidoPRepositoryImpl implements PedidoPRespository {
-  constructor(private readonly dataSource: PedidoPDataSourceImpl) {}
+  constructor(private readonly dataSource: PedidoPDataSourceImpl) { }
 
-  // Métodos existentes...
   async getAll(): Promise<PedidoProduccion[]> {
     try {
       const pedidos = await this.dataSource.getAll();
@@ -17,6 +16,16 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
       console.error("Error al obtener pedidos de producción:", error);
       throw new Error("Error en el repositorio al obtener pedidos.");
     }
+  }
+
+  async getAllGroupedByPedido(): Promise<PedidoAgrupado[]> {
+    const agrupados = await this.dataSource.getAllGroupedByPedido();
+    return agrupados.map(g => ({
+      pedidoId: g.pedidoId,
+      tienda: g.tienda,
+      pais: g.pais,
+      items: g.items.map(i => PedidoProduccion.fromObject(i)),
+    }));
   }
 
   async getById(pedidoId: number): Promise<PedidoProduccion | null> {
@@ -39,10 +48,8 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
     }
   }
 
-  // Nuevos métodos
   async getDetallesPorPedido(pedidoId: number): Promise<any[]> {
     try {
-      // Ahora usamos la relación correcta con el campo `id_detallePedido` para obtener los detalles
       const detalles = await prisma.detalleOrden.findMany({
         where: { pedidoId: pedidoId },
       });
@@ -55,7 +62,6 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
 
   async getDetallesProduccionPorPedido(pedidoId: number): Promise<any[]> {
     try {
-      // Aquí estamos utilizando el campo `id_detallePedido` para filtrar por los detalles del pedido
       const detallesProduccion = await prisma.prod_pedido_produccion.findMany({
         where: { id_detallePedido: { in: [pedidoId] } }, // Usamos `id_detallePedido` para filtrar
       });

@@ -29,15 +29,16 @@ import { SmsRoutes } from "./middleware/sms.routes";
 import { LineaTiempoRoutes } from "./produccion/lineaTiempo/lineaTiempo.routes";
 import { LineaTiempoDetalleRoutes } from "./produccion/lineaTiempoDetalle/lineaTiempoDetalle.routes";
 import { PedidoProduccionRoutes } from "./produccion/pedidoProd/routes";
+import PedidoRecetaRoutes from "./recetaSap/receta.routes";
 
 export class AppRoutes {
-
     static get routers(): Router {
 
         const router = Router();
         router.use('/sap/api', SapRoutes.routes)
         router.use('/sap/items', ItemsSapRoutes.routes);
         router.use('/sap/deus', DeuSapRoutes.routes);
+        router.use('/sap/receta', PedidoRecetaRoutes.routes);
         router.use('/login', AuthMicrosfot365Routes.routes)
         router.use('/api/asignacionMO', AsignarMORoutes.routes);
         router.use('/api/asignarRMOP', AsignarRMOPRoutes.routes);

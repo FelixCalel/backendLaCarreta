@@ -1,7 +1,17 @@
 import { PedidoProduccion } from "../../entities/produccion/pedidoP.entities";
+export interface PedidoAgrupado {
+    pedidoId: number;
+    tienda: string;
+    pais: string;
+    items: PedidoProduccion[];
+}
 
 export abstract class PedidoPDataSource {
     abstract getAll(): Promise<PedidoProduccion[]>;
+    abstract getAllGroupedByPedido(): Promise<PedidoAgrupado[]>;
     abstract getById(pedidoId: number): Promise<PedidoProduccion | null>;
-    abstract update(id: number, data: Partial<PedidoProduccion>): Promise<PedidoProduccion>;
+    abstract update(
+        id: number,
+        data: Partial<PedidoProduccion>
+    ): Promise<PedidoProduccion>;
 }

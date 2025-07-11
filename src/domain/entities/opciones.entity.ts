@@ -6,7 +6,7 @@ export class Opcion {
     public descripcion: string;
     public ruta: string;
     public icono: string;
-    public estado: boolean;
+    public estado?: boolean;
     public created_at: Date;
     public updated_at: Date;
     public created_by: number;
@@ -29,7 +29,7 @@ export class Opcion {
         this.descripcion = descripcion!;
         this.ruta = ruta!;
         this.icono = icono!;
-        this.estado = estado!;
+        this.estado = estado;
         this.created_at = created_at!;
         this.updated_at = updated_at!;
         this.created_by = created_by!;

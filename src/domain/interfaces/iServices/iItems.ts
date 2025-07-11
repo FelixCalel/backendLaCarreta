@@ -7,6 +7,7 @@ export interface ItemsResponse {
     frozenFor: string
     validFor: string
     InvntItem: string
+    Uom?: string;
 }
 
 

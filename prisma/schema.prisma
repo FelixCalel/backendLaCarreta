@@ -11,10 +11,10 @@ datasource db {
 model Pais {
   id            Int       @id @default(autoincrement())
   nombre        String    @unique
-  dialCode      String?
   creadoEl      DateTime  @default(now())
   actualizadoEl DateTime  @updatedAt
   estaActivo    Boolean   @default(true)
+  dialCode      String?
   ciudades      Ciudad[]  @relation("PaisCiudad")
   empresas      Empresa[] @relation("PaisEmpresa")
   rutas         Ruta[]    @relation("PaisRuta")
@@ -28,8 +28,8 @@ model Proveedor {
   nombre       String
   creadoEl     DateTime            @default(now())
   estaActivo   Boolean             @default(true)
-  detalleOrden DetalleOrden[]
   asignaciones ProveedorAsignado[]
+  detalleOrden DetalleOrden[]
 }
 
 model CompraDetalleOrden {
@@ -54,8 +54,8 @@ model Compras {
   cantidadAsignada   Int?                 @default(0)
   fechaIngreso       DateTime             @default(now())
   compraDetalleOrden CompraDetalleOrden[]
-  deudor             Deudor               @relation("ComprasDeudor", fields: [deudorId], references: [id])
-  producto           Producto             @relation("ComprasProducto", fields: [productoId], references: [id])
+  deudor             Deudor               @relation("ComprasDeudor", fields: [deudorId], references: [id], onDelete: Cascade)
+  producto           Producto             @relation("ComprasProducto", fields: [productoId], references: [id], onDelete: Cascade)
   ExportacionCompra  ExportacionCompra[]
   asignaciones       ProveedorAsignado[]
 
@@ -114,15 +114,15 @@ model Empresa {
   nombre        String
   alias         String
   nit           String
-  serie         String?
   baseDatos     String
   ipBaseDatos   String
   estaActivo    Boolean    @default(true)
   creadoEl      DateTime   @default(now())
   actualizadoEl DateTime   @updatedAt
   paisId        Int
+  serie         String?
   deudores      Deudor[]
-  pais          Pais       @relation("PaisEmpresa", fields: [paisId], references: [id])
+  pais          Pais       @relation("PaisEmpresa", fields: [paisId], references: [id], onDelete: Cascade)
   productos     Producto[]
 
   @@map("empresas")
@@ -235,11 +235,11 @@ model Pedido {
   tiendaId       Int
   usuarioId      Int?
   estadoId       Int
-  comentario     String?
   creadoEl       DateTime        @default(now())
   fechaOrden     DateTime
   actualizadoEl  DateTime        @updatedAt
   isActive       Boolean         @default(true)
+  comentario     String?
   detallesPedido DetalleOrden[]
   ciudad         Ciudad          @relation("CiudadPedido", fields: [ciudadId], references: [id])
   deudor         Deudor          @relation("DeudorPedido", fields: [deudorId], references: [id])
@@ -263,8 +263,8 @@ model DetalleOrden {
   proveedorId           Int?
   compraDetalleOrden    CompraDetalleOrden[]
   pedido                Pedido                         @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
-  proveedor             Proveedor?                     @relation(fields: [proveedorId], references: [id], onDelete: Cascade)
   producto              Producto                       @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
+  proveedor             Proveedor?                     @relation(fields: [proveedorId], references: [id], onDelete: Cascade)
   procesoDetalle_Pedido proceso_etapa_detalle_Pedido[]
   pedidoProduccion      prod_pedido_produccion[]
 
@@ -308,25 +308,24 @@ model Producto {
   nombre               String
   codigo               String
   codigoAlmacen        String
-  //imagenPrincipal    String?
   cantidadDisponible   Int
   congelado            Boolean
   itemInventario       Boolean
   estaActivo           Boolean
-  marca                String?
-  tipo                 String?
-  empaque              String?
-  grupo                String?
-  subgrupo             String?
   creadoEl             DateTime               @default(now())
   actualizadoEl        DateTime               @updatedAt
   empresaId            Int?
+  empaque              String?
+  marca                String?
+  tipo                 String?
+  grupo                String?
+  subgrupo             String?
   compras              Compras[]              @relation("ComprasProducto")
   descripciones        DescripcionProducto[]  @relation("ProductoDescripcion")
   detallesOrden        DetalleOrden[]         @relation("DetalleOrdenProducto")
+  preciosEnProductos   PrecioProducto?
   prod_asignacion_area prod_asignacion_area[]
   recetas              prod_receta[]
-  preciosEnProductos   PrecioProducto?
   empresas             Empresa?               @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
   @@unique([codigo, empresaId])
@@ -376,6 +375,9 @@ model Usuario {
   paisId                Int
   roleId                Int
   pedidos               Pedido[]                       @relation("UsuarioPedido")
+  procesoEtapa          proceso_etapa[]
+  procesoDetalle_Pedido proceso_etapa_detalle_Pedido[]
+  prod_area             prod_area[]                    @relation("EncargadoArea")
   tiendasActualizado    Tienda[]                       @relation("ActualizadoPorUsuarioTienda")
   tiendasCreado         Tienda[]                       @relation("CreadoPorUsuarioTienda")
   tiendasEliminado      Tienda[]                       @relation("EliminadoPorUsuarioTienda")
@@ -383,9 +385,6 @@ model Usuario {
   roles                 Role                           @relation("RoleUsuario", fields: [roleId], references: [id])
   deudores              Deudor[]                       @relation("UsuarioDeudores")
   rutas                 Ruta[]                         @relation("UsuarioRutas")
-  prod_area             prod_area[]                    @relation("EncargadoArea")
-  procesoEtapa          proceso_etapa[]
-  procesoDetalle_Pedido proceso_etapa_detalle_Pedido[]
 
   @@unique([nombre, correo])
   @@map("usuarios")
@@ -485,8 +484,8 @@ model prod_area {
   create_by        Int
   update_by        Int?
   state            Boolean
-  usuario          Usuario?                    @relation("EncargadoArea", fields: [encargado_id], references: [id])
-  opcion           opcion?                     @relation("OpcionArea", fields: [opcion_id], references: [id])
+  usuario          Usuario                     @relation("EncargadoArea", fields: [encargado_id], references: [id])
+  opcion           opcion                      @relation("OpcionArea", fields: [opcion_id], references: [id])
   asignaciones     prod_asignacion_area[]      @relation("AsignacionArea")
   aignaciones_mesa prod_asignacion_area_mesa[] @relation("AsignacionArea")
 }
@@ -545,18 +544,17 @@ model proceso {
 }
 
 model etapa {
-  id         Int       @id @default(autoincrement())
-  proceso_id Int
-  nombre     String
-  anterior   Int?
-  siguiente  Int?
-  orden      Int?
-  estado     Boolean
-  create_by  Int
-  update_by  Int?
-  create_at  DateTime  @default(now())
-  update_at  DateTime? @updatedAt
-
+  id           Int             @id @default(autoincrement())
+  proceso_id   Int
+  nombre       String
+  anterior     Int?
+  siguiente    Int?
+  orden        Int?
+  estado       Boolean
+  create_by    Int
+  update_by    Int?
+  create_at    DateTime        @default(now())
+  update_at    DateTime?       @updatedAt
   proceso      proceso         @relation(fields: [proceso_id], references: [id])
   procesoEtapa proceso_etapa[]
 
@@ -565,7 +563,6 @@ model etapa {
 
 model proceso_etapa {
   id         Int       @id @default(autoincrement())
-  etapa_id   Int
   pedido_id  Int
   usuario_id Int
   comentario String?
@@ -574,41 +571,39 @@ model proceso_etapa {
   update_by  Int?
   create_at  DateTime  @default(now())
   update_at  DateTime? @updatedAt
-
-  etapa   etapa   @relation(fields: [etapa_id], references: [id])
-  pedido  Pedido  @relation(fields: [pedido_id], references: [id])
-  usuario Usuario @relation(fields: [usuario_id], references: [id])
+  etapa_id   Int
+  etapa      etapa     @relation(fields: [etapa_id], references: [id])
+  pedido     Pedido    @relation(fields: [pedido_id], references: [id])
+  usuario    Usuario   @relation(fields: [usuario_id], references: [id])
 
   @@map("proceso_etapa")
 }
 
 model proceso_detalle_Pedido {
-  id        Int       @id @default(autoincrement())
+  id        Int                    @id @default(autoincrement())
   name      String
   state     Boolean
-  create_at DateTime  @default(now())
-  update_at DateTime? @updatedAt
+  create_at DateTime               @default(now())
+  update_at DateTime?              @updatedAt
   create_by Int
   update_by Int?
-
-  etapa etapa_detalle_Pedido[]
+  etapa     etapa_detalle_Pedido[]
 
   @@map("proceso_detalle_Pedido")
 }
 
 model etapa_detalle_Pedido {
-  id         Int       @id @default(autoincrement())
-  proceso_id Int
-  nombre     String
-  anterior   Int?
-  siguiente  Int?
-  orden      Int?
-  estado     Boolean
-  create_by  Int
-  update_by  Int?
-  create_at  DateTime  @default(now())
-  update_at  DateTime? @updatedAt
-
+  id           Int                            @id @default(autoincrement())
+  proceso_id   Int
+  nombre       String
+  anterior     Int?
+  siguiente    Int?
+  orden        Int?
+  estado       Boolean
+  create_by    Int
+  update_by    Int?
+  create_at    DateTime                       @default(now())
+  update_at    DateTime?                      @updatedAt
   proceso      proceso_detalle_Pedido         @relation(fields: [proceso_id], references: [id])
   procesoEtapa proceso_etapa_detalle_Pedido[]
 
@@ -616,20 +611,19 @@ model etapa_detalle_Pedido {
 }
 
 model proceso_etapa_detalle_Pedido {
-  id              Int       @id @default(autoincrement())
-  etapa_id        Int
-  detalleOrden_id Int?
+  id              Int                  @id @default(autoincrement())
   usuario_id      Int
   comentario      String
   estado          Boolean
   create_by       Int
   update_by       Int?
-  create_at       DateTime  @default(now())
-  update_at       DateTime? @updatedAt
-
-  etapa        etapa_detalle_Pedido @relation(fields: [etapa_id], references: [id])
-  detalleOrden DetalleOrden?        @relation(fields: [detalleOrden_id], references: [id])
-  usuario      Usuario              @relation(fields: [usuario_id], references: [id])
+  create_at       DateTime             @default(now())
+  update_at       DateTime?            @updatedAt
+  etapa_id        Int
+  detalleOrden_id Int
+  detalleOrden    DetalleOrden         @relation(fields: [detalleOrden_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_detalle")
+  etapa           etapa_detalle_Pedido @relation(fields: [etapa_id], references: [id])
+  usuario         Usuario              @relation(fields: [usuario_id], references: [id])
 
   @@map("proceso_etapa_detalle_Pedido")
 }
@@ -648,69 +642,64 @@ model prod_receta {
   update_by          Int?
   state              Boolean  @default(true)
   productos_id       Int
-
-  producto Producto @relation(fields: [productos_id], references: [id])
+  producto           Producto @relation(fields: [productos_id], references: [id], onDelete: Cascade)
 }
 
 model prod_pedido_receta {
-  id                  Int      @id @default(autoincrement())
+  id                  Int                    @id @default(autoincrement())
   item                Int
   id_almacen          Int
   descripcion         String?
   cantidad_base       Decimal
   cantidad_requerida  Decimal
   nombre_unidad       String
-  create_at           DateTime @default(now())
-  update_at           DateTime @updatedAt
-  create_by           Int
-  update_by           Int?
-  state               Boolean  @default(true)
+  create_at           DateTime               @default(now())
+  update_at           DateTime               @updatedAt
+  create_by           Int?                   @default(1)
+  update_by           Int?                   @default(1)
+  state               Boolean                @default(true)
   pedido_produccionid Int
-
-  almacen          prod_almacen           @relation("almacenPedidoReceta", fields: [id_almacen], references: [id])
-  pedidoProduccion prod_pedido_produccion @relation(fields: [pedido_produccionid], references: [id])
+  almacen             prod_almacen           @relation("almacenPedidoReceta", fields: [id_almacen], references: [id])
+  pedidoProduccion    prod_pedido_produccion @relation(fields: [pedido_produccionid], references: [id])
 }
 
 model prod_almacen {
-  id        Int      @id @default(autoincrement())
+  id        Int                  @id @default(autoincrement())
   name      String
-  create_at DateTime @default(now())
-  update_at DateTime @updatedAt
+  create_at DateTime             @default(now())
+  update_at DateTime             @updatedAt
   create_by Int
   update_by Int?
   state     Boolean
-
-  recetas prod_pedido_receta[] @relation("almacenPedidoReceta")
+  recetas   prod_pedido_receta[] @relation("almacenPedidoReceta")
 }
 
 model prod_mp_Solicitada {
-  id            Int      @id @default(autoincrement())
-  id_pedidoProd Int
-  calibre       String
-  cantidad      Decimal
-  create_at     DateTime @default(now())
-  update_at     DateTime @updatedAt
-  create_by     Int
-  update_by     Int?
-  state         Boolean
-
+  id               Int                    @id @default(autoincrement())
+  id_pedidoProd    Int
+  calibre          String
+  cantidad         Decimal
+  create_at        DateTime               @default(now())
+  update_at        DateTime               @updatedAt
+  create_by        Int
+  update_by        Int?
+  state            Boolean
   pedidoProduccion prod_pedido_produccion @relation(fields: [id_pedidoProd], references: [id])
 }
 
 model prod_unidad_medida {
-  id        Int      @id @default(autoincrement())
-  unidad    String
-  create_at DateTime @default(now())
-  update_at DateTime @updatedAt
-  create_by Int
-  update_by Int?
-  state     Boolean
-
+  id                Int                      @id @default(autoincrement())
+  unidad            String
+  create_at         DateTime                 @default(now())
+  update_at         DateTime                 @updatedAt
+  create_by         Int
+  update_by         Int?
+  state             Boolean
   pedidosProduccion prod_pedido_produccion[]
 }
 
 model prod_pedido_produccion {
-  id                Int      @id @default(autoincrement())
+  id                Int                  @id @default(autoincrement())
   id_asigArea       Int
   cantidadUnidad    Decimal?
   id_unidadMedida   Int
@@ -729,75 +718,18 @@ model prod_pedido_produccion {
   Desinfectante     Decimal?
   conservante       Decimal?
   Antioxidante      Decimal?
-  create_at         DateTime @default(now())
-  update_at         DateTime @updatedAt
+  create_at         DateTime             @default(now())
+  update_at         DateTime             @updatedAt
   create_by         Int
   update_by         Int?
   state             Boolean
   id_detallePedido  Int
-
-  unidadMedida   prod_unidad_medida   @relation(fields: [id_unidadMedida], references: [id])
-  detallePedido  DetalleOrden         @relation(fields: [id_detallePedido], references: [id])
-  mpSolicitada   prod_mp_Solicitada[]
-  asignacionArea prod_asignacion_area @relation(fields: [id_asigArea], references: [id])
-  pedidoReceta   prod_pedido_receta[]
-}
-
-model pedido_receta {
-  id                  Int      @id @default(autoincrement())
-  item                Int
-  descripcion         String
-  cantidad_base       Decimal  @db.Decimal(10, 2)
-  cantidad_requerida  Decimal  @db.Decimal(10, 2)
-  nombre_unidad       String
-  Almacen             Int
-  create_at           DateTime @default(now())
-  update_at           DateTime @updatedAt
-  state               Boolean
-  pedido_produccionId Int
-}
-
-model almacen {
-  id        Int      @id @default(autoincrement())
-  create_at DateTime @default(now())
-  update_at DateTime @updatedAt
-  create_by Int
-  update_by Int
-  state     Boolean
-}
-
-model mp_solicitada {
-  id            Int      @id @default(autoincrement())
-  id_pedidoProd Int
-  calibre       String
-  cantidad      Int
-  create_at     DateTime @default(now())
-  update_at     DateTime @updatedAt
-  create_by     Int
-  update_by     Int
-  state         Boolean
-}
-
-model unidad_medida {
-  id        Int      @id @default(autoincrement())
-  unidad    String
-  create_at DateTime @default(now())
-  update_at DateTime @updatedAt
-  create_by Int
-  update_by Int
-  state     Boolean
-}
-
-model receta {
-  id                 Int      @id @default(autoincrement())
-  item               Int
-  descripcion        String
-  cantidad_base      Decimal  @db.Decimal(10, 2)
-  cantidad_requerida Decimal  @db.Decimal(10, 2)
-  nombre_unidad      String
-  Almacen            String
-  create_at          DateTime @default(now())
-  update_at          DateTime @updatedAt
-  state              Boolean
-  productos_id       Int
+  mp1ra             Int?                 @default(0)
+  mp2da             Int?                 @default(0)
+  mp3ra             Int?                 @default(0)
+  mpSolicitada      prod_mp_Solicitada[]
+  asignacionArea    prod_asignacion_area @relation(fields: [id_asigArea], references: [id], onDelete: Cascade)
+  detallePedido     DetalleOrden         @relation(fields: [id_detallePedido], references: [id], onDelete: Cascade)
+  unidadMedida      prod_unidad_medida   @relation(fields: [id_unidadMedida], references: [id], onDelete: Cascade)
+  pedidoReceta      prod_pedido_receta[]
 }

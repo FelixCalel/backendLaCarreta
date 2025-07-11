@@ -6,6 +6,7 @@ import { GetPedidoProduccionByPedidoId } from "../../../domain/use-case/producci
 import { UpdatePedidosProduccion } from "../../../domain/use-case/produccion/pedidosProduccion/update-pedido";
 import { GetDetallesYProduccion } from "../../../domain/use-case/produccion/pedidosProduccion/get-detalles-produccion"; // Nuevo caso de uso
 import { GetPedidoProductionMetadataUseCase } from "../../../domain/use-case/pedido/get-pedidoProduction-metadata";
+import { GetAllPedidosAgrupadosCase } from "../../../domain/use-case/produccion/pedidosProduccion/get-pedidos-agrupados";
 
 export class PedidoProduccionController {
   constructor(
@@ -24,6 +25,16 @@ export class PedidoProduccionController {
       const useCase = new GetAllPedidosProduccion(this.pedidoProduccionRepository);
       const result = await useCase.execute();
       return res.status(200).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  };
+
+  public getPedidosAgrupados = async (_req: Request, res: Response) => {
+    try {
+      const useCase = new GetAllPedidosAgrupadosCase(this.pedidoProduccionRepository);
+      const resultado = await useCase.execute();
+      return res.status(200).json(resultado);
     } catch (error) {
       return this.handleError(error, res);
     }

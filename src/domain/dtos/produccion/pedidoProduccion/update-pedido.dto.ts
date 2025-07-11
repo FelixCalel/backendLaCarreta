@@ -8,6 +8,9 @@ export class UpdatePedidoProduccionDto {
     public cantidad?: number,
     public trazabilidad_Prod?: string,
     public trazabilidad_Dig?: string,
+    public mp1ra?: number,
+    public mp2da?: number,
+    public mp3ra?: number,
     public mpUtilizada?: number,
     public mpSobrante?: number,
     public rechazo?: number,
@@ -19,7 +22,7 @@ export class UpdatePedidoProduccionDto {
     public update_by?: number,
     public update_at?: Date,
     public state?: boolean
-  ) {}
+  ) { }
 
   private addIfDefined(obj: { [key: string]: any }, key: string, value: any) {
     if (value !== undefined) obj[key] = value;
@@ -34,6 +37,9 @@ export class UpdatePedidoProduccionDto {
     this.addIfDefined(obj, 'cantidad', this.cantidad);
     this.addIfDefined(obj, 'trazabilidad_Prod', this.trazabilidad_Prod);
     this.addIfDefined(obj, 'trazabilidad_Dig', this.trazabilidad_Dig);
+    this.addIfDefined(obj, 'mp1ra', this.mp1ra);
+    this.addIfDefined(obj, 'mp2da', this.mp2da);
+    this.addIfDefined(obj, 'mp3ra', this.mp3ra);
     this.addIfDefined(obj, 'mpUtilizada', this.mpUtilizada);
     this.addIfDefined(obj, 'mpSobrante', this.mpSobrante);
     this.addIfDefined(obj, 'rechazo', this.rechazo);
@@ -58,6 +64,9 @@ export class UpdatePedidoProduccionDto {
       cantidad,
       trazabilidad_Prod,
       trazabilidad_Dig,
+      mp1ra,
+      mp2da,
+      mp3ra,
       mpUtilizada,
       mpSobrante,
       rechazo,
@@ -95,6 +104,9 @@ export class UpdatePedidoProduccionDto {
         cantidad,
         trazabilidad_Prod,
         trazabilidad_Dig,
+        mp1ra,
+        mp2da,
+        mp3ra,
         mpUtilizada,
         mpSobrante,
         rechazo,

@@ -3,71 +3,135 @@ import { PedidoPDataSource } from "../../../domain/datasources/produccion/pedido
 import { PedidoProduccion } from "../../../domain/entities/produccion/pedidoP.entities";
 const prisma = new PrismaClient();
 
+export interface PedidoAgrupado {
+    pedidoId: number;
+    tienda: string;
+    pais: string;
+    items: PedidoProduccion[];
+}
+
 export class PedidoPDataSourceImpl implements PedidoPDataSource {
     async getAll(): Promise<PedidoProduccion[]> {
-        try {
-            const registros = await prisma.prod_pedido_produccion.findMany({
-                include: {
-                    // TRAE TODOS LOS CAMPOS de prod_pedido_produccion
-                    detallePedido: {
-                        include: {
-                            // TRAE SÓLO CÓDIGO y NOMBRE del producto
-                            producto: { select: { codigo: true, nombre: true } },
-                            pedido: {
-                                include: {
-                                    tienda: {
-                                        include: {
-                                            ciudad: {
-                                                include: {
-                                                    // TRAE sólo NOMBRE del país
-                                                    pais: { select: { nombre: true } }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+        const registros = await prisma.prod_pedido_produccion.findMany({
+            include: {
+                detallePedido: {
+                    include: {
+                        producto: { select: { codigo: true, nombre: true } },
+                        pedido: {
+                            include: {
+                                tienda: {
+                                    include: {
+                                        ciudad: {
+                                            include: {
+                                                pais: { select: { nombre: true } },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                        procesoDetalle_Pedido: {
+                            orderBy: { id: 'desc' },
+                            take: 1,
+                            select: { etapa: { select: { id: true, nombre: true } } },
+                        },
                     },
-                    // PARA NO ROMPER EL CONSTRUCTOR
-                    unidadMedida: true,
-                    asignacionArea: true,
-                }
+                },
+                unidadMedida: true,
+                asignacionArea: true,
+            },
+        });
+
+        return registros.map((r) => {
+            const dp = r.detallePedido;
+            const prod = dp.producto;
+            const etapaActual = r.detallePedido.procesoDetalle_Pedido[0]?.etapa;
+            const ped = dp.pedido;
+            const tienda = ped.tienda;
+            const pais = tienda.ciudad.pais;
+            return PedidoProduccion.fromObject({
+                ...r,
+                itemCode: prod.codigo,
+                productoNombre: prod.nombre,
+                tienda: tienda.nombre,
+                pais: pais.nombre,
+                unidadMedida: r.unidadMedida.unidad,
+                etapaId: etapaActual?.id ?? 1,          // 1 = 'Orden Pedido'
+                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido'
             });
-
-            return registros.map(r => {
-                const dp = r.detallePedido;
-                const prod = dp.producto;
-                const pedido = dp.pedido;
-                const tienda = pedido.tienda;
-                const pais = tienda.ciudad.pais;
-
-                // “Aplana” r + nuestras propiedades extra
-                return PedidoProduccion.fromObject({
-                    ...r,
-                    // campos obligatorios para no romper tu entidad:
-                    id_asigArea: r.id_asigArea,
-                    id_unidadMedida: r.id_unidadMedida,
-                    create_by: r.create_by,
-                    id_detallePedido: r.id_detallePedido,
-
-                    // NUEVOS campos “humanos”:
-                    itemCode: prod.codigo,
-                    productoNombre: prod.nombre,
-                    tienda: tienda.nombre,
-                    pais: pais.nombre,
-                    unidadMedida: r.unidadMedida.unidad,
-                });
-            });
-
-        } catch (error) {
-            console.error("Error al encontrar pedidos de producción: ", error);
-            return [];
-        }
+        });
     }
 
 
-    // Obtener un pedido de producción por su ID
+    async getAllGroupedByPedido(): Promise<PedidoAgrupado[]> {
+        const registros = await prisma.prod_pedido_produccion.findMany({
+            include: {
+                detallePedido: {
+                    include: {
+                        producto: { select: { codigo: true, nombre: true } },
+                        pedido: {
+                            include: {
+                                tienda: {
+                                    include: {
+                                        ciudad: {
+                                            include: {
+                                                pais: { select: { nombre: true } },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                        procesoDetalle_Pedido: {
+                            orderBy: { id: 'desc' },
+                            take: 1,
+                            select: { etapa: { select: { id: true, nombre: true } } },
+                        },
+                    },
+                },
+                unidadMedida: true,
+                asignacionArea: true,
+            },
+        });
+
+        const mapa: Record<number, PedidoAgrupado> = {};
+
+        for (const r of registros) {
+            const ped = r.detallePedido.pedido;
+            const pedidoId = ped.id;
+            const tiendaName = ped.tienda?.nombre ?? "";
+            const paisName = ped.tienda?.ciudad?.pais?.nombre ?? "";
+
+            if (!mapa[pedidoId]) {
+                mapa[pedidoId] = {
+                    pedidoId,
+                    tienda: tiendaName,
+                    pais: paisName,
+                    items: [],
+                };
+            }
+
+            const dp = r.detallePedido;
+            const prod = dp.producto;
+            const etapaActual = r.detallePedido.procesoDetalle_Pedido[0]?.etapa;
+            const entidad = PedidoProduccion.fromObject({
+                ...r,
+                itemCode: prod.codigo,
+                productoNombre: prod.nombre,
+                tienda: tiendaName,
+                pais: paisName,
+                unidadMedida: r.unidadMedida.unidad,
+                etapaId: etapaActual?.id ?? 1,          // 1 = 'Orden Pedido'
+                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido'
+            });
+
+            mapa[pedidoId].items.push(entidad);
+        }
+
+        return Object.values(mapa);
+    }
+
+
     async getById(pedidoId: number): Promise<PedidoProduccion | null> {
         try {
             const r = await prisma.prod_pedido_produccion.findUnique({
@@ -88,7 +152,12 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                                         }
                                     }
                                 }
-                            }
+                            },
+                            procesoDetalle_Pedido: {
+                                orderBy: { id: 'desc' },
+                                take: 1,
+                                select: { etapa: { select: { id: true, nombre: true } } },
+                            },
                         }
                     },
                     unidadMedida: true,
@@ -100,6 +169,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
 
             const dp = r.detallePedido;
             const prod = dp.producto;
+            const etapaActual = r.detallePedido.procesoDetalle_Pedido[0]?.etapa;
             const tienda = dp.pedido.tienda;
             const pais = tienda.ciudad.pais;
 
@@ -109,12 +179,13 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 id_unidadMedida: r.id_unidadMedida,
                 create_by: r.create_by,
                 id_detallePedido: r.id_detallePedido,
-
                 itemCode: prod.codigo,
                 productoNombre: prod.nombre,
                 tienda: tienda.nombre,
                 pais: pais.nombre,
                 unidadMedida: r.unidadMedida.unidad,
+                etapaId: etapaActual?.id ?? 1,          // 1 = 'Orden Pedido'
+                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido'
             });
 
         } catch (error) {
@@ -123,7 +194,6 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
         }
     }
 
-    // Actualizar un pedido de producción
     async update(
         id: number,
         cambios: Partial<{
@@ -154,7 +224,6 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
         return PedidoProduccion.fromObject(updated);
     }
 
-    // Método para obtener los detalles de un pedido y verificar si están en producción
     async getDetallesYProduccion(pedidoId: number): Promise<any[]> {
         try {
             const detalles = await prisma.detalleOrden.findMany({
