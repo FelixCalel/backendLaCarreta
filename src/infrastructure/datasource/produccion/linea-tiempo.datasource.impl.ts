@@ -86,38 +86,67 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
         return { procesados, errores };
     }
 
-    async avanzarEtapa(pedidoId: number, usuarioId: number): Promise<string> {
-        const etapaActual = await prisma.proceso_etapa.findFirst({
-            where: { pedido_id: pedidoId, estado: true },
-            orderBy: { id: "desc" },
-        });
-
-        if (!etapaActual) throw new Error("No hay etapa activa para este pedido");
-
-        const siguienteEtapa = await prisma.etapa.findFirst({
-            where: { orden: etapaActual.etapa_id + 1 },
-        });
-
-        if (!siguienteEtapa) throw new Error("No hay una siguiente etapa definida");
-
-        await prisma.$transaction(async (tx) => {
-            await tx.proceso_etapa.updateMany({
+    async avanzarEtapa(pedidoId: number, usuarioId: number) {
+        return prisma.$transaction(async (tx) => {
+            // 1) Etapa activa del pedido
+            const etapaActual = await tx.proceso_etapa.findFirst({
                 where: { pedido_id: pedidoId, estado: true },
+                orderBy: { id: "desc" },
+            });
+            if (!etapaActual)
+                throw new Error(`Pedido ${pedidoId} no tiene etapa activa`);
+
+            // 2) Buscar la siguiente etapa (usa columna anterior/siguiente/orden)
+            const etapaSiguiente = await tx.etapa.findFirst({
+                where: { anterior: etapaActual.etapa_id, estado: true },
+            });
+            if (!etapaSiguiente)
+                throw new Error("No hay una siguiente etapa definida");
+
+            // 3) Cerrar etapa del pedido
+            await tx.proceso_etapa.update({
+                where: { id: etapaActual.id },
                 data: { estado: false, update_by: usuarioId },
             });
 
+            // 4) Crear nueva etapa del pedido
             await tx.proceso_etapa.create({
                 data: {
-                    etapa_id: siguienteEtapa.id,
+                    etapa_id: etapaSiguiente.id,
                     pedido_id: pedidoId,
                     usuario_id: usuarioId,
-                    comentario: `Cambio de etapa automática a ${siguienteEtapa.id}`,
+                    comentario: `Avance automático a «${etapaSiguiente.nombre}»`,
                     estado: true,
                     create_by: usuarioId,
                 },
             });
-        });
 
-        return `Pedido ${pedidoId} pasó a etapa ${siguienteEtapa.id}`;
+            // 5) Mover todos los DETALLES a la misma etapa
+            const detalles = await tx.detalleOrden.findMany({
+                where: { pedidoId },
+                select: { id: true },
+            });
+
+            // Cerrar etapas activas por detalle
+            await tx.proceso_etapa_detalle_Pedido.updateMany({
+                where: { detalleOrden_id: { in: detalles.map((d) => d.id) }, estado: true },
+                data: { estado: false, update_by: usuarioId },
+            });
+
+            // Crear filas nuevas por detalle
+            await tx.proceso_etapa_detalle_Pedido.createMany({
+                data: detalles.map((d) => ({
+                    etapa_id: etapaSiguiente.id,
+                    detalleOrden_id: d.id,
+                    usuario_id: usuarioId,
+                    comentario: `Avance pedido → «${etapaSiguiente.nombre}»`,
+                    estado: true,
+                    create_by: usuarioId,
+                })),
+            });
+
+            return `Pedido ${pedidoId} y ${detalles.length} detalles pasaron a «${etapaSiguiente.nombre}»`;
+        });
     }
+
 }
