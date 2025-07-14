@@ -36,6 +36,7 @@ export class LineaTiempoController {
             const resultado = await useCase.execute(pedidoId, usuarioId);
             return res.status(200).json({ message: resultado });
         } catch (error) {
+            console.error('[avanzar-etapa]', error);
             return this.handleError(error, res);
         }
     };
