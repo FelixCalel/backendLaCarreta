@@ -21,7 +21,8 @@ export class UpdatePedidoProduccionDto {
     public Antioxidante?: number,
     public update_by?: number,
     public update_at?: Date,
-    public state?: boolean
+    public state?: boolean,
+    public ptmq?: boolean
   ) { }
 
   private addIfDefined(obj: { [key: string]: any }, key: string, value: any) {
@@ -51,6 +52,7 @@ export class UpdatePedidoProduccionDto {
     this.addIfDefined(obj, 'update_by', this.update_by);
     this.addIfDefined(obj, 'update_at', this.update_at);
     this.addIfDefined(obj, 'state', this.state);
+    this.ptmq = this.ptmq ?? false;
     return obj;
   }
 
@@ -77,7 +79,8 @@ export class UpdatePedidoProduccionDto {
       Antioxidante,
       update_by,
       update_at,
-      state
+      state,
+      ptmq,
     } = props;
 
     const errores: string[] = [];
@@ -117,7 +120,8 @@ export class UpdatePedidoProduccionDto {
         Antioxidante,
         update_by,
         update_at ?? newUpdateAt,
-        state
+        state,
+        ptmq ?? false
       )
     ];
   }
