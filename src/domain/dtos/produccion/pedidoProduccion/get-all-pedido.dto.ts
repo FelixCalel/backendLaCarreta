@@ -25,7 +25,8 @@ export class GetAllPedidoProduccionDto {
     public create_by: number,
     public update_by: number | null,
     public state: boolean,
-    public id_detallePedido: number
+    public id_detallePedido: number,
+    public ptmq: boolean = false,
   ) { }
 
   static create(props: { [key: string]: any }): [string?, GetAllPedidoProduccionDto?] {
@@ -59,7 +60,8 @@ export class GetAllPedidoProduccionDto {
       props.create_by,
       props.update_by ?? null,
       props.state,
-      props.id_detallePedido
+      props.id_detallePedido,
+      props.ptmq ?? false
     )];
   }
 }
