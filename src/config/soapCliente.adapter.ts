@@ -1,7 +1,6 @@
-import { writeFile } from 'fs';
 import * as soap from 'soap';
 import { envs } from './envs';
-
+import { ListaMaterialesRow } from '../domain/interfaces/iServices/iItems';
 
 const wsdlUrl = envs.WSDLURL.toString();
 
@@ -19,6 +18,8 @@ export async function consultaClientesAsync(args: {}) {
     return { error: { message: error } };
   }
 }
+
+
 
 export async function consultaClientes() {
   try {
@@ -164,23 +165,70 @@ export async function crearOrdenVentaAdapter(a: CrearOrdenArgs): Promise<string>
 }
 
 
-// const WSDL = 'http://10.111.110.10:8080/ConsultaSAP.asmx?WSDL';
+
+export async function CAListaMaterialesClient(args: {
+  parentCode: string;
+  dbsap: string;
+  ipsap: string;
+  warehouses?: string | string[];
+}): Promise<ListaMaterialesRow[] | { error: unknown }> {
+  try {
+    const client = await soap.createClientAsync(wsdlUrl);
+
+    const warehouses = Array.isArray(args.warehouses)
+      ? args.warehouses.map(w => `'${w}'`).join(',')
+      : args.warehouses;
+
+    console.log('[SOAP‑REQUEST]', { parentCode: args.parentCode, warehouses });
+
+    const [resp] = await client.CAListaMaterialesAsync({
+      dbsap: args.dbsap,
+      ipsap: args.ipsap,
+      parentCode: args.parentCode,
+      warehouses,
+    });
+
+    const raw = resp.CAListaMaterialesResult as unknown;
+    console.log('[SOAP‑RESPONSE‑RAW]', JSON.stringify(raw).slice(0, 300));
+
+    return typeof raw === 'string' ? JSON.parse(raw) : (raw as ListaMaterialesRow[]);
+  } catch (err) {
+    console.error('[SOAP‑ERROR]', err);
+    return { error: err };
+  }
+}
+
+
+
+// if (require.main === module) {
+//   (async () => {
+//     const data = await CAListaMaterialesClient({
+//       dbsap: 'WPruebas_01_PY_MaryLinda',
+//       ipsap: 'SAP-TEM',
+//       warehouses: 'CA-0300,CA-0100',
+//     });
+
+//     if (Array.isArray(data)) {
+//       console.log('✅ Filas:', data.length);
+//       console.dir(data.slice(0, 5), { depth: null });
+//     } else {
+//       console.error('❌ WS error:', data.error);
+//     }
+//   })();
+// }
+
 
 // (async () => {
-//   const c = await soap.createClientAsync(WSDL, { escapeXML: false });
-
-//   const payload = {
-//     dbsap: 'WPruebas_PY',
+//   const data = await CAListaMaterialesClient({
+//     dbsap: 'WPruebas_01_PY_MaryLinda',
 //     ipsap: 'SAP-TEM',
-//     moneda: 'QTZ',
-//     cardcode: 'DEU-0260',
-//     fechaEntrega: '2025-06-30',
-//     comentarios: 'PRUEBA AISLADA',
-//     detalles: '[{"itemcode":"300.045.026","cantidad":1,"precio":10}]'
-//   };
+//     warehouses: "'CA-0300','CA-0100'"
+//   });
 
-//   c.on('request', xml => console.log('\n===== XML ENVIADO =====\n' + xml + '\n=======================\n'));
-
-//   const [r] = await c.crear_orden_ventaAsync(payload);
-//   console.log('\n========= RESPUESTA =========\n', r.crear_orden_ventaResult, '\n=============================\n');
+//   if (Array.isArray(data)) {
+//     console.log('✅ Total filas recibidas:', data.length);
+//     console.dir(data.slice(0, 5), { depth: null });
+//   } else {
+//     console.error('❌ Error:', data);
+//   }
 // })();

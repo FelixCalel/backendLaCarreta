@@ -631,25 +631,26 @@ model proceso_etapa_detalle_Pedido {
 }
 
 model prod_receta {
-  id                 Int      @id @default(autoincrement())
+  id                 Int          @id @default(autoincrement())
   item               Int
   descripcion        String?
   cantidad_base      Decimal
   cantidad_requerida Decimal
   nombre_unidad      String
-  Almacen            String
-  create_at          DateTime @default(now())
-  update_at          DateTime @updatedAt
+  id_almacen         Int
+  create_at          DateTime     @default(now())
+  update_at          DateTime     @updatedAt
   create_by          Int
   update_by          Int?
-  state              Boolean  @default(true)
+  state              Boolean      @default(true)
   productos_id       Int
-  producto           Producto @relation(fields: [productos_id], references: [id], onDelete: Cascade)
+  almacen            prod_almacen @relation("almacenProdReceta", fields: [id_almacen], references: [id])
+  producto           Producto     @relation(fields: [productos_id], references: [id], onDelete: Cascade)
 }
 
 model prod_pedido_receta {
   id                  Int                    @id @default(autoincrement())
-  item                Int?
+  item                String
   id_almacen          Int
   descripcion         String?
   cantidad_base       Decimal
@@ -663,17 +664,21 @@ model prod_pedido_receta {
   pedido_produccionid Int
   almacen             prod_almacen           @relation("almacenPedidoReceta", fields: [id_almacen], references: [id])
   pedidoProduccion    prod_pedido_produccion @relation(fields: [pedido_produccionid], references: [id])
+
+  @@unique([item, pedido_produccionid])
 }
 
 model prod_almacen {
-  id        Int                  @id @default(autoincrement())
-  name      String
-  create_at DateTime             @default(now())
-  update_at DateTime             @updatedAt
-  create_by Int
-  update_by Int?
-  state     Boolean
-  recetas   prod_pedido_receta[] @relation("almacenPedidoReceta")
+  id          Int                  @id @default(autoincrement())
+  name        String               @unique
+  descripcion String?
+  create_at   DateTime             @default(now())
+  update_at   DateTime             @updatedAt
+  create_by   Int                  @default(1)
+  update_by   Int?                 @default(1)
+  state       Boolean              @default(true)
+  recetas     prod_pedido_receta[] @relation("almacenPedidoReceta")
+  prodReceta  prod_receta[]        @relation("almacenProdReceta")
 }
 
 model prod_mp_Solicitada {

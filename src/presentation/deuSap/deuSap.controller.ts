@@ -3,7 +3,6 @@ import { SapFunctionsService } from '../services/sap-ws/sapFuncs.service';
 // import { consultaClientesAsync } from '../../config/soapCliente.adapter';
 
 export class SapController {
-
     constructor(
         private readonly clientes = new SapFunctionsService(),
     ) { }
@@ -17,6 +16,7 @@ export class SapController {
             res.status(500).send(err);
         }
     }
+
 
     public consultarClientes = async (req: Request, res: Response) => {
         const dbsap = req.body.dbsap
