@@ -229,24 +229,26 @@ model Ciudad {
 }
 
 model Pedido {
-  id             Int             @id @default(autoincrement())
-  ciudadId       Int
-  deudorId       Int
-  tiendaId       Int
-  usuarioId      Int?
-  estadoId       Int
-  creadoEl       DateTime        @default(now())
-  fechaOrden     DateTime
-  actualizadoEl  DateTime        @updatedAt
-  isActive       Boolean         @default(true)
-  comentario     String?
-  detallesPedido DetalleOrden[]
-  ciudad         Ciudad          @relation("CiudadPedido", fields: [ciudadId], references: [id])
-  deudor         Deudor          @relation("DeudorPedido", fields: [deudorId], references: [id])
-  tipoEstado     TipoEstado      @relation("EstadoPedido", fields: [estadoId], references: [id])
-  tienda         Tienda          @relation("TiendaPedido", fields: [tiendaId], references: [id])
-  usuario        Usuario?        @relation("UsuarioPedido", fields: [usuarioId], references: [id])
-  procesoEtapa   proceso_etapa[]
+  id                Int             @id @default(autoincrement())
+  ciudadId          Int
+  deudorId          Int
+  tiendaId          Int
+  usuarioId         Int?
+  estadoId          Int
+  creadoEl          DateTime        @default(now())
+  fechaOrden        DateTime
+  fechaOrdenDisplay DateTime?       @default(now())
+  actualizadoEl     DateTime        @updatedAt
+  isActive          Boolean         @default(true)
+  comentario        String?
+  comentarioDisplay String?
+  detallesPedido    DetalleOrden[]
+  ciudad            Ciudad          @relation("CiudadPedido", fields: [ciudadId], references: [id])
+  deudor            Deudor          @relation("DeudorPedido", fields: [deudorId], references: [id])
+  tipoEstado        TipoEstado      @relation("EstadoPedido", fields: [estadoId], references: [id])
+  tienda            Tienda          @relation("TiendaPedido", fields: [tiendaId], references: [id])
+  usuario           Usuario?        @relation("UsuarioPedido", fields: [usuarioId], references: [id])
+  procesoEtapa      proceso_etapa[]
 
   @@index([usuarioId])
   @@map("pedidos")

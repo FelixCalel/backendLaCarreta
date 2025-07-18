@@ -8,8 +8,10 @@ export class UpdatePedidosDto {
         public usuarioId?: number | null,
         public estadoId?: number,
         public comentario?: string,
+        public comentarioDisplay?: string | null,
         public creadoEl?: Date,
         public fechaOrden?: Date | string,
+        public fechaOrdenDisplay?: Date | null,
         public actualizadoEl?: Date,
         public isActive?: boolean,
     ) { }
@@ -23,8 +25,10 @@ export class UpdatePedidosDto {
         if (this.usuarioId !== undefined) returnObj.usuarioId = this.usuarioId;
         if (this.estadoId) returnObj.estadoId = this.estadoId;
         if (this.comentario) returnObj.comentario = this.comentario;
+        if (this.comentarioDisplay) returnObj.comentarioDisplay = this.comentarioDisplay;
         if (this.creadoEl) returnObj.creadoEl = this.creadoEl;
         if (this.fechaOrden) returnObj.fechaOrden = this.fechaOrden;
+        if (this.fechaOrdenDisplay) returnObj.fechaOrdenDisplay = this.fechaOrdenDisplay;
         if (this.actualizadoEl) returnObj.actualizadoEl = this.actualizadoEl;
         if (this.isActive) returnObj.isActive = this.isActive;
 
@@ -40,8 +44,10 @@ export class UpdatePedidosDto {
             usuarioId,
             estadoId,
             comentario,
+            comentarioDisplay,
             creadoEl,
             fechaOrden,
+            fechaOrdenDisplay,
             actualizadoEl,
             isActive
         } = props
@@ -62,8 +68,10 @@ export class UpdatePedidosDto {
             usuarioId,
             estadoId,
             comentario,
+            comentarioDisplay,
             creadoEl,
             fechaOrden,
+            fechaOrdenDisplay,
             actualizadoEl,
             isActive)];
     }
