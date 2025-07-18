@@ -1,109 +1,157 @@
 import { prisma } from '../../../data/postgres';
-import { ItemsResultClient } from '../../../config';
-import { ItemsResponse } from '../../../domain/interfaces/iServices/iItems';
-import { PedidoRecetaDTO } from '../../../domain/dtos/receta/receta-dto';
-import { PedidoRecetaEntity } from '../../../domain/entities/receta.entity';
+import { CAListaMaterialesClient } from '../../../config/soapCliente.adapter';
+import { CreateProdRecetaDTO } from '../../../domain/dtos/receta/prodReceta-dto';
+import { Prisma } from '@prisma/client';
+
+interface Args {
+    //pedidoProduccionId: number;
+    dbsap: string;
+    ipsap: string;
+    warehouses?: string | string[];
+}
 
 export class PedidoRecetaService {
 
-    async obtenerRecetaDesdeSAP(params: {
-        pedidoProduccionId: number;
-        dbsap: string;
-        ipsap: string;
-    }) {
+    //     async obtenerRecetaDesdeSAP(a: Args) {
+    //         const { pedidoProduccionId, warehouses, dbsap, ipsap } = a;
 
-        const { pedidoProduccionId, dbsap, ipsap } = params;
-        console.log('▶️  BODY recibido:', params);
+    //         const pedido = await prisma.prod_pedido_produccion.findUnique({
+    //             where: { id: pedidoProduccionId },
+    //             select: { detallePedido: { select: { producto: { select: { codigo: true } } } } },
+    //         });
+    //         if (!pedido) throw new Error(`Pedido ${pedidoProduccionId} no existe`);
+    //         const itemPadre = pedido.detallePedido.producto.codigo;
 
-        const resultados: {
-            pedidoProduccionId: number;
-            status: 'SUCCESS' | 'ERROR';
-            sapResponse: unknown;
-        }[] = [];
+    //         const ws = await CAListaMaterialesClient({ parentCode: itemPadre, dbsap, ipsap, warehouses });
+    //         if (!Array.isArray(ws)) throw ws.error;
 
-        try {
-            const pedido = await prisma.prod_pedido_produccion.findUnique({
-                where: { id: pedidoProduccionId },
-                include: {
-                    detallePedido: {
-                        include: { producto: { select: { codigo: true } } }
-                    }
-                }
-            });
+    //         const componentes = ws.filter(r => r.Code === itemPadre);
+    //         if (!componentes.length) throw new Error(`El WS devolvió 0 componentes del padre ${itemPadre}`);
+
+    //         const datosDTO: PedidoRecetaDTO[] = [];
+    //         for (const c of componentes) {
+    //             const almacenId = await this.toAlmacenId(c.Warehouse);
+    //             const [msg, dto] = PedidoRecetaDTO.create({
+    //                 item: c.code,
+    //                 descripcion: c.ItemName,
+    //                 cantidad_base: 1,
+    //                 cantidad_requerida: Number(c.Quantity),
+    //                 nombre_unidad: 'Unidad',
+    //                 idAlmacen: almacenId,
+    //             });
+    //             if (msg !== 'SUCCESS' || !dto) throw new Error(msg);
+    //             datosDTO.push(dto);
+    //         }
+    //         const { count } = await prisma.prod_pedido_receta.createMany({
+    //             data: datosDTO.map(d => ({
+    //                 item: d.item,
+    //                 descripcion: d.descripcion,
+    //                 cantidad_base: d.cantidad_base,
+    //                 cantidad_requerida: d.cantidad_requerida,
+    //                 nombre_unidad: d.nombre_unidad,
+    //                 id_almacen: d.idAlmacen,
+    //                 pedido_produccionid: pedidoProduccionId,
+    //             })),
+    //             skipDuplicates: true,
+    //         });
+    //         return {
+    //             pedidoProduccionId,
+    //             itemPadre,
+    //             componentes_en_WS: componentes.length,
+    //         };
+    //     }
+
+    //     private async toAlmacenId(code: string): Promise<number> {
+    //         const rec = await prisma.prod_almacen.findFirst({ where: { name: code } });
+    //         if (!rec) throw new Error(`Almacén ${code} no existe en prod_almacen`);
+    //         return rec.id;
+    //     };
 
 
-            if (!pedido)
-                throw new Error(`pedidoProduccionId ${pedidoProduccionId} no existe`);
+    // private async toAlmacenId(code: string): Promise<number> {
+    //     const rec = await prisma.prod_almacen.findFirst({ where: { name: code } });
+    //     if (!rec) throw new Error(`Almacén "${code}" no existe en prod_almacen`);
+    //     return rec.id;
+    // }
 
-            const itemPadre = pedido.detallePedido.producto.codigo;
 
-            console.log('🌐 Llamando ItemsResultClient con →', {
-                itemCode: itemPadre, dbsap, ipsap
-            });
-            const raw = await ItemsResultClient({ itemCode: itemPadre, dbsap, ipsap });
-            console.log('🌐 Respuesta cruda de SAP (truncada):', raw?.toString().slice(0, 200), '...');
+    // async importarTodasLasRecetasDesdeSAP(
+    //     { dbsap, ipsap, warehouses }: Args,
+    // ) {
 
-            resultados.push({
-                pedidoProduccionId,
-                status: 'SUCCESS',
-                sapResponse: raw
-            });
+    //     /* --------------------------------------------------------------------
+    //      * 1️⃣  LLAMADA ÚNICA AL WEBSERVICE
+    //      * ------------------------------------------------------------------ */
+    //     const ws = await CAListaMaterialesClient({
+    //         parentCode: '',          //  ←  '' ó '*' para “traer todo”
+    //         dbsap,
+    //         ipsap,
+    //         warehouses,               // "'CA-0300','CA-0100', …"
+    //     });
+    //     if (!Array.isArray(ws)) throw ws.error;          // si viene { error }
 
-            const componentes: ItemsResponse[] = JSON.parse(raw);
-            console.log(`🔄 Componentes recibidos: ${componentes.length}`);
+    //     /* --------------------------------------------------------------------
+    //      * 2️⃣  CARGAR CATÁLOGOS LOCALES EN MEMORIA
+    //      * ------------------------------------------------------------------ */
+    //     const mapProd = new Map(
+    //         (await prisma.producto.findMany({ select: { id: true, codigo: true } }))
+    //             .map(p => [p.codigo, p.id]),
+    //     );
 
-            const recetas = componentes.map(c => {
-                const [msg, dto] = PedidoRecetaDTO.create({
-                    item: c.ItemCode,
-                    descripcion: c.ItemName,
-                    cantidad_base: 1,
-                    cantidad_requerida: parseFloat(c.OnHand) || 0,
-                    //nombre_unidad: c.InvntryUom ?? 'unidad',
-                    Almacen: c.WhsCode,
-                });
-                if (msg !== 'SUCCESS' || !dto)
-                    throw new Error(`Validación receta SAP: ${msg}`);
-                return PedidoRecetaEntity.fromObject({
-                    ...dto,
-                    pedido_produccionId: pedidoProduccionId
-                });
-            });
+    //     const mapAlm = new Map(
+    //         (await prisma.prod_almacen.findMany({ select: { id: true, name: true } }))
+    //             .map(a => [a.name, a.id]),
+    //     );
 
-            const creados = await prisma.$transaction(
-                recetas.map(r =>
-                    prisma.prod_pedido_receta.create({
-                        data: {
-                            item: r.item,
-                            id_almacen: r.Almacen,
-                            descripcion: r.descripcion,
-                            cantidad_base: r.cantidad_base,
-                            cantidad_requerida: r.cantidad_requerida,
-                            nombre_unidad: r.nombre_unidad,
-                            pedido_produccionid: pedidoProduccionId,
-                        }
-                    })
-                )
-            );
+    //     /* --------------------------------------------------------------------
+    //      * 3️⃣  CONSTRUIR EL LOTE GLOBAL
+    //      * ------------------------------------------------------------------ */
+    //     const lote: Prisma.prod_recetaCreateManyInput[] = [];
+    //     const errores: string[] = [];
 
-            console.log(`💾 Recetas insertadas: ${creados.length}`, creados.map(r => r.id));
+    //     for (const r of ws) {
+    //         //  r.Code  : código padre
+    //         //  r.code  : código componente
+    //         if (r.Code === r.code) continue;               // descartar fila cabecera
 
-            resultados[resultados.length - 1].sapResponse = {
-                itemPadre,
-                componentes: componentes.length,
-                recetasInsertadas: creados.map(r => r.id)
-            };
+    //         const hijoId = mapProd.get(r.code);
+    //         const almId = mapAlm.get(r.Warehouse);
 
-            console.log('✅ FIN obtenerRecetaDesdeSAP');
-            return resultados;
+    //         if (!hijoId) { errores.push(`Componente ${r.code} sin match`); continue; }
+    //         if (!almId) { errores.push(`Almacén ${r.Warehouse} sin match`); continue; }
 
-        } catch (error) {
-            console.error('❌ Error en obtenerRecetaDesdeSAP:', error);
-            resultados.push({
-                pedidoProduccionId,
-                status: 'ERROR',
-                sapResponse: String(error)
-            });
-            throw error;
-        }
-    }
+    //         lote.push({
+    //             item: r.code,
+    //             descripcion: r.ItemName ?? null,
+    //             cantidad_base: 1,
+    //             cantidad_requerida: Number(r.Quantity),
+    //             nombre_unidad: r.Unit || 'Unidad',
+    //             id_almacen: almId,
+    //             productos_id: hijoId,
+    //             create_by: 0,
+    //         });
+    //     }
+
+    //     /* --------------------------------------------------------------------
+    //      * 4️⃣  INSERTAR EN BLOQUES (EVITA LÍMITE DE createMany = 10 000 FILAS)
+    //      * ------------------------------------------------------------------ */
+    //     let registrosInsertados = 0;
+    //     for (let i = 0; i < lote.length; i += 1000) {
+    //         const { count } = await prisma.prod_receta.createMany({
+    //             data: lote.slice(i, i + 1000),
+    //             skipDuplicates: true,
+    //         });
+    //         registrosInsertados += count;
+    //     }
+
+    //     /* --------------------------------------------------------------------
+    //      * 5️⃣  DEVOLVER RESUMEN
+    //      * ------------------------------------------------------------------ */
+    //     return {
+    //         filasWS: ws.length,
+    //         registrosInsertados,
+    //         errores,
+    //     };
+    // }
+
 }

@@ -6,7 +6,8 @@ class PedidoRecetaRoutes {
         const router = Router();
         const controller = new PedidoRecetaController();
 
-        router.post('/registrarRecetas', controller.obtenerRecetaSAP);
+        //router.post('/importarRecetas', controller.importarTodas);
+        //router.post('/registrarRecetas/:pedidoProduccionId', controller.obtenerRecetaSAP);
 
         return router;
     }
