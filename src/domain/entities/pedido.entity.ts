@@ -1,4 +1,3 @@
-
 export class Pedido {
     id: number;
     ciudadId: number;
@@ -7,10 +6,13 @@ export class Pedido {
     usuarioId?: number | null;
     estadoId: number;
     comentario?: string | null;
+    comentarioDisplay?: string | null;
     creadoEl: Date;
     fechaOrden: Date;
+    fechaOrdenDisplay?: Date | null;
     actualizadoEl: Date;
     isActive: boolean;
+
 
 
     nombreCiudad?: string;
@@ -28,8 +30,10 @@ export class Pedido {
         usuarioId = null,
         estadoId,
         comentario,
+        comentarioDisplay,
         creadoEl,
         fechaOrden,
+        fechaOrdenDisplay,
         actualizadoEl,
         nombreCiudad,
         nombreTienda,
@@ -54,8 +58,10 @@ export class Pedido {
         this.usuarioId = usuarioId;
         this.estadoId = estadoId;
         this.comentario = comentario;
+        this.comentarioDisplay = comentarioDisplay;
         this.creadoEl = creadoEl;
         this.fechaOrden = fechaOrden;
+        this.fechaOrdenDisplay = fechaOrdenDisplay;
         this.actualizadoEl = actualizadoEl;
         this.nombreCiudad = nombreCiudad;
         this.nombreTienda = nombreTienda;
@@ -74,9 +80,11 @@ export class Pedido {
             tiendaId,
             usuarioId,
             comentario,
+            comentarioDisplay,
             estadoId,
             creadoEl,
             fechaOrden,
+            fechaOrdenDisplay,
             actualizadoEl,
             nombreCiudad,
             nombreTienda,
@@ -95,8 +103,10 @@ export class Pedido {
             usuarioId: usuarioId ?? null,
             estadoId,
             comentario,
+            comentarioDisplay,
             creadoEl,
             fechaOrden,
+            fechaOrdenDisplay,
             actualizadoEl,
             nombreCiudad,
             nombreTienda,

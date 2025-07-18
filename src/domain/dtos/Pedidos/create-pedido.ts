@@ -6,7 +6,9 @@ export class CreatePedidosDto {
         public usuarioId: number | null,
         public estadoId: number,
         public comentario: string,
-        public fechaOrden: Date
+        public comentarioDisplay: string | null,
+        public fechaOrden: Date,
+        public fechaOrdenDisplay?: Date | null,
     ) { }
 
     static create(props: { [key: string]: any }): [string?, CreatePedidosDto?] {
@@ -29,11 +31,14 @@ export class CreatePedidosDto {
             return [errores.join(', '), undefined];
         }
 
-        const { ciudadId, deudorId, tiendaId, usuarioId, estadoId, comentario } = props;
+        const { ciudadId, deudorId, tiendaId, usuarioId, estadoId, comentario, comentarioDisplay } = props;
         const fechaOrden = props.fechaOrden ?? new Date();
+        const fechaOrdenDisplay = props.fechaOrdenDisplay ?? new Date();
+
 
         return [undefined, new CreatePedidosDto(
-            ciudadId, deudorId, tiendaId, usuarioId ?? null, estadoId, comentario, fechaOrden
+            ciudadId, deudorId, tiendaId, usuarioId ?? null, estadoId, comentario, comentarioDisplay,
+            fechaOrden, fechaOrdenDisplay
         )];
     }
 
@@ -45,7 +50,9 @@ export class CreatePedidosDto {
             usuarioId: this.usuarioId,
             estadoId: this.estadoId,
             comentario: this.comentario,
-            fechaOrden: this.fechaOrden
+            comentarioDisplay: this.comentarioDisplay,
+            fechaOrden: this.fechaOrden,
+            fechaOrdenDisplay: this.fechaOrdenDisplay,
         };
     }
 }
