@@ -632,7 +632,7 @@ model proceso_etapa_detalle_Pedido {
 
 model prod_receta {
   id                 Int          @id @default(autoincrement())
-  item               Int
+  item               String?
   descripcion        String?
   cantidad_base      Decimal
   cantidad_requerida Decimal
@@ -665,7 +665,7 @@ model prod_pedido_receta {
   almacen             prod_almacen           @relation("almacenPedidoReceta", fields: [id_almacen], references: [id])
   pedidoProduccion    prod_pedido_produccion @relation(fields: [pedido_produccionid], references: [id])
 
-  @@unique([item, pedido_produccionid])
+  @@unique([item, id_almacen, pedido_produccionid])
 }
 
 model prod_almacen {

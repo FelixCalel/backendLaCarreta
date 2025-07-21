@@ -11,13 +11,7 @@ interface Args {
 export class PedidoRecetaService {
 
     async importarTodasLasRecetasDesdeSAP({ dbsap, ipsap, warehouses }: Args) {
-
-        const ws = await CAListaMaterialesClient({
-            parentCode: '',
-            dbsap,
-            ipsap,
-            warehouses,
-        });
+        const ws = await CAListaMaterialesClient({ parentCode: '', dbsap, ipsap, warehouses });
         if (!Array.isArray(ws)) throw ws.error;
 
         const mapProd = new Map(
@@ -29,6 +23,13 @@ export class PedidoRecetaService {
                 .map(a => [a.name, a.id]),
         );
 
+        const existentes = await prisma.prod_receta.findMany({
+            select: { item: true, id_almacen: true, productos_id: true }
+        });
+        const setExistentes = new Set(
+            existentes.map(r => `${r.item}|${r.id_almacen}|${r.productos_id}`)
+        );
+
         const lote: Prisma.prod_recetaCreateManyInput[] = [];
         const errores: string[] = [];
 
@@ -37,9 +38,11 @@ export class PedidoRecetaService {
 
             const hijoId = mapProd.get(r.code);
             const almId = mapAlm.get(r.Warehouse);
-
             if (!hijoId) { errores.push(`Componente ${r.code} sin match`); continue; }
             if (!almId) { errores.push(`Almacén ${r.Warehouse} sin match`); continue; }
+
+            const key = `${r.code}|${almId}|${hijoId}`;
+            if (setExistentes.has(key)) continue;
 
             lote.push({
                 item: r.code,

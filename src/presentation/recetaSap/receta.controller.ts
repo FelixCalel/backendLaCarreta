@@ -1,5 +1,5 @@
-import { Request, Response } from 'express'
-import { PedidoRecetaService } from '../services/sap-ws/recetaSap-service'
+import { Request, Response } from 'express';
+import { PedidoRecetaService } from '../services/sap-ws/recetaSap-service';
 
 export class PedidoRecetaController {
     constructor(private readonly service = new PedidoRecetaService()) { }
@@ -18,7 +18,4 @@ export class PedidoRecetaController {
             res.status(500).json({ msg: 'Error', error: e.message ?? e });
         }
     };
-
 }
-
-
