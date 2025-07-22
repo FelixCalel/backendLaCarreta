@@ -1,43 +1,33 @@
+// src/domain/dtos/receta/receta-dto.ts
 export class PedidoRecetaDTO {
     private constructor(
-        public item: number,
+        public item: string,
         public descripcion: string,
         public cantidad_base: number,
         public cantidad_requerida: number,
         public nombre_unidad: string,
-        public Almacen: number
+        public idAlmacen: number,
     ) { }
 
-    static create(props: { [key: string]: any }): [string?, PedidoRecetaDTO?] {
-        const errores: string[] = [];
+    static create(p: Record<string, unknown>): [string, PedidoRecetaDTO?] {
+        const err: string[] = [];
+        const req = (k: string) => (p[k] == null ? err.push(`"${k}" es obligatorio`) : undefined);
 
-        if (!props.item) errores.push('El campo "item" es obligatorio.');
-        if (!props.descripcion) errores.push('La "descripcion" es obligatoria.');
-        if (props.cantidad_base == null) errores.push('La "cantidad_base" es obligatoria.');
-        if (props.cantidad_requerida == null) errores.push('La "cantidad_requerida" es obligatoria.');
-        if (!props.nombre_unidad) errores.push('El "nombre_unidad" es obligatorio.');
-        if (!props.Almacen) errores.push('El "Almacen" es obligatorio.');
+        req('item'); req('descripcion');
+        req('cantidad_base'); req('cantidad_requerida');
+        req('nombre_unidad'); req('idAlmacen');
 
-        if (errores.length > 0) {
-            return [errores.join(', '), undefined];
-        }
-
-        const {
-            item,
-            descripcion,
-            cantidad_base,
-            cantidad_requerida,
-            nombre_unidad,
-            Almacen,
-        } = props;
-
-        return ['SUCCESS', new PedidoRecetaDTO(
-            item,
-            descripcion,
-            cantidad_base,
-            cantidad_requerida,
-            nombre_unidad,
-            Almacen
-        )];
+        if (err.length) return [err.join(', ')];
+        return [
+            'SUCCESS',
+            new PedidoRecetaDTO(
+                String(p.item),
+                String(p.descripcion),
+                Number(p.cantidad_base),
+                Number(p.cantidad_requerida),
+                String(p.nombre_unidad),
+                Number(p.idAlmacen),
+            ),
+        ];
     }
 }

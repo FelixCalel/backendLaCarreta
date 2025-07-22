@@ -1,21 +1,18 @@
 import { Router } from 'express'
 import { ItemsSapController } from './itemsSap.controller'
-
 // import { AuthMiddleware } from '../../middleware'
 
-
 class ItemsSapRoutes {
-     
-     static get routes(): Router {
 
-        const router = Router()
-        const controller = new ItemsSapController()
+   static get routes(): Router {
 
-        // Para obtener todos los items de SAP 
-        router.post('/sincronizarItems',controller.queryItems);
+      const router = Router()
+      const controller = new ItemsSapController()
+      // Para obtener todos los items de SAP 
+      router.post('/sincronizarItems', controller.queryItems);
 
-        return router
-     }
+      return router
+   }
 }
 
 export default ItemsSapRoutes

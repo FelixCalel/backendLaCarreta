@@ -1,109 +1,79 @@
 import { prisma } from '../../../data/postgres';
-import { ItemsResultClient } from '../../../config';
-import { ItemsResponse } from '../../../domain/interfaces/iServices/iItems';
-import { PedidoRecetaDTO } from '../../../domain/dtos/receta/receta-dto';
-import { PedidoRecetaEntity } from '../../../domain/entities/receta.entity';
+import { CAListaMaterialesClient } from '../../../config/soapCliente.adapter';
+import { Prisma } from '@prisma/client';
+
+interface Args {
+    dbsap: string;
+    ipsap: string;
+    warehouses?: string | string[];
+}
 
 export class PedidoRecetaService {
 
-    async obtenerRecetaDesdeSAP(params: {
-        pedidoProduccionId: number;
-        dbsap: string;
-        ipsap: string;
-    }) {
+    async importarTodasLasRecetasDesdeSAP({ dbsap, ipsap, warehouses }: Args) {
+        const ws = await CAListaMaterialesClient({ parentCode: '', dbsap, ipsap, warehouses });
+        if (!Array.isArray(ws)) throw ws.error;
 
-        const { pedidoProduccionId, dbsap, ipsap } = params;
-        console.log('▶️  BODY recibido:', params);
+        const mapProd = new Map(
+            (await prisma.producto.findMany({ select: { id: true, codigo: true } }))
+                .map(p => [p.codigo, p.id]),
+        );
+        const mapAlm = new Map(
+            (await prisma.prod_almacen.findMany({ select: { id: true, name: true } }))
+                .map(a => [a.name, a.id]),
+        );
 
-        const resultados: {
-            pedidoProduccionId: number;
-            status: 'SUCCESS' | 'ERROR';
-            sapResponse: unknown;
-        }[] = [];
+        const existentes = await prisma.prod_receta.findMany({
+            select: { productos_id: true, item: true, id_almacen: true },
+        });
+        const setExistentes = new Set(
+            existentes.map(r => `${r.productos_id}|${r.item}|${r.id_almacen}`)
+        );
 
-        try {
-            const pedido = await prisma.prod_pedido_produccion.findUnique({
-                where: { id: pedidoProduccionId },
-                include: {
-                    detallePedido: {
-                        include: { producto: { select: { codigo: true } } }
-                    }
-                }
+        const lote: Prisma.prod_recetaCreateManyInput[] = [];
+        const errores: string[] = [];
+
+        for (const r of ws) {
+            if (r.Code === r.code) continue;
+
+            const padreId = mapProd.get(r.Code);
+            const hijoCod = r.code;
+            const hijoDesc = r.ItemName ?? null;
+            const hijoIdAlm = mapAlm.get(r.Warehouse);
+
+            if (!padreId) { errores.push(`Padre "${r.Code}" sin match`); continue; }
+            if (!hijoIdAlm) { errores.push(`Almacén "${r.Warehouse}" sin match`); continue; }
+            if (!hijoCod) { errores.push(`Fila sin código componente`); continue; }
+
+            const key = `${padreId}|${hijoCod}|${hijoIdAlm}`;
+            if (setExistentes.has(key)) continue;
+
+            lote.push({
+                item: hijoCod,
+                descripcion: hijoDesc,
+                cantidad_base: 1,
+                cantidad_requerida: Number(r.Quantity),
+                nombre_unidad: r.Unit || 'Unidad',
+                id_almacen: hijoIdAlm,
+                productos_id: padreId,
+                create_by: 0,
             });
-
-
-            if (!pedido)
-                throw new Error(`pedidoProduccionId ${pedidoProduccionId} no existe`);
-
-            const itemPadre = pedido.detallePedido.producto.codigo;
-
-            console.log('🌐 Llamando ItemsResultClient con →', {
-                itemCode: itemPadre, dbsap, ipsap
-            });
-            const raw = await ItemsResultClient({ itemCode: itemPadre, dbsap, ipsap });
-            console.log('🌐 Respuesta cruda de SAP (truncada):', raw?.toString().slice(0, 200), '...');
-
-            resultados.push({
-                pedidoProduccionId,
-                status: 'SUCCESS',
-                sapResponse: raw
-            });
-
-            const componentes: ItemsResponse[] = JSON.parse(raw);
-            console.log(`🔄 Componentes recibidos: ${componentes.length}`);
-
-            const recetas = componentes.map(c => {
-                const [msg, dto] = PedidoRecetaDTO.create({
-                    item: c.ItemCode,
-                    descripcion: c.ItemName,
-                    cantidad_base: 1,
-                    cantidad_requerida: parseFloat(c.OnHand) || 0,
-                    //nombre_unidad: c.InvntryUom ?? 'unidad',
-                    Almacen: c.WhsCode,
-                });
-                if (msg !== 'SUCCESS' || !dto)
-                    throw new Error(`Validación receta SAP: ${msg}`);
-                return PedidoRecetaEntity.fromObject({
-                    ...dto,
-                    pedido_produccionId: pedidoProduccionId
-                });
-            });
-
-            const creados = await prisma.$transaction(
-                recetas.map(r =>
-                    prisma.prod_pedido_receta.create({
-                        data: {
-                            item: r.item,
-                            id_almacen: r.Almacen,
-                            descripcion: r.descripcion,
-                            cantidad_base: r.cantidad_base,
-                            cantidad_requerida: r.cantidad_requerida,
-                            nombre_unidad: r.nombre_unidad,
-                            pedido_produccionid: pedidoProduccionId,
-                        }
-                    })
-                )
-            );
-
-            console.log(`💾 Recetas insertadas: ${creados.length}`, creados.map(r => r.id));
-
-            resultados[resultados.length - 1].sapResponse = {
-                itemPadre,
-                componentes: componentes.length,
-                recetasInsertadas: creados.map(r => r.id)
-            };
-
-            console.log('✅ FIN obtenerRecetaDesdeSAP');
-            return resultados;
-
-        } catch (error) {
-            console.error('❌ Error en obtenerRecetaDesdeSAP:', error);
-            resultados.push({
-                pedidoProduccionId,
-                status: 'ERROR',
-                sapResponse: String(error)
-            });
-            throw error;
         }
+
+        let insertados = 0;
+        for (let i = 0; i < lote.length; i += 1000) {
+            const { count } = await prisma.prod_receta.createMany({
+                data: lote.slice(i, i + 1000),
+                skipDuplicates: true,
+            });
+            insertados += count;
+        }
+
+        return {
+            filasWS: ws.length,
+            registrosInsertados: insertados,
+            errores,
+        };
     }
+
 }

@@ -1,11 +1,11 @@
 
 export class Producto {
     id: number;
-    categoriaId?: number | null; 
+    categoriaId?: number | null;
     nombre: string;
     codigo: string;
     codigoAlmacen: string;
-    imagenPrincipal?: string | null; 
+    imagenPrincipal?: string | null;
     cantidadDisponible: number;
     congelado: boolean;
     itemInventario: boolean;
@@ -32,7 +32,7 @@ export class Producto {
     }: Partial<Producto>) {
         if (
             id === undefined || nombre === undefined || codigo === undefined || codigoAlmacen === undefined
-            || cantidadDisponible === undefined || congelado === undefined || itemInventario === undefined 
+            || cantidadDisponible === undefined || congelado === undefined || itemInventario === undefined
             || estaActivo === undefined || creadoEl === undefined || actualizadoEl === undefined
         ) {
             throw new Error("Faltan algunos campos requeridos");

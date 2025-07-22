@@ -4,6 +4,7 @@ import { prisma } from "../../data/postgres";
 import { CreatePedidosDto } from "../../domain/dtos/Pedidos/create-pedido";
 import { PedidosDatasource } from "../../domain/datasources/pedidos.datasource";
 import { UpdatePedidosDto } from "../../domain/dtos/Pedidos/update.pedidos";
+import { Prisma } from "@prisma/client";
 
 
 export class PedidosDataSourceImpl implements PedidosDatasource {
@@ -17,8 +18,10 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     usuarioId: createPedidosDto.usuarioId,
                     estadoId: createPedidosDto.estadoId,
                     comentario: createPedidosDto.comentario ?? "",
+                    comentarioDisplay: createPedidosDto.comentarioDisplay ?? null,
                     creadoEl: new Date(),
                     fechaOrden: createPedidosDto.fechaOrden ?? new Date(),
+                    fechaOrdenDisplay: createPedidosDto.fechaOrdenDisplay ?? new Date(),
                     actualizadoEl: new Date()
                 }
             });
@@ -82,7 +85,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
     async getByEstadoId(estadoId: number): Promise<Pedido[]> {
         const pedidosDB = await prisma.pedido.findMany({
             where: { estadoId },
-            include: { 
+            include: {
                 ciudad: { select: { nombre: true } },
                 deudor: { select: { nombre: true, correlativo: true } },
                 tienda: { select: { nombre: true } },
@@ -125,31 +128,63 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
 
     async updateFecha(updatePedidosDto: UpdatePedidosDto): Promise<Pedido> {
-        const { id, fechaOrden, comentario } = updatePedidosDto;
+        const {
+            id,
+            fechaOrden,
+            fechaOrdenDisplay,
+            comentario,
+            comentarioDisplay,
+        } = updatePedidosDto;
 
-        console.log('Fecha recibida:', fechaOrden);
-
-        let fechaOrdenActualizada: Date;
-
-        if (typeof fechaOrden === 'string') {
-            const [dia, mes, anio] = fechaOrden.split('/').map(Number);
+        const parseFechaDDMMYYYY = (valor: string, campo: string): Date => {
+            const [dia, mes, anio] = valor.split('/').map(Number);
             if (!dia || !mes || !anio) {
-                throw new CustomError(400, 'Formato de fecha inválido. Use dd/MM/yyyy');
+                throw new CustomError(
+                    400,
+                    `Formato de fecha inválido para ${campo}. Use dd/MM/yyyy`,
+                );
             }
-            fechaOrdenActualizada = new Date(anio, mes - 1, dia);
-            //fechaOrdenActualizada.setHours(0, 0, 0, 0);
-        } else {
-            throw new CustomError(400, 'La fecha debe ser una cadena en formato dd/MM/yyyy');
+            return new Date(anio, mes - 1, dia);
+        };
+
+        const data: Prisma.PedidoUpdateInput = {};
+
+        if (fechaOrden !== undefined) {
+            if (typeof fechaOrden !== 'string') {
+                throw new CustomError(
+                    400,
+                    'fechaOrden debe ser una cadena con formato dd/MM/yyyy',
+                );
+            }
+            data.fechaOrden = parseFechaDDMMYYYY(fechaOrden, 'fechaOrden');
         }
 
-        console.log('Fecha convertida:', fechaOrdenActualizada);
+        if (fechaOrdenDisplay !== undefined) {
+            if (typeof fechaOrdenDisplay !== 'string') {
+                throw new CustomError(
+                    400,
+                    'fechaOrdenDisplay debe ser una cadena con formato dd/MM/yyyy',
+                );
+            }
+            data.fechaOrdenDisplay = parseFechaDDMMYYYY(
+                fechaOrdenDisplay,
+                'fechaOrdenDisplay',
+            );
+        }
+
+        if (comentario !== undefined) data.comentario = comentario;
+        if (comentarioDisplay !== undefined) data.comentarioDisplay = comentarioDisplay;
+
+        if (Object.keys(data).length === 0) {
+            throw new CustomError(
+                400,
+                'No se enviaron campos válidos para actualizar en updateFecha()',
+            );
+        }
 
         const updatedDoc = await prisma.pedido.update({
             where: { id },
-            data: {
-                fechaOrden: fechaOrdenActualizada,
-                ...(comentario != undefined && { comentario }),
-            }
+            data,
         });
 
         return Pedido.fromObject(updatedDoc);
@@ -160,21 +195,27 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         const { id } = updatePedidosDto;
 
         const cleanUpdateData: any = {};
-        Object.keys(updatePedidosDto).forEach(key => {
-            const keyTyped = key as keyof typeof updatePedidosDto;
-            if (updatePedidosDto[keyTyped] !== undefined) {
-                cleanUpdateData[keyTyped] = updatePedidosDto[keyTyped];
+        Object.keys(updatePedidosDto).forEach((key) => {
+            const value = updatePedidosDto[key as keyof typeof updatePedidosDto];
+
+            if (value === undefined) return;
+
+            if (key === 'fechaOrdenDisplay' && typeof value === 'string') {
+                cleanUpdateData[key] = new Date(value + 'T00:00:00');
+            } else {
+                cleanUpdateData[key] = value;
             }
         });
 
         console.log('Datos a actualizar en la DB:', cleanUpdateData);
 
         const updatedDoc = await prisma.pedido.update({
-            where: { id },  // Actualiza por el id del pedido
+            where: { id },
             data: cleanUpdateData,
         });
 
         return Pedido.fromObject(updatedDoc);
     }
+
 
 }
