@@ -24,10 +24,10 @@ export class PedidoRecetaService {
         );
 
         const existentes = await prisma.prod_receta.findMany({
-            select: { item: true, id_almacen: true, productos_id: true }
+            select: { productos_id: true, item: true, id_almacen: true },
         });
         const setExistentes = new Set(
-            existentes.map(r => `${r.item}|${r.id_almacen}|${r.productos_id}`)
+            existentes.map(r => `${r.productos_id}|${r.item}|${r.id_almacen}`)
         );
 
         const lote: Prisma.prod_recetaCreateManyInput[] = [];
@@ -36,22 +36,26 @@ export class PedidoRecetaService {
         for (const r of ws) {
             if (r.Code === r.code) continue;
 
-            const hijoId = mapProd.get(r.code);
-            const almId = mapAlm.get(r.Warehouse);
-            if (!hijoId) { errores.push(`Componente ${r.code} sin match`); continue; }
-            if (!almId) { errores.push(`Almacén ${r.Warehouse} sin match`); continue; }
+            const padreId = mapProd.get(r.Code);
+            const hijoCod = r.code;
+            const hijoDesc = r.ItemName ?? null;
+            const hijoIdAlm = mapAlm.get(r.Warehouse);
 
-            const key = `${r.code}|${almId}|${hijoId}`;
+            if (!padreId) { errores.push(`Padre "${r.Code}" sin match`); continue; }
+            if (!hijoIdAlm) { errores.push(`Almacén "${r.Warehouse}" sin match`); continue; }
+            if (!hijoCod) { errores.push(`Fila sin código componente`); continue; }
+
+            const key = `${padreId}|${hijoCod}|${hijoIdAlm}`;
             if (setExistentes.has(key)) continue;
 
             lote.push({
-                item: r.code,
-                descripcion: r.ItemName ?? null,
+                item: hijoCod,
+                descripcion: hijoDesc,
                 cantidad_base: 1,
                 cantidad_requerida: Number(r.Quantity),
                 nombre_unidad: r.Unit || 'Unidad',
-                id_almacen: almId,
-                productos_id: hijoId,
+                id_almacen: hijoIdAlm,
+                productos_id: padreId,
                 create_by: 0,
             });
         }
@@ -71,4 +75,5 @@ export class PedidoRecetaService {
             errores,
         };
     }
+
 }
