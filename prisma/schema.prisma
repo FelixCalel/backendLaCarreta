@@ -644,6 +644,8 @@ model prod_receta {
   productos_id       Int
   almacen            prod_almacen @relation("almacenProdReceta", fields: [id_almacen], references: [id])
   producto           Producto     @relation(fields: [productos_id], references: [id], onDelete: Cascade)
+
+  @@unique([item, id_almacen, productos_id])
 }
 
 model prod_pedido_receta {
