@@ -179,7 +179,7 @@ export async function CAListaMaterialesClient(args: {
       ? args.warehouses.map(w => `'${w}'`).join(',')
       : args.warehouses;
 
-    console.log('[SOAP‑REQUEST]', { parentCode: args.parentCode, warehouses });
+    console.log('[SOAP‑REQUEST]', { dbsap: args.dbsap, ipsap: args.ipsap, warehouses });
 
     const [resp] = await client.CAListaMaterialesAsync({
       dbsap: args.dbsap,
