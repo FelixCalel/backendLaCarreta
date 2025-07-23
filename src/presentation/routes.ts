@@ -30,6 +30,7 @@ import { LineaTiempoRoutes } from "./produccion/lineaTiempo/lineaTiempo.routes";
 import { LineaTiempoDetalleRoutes } from "./produccion/lineaTiempoDetalle/lineaTiempoDetalle.routes";
 import { PedidoProduccionRoutes } from "./produccion/pedidoProd/routes";
 import PedidoRecetaRoutes from "./recetaSap/receta.routes";
+import PedidoRecetaRouter from "./produccion/recetaPedidoProduccion/receta-Pedido.routes";
 
 export class AppRoutes {
     static get routers(): Router {
@@ -66,6 +67,7 @@ export class AppRoutes {
         router.use('/lineaTiempo', LineaTiempoRoutes.routes);
         router.use('/lineaTiempoDetalle', LineaTiempoDetalleRoutes.routes);
         router.use('/pedidoProduccion', PedidoProduccionRoutes.routes);
+        router.use('/receta', PedidoRecetaRouter.routes);
 
         return router;
     }
