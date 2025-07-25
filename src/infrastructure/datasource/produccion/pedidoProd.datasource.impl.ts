@@ -184,7 +184,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 tienda: tienda.nombre,
                 pais: pais.nombre,
                 unidadMedida: r.unidadMedida.unidad,
-                etapaId: etapaActual?.id ?? 1,          // 1 = 'Orden Pedido'
+                etapaId: etapaActual?.id ?? 1,
                 etapaNombre: etapaActual?.nombre ?? 'Orden Pedido'
             });
 
@@ -263,4 +263,5 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
             throw new Error("Error al obtener los detalles del pedido y verificar la producción.");
         }
     }
+
 }
