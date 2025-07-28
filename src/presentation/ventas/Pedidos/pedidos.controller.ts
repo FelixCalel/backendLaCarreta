@@ -87,8 +87,8 @@ export class PedidosController {
 
     public updateEstadoPedidosById = async (req: Request, res: Response) => {
         const { id } = req.params;
-        const { estadoId, comentarioDisplay, fechaOrdenDisplay } = req.body;
-        const [error, updatePedidosDto] = UpdatePedidosDto.create({ id: Number(id), estadoId, comentarioDisplay, fechaOrdenDisplay });
+        const { estadoId, comentarioDisplay, fechaOrdenDisplay, comentario } = req.body;
+        const [error, updatePedidosDto] = UpdatePedidosDto.create({ id: Number(id), estadoId, comentarioDisplay, fechaOrdenDisplay, comentario });
         if (error) {
             console.log('Error:', error);
             return res.status(400).json({ message: error });
