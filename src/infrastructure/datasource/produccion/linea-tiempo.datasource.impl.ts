@@ -1,7 +1,7 @@
 import { prisma } from "../../../data/postgres";
 import { CustomError } from "../../../domain/errors/custom.error";
 import { LineaTiempoDataSource } from "../../../domain/datasources/lineaTeimpo.datasource";
-import { generateTrazabilidad } from "../../../presentation/middleware/trazabilidad";
+import { generateTrazabilidadTx } from "../../../presentation/middleware/trazabilidad";
 
 export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
     async procesarPedidosEstado5(): Promise<{ procesados: number; errores: string[] }> {
@@ -20,7 +20,7 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
         for (const pedido of pedidos) {
             try {
                 await prisma.$transaction(async (tx) => {
-                    const traz = await generateTrazabilidad(pedido.deudorId, new Date());
+                    const traz = await generateTrazabilidadTx(tx, pedido.deudorId);
                     await tx.proceso_etapa.create({
                         data: {
                             etapa_id: 1,
@@ -72,6 +72,7 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
                                 trazabilidad_Prod: traz,
                             },
                         });
+                        skipDuplicates: true
                     }
 
                     await tx.pedido.update({

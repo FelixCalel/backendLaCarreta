@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 export function getISOWeekNumber(date: Date): number {
@@ -33,4 +33,24 @@ export async function generateTrazabilidad(
     const posSemana = week[0] + isoDay + week[1];
 
     return code + posSemana;
+}
+
+export function generateTrazabilidadTx(
+    tx: Prisma.TransactionClient,
+    deudorId: number,
+    date: Date = new Date()
+) {
+    return tx.deudor.findUnique({
+        where: { id: deudorId },
+        select: { correlativo: true },
+    }).then((deudor) => {
+        if (!deudor?.correlativo) {
+            throw new Error(`Deudor ${deudorId} sin correlativo`);
+        }
+        const code = extractDigits(deudor.correlativo);
+        const week = String(getISOWeekNumber(date)).padStart(2, "0");
+        const isoDay = String(date.getDay() === 0 ? 7 : date.getDay());
+        const posSemana = week[0] + isoDay + week[1];
+        return code + posSemana;
+    });
 }
