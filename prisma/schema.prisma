@@ -627,6 +627,7 @@ model proceso_etapa_detalle_Pedido {
   etapa           etapa_detalle_Pedido @relation(fields: [etapa_id], references: [id])
   usuario         Usuario              @relation(fields: [usuario_id], references: [id])
 
+  @@unique([detalleOrden_id])
   @@map("proceso_etapa_detalle_Pedido")
 }
 
