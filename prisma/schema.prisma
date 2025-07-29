@@ -627,6 +627,7 @@ model proceso_etapa_detalle_Pedido {
   etapa           etapa_detalle_Pedido @relation(fields: [etapa_id], references: [id])
   usuario         Usuario              @relation(fields: [usuario_id], references: [id])
 
+  @@unique([detalleOrden_id])
   @@map("proceso_etapa_detalle_Pedido")
 }
 
@@ -742,6 +743,4 @@ model prod_pedido_produccion {
   detallePedido     DetalleOrden         @relation(fields: [id_detallePedido], references: [id], onDelete: Cascade)
   unidadMedida      prod_unidad_medida   @relation(fields: [id_unidadMedida], references: [id], onDelete: Cascade)
   pedidoReceta      prod_pedido_receta[]
-
-  @@unique([id_detallePedido])
 }
