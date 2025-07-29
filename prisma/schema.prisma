@@ -742,4 +742,6 @@ model prod_pedido_produccion {
   detallePedido     DetalleOrden         @relation(fields: [id_detallePedido], references: [id], onDelete: Cascade)
   unidadMedida      prod_unidad_medida   @relation(fields: [id_unidadMedida], references: [id], onDelete: Cascade)
   pedidoReceta      prod_pedido_receta[]
+
+  @@unique([id_detallePedido])
 }
