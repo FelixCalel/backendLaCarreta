@@ -4,6 +4,7 @@ export class UpdateProdPedidoRecetaDto {
         public item?: string,
         public id_almacen?: number,
         public descripcion?: string | null,
+        public cantidad_real?: number,
         public cantidad_base?: number,
         public cantidad_requerida?: number,
         public nombre_unidad?: string,
@@ -20,6 +21,7 @@ export class UpdateProdPedidoRecetaDto {
         if (this.item !== undefined) obj.item = this.item;
         if (this.id_almacen !== undefined) obj.id_almacen = this.id_almacen;
         if (this.descripcion !== undefined) obj.descripcion = this.descripcion;
+        if (this.cantidad_real !== undefined) obj.cantidad_real = this.cantidad_real;
         if (this.cantidad_base !== undefined) obj.cantidad_base = this.cantidad_base;
         if (this.cantidad_requerida !== undefined) obj.cantidad_requerida = this.cantidad_requerida;
         if (this.nombre_unidad !== undefined) obj.nombre_unidad = this.nombre_unidad;
@@ -38,6 +40,7 @@ export class UpdateProdPedidoRecetaDto {
             item,
             id_almacen,
             descripcion,
+            cantidad_real,
             cantidad_base,
             cantidad_requerida,
             nombre_unidad,
@@ -63,6 +66,7 @@ export class UpdateProdPedidoRecetaDto {
                 item,
                 id_almacen !== undefined ? Number(id_almacen) : undefined,
                 descripcion,
+                cantidad_real !== undefined ? Number(cantidad_real) : undefined,
                 cantidad_base !== undefined ? Number(cantidad_base) : undefined,
                 cantidad_requerida !== undefined ? Number(cantidad_requerida) : undefined,
                 nombre_unidad,

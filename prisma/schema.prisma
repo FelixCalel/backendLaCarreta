@@ -627,7 +627,6 @@ model proceso_etapa_detalle_Pedido {
   etapa           etapa_detalle_Pedido @relation(fields: [etapa_id], references: [id])
   usuario         Usuario              @relation(fields: [usuario_id], references: [id])
 
-  @@unique([detalleOrden_id])
   @@map("proceso_etapa_detalle_Pedido")
 }
 
@@ -656,6 +655,7 @@ model prod_pedido_receta {
   item                String
   id_almacen          Int
   descripcion         String?
+  cantidad_real       Decimal?
   cantidad_base       Decimal
   cantidad_requerida  Decimal
   nombre_unidad       String

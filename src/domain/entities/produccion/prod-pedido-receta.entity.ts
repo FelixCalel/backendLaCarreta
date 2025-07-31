@@ -4,6 +4,7 @@ export class ProdPedidoReceta {
     id_almacen: number;
     almacen_name: string | null;
     descripcion: string | null;
+    cantidad_real: number;
     cantidad_base: number;
     cantidad_requerida: number;
     nombre_unidad: string;
@@ -21,6 +22,7 @@ export class ProdPedidoReceta {
             id_almacen,
             almacen_name = null,
             descripcion = null,
+            cantidad_real,
             cantidad_base,
             cantidad_requerida,
             nombre_unidad,
@@ -36,6 +38,7 @@ export class ProdPedidoReceta {
             id === undefined ||
             item === undefined ||
             id_almacen === undefined ||
+            descripcion === undefined ||
             cantidad_base === undefined ||
             cantidad_requerida === undefined ||
             nombre_unidad === undefined ||
@@ -52,6 +55,7 @@ export class ProdPedidoReceta {
         this.id_almacen = id_almacen;
         this.almacen_name = almacen_name;
         this.descripcion = descripcion;
+        this.cantidad_real = Number(cantidad_real);
         this.cantidad_base = Number(cantidad_base);
         this.cantidad_requerida = Number(cantidad_requerida);
         this.nombre_unidad = nombre_unidad;
