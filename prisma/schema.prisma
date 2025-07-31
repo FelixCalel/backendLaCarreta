@@ -656,6 +656,7 @@ model prod_pedido_receta {
   item                String
   id_almacen          Int
   descripcion         String?
+  cantidad_real       Decimal?
   cantidad_base       Decimal
   cantidad_requerida  Decimal
   nombre_unidad       String
