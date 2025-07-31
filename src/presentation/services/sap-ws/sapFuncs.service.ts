@@ -102,18 +102,33 @@ export class SapFunctionsService {
             include: {
                 deudor: true,
                 tienda: true,
-                detallesPedido: { include: { producto: true } }
+                detallesPedido: {
+                    where: {
+                        cantidad: { gt: 0 },
+                        producto: { is: { estaActivo: true } },
+                    },
+                    include: { producto: true }
+                }
             }
-        })
+        });
 
-        const resultados: ResultadoExport[] = []
+        const resultados: ResultadoExport[] = [];
 
         for (const pedido of pedidos) {
+            if (pedido.detallesPedido.length === 0) {
+                resultados.push({
+                    pedidoId: pedido.id,
+                    status: 'ERROR',
+                    message: 'El pedido no tiene ítems con cantidad mayor a cero'
+                });
+                continue;
+            }
+
             const lineas = pedido.detallesPedido.map(d => ({
                 itemcode: d.producto.codigo,
                 cantidad: d.cantidad,
                 precio: Number(d.precio ?? 0)
-            }))
+            }));
 
             const args: CrearOrdenArgs = {
                 dbsap,
@@ -126,34 +141,37 @@ export class SapFunctionsService {
                 fechaEntrega: pedido.fechaOrden.toISOString().slice(0, 10),
                 comentarios: pedido.comentario?.trim() ?? '',
                 detalles: JSON.stringify(lineas)
-            }
-            console.log('Enviando a SAP crear_orden_venta con args:', args);
+            };
+
             try {
-                const resp = await crearOrdenVentaAdapter(args)
-                const ok = typeof resp === 'string' && resp.startsWith('OK')
+                console.log('Enviando a SAP crear_orden_venta con args:', args);
+                const resp = await crearOrdenVentaAdapter(args);
+                const ok = typeof resp === 'string' && resp.startsWith('OK');
 
                 resultados.push({
                     pedidoId: pedido.id,
                     status: ok ? 'SUCCESS' : 'ERROR',
                     sapResponse: resp
-                })
+                });
 
                 if (ok) {
                     await prisma.pedido.update({
                         where: { id: pedido.id },
                         data: { estadoId: 5 }
-                    })
+                    });
                 }
             } catch (e: any) {
                 resultados.push({
                     pedidoId: pedido.id,
                     status: 'ERROR',
                     message: e?.message ?? String(e)
-                })
+                });
             }
         }
-        return resultados
+
+        return resultados;
     }
+
 
 
     public async listarCatalogoSap() {
