@@ -82,6 +82,7 @@ export class PedidoRecetaDatasourceImpl implements PedidoRecetaProduccionDatasou
                 item: r.item ?? '',
                 id_almacen: r.id_almacen,
                 descripcion: r.descripcion,
+                cantidad_real: null,
                 cantidad_base: r.cantidad_base,
                 cantidad_requerida: r.cantidad_requerida,
                 nombre_unidad: r.nombre_unidad,
