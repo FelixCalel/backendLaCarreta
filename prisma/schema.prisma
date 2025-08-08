@@ -744,3 +744,31 @@ model prod_pedido_produccion {
   unidadMedida      prod_unidad_medida   @relation(fields: [id_unidadMedida], references: [id], onDelete: Cascade)
   pedidoReceta      prod_pedido_receta[]
 }
+
+model lote {
+  id        Int      @id @default(autoincrement())
+  tarima    Int
+  estado    Boolean  @default(true)
+  createdBy Int
+  updatedBy Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model muestreo {
+  id                     Int      @id @default(autoincrement())
+  transporte_inocuidad   Boolean  @default(false)
+  personal_inocuidad     Boolean  @default(false)
+  producto_inocuidad     Boolean  @default(false)
+  temperatura_transporte Boolean  @default(false)
+  etiquetado             Boolean  @default(false)
+  porcentaje             Decimal  @default(0.00) @db.Decimal(5, 2)
+  resultado              String   @default("")
+  brix_promedio          Decimal  @default(0.00) @db.Decimal(5, 2)
+  temperatura            String
+  desicion               String
+  createdBy              Int
+  updatedBy              Int
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
