@@ -738,6 +738,7 @@ model prod_pedido_produccion {
   mp2da             Int?                 @default(0)
   mp3ra             Int?                 @default(0)
   ptmq              Boolean              @default(false)
+  estadoSAP         Boolean              @default(false)
   mpSolicitada      prod_mp_Solicitada[]
   asignacionArea    prod_asignacion_area @relation(fields: [id_asigArea], references: [id], onDelete: Cascade)
   detallePedido     DetalleOrden         @relation(fields: [id_detallePedido], references: [id], onDelete: Cascade)

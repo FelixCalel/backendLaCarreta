@@ -1,49 +1,48 @@
+import fs from 'fs';
+import path from 'path';
+import crypto from 'crypto';
 import { sign, verify, SignOptions } from 'jsonwebtoken';
 import { envs } from './envs';
 
-const ACCESS_KEY = envs.ACCESS_TOKEN_PRIVATE_KEY;
-const REFRESH_KEY = envs.REFRESH_TOKEN_PRIVATE_KEY;
+function readKey(keyPath: string): string {
+    const abs = path.resolve(keyPath);
+    try {
+        return fs.readFileSync(abs, 'utf8');
+    } catch (err) {
+        throw new Error(`No pude leer la llave en "${abs}". ${String(err)}`);
+    }
+}
 
-const JWT_SEED = envs.JWT_SEED;
+const ACCESS_PRIVATE = readKey(envs.ACCESS_TOKEN_PRIVATE_KEY_PATH);
+const ACCESS_PUBLIC = readKey(envs.ACCESS_TOKEN_PUBLIC_KEY_PATH);
+const REFRESH_PRIVATE = readKey(envs.REFRESH_TOKEN_PRIVATE_KEY_PATH);
+const REFRESH_PUBLIC = readKey(envs.REFRESH_TOKEN_PUBLIC_KEY_PATH);
+
+try { crypto.createPrivateKey(ACCESS_PRIVATE); } catch { throw new Error('ACCESS_TOKEN_PRIVATE_KEY inválida'); }
+try { crypto.createPublicKey(ACCESS_PUBLIC); } catch { throw new Error('ACCESS_TOKEN_PUBLIC_KEY inválida'); }
+try { crypto.createPrivateKey(REFRESH_PRIVATE); } catch { throw new Error('REFRESH_TOKEN_PRIVATE_KEY inválida'); }
+try { crypto.createPublicKey(REFRESH_PUBLIC); } catch { throw new Error('REFRESH_TOKEN_PUBLIC_KEY inválida'); }
+
 export class JWTGenerator {
-    
-    static generateToken( // signJWT
+    static generateToken(
         payload: object,
         keyType: 'accessToken' | 'refreshToken',
         options: SignOptions = {}
-    ): Promise<string | null> {
-        return new Promise((resolve, reject) => {
-            const key = keyType === 'accessToken' ? envs.ACCESS_TOKEN_PRIVATE_KEY : envs.REFRESH_TOKEN_PRIVATE_KEY;
-            const privateKey = Buffer.from(key, 'base64').toString('ascii');
-
-            sign(payload, privateKey, { ...options, algorithm: 'RS256' }, (err, token) => {
-                if (err) {
-                    console.log(err);
-                    return reject(null);
-                }
-                resolve(token!);
-            });
-        });
+    ): string {
+        const key = keyType === 'accessToken' ? ACCESS_PRIVATE : REFRESH_PRIVATE;
+        return sign(payload, key, { ...options, algorithm: 'RS256' });
     }
-
 
     static validateToken<T>(
         token: string,
         keyType: 'accessToken' | 'refreshToken'
-    ): Promise<T | null> {
-        return new Promise((resolve) => {
-            const key = keyType === 'accessToken' ? envs.ACCESS_TOKEN_PUBLIC_KEY : envs.REFRESH_TOKEN_PUBLIC_KEY;
-            const publicKey = Buffer.from(key, 'base64').toString('ascii');
-    
-            verify(token, publicKey, (err, decoded) => {
-                if (err) {
-                    console.error("---- Token verification error:", err + ' ---- fin del error ------------');
-                    return resolve(null);
-                }
-                resolve(decoded as T);
-            });
-        });
+    ): T | null {
+        const key = keyType === 'accessToken' ? ACCESS_PUBLIC : REFRESH_PUBLIC;
+        try {
+            return verify(token, key) as T;
+        } catch (err) {
+            console.error('Error al verificar el token:', err);
+            return null;
+        }
     }
-    
-
 }
