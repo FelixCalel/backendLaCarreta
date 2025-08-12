@@ -19,7 +19,7 @@ export class QaPedidoRoutes {
 
         // Auto-seed desde Producción (estadoSAP = true)
         router.post("/auto", controller.seedFromSAP);
-        router.post("auto/:produccionId", controller.seedFromSAP);
+        router.post("/auto/:produccionId", controller.seedFromSAP);
 
         return router;
     }
