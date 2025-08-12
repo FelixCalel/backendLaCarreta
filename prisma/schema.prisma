@@ -237,11 +237,11 @@ model Pedido {
   estadoId          Int
   creadoEl          DateTime        @default(now())
   fechaOrden        DateTime
-  fechaOrdenDisplay DateTime?       @default(now())
   actualizadoEl     DateTime        @updatedAt
   isActive          Boolean         @default(true)
   comentario        String?
   comentarioDisplay String?
+  fechaOrdenDisplay DateTime?       @default(now())
   detallesPedido    DetalleOrden[]
   ciudad            Ciudad          @relation("CiudadPedido", fields: [ciudadId], references: [id])
   deudor            Deudor          @relation("DeudorPedido", fields: [deudorId], references: [id])
@@ -637,13 +637,13 @@ model prod_receta {
   cantidad_base      Decimal
   cantidad_requerida Decimal
   nombre_unidad      String
-  id_almacen         Int
   create_at          DateTime     @default(now())
   update_at          DateTime     @updatedAt
   create_by          Int
   update_by          Int?
   state              Boolean      @default(true)
   productos_id       Int
+  id_almacen         Int
   almacen            prod_almacen @relation("almacenProdReceta", fields: [id_almacen], references: [id])
   producto           Producto     @relation(fields: [productos_id], references: [id], onDelete: Cascade)
 
@@ -652,10 +652,8 @@ model prod_receta {
 
 model prod_pedido_receta {
   id                  Int                    @id @default(autoincrement())
-  item                String
   id_almacen          Int
   descripcion         String?
-  cantidad_real       Decimal?
   cantidad_base       Decimal
   cantidad_requerida  Decimal
   nombre_unidad       String
@@ -665,6 +663,8 @@ model prod_pedido_receta {
   update_by           Int?                   @default(1)
   state               Boolean                @default(true)
   pedido_produccionid Int
+  item                String
+  cantidad_real       Decimal?
   almacen             prod_almacen           @relation("almacenPedidoReceta", fields: [id_almacen], references: [id])
   pedidoProduccion    prod_pedido_produccion @relation(fields: [pedido_produccionid], references: [id])
 
@@ -674,12 +674,12 @@ model prod_pedido_receta {
 model prod_almacen {
   id          Int                  @id @default(autoincrement())
   name        String               @unique
-  descripcion String?
   create_at   DateTime             @default(now())
   update_at   DateTime             @updatedAt
   create_by   Int                  @default(1)
   update_by   Int?                 @default(1)
   state       Boolean              @default(true)
+  descripcion String?
   recetas     prod_pedido_receta[] @relation("almacenPedidoReceta")
   prodReceta  prod_receta[]        @relation("almacenProdReceta")
 }
@@ -706,6 +706,7 @@ model prod_unidad_medida {
   update_by         Int?
   state             Boolean
   pedidosProduccion prod_pedido_produccion[]
+  qa_pedido         qa_pedido[]
 }
 
 model prod_pedido_produccion {
@@ -739,37 +740,69 @@ model prod_pedido_produccion {
   mp3ra             Int?                 @default(0)
   ptmq              Boolean              @default(false)
   estadoSAP         Boolean              @default(false)
+  lote              lote[]
   mpSolicitada      prod_mp_Solicitada[]
   asignacionArea    prod_asignacion_area @relation(fields: [id_asigArea], references: [id], onDelete: Cascade)
   detallePedido     DetalleOrden         @relation(fields: [id_detallePedido], references: [id], onDelete: Cascade)
   unidadMedida      prod_unidad_medida   @relation(fields: [id_unidadMedida], references: [id], onDelete: Cascade)
   pedidoReceta      prod_pedido_receta[]
+  qa_pedido         qa_pedido[]
+}
+
+model qa_pedido {
+  id                 Int                    @id @default(autoincrement())
+  pedidoProduccionId Int                    @map("pedidoId")
+  loteId             Int                    @unique
+  caracteristicas    String
+  cantidad           Int
+  id_unidadMedida    Int
+  observaciones      String?
+  estado             Boolean                @default(true)
+  muestreoId         Int?
+  createdBy          Int
+  updatedBy          Int
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  unidadMedida       prod_unidad_medida     @relation(fields: [id_unidadMedida], references: [id])
+  lote               lote                   @relation(fields: [loteId], references: [id], onDelete: Cascade)
+  muestreo           muestreo?              @relation(fields: [muestreoId], references: [id])
+  pedidoProduccion   prod_pedido_produccion @relation(fields: [pedidoProduccionId], references: [id], onDelete: Cascade)
+
+  @@index([pedidoProduccionId])
+  @@index([createdAt])
 }
 
 model lote {
-  id        Int      @id @default(autoincrement())
-  tarima    Int
-  estado    Boolean  @default(true)
-  createdBy Int
-  updatedBy Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                 Int                    @id @default(autoincrement())
+  tarima             Int
+  pedidoProduccionId Int
+  estado             Boolean                @default(true)
+  createdBy          Int
+  updatedBy          Int
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  pedidoProduccion   prod_pedido_produccion @relation(fields: [pedidoProduccionId], references: [id], onDelete: Cascade)
+  qaPedidos          qa_pedido?
+
+  @@unique([pedidoProduccionId, tarima])
+  @@index([pedidoProduccionId, createdAt])
 }
 
 model muestreo {
-  id                     Int      @id @default(autoincrement())
-  transporte_inocuidad   Boolean  @default(false)
-  personal_inocuidad     Boolean  @default(false)
-  producto_inocuidad     Boolean  @default(false)
-  temperatura_transporte Boolean  @default(false)
-  etiquetado             Boolean  @default(false)
-  porcentaje             Decimal  @default(0.00) @db.Decimal(5, 2)
-  resultado              String   @default("")
-  brix_promedio          Decimal  @default(0.00) @db.Decimal(5, 2)
+  id                     Int         @id @default(autoincrement())
+  transporte_inocuidad   Boolean     @default(false)
+  personal_inocuidad     Boolean     @default(false)
+  producto_inocuidad     Boolean     @default(false)
+  temperatura_transporte Boolean     @default(false)
+  etiquetado             Boolean     @default(false)
+  porcentaje             Decimal     @default(0.00) @db.Decimal(5, 2)
+  resultado              String      @default("")
+  brix_promedio          Decimal     @default(0.00) @db.Decimal(5, 2)
   temperatura            String
   desicion               String
   createdBy              Int
   updatedBy              Int
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
+  createdAt              DateTime    @default(now())
+  updatedAt              DateTime    @updatedAt
+  qa_pedido              qa_pedido[]
 }
