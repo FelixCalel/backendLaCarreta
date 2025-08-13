@@ -1,5 +1,6 @@
 export interface QaItemEnPedido {
     qaId: number;
+    muestreoId?: number | null;
     loteId: number;
     tarima: number | null;
     cantidad: number;
@@ -12,6 +13,7 @@ export interface QaItemEnPedido {
     productoId: number;
     productoCodigo: string;
     productoNombre: string;
+
 }
 
 export interface QaProveedorLite { id: number; nombre: string; }
@@ -70,6 +72,7 @@ export class QaAgrupadoPorPedido implements QaAgrupadoPorPedidoProps {
             proveedores: (o.proveedores ?? []).map((p: any) => ({ id: Number(p.id), nombre: String(p.nombre ?? "") })),
             items: (o.items ?? []).map((it: any) => ({
                 qaId: Number(it.qaId),
+                muestreoId: it.muestreoId != null ? Number(it.muestreoId) : null,
                 loteId: Number(it.loteId),
                 tarima: it.tarima != null ? Number(it.tarima) : null,
                 cantidad: Number(it.cantidad ?? 0),

@@ -13,7 +13,7 @@ export class QaPedidoRoutes {
 
         router.get("/agrupados", controller.getAllGrouped);
         router.get("/", controller.getAll);
-        router.get("/:id", controller.getById);
+        router.get("/all/:id", controller.getById);
         router.post("/", controller.create);
         router.put("/:id", controller.update);
         router.delete("/:id", controller.remove);

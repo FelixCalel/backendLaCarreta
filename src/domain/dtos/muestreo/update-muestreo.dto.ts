@@ -12,7 +12,7 @@ export class UpdateMuestreoDto {
         public temperatura?: string,
         public desicion?: string,
         public updatedBy?: number,
-        public qaId?: number, // opcional por si tu esquema lo tiene
+        public qaId?: number,
     ) { }
 
     static create(props: { [k: string]: any }): [string?, UpdateMuestreoDto?] {

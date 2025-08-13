@@ -87,6 +87,7 @@ export class QaPedidoDataSourceImpl implements QaPedidoDataSource {
 
             const item: QaItemEnPedido = {
                 qaId: row.id,
+                muestreoId: row.muestreoId,
                 loteId: row.loteId,
                 tarima: row.lote?.tarima ?? null,
                 cantidad: row.cantidad,
