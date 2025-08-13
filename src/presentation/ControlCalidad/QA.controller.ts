@@ -61,6 +61,11 @@ export class QaPedidoController {
         } catch (e) { return this.handleError(e, res); }
     };
 
+    getAllGrouped = async (_req: Request, res: Response) => {
+        const result = await this.repo.getAllGrouped();
+        return res.json(result);
+    };
+
     seedFromSAP = async (req: Request, res: Response) => {
         const usuarioId = Number(req.body?.usuarioId ?? 1);
         const produccionId = req.params.produccionId ? Number(req.params.produccionId) : undefined;

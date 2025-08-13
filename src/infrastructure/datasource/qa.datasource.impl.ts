@@ -1,5 +1,6 @@
 import { prisma } from "../../config/database";
-import { QaPedidoDataSource } from "../../domain/datasources/qa.datasource";
+import { GetQaGroupedOptions, QaPedidoDataSource } from "../../domain/datasources/qa.datasource";
+import { QaAgrupadoPorPedido, QaItemEnPedido } from "../../domain/entities/qa-grouped.entity";
 import { QaPedido } from "../../domain/entities/QA.entity";
 
 const DEFAULT_MUESTREO_TEMP = "-";
@@ -16,6 +17,101 @@ export class QaPedidoDataSourceImpl implements QaPedidoDataSource {
             },
         });
         return rows.map(QaPedido.fromPrisma);
+    }
+
+    async getAllGrouped(opts?: GetQaGroupedOptions) {
+        const includeLote = !!opts?.includeLote;
+        const includeProveedor = !!opts?.includeProveedor;
+        const filtroProveedorId = opts?.proveedorId;
+        const filtroLoteId = opts?.loteId;
+
+        const rows = await prisma.qa_pedido.findMany({
+            orderBy: { createdAt: "desc" },
+            where: {
+                ...(filtroLoteId ? { loteId: filtroLoteId } : {}),
+            },
+            include: {
+                unidadMedida: { select: { unidad: true } },
+                lote: { select: { id: true, tarima: true } },
+                pedidoProduccion: {
+                    include: {
+                        detallePedido: {
+                            include: {
+                                producto: { select: { id: true, codigo: true, nombre: true } },
+                                pedido: {
+                                    select: {
+                                        id: true,
+                                        tienda: {
+                                            select: {
+                                                nombre: true,
+                                                ciudad: { select: { pais: { select: { nombre: true } } } },
+                                            },
+                                        },
+                                    },
+                                },
+                                proveedor: includeProveedor ? { select: { id: true, nombre: true } } : undefined,
+                            },
+                        },
+                    },
+                },
+            },
+        });
+
+        const mapa: Record<number, QaAgrupadoPorPedido> = {};
+
+        for (const row of rows) {
+            const dp = row.pedidoProduccion?.detallePedido;
+            if (!dp) continue;
+
+            if (filtroProveedorId && dp.proveedor?.id !== filtroProveedorId) continue;
+
+            const pedidoId = dp.pedido.id;
+            const tienda = dp.pedido.tienda?.nombre ?? "";
+            const pais = dp.pedido.tienda?.ciudad?.pais?.nombre ?? "";
+
+            const trazabilidad = row.pedidoProduccion?.trazabilidad_Prod ?? null;
+
+            if (!mapa[pedidoId]) {
+                mapa[pedidoId] = new QaAgrupadoPorPedido({
+                    pedidoId,
+                    tienda,
+                    pais,
+                    trazabilidad,
+                    lotes: [],
+                    proveedores: [],
+                    items: [],
+                });
+            } else if (!mapa[pedidoId].trazabilidad && trazabilidad) {
+                mapa[pedidoId].trazabilidad = trazabilidad;
+            }
+
+            const item: QaItemEnPedido = {
+                qaId: row.id,
+                loteId: row.loteId,
+                tarima: row.lote?.tarima ?? null,
+                cantidad: row.cantidad,
+                unidadMedida: row.unidadMedida?.unidad,
+                caracteristicas: row.caracteristicas,
+                observaciones: row.observaciones ?? null,
+                estado: row.estado,
+                createdAt: row.createdAt,
+                updatedAt: row.updatedAt,
+                productoId: dp.producto.id,
+                productoCodigo: dp.producto.codigo,
+                productoNombre: dp.producto.nombre,
+            };
+
+            mapa[pedidoId].addItem(item);
+
+            if (includeLote && row.lote) {
+                mapa[pedidoId].addLote({ id: row.lote.id, tarima: row.lote.tarima ?? null });
+            }
+            if (includeProveedor && dp.proveedor) {
+                mapa[pedidoId].addProveedor({ id: dp.proveedor.id, nombre: dp.proveedor.nombre });
+            }
+        }
+
+        return Object.values(mapa);
     }
 
     async getById(id: number): Promise<QaPedido | null> {
@@ -178,7 +274,7 @@ export class QaPedidoDataSourceImpl implements QaPedidoDataSource {
                             data: {
                                 pedidoProduccionId: prod.id,
                                 loteId: l.id,
-                                caracteristicas: `Auto-QA (SAP=true) prod=${prod.id}`,
+                                caracteristicas: `Comentario produc:${prod.id}`,
                                 cantidad: Math.max(0, Math.floor(cantidadInt)),
                                 id_unidadMedida: prod.id_unidadMedida,
                                 observaciones: null,

@@ -66,7 +66,7 @@ export class QaPedido {
     static fromObject(object: { [key: string]: any }): QaPedido {
         return new QaPedido({
             id: Number(object.id),
-            pedidoProduccionId: Number(object.pedidoProduccionId ?? object.pedidoId), // por si viene con el alias de la DB
+            pedidoProduccionId: Number(object.pedidoProduccionId ?? object.pedidoId),
             loteId: Number(object.loteId),
             caracteristicas: String(object.caracteristicas ?? ""),
             cantidad: Number(object.cantidad ?? 0),

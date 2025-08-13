@@ -11,6 +11,7 @@ export class QaPedidoRoutes {
         const repo = new QaPedidoRepositoryImpl(ds);
         const controller = new QaPedidoController(repo);
 
+        router.get("/agrupados", controller.getAllGrouped);
         router.get("/", controller.getAll);
         router.get("/:id", controller.getById);
         router.post("/", controller.create);
