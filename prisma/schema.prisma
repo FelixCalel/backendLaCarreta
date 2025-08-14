@@ -30,6 +30,9 @@ model Proveedor {
   estaActivo   Boolean             @default(true)
   asignaciones ProveedorAsignado[]
   detalleOrden DetalleOrden[]
+  qa_pedido    qa_pedido[]         @relation("proveedorQA")
+
+  @@map("proveedores")
 }
 
 model CompraDetalleOrden {
@@ -759,6 +762,7 @@ model qa_pedido {
   observaciones      String?
   estado             Boolean                @default(true)
   muestreoId         Int?
+  proveedorId        Int?
   createdBy          Int
   updatedBy          Int
   createdAt          DateTime               @default(now())
@@ -767,6 +771,7 @@ model qa_pedido {
   lote               lote                   @relation(fields: [loteId], references: [id], onDelete: Cascade)
   muestreo           muestreo?              @relation(fields: [muestreoId], references: [id])
   pedidoProduccion   prod_pedido_produccion @relation(fields: [pedidoProduccionId], references: [id], onDelete: Cascade)
+  proveedor          Proveedor?             @relation("proveedorQA", fields: [proveedorId], references: [id])
 
   @@index([pedidoProduccionId])
   @@index([createdAt])
