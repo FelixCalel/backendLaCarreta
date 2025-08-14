@@ -15,11 +15,10 @@ class DeuSapRoutes {
         router.get('/listarSN', controller.listarSocioNegocio);
         router.post('/creaSN', controller.crearSocioNegocio);
         router.put('/actualizarSN', controller.actualizarSocioNegocio);
-        // Para traer todos los Deus de SAP
         router.post('/sincronizarClientes', controller.consultarClientes);
-        // src/presentation/routes/deuSap.routes.ts
         router.post("/exportarPedidos", controller.exportarPedidosSAP);
-
+        // Exportar pedido de produccion 
+        router.post("/exportarProduccion", controller.exportarProduccionPedidoSap)
 
         return router;
     }
