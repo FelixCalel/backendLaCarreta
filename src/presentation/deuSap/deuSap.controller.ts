@@ -54,6 +54,26 @@ export class SapController {
     };
 
 
+    public exportarProduccionPedidoSap = async (req: Request, rest: Response) => {
+        const { dbsap, ipsap } = req.body;
+        if (!dbsap || !ipsap) {
+            return rest.status(400).json({
+                msg: 'No se puede obtener la informacion con el cuerpo de solictud enviado'
+            });
+        }
+        try {
+            const resultado = await this.clientes.exportarPedidoSAP(dbsap, ipsap);
+            return rest.status(200).json({ enviados: resultado });
+        } catch (error) {
+            return rest.status(500).json({
+                error: error instanceof Error ? error.message : error,
+                msg: "Error al exportar los pedidos a SAP",
+            })
+
+        }
+    }
+
+
     public crearSocioNegocio = async (req: Request, res: Response) => {
         res.json('Crear socio de negocios SAP');
     }

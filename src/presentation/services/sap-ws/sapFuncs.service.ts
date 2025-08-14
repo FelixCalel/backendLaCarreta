@@ -174,6 +174,103 @@ export class SapFunctionsService {
 
 
 
+    public async exportarPedidoSAP(dbsap: string, ipsap: string): Promise<ResultadoExport[]> {
+        const pedidos = await prisma.prod_pedido_produccion.findMany({
+            where: { state: true },
+            include: {
+                detallePedido: {
+                    include: {
+                        producto: true,
+                        pedido: {
+                            include: {
+                                deudor: true,
+                                tienda: {
+                                    include: {
+                                        ciudad: {
+                                            include: {
+                                                pais: true,
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        });
+
+        const resultados: ResultadoExport[] = [];
+
+        for (const pedido of pedidos) {
+            if (!Array.isArray(pedido.detallePedido) || pedido.detallePedido.length === 0) {
+                resultados.push({
+                    pedidoId: pedido.id,
+                    status: 'ERROR',
+                    message: 'El pedido no tiene detalles válidos',
+                });
+                continue;
+            }
+
+            const detallesFiltrados = pedido.detallePedido.filter(d =>
+                d.procesoDetalle_Pedido?.some((p: { etapa_id: number; }) => p.etapa_id === 2)
+            );
+
+            if (detallesFiltrados.length === 0) {
+                resultados.push({
+                    pedidoId: pedido.id,
+                    status: 'ERROR',
+                    message: 'No hay detalles en etapa 2 para este pedido',
+                });
+                continue;
+            }
+
+            const lineas = detallesFiltrados.map((d) => ({
+                itemcode: d.producto.codigo,
+                cantidad: d.cantidad,
+                precio: Number(d.precio ?? 0),
+            }));
+
+            const deudor = pedido.detallePedido[0]?.pedido?.deudor;
+            const tienda = pedido.detallePedido[0]?.pedido?.tienda;
+
+            const args: CrearOrdenArgs = {
+                dbsap,
+                ipsap,
+                moneda: 'QTZ',
+                cardcode: deudor?.correlativo ?? '',
+                U_FacNom: deudor?.nombre ?? '',
+                U_SubCliente: tienda?.nombre.toUpperCase() ?? '',
+                nit: deudor?.nit ?? '',
+                fechaEntrega: pedido.detallePedido[0]?.pedido?.fechaOrden.toISOString().slice(0, 10) ?? '',
+                comentarios: pedido.detallePedido[0]?.pedido?.comentario?.trim() ?? '',
+                detalles: JSON.stringify(lineas),
+            };
+
+            try {
+                console.log('Enviando a SAP crear_orden_venta con args:', args);
+                const resp = await crearOrdenVentaAdapter(args);
+                const ok = typeof resp === 'string' && resp.startsWith('OK');
+
+                resultados.push({
+                    pedidoId: pedido.id,
+                    status: ok ? 'SUCCESS' : 'ERROR',
+                    sapResponse: resp,
+                });
+            } catch (e: any) {
+                resultados.push({
+                    pedidoId: pedido.id,
+                    status: 'ERROR',
+                    message: e?.message ?? String(e),
+                });
+            }
+        }
+
+        return resultados;
+    }
+
+
+
     public async listarCatalogoSap() {
         console.log("Iniciando la solicitud del catálogo de SAP...");
         try {
