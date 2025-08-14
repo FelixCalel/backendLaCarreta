@@ -3,8 +3,8 @@ import { GetQaGroupedOptions, QaPedidoDataSource } from "../../domain/datasource
 import { QaAgrupadoPorPedido, QaItemEnPedido } from "../../domain/entities/qa-grouped.entity";
 import { QaPedido } from "../../domain/entities/QA.entity";
 
-const DEFAULT_MUESTREO_TEMP = "-";
-const DEFAULT_MUESTREO_DECISION = "PENDIENTE";
+const DEFAULT_MUESTREO_TEMP = "";
+const DEFAULT_MUESTREO_DECISION = "";
 
 export class QaPedidoDataSourceImpl implements QaPedidoDataSource {
 
@@ -33,6 +33,7 @@ export class QaPedidoDataSourceImpl implements QaPedidoDataSource {
             include: {
                 unidadMedida: { select: { unidad: true } },
                 lote: { select: { id: true, tarima: true } },
+                muestreo: { select: { desicion: true } },
                 pedidoProduccion: {
                     include: {
                         detallePedido: {
@@ -49,13 +50,16 @@ export class QaPedidoDataSourceImpl implements QaPedidoDataSource {
                                         },
                                     },
                                 },
-                                proveedor: includeProveedor ? { select: { id: true, nombre: true } } : undefined,
+                                proveedor: includeProveedor
+                                    ? { select: { id: true, nombre: true } }
+                                    : undefined,
                             },
                         },
                     },
                 },
             },
         });
+
 
         const mapa: Record<number, QaAgrupadoPorPedido> = {};
 
@@ -88,6 +92,7 @@ export class QaPedidoDataSourceImpl implements QaPedidoDataSource {
             const item: QaItemEnPedido = {
                 qaId: row.id,
                 muestreoId: row.muestreoId,
+                muestreoDecision: row.muestreo?.desicion ?? '',
                 loteId: row.loteId,
                 tarima: row.lote?.tarima ?? null,
                 cantidad: row.cantidad,
@@ -178,6 +183,7 @@ export class QaPedidoDataSourceImpl implements QaPedidoDataSource {
         const updated = await prisma.qa_pedido.update({
             where: { id },
             data: {
+                ...(data.resultado !== undefined ? { resultado: data.resultado } : {}),
                 ...(data.caracteristicas !== undefined ? { caracteristicas: data.caracteristicas } : {}),
                 ...(data.cantidad !== undefined ? { cantidad: Number(data.cantidad) } : {}),
                 ...(data.id_unidadMedida !== undefined ? { id_unidadMedida: Number(data.id_unidadMedida) } : {}),

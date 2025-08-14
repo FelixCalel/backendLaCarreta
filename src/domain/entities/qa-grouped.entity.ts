@@ -1,6 +1,7 @@
 export interface QaItemEnPedido {
     qaId: number;
     muestreoId?: number | null;
+    muestreoDecision?: string | null;
     loteId: number;
     tarima: number | null;
     cantidad: number;
@@ -13,7 +14,6 @@ export interface QaItemEnPedido {
     productoId: number;
     productoCodigo: string;
     productoNombre: string;
-
 }
 
 export interface QaProveedorLite { id: number; nombre: string; }
@@ -85,6 +85,7 @@ export class QaAgrupadoPorPedido implements QaAgrupadoPorPedidoProps {
                 productoId: Number(it.productoId),
                 productoCodigo: String(it.productoCodigo ?? ""),
                 productoNombre: String(it.productoNombre ?? ""),
+                muestreoDecision: it.muestreoDecision ?? null,
             })),
         });
 

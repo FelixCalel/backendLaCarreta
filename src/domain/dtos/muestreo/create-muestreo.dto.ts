@@ -26,7 +26,7 @@ export class CreateMuestreoDto {
             resultado = '',
             brix_promedio = 0,
             temperatura = '-',
-            desicion = 'PENDIENTE',
+            desicion = '',
             createdBy,
             updatedBy,
             qaId,
