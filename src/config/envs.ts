@@ -25,10 +25,10 @@ export const envs = {
     TOKEN_URL_SP: get('TOKEN_URL_SP').required().asString(),
     SERVER_NAME: get('SERVER_NAME').required().asString(),
     API_VERSION: get('API_VERSION').required().asString(),
-    ACCESS_TOKEN_PRIVATE_KEY: get('ACCESS_TOKEN_PRIVATE_KEY').required().asString(),
-    ACCESS_TOKEN_PUBLIC_KEY: get('ACCESS_TOKEN_PUBLIC_KEY').required().asString(),
-    REFRESH_TOKEN_PRIVATE_KEY: get('REFRESH_TOKEN_PRIVATE_KEY').required().asString(),
-    REFRESH_TOKEN_PUBLIC_KEY: get('REFRESH_TOKEN_PUBLIC_KEY').required().asString(),
+    ACCESS_TOKEN_PRIVATE_KEY_PATH: get('ACCESS_TOKEN_PRIVATE_KEY_PATH').required().asString(),
+    ACCESS_TOKEN_PUBLIC_KEY_PATH: get('ACCESS_TOKEN_PUBLIC_KEY_PATH').required().asString(),
+    REFRESH_TOKEN_PRIVATE_KEY_PATH: get('REFRESH_TOKEN_PRIVATE_KEY_PATH').required().asString(),
+    REFRESH_TOKEN_PUBLIC_KEY_PATH: get('REFRESH_TOKEN_PUBLIC_KEY_PATH').required().asString(),
     ACCESS_TOKEN_EXPIRES_IN: get('ACCESS_TOKEN_EXPIRES_IN').required().asInt(),
     REFRESH_TOKEN_EXPIRES_IN: get('REFRESH_TOKEN_EXPIRES_IN').required().asInt(),
     MAILER_USER: get('MAILER_USER').required().asEmailString(),
@@ -36,11 +36,10 @@ export const envs = {
     MAILER_HOST: get('MAILER_HOST').required().asString(),
     MAILER_PORT: get('MAILER_PORT').required().asInt(),
     MAILER_SERVICE_SECRET_KEY: get('MAILER_SERVICE_SECRET_KEY').required().asString(),
-
     // Variables de Firebase
     FIREBASE_PROJECT_ID: get('FIREBASE_PROJECT_ID').required().asString(),
     FIREBASE_PRIVATE_KEY_ID: get('FIREBASE_PRIVATE_KEY_ID').required().asString(),
-    FIREBASE_PRIVATE_KEY: get('FIREBASE_PRIVATE_KEY').required().asString().replace(/\\n/g, '\n'), // Reemplazar \n
+    FIREBASE_PRIVATE_KEY: get('FIREBASE_PRIVATE_KEY').required().asString().replace(/\\n/g, '\n'),
     FIREBASE_CLIENT_EMAIL: get('FIREBASE_CLIENT_EMAIL').required().asString(),
     FIREBASE_CLIENT_ID: get('FIREBASE_CLIENT_ID').required().asString(),
     FIREBASE_AUTH_URI: get('FIREBASE_AUTH_URI').required().asString(),
