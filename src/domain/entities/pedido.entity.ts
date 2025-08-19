@@ -13,7 +13,8 @@ export class Pedido {
     actualizadoEl: Date;
     isActive: boolean;
 
-
+    docEntry?: number | null;
+    docNum?: number | null;
 
     nombreCiudad?: string;
     nombreTienda?: string;
@@ -42,6 +43,9 @@ export class Pedido {
         nombreUsuario,
         apellidoUsuario,
         isActive,
+        docEntry = null,
+        docNum = null,
+
     }: Partial<Pedido>) {
         if (
             id === undefined || ciudadId === undefined || deudorId === undefined || tiendaId === undefined
@@ -70,6 +74,8 @@ export class Pedido {
         this.nombreUsuario = nombreUsuario;
         this.apellidoUsuario = apellidoUsuario;
         this.isActive = isActive;
+        this.docEntry = docEntry;
+        this.docNum = docNum;
     }
 
     static fromObject(object: { [key: string]: any }): Pedido {
@@ -93,6 +99,8 @@ export class Pedido {
             nombreUsuario,
             apellidoUsuario,
             isActive,
+            docEntry,
+            docNum,
         } = object;
 
         return new Pedido({
@@ -115,6 +123,8 @@ export class Pedido {
             nombreUsuario,
             apellidoUsuario,
             isActive,
+            docEntry,
+            docNum,
         });
     }
 }

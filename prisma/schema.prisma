@@ -245,6 +245,8 @@ model Pedido {
   comentario        String?
   comentarioDisplay String?
   fechaOrdenDisplay DateTime?       @default(now())
+  docEntry          Int?
+  docNum            Int?
   detallesPedido    DetalleOrden[]
   ciudad            Ciudad          @relation("CiudadPedido", fields: [ciudadId], references: [id])
   deudor            Deudor          @relation("DeudorPedido", fields: [deudorId], references: [id])
