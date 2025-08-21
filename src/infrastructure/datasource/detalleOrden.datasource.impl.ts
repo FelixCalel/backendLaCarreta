@@ -96,16 +96,8 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
                     select: {
                         deudorId: true,
                         tiendaId: true,
-                        deudor: {
-                            select: {
-                                nombre: true,
-                            },
-                        },
-                        tienda: {
-                            select: {
-                                nombre: true,
-                            },
-                        },
+                        comentarioDisplay: true, // Trae el comentario de la orden
+                        fechaOrdenDisplay: true, // Trae la fecha de la orden
                     },
                 },
             },
@@ -115,14 +107,18 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
             console.log(`El pedido ${pedidoId} no tiene detalles aún`);
             return [];
         }
+
         return detallesOrdenDB.map((data) =>
             DetalleOrden.fromObject({
                 ...data,
                 nombreProducto: data.producto?.nombre,
                 codigo: data.producto?.codigo,
                 cantidadDisponible: data.producto?.cantidadDisponible,
+                comentarioDisplay: data.pedido?.comentarioDisplay, // Asocia el comentario a todos los detalles
+                fechaOrdenDisplay: data.pedido?.fechaOrdenDisplay, // Asocia la fecha a todos los detalles
             })
         );
+
     }
 
     async delete(id: number): Promise<void> {
