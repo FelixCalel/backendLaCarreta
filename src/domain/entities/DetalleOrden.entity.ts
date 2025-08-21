@@ -1,3 +1,4 @@
+import { compareSync } from 'bcryptjs';
 export class DetalleOrden {
     id: number;
     pedidoId: number;
@@ -8,13 +9,10 @@ export class DetalleOrden {
     fecha_ingreso?: Date;
     precio: number;
     proveedorId?: number;
-
-    // Cambiar los tipos deudorId y tiendaId para aceptar null además de undefined
+    comentarioDisplay?: string | null;
+    fechaOrdenDisplay?: Date | null;
     deudorId?: number | null;
     tiendaId?: number | null;
-    // nombreDeu: string | null;
-    // nombreTienda: string | null;
-
     nombreProducto?: string;
     codigo?: string;
     cantidadDisponible?: string;
@@ -34,8 +32,8 @@ export class DetalleOrden {
         deudorId,
         tiendaId,
         proveedorId,
-        // nombreDeu,
-        // nombreTienda,
+        comentarioDisplay = null,
+        fechaOrdenDisplay = null,
     }: Partial<DetalleOrden>) {
         if (
             id === undefined || pedidoId === undefined || productoId === undefined || cantidad === undefined || precio === undefined
@@ -57,8 +55,8 @@ export class DetalleOrden {
         this.deudorId = deudorId ?? null;
         this.tiendaId = tiendaId ?? null;
         this.proveedorId = proveedorId;
-        // this.nombreDeu = nombreDeu?? null;
-        // this.nombreTienda = nombreTienda?? null;
+        this.comentarioDisplay = comentarioDisplay;
+        this.fechaOrdenDisplay = fechaOrdenDisplay;
     }
 
     static fromObject(object: { [key: string]: any }): DetalleOrden {
@@ -76,8 +74,8 @@ export class DetalleOrden {
             codigo,
             cantidadDisponible,
             pedido,
-            // nombreDeu,
-            // nombreTienda,
+            comentarioDisplay,
+            fechaOrdenDisplay,
         } = object;
 
         const deudorId = pedido?.deudorId ?? null;
@@ -98,8 +96,8 @@ export class DetalleOrden {
             deudorId,
             tiendaId,
             proveedorId,
-            // nombreDeu,
-            // nombreTienda,
+            comentarioDisplay,
+            fechaOrdenDisplay,
         });
     }
 }
