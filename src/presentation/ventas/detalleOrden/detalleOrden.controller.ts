@@ -80,12 +80,21 @@ export class DetalleOrdenController {
                 return res.status(200).json([]);
             }
 
-            res.status(200).json(detallesOrden);
+            const detallesConDatosExtra = detallesOrden.map((detalle) => {
+                return {
+                    ...detalle,
+                    comentarioDisplay: detalle.comentarioDisplay ?? null,
+                    fechaOrdenDisplay: detalle.fechaOrdenDisplay ?? null,
+                };
+            });
+
+            res.status(200).json(detallesConDatosExtra);
         } catch (error) {
             console.error('Error al obtener los detalles del pedido:', error);
             this.handleError(error, res);
         }
     };
+
 
 
     public getCommonProducts = async (req: Request, res: Response) => {

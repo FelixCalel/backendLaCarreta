@@ -117,6 +117,8 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
         if (!getOneData) throw CustomError.badRequest('Pedido no encontrado o no existe en la DB');
 
+        console.log("Pedido obtenido desde la base de datos:", getOneData);
+
         return Pedido.fromObject(getOneData);
     }
 
