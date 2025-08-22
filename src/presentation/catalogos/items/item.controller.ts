@@ -43,13 +43,13 @@ export class ItemController {
 
     public updateStatus = async (req: Request, res: Response) => {
         const { id } = req.params;
-        const { estaActivo } = req.body; // este valor debe ser un booleano
+        const { estaActivo } = req.body;
 
         if (!id || isNaN(Number(id))) {
             return res.status(400).json({ error: 'El ID del producto no es válido.' });
         }
 
-        const isActiveBoolean = estaActivo === true;  // ya es un booleano, no es necesario convertirlo
+        const isActiveBoolean = estaActivo === true;
 
         try {
             const updatedProduct = await new UpdateItemStatusUseCase(this.itemRepository)

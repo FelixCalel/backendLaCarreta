@@ -22,7 +22,6 @@ export class Item {
     public readonly actualizadoEl: Date;
     public readonly empresaId: number | null;
     public readonly deuId: number | null;
-
     public readonly deudor?: DeudorInfo | null;
 
     constructor(props: {

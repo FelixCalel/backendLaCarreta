@@ -11,7 +11,6 @@ export class ItemRepositoryImpl implements ItemRepository {
         return this.datasource.updateStatus(id, estaActivo);
     }
 
-    // Método para actualizar el deudor de un producto
     updateDeudor(id: number, deuId: number | null): Promise<any> {
         return this.datasource.updateDeudor(id, deuId);
     }
