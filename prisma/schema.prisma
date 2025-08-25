@@ -86,7 +86,7 @@ model ProveedorAsignado {
 }
 
 model Deudor {
-  id               Int       @id @unique @default(autoincrement())
+  id               Int        @id @unique @default(autoincrement())
   correlativo      String
   nit              String
   nombre           String
@@ -102,11 +102,12 @@ model Deudor {
   validTo          DateTime
   estaActivo       String
   empresaId        Int
-  compras          Compras[] @relation("ComprasDeudor")
-  empresa          Empresa   @relation(fields: [empresaId], references: [id], onDelete: Cascade)
-  pedidos          Pedido[]  @relation("DeudorPedido")
-  tiendas          Tienda[]  @relation("DeudorTienda")
-  usuarios         Usuario[] @relation("UsuarioDeudores")
+  compras          Compras[]  @relation("ComprasDeudor")
+  empresa          Empresa    @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  pedidos          Pedido[]   @relation("DeudorPedido")
+  tiendas          Tienda[]   @relation("DeudorTienda")
+  usuarios         Usuario[]  @relation("UsuarioDeudores")
+  productos        Producto[] @relation("ProductoDeudor")
 
   @@index([correlativo, id])
   @@map("deudores")
@@ -327,12 +328,14 @@ model Producto {
   tipo                 String?
   grupo                String?
   subgrupo             String?
+  deuId                Int?
   compras              Compras[]              @relation("ComprasProducto")
   descripciones        DescripcionProducto[]  @relation("ProductoDescripcion")
   detallesOrden        DetalleOrden[]         @relation("DetalleOrdenProducto")
   preciosEnProductos   PrecioProducto?
   prod_asignacion_area prod_asignacion_area[]
   recetas              prod_receta[]
+  deudor               Deudor?                @relation("ProductoDeudor", fields: [deuId], references: [id])
   empresas             Empresa?               @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
   @@unique([codigo, empresaId])

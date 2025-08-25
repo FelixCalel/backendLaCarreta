@@ -1,69 +1,82 @@
-export class Item {
-    constructor(
-        public id: number,
-        public nombre: string,
-        public codigo: string,
-        public codigoAlmacen: string,
-        // public imagenPrincipal: string,
-        public cantidadDisponible: number,
-        public congelado: boolean,
-        public itemInventario: boolean,
-        public estaActivo: boolean,
-        public marca?: string,
-        public tipo?: string,
-        public empaque?: string,
-        public grupo?: string,
-        public subgrupo?: string,
-        public creadoEl?: Date,
-        public actualizadoEl?: Date,
-        //public descripciones?: string[],
-        public detallesPedido?: string[],
-        public empresaId?: number,
-    ) { }
+interface DeudorInfo {
+    correlativo: string;
+    nombre: string;
+}
 
-    static fromObject(object: { [key: string]: any }): Item {
+export class Item {
+
+    public readonly id: number;
+    public readonly nombre: string;
+    public readonly codigo: string;
+    public readonly codigoAlmacen: string;
+    public readonly cantidadDisponible: number;
+    public readonly congelado: boolean;
+    public readonly itemInventario: boolean;
+    public readonly estaActivo: boolean;
+    public readonly marca: string | null;
+    public readonly tipo: string | null;
+    public readonly empaque: string | null;
+    public readonly grupo: string | null;
+    public readonly subgrupo: string | null;
+    public readonly creadoEl: Date;
+    public readonly actualizadoEl: Date;
+    public readonly empresaId: number | null;
+    public readonly deuId: number | null;
+    public readonly deudor?: DeudorInfo | null;
+
+    constructor(props: {
+        id: number;
+        nombre: string;
+        codigo: string;
+        codigoAlmacen: string;
+        cantidadDisponible: number;
+        congelado: boolean;
+        itemInventario: boolean;
+        estaActivo: boolean;
+        marca: string | null;
+        tipo: string | null;
+        empaque: string | null;
+        grupo: string | null;
+        subgrupo: string | null;
+        creadoEl: Date;
+        actualizadoEl: Date;
+        empresaId: number | null;
+        deuId: number | null;
+        deudor?: DeudorInfo | null;
+    }) {
+        this.id = props.id;
+        this.nombre = props.nombre;
+        this.codigo = props.codigo;
+        this.codigoAlmacen = props.codigoAlmacen;
+        this.cantidadDisponible = props.cantidadDisponible;
+        this.congelado = props.congelado;
+        this.itemInventario = props.itemInventario;
+        this.estaActivo = props.estaActivo;
+        this.marca = props.marca;
+        this.tipo = props.tipo;
+        this.empaque = props.empaque;
+        this.grupo = props.grupo;
+        this.subgrupo = props.subgrupo;
+        this.creadoEl = props.creadoEl;
+        this.actualizadoEl = props.actualizadoEl;
+        this.empresaId = props.empresaId;
+        this.deuId = props.deuId;
+        this.deudor = props.deudor;
+    }
+
+    public static fromObject(object: { [key: string]: any }): Item {
         const {
-            id,
-            nombre,
-            codigo,
-            codigoAlmacen,
-            //imagenPrincipal,
-            cantidadDisponible,
-            congelado,
-            itemInventario,
-            estaActivo,
-            marca,
-            tipo,
-            empaque,
-            grupo,
-            subgrupo,
-            creadoEl,
-            actualizadoEl,
-            descripciones,
-            //detallesPedido,
-            empresaId,
+            id, nombre, codigo, codigoAlmacen, cantidadDisponible, congelado,
+            itemInventario, estaActivo, marca, tipo, empaque, grupo, subgrupo,
+            creadoEl, actualizadoEl, empresaId, deuId,
+            deudor
         } = object;
 
-        return new Item(
-            id,
-            nombre,
-            codigo,
-            codigoAlmacen,
-            //imagenPrincipal,
-            cantidadDisponible,
-            congelado,
-            itemInventario,
-            estaActivo,
-            marca,
-            tipo,
-            empaque,
-            grupo,
-            subgrupo,
-            creadoEl,
-            actualizadoEl,
-            descripciones,
-            //detallesPedido,
-            empresaId,
-        );
+        if (!id) throw new Error('Id is required');
+        if (!nombre) throw new Error('nombre is required');
+
+        return new Item({
+            id, nombre, codigo, codigoAlmacen, cantidadDisponible, congelado, itemInventario, estaActivo, marca, tipo, empaque, grupo, subgrupo, creadoEl, actualizadoEl, empresaId, deuId, deudor
+        });
     }
 }
