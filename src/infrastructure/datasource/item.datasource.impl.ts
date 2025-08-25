@@ -101,15 +101,28 @@ export class ItemDatasourceImpl implements ItemDatasource {
         return Item.fromObject(updatedProduct);
     }
 
-
-
     async updateDeudor(id: number, deuId: number | null): Promise<Item> {
+        // Verificar si el id es válido
+        if (!id) {
+            throw new Error("El id del producto es necesario para la actualización");
+        }
 
-        const updatedProduct = await prisma.producto.update({
-            where: { id },
-            data: { deuId },
-            include: { deudor: true },
-        });
-        return Item.fromObject(updatedProduct);
+        try {
+            const updatedProduct = await prisma.producto.update({
+                where: {
+                    id: id, // Asegúrate de que el id se pase correctamente
+                },
+                data: {
+                    deuId: deuId, // Aquí actualizas el campo deudor
+                },
+                include: {
+                    deudor: true, // Incluye la relación con el deudor
+                },
+            });
+            return Item.fromObject(updatedProduct); // Devuelve el producto actualizado
+        } catch (error) {
+            throw new Error(`Error al actualizar el producto: ${error}`);
+        }
     }
+
 }

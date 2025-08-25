@@ -63,13 +63,17 @@ export class ItemController {
 
 
     public updateDeudor = async (req: Request, res: Response) => {
-        const { id, deuId } = req.body;
+        const { id } = req.params;
+        const { deuId } = req.body;
+
         try {
             const updatedProduct = await new UpdateDeudorUseCase(this.itemRepository)
-                .execute({ id, deuId });
+                .execute({ id: parseInt(id), deuId });
             res.json(updatedProduct);
         } catch (error) {
             this.handleError(error, res);
         }
     };
+
+
 }
