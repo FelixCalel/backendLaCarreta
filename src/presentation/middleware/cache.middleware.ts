@@ -8,7 +8,7 @@ export function cacheMiddleware(ttl: number = DEFAULT_TTL) {
   return async (req: Request, res: Response, next: NextFunction) => {
     if (!isRedisAvailable()) {
       if (!redisNotAvailableLogged) {
-        console.log('Redis no disponible, se omite caché');
+        //console.log('Redis no disponible, se omite caché');
         redisNotAvailableLogged = true;
       }
       return next();
