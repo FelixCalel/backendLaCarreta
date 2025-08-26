@@ -27,7 +27,7 @@ redisClient.on('error', (err) => {
   redisAvailable = false;
   // Solo mostramos la primera vez que entra en error
   if (!redisErrorLogged) {
-    console.error('❌ Error en Redis:', err.message);
+    //console.error('❌ Error en Redis:', err.message);
     redisErrorLogged = true;
   }
 });
