@@ -3,61 +3,78 @@ import { prisma } from '../../../data/postgres';
 import { ItemsResponse } from '../../../domain/interfaces/iServices/iItems';
 
 export class ItemsSapService {
-  public readonly items = [];
+  public async listItemsWS(
+    args: { warehouses?: string | string[]; dbsap: string; ipsap: string },
+    empresaId: number
+  ) {
+    console.log('Iniciando la obtención de items desde WS con argumentos:', args);
 
-  public async listItemsWS(args: object, empresaId: number) {
-    console.log("Iniciando la obtención de la lista de items desde WS con argumentos:", args);
-
-    try {
-      // Verifica si el empresaId existe
-      const empresaExiste = await prisma.empresa.findUnique({
-        where: {
-          id: empresaId,
-        },
-      });
-
-      if (!empresaExiste) {
-        throw new Error(`El empresaId ${empresaId} no existe en la tabla empresa.`);
-      }
-
-      const data = await ItemsResultClient(args);
-      console.log("Datos brutos recibidos:", data);
-      const objects = JSON.parse(data);
-      console.log("Datos recibidos de SAP para items:", objects.length, "items procesados");
-
-      const mapItems = objects.map((e: ItemsResponse) => ({
-        codigo: e?.ItemCode || "",
-        nombre: e?.ItemName || "",
-        codigoAlmacen: e?.WhsCode || "",
-        cantidadDisponible: parseInt(e?.OnHand) || 0,
-        congelado: e?.frozenFor === 'Y',
-        estaActivo: e?.validFor === 'Y',
-        itemInventario: e?.InvntItem === 'Y',
-        empresaId: empresaId || 0,
-      }));
-
-      for (const item of mapItems) {
-        const itemExistente = await prisma.producto.findFirst({
-          where: {
-            codigo: item.codigo,
-            empresaId: item.empresaId,
-          },
-        });
-
-        if (!itemExistente) {
-          await prisma.producto.create({
-            data: item,
-          });
-          console.log(`Item creado con código: ${item.codigo} y empresaId: ${item.empresaId}`);
-        } else {
-          //console.log(`El item con código: ${item.codigo} ya existe para la empresaId: ${item.empresaId}, no se crea un duplicado.`);
-        }
-      }
-
-      return mapItems;
-    } catch (error) {
-      console.error("Error al procesar items desde SAP:", error);
-      throw error;
+    const empresa = await prisma.empresa.findUnique({ where: { id: empresaId } });
+    if (!empresa) {
+      throw new Error(`El empresaId ${empresaId} no existe en la tabla empresa.`);
     }
+
+    const raw = await ItemsResultClient(args);
+    let records: ItemsResponse[];
+    try {
+      records = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (!Array.isArray(records)) {
+        throw new Error('Formato inesperado del WS: no es un array');
+      }
+    } catch (e: any) {
+      console.error('Respuesta cruda del WS:', raw);
+      throw new Error(`No pude parsear la respuesta del WS: ${e?.message || e}`);
+    }
+    console.log('Datos recibidos de SAP para items:', records.length, 'items procesados');
+
+    const mapped = records.map((e) => ({
+      codigo: e?.ItemCode ?? '',
+      nombre: e?.ItemName ?? '',
+      codigoAlmacen: e?.WhsCode ?? '',
+      cantidadDisponible: Number(e?.OnHand ?? 0) || 0,
+      congelado: e?.frozenFor === 'Y',
+      estaActivo: e?.validFor === 'Y',
+      itemInventario: e?.InvntItem === 'Y',
+      empresaId,
+    }));
+
+    const chunkSize = 500;
+    for (let i = 0; i < mapped.length; i += chunkSize) {
+      const chunk = mapped.slice(i, i + chunkSize);
+
+      await prisma.$transaction(
+        chunk.map((item) =>
+          prisma.producto.upsert({
+            where: {
+              codigo_empresaId: {
+                codigo: item.codigo,
+                empresaId: item.empresaId,
+              },
+            },
+            update: {
+              nombre: item.nombre,
+              codigoAlmacen: item.codigoAlmacen,
+              cantidadDisponible: item.cantidadDisponible,
+              congelado: item.congelado,
+              itemInventario: item.itemInventario,
+              estaActivo: item.estaActivo,
+            },
+            create: {
+              nombre: item.nombre,
+              codigo: item.codigo,
+              codigoAlmacen: item.codigoAlmacen,
+              cantidadDisponible: item.cantidadDisponible,
+              congelado: item.congelado,
+              itemInventario: item.itemInventario,
+              estaActivo: item.estaActivo,
+              empresaId: item.empresaId,
+            },
+          })
+        )
+      );
+    }
+
+    return { total: mapped.length, empresaId };
   }
 }
+
