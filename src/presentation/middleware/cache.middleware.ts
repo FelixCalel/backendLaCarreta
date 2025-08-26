@@ -40,7 +40,6 @@ export function cacheMiddleware(ttl: number = DEFAULT_TTL) {
           try {
             payload = JSON.parse(body);
           } catch {
-            // no es JSON válido, dejamos body como texto
           }
         }
         redisClient
