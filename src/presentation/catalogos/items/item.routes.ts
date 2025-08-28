@@ -15,8 +15,10 @@ export class ItemRouter {
     router.get('/todos', controller.getAll);
     router.get('/metadata', controller.getItemsMetadata);
     router.put('/status/:id', controller.updateStatus);
-    router.put('/deudor/:id', controller.updateDeudor);
 
+    router.put('/deudores/:id', controller.setDeudores);
+    router.post('/deudores/:id', controller.addDeudores);
+    router.delete('/deudores/:id', controller.removeDeudores);
 
     return router;
   }

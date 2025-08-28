@@ -4,7 +4,7 @@ import { ItemRepository } from '../../../domain/repositories/item.repository';
 import { GetAllItemCase } from '../../../domain/use-case/items/get-all-items';
 import { GetItemsMetadataUseCase } from '../../../domain/use-case/items/get-metadata-item';
 import { UpdateItemStatusUseCase } from '../../../domain/use-case/items/UpdateItemStatusUseCase';
-import { UpdateDeudorUseCase } from '../../../domain/use-case/items/UpdateDeudorUseCase';
+//import { UpdateDeudorUseCase } from '../../../domain/use-case/items/UpdateDeudorUseCase';
 
 export class ItemController {
     constructor(private readonly itemRepository: ItemRepository) { }
@@ -61,15 +61,43 @@ export class ItemController {
         }
     };
 
-
-    public updateDeudor = async (req: Request, res: Response) => {
+    public setDeudores = async (req: Request, res: Response) => {
         const { id } = req.params;
-        const { deuId } = req.body;
-
+        const { deudorIds } = req.body as { deudorIds: number[] };
+        if (!Array.isArray(deudorIds) || deudorIds.length === 0) {
+            return res.status(400).json({ error: 'deudorIds debe ser un arreglo no vacío' });
+        }
         try {
-            const updatedProduct = await new UpdateDeudorUseCase(this.itemRepository)
-                .execute({ id: parseInt(id), deuId });
-            res.json(updatedProduct);
+            const item = await this.itemRepository.setDeudores(+id, deudorIds);
+            res.json(item);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+
+    public addDeudores = async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const { deudorIds } = req.body as { deudorIds: number[] };
+        if (!Array.isArray(deudorIds) || deudorIds.length === 0) {
+            return res.status(400).json({ error: 'deudorIds debe ser un arreglo no vacío' });
+        }
+        try {
+            const item = await this.itemRepository.addDeudores(+id, deudorIds);
+            res.json(item);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+
+    public removeDeudores = async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const { deudorIds } = req.body as { deudorIds: number[] };
+        if (!Array.isArray(deudorIds) || deudorIds.length === 0) {
+            return res.status(400).json({ error: 'deudorIds debe ser un arreglo no vacío' });
+        }
+        try {
+            const item = await this.itemRepository.removeDeudores(+id, deudorIds);
+            res.json(item);
         } catch (error) {
             this.handleError(error, res);
         }
