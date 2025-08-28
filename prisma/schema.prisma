@@ -86,7 +86,7 @@ model ProveedorAsignado {
 }
 
 model Deudor {
-  id               Int        @id @unique @default(autoincrement())
+  id               Int      @id @unique @default(autoincrement())
   correlativo      String
   nit              String
   nombre           String
@@ -102,15 +102,32 @@ model Deudor {
   validTo          DateTime
   estaActivo       String
   empresaId        Int
-  compras          Compras[]  @relation("ComprasDeudor")
-  empresa          Empresa    @relation(fields: [empresaId], references: [id], onDelete: Cascade)
-  pedidos          Pedido[]   @relation("DeudorPedido")
-  tiendas          Tienda[]   @relation("DeudorTienda")
-  usuarios         Usuario[]  @relation("UsuarioDeudores")
-  productos        Producto[] @relation("ProductoDeudor")
+
+  compras  Compras[] @relation("ComprasDeudor")
+  empresa  Empresa   @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  pedidos  Pedido[]  @relation("DeudorPedido")
+  tiendas  Tienda[]  @relation("DeudorTienda")
+  usuarios Usuario[] @relation("UsuarioDeudores")
+
+  productos ProductoDeudor[]
 
   @@index([correlativo, id])
   @@map("deudores")
+}
+
+model ProductoDeudor {
+  productoId Int
+  deudorId   Int
+  asignadoEl DateTime @default(now())
+  estado     Boolean  @default(true)
+  comentario String?  @db.VarChar(255)
+
+  producto Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  deudor   Deudor   @relation(fields: [deudorId], references: [id], onDelete: Cascade)
+
+  @@id([productoId, deudorId])
+  @@index([deudorId])
+  @@map("prod_producto_deudor")
 }
 
 model Empresa {
@@ -312,30 +329,30 @@ model PrecioProducto {
 }
 
 model Producto {
-  id                   Int                    @id @default(autoincrement())
-  nombre               String
-  codigo               String
-  codigoAlmacen        String
-  cantidadDisponible   Int
-  congelado            Boolean
-  itemInventario       Boolean
-  estaActivo           Boolean
-  creadoEl             DateTime               @default(now())
-  actualizadoEl        DateTime               @updatedAt
-  empresaId            Int?
-  empaque              String?
-  marca                String?
-  tipo                 String?
-  grupo                String?
-  subgrupo             String?
-  deuId                Int?
+  id                 Int      @id @default(autoincrement())
+  nombre             String
+  codigo             String
+  codigoAlmacen      String
+  cantidadDisponible Int
+  congelado          Boolean
+  itemInventario     Boolean
+  estaActivo         Boolean
+  creadoEl           DateTime @default(now())
+  actualizadoEl      DateTime @updatedAt
+  empresaId          Int?
+  empaque            String?
+  marca              String?
+  tipo               String?
+  grupo              String?
+  subgrupo           String?
+
   compras              Compras[]              @relation("ComprasProducto")
   descripciones        DescripcionProducto[]  @relation("ProductoDescripcion")
   detallesOrden        DetalleOrden[]         @relation("DetalleOrdenProducto")
   preciosEnProductos   PrecioProducto?
   prod_asignacion_area prod_asignacion_area[]
   recetas              prod_receta[]
-  deudor               Deudor?                @relation("ProductoDeudor", fields: [deuId], references: [id])
+  deudores             ProductoDeudor[]
   empresas             Empresa?               @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
   @@unique([codigo, empresaId])
