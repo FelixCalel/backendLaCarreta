@@ -1,4 +1,5 @@
 interface DeudorInfo {
+    id: number;
     correlativo: string;
     nombre: string;
 }
@@ -21,8 +22,8 @@ export class Item {
     public readonly creadoEl: Date;
     public readonly actualizadoEl: Date;
     public readonly empresaId: number | null;
-    public readonly deuId: number | null;
-    public readonly deudor?: DeudorInfo | null;
+
+    public readonly deudores: DeudorInfo[];
 
     constructor(props: {
         id: number;
@@ -41,8 +42,7 @@ export class Item {
         creadoEl: Date;
         actualizadoEl: Date;
         empresaId: number | null;
-        deuId: number | null;
-        deudor?: DeudorInfo | null;
+        deudores: DeudorInfo[];
     }) {
         this.id = props.id;
         this.nombre = props.nombre;
@@ -60,23 +60,32 @@ export class Item {
         this.creadoEl = props.creadoEl;
         this.actualizadoEl = props.actualizadoEl;
         this.empresaId = props.empresaId;
-        this.deuId = props.deuId;
-        this.deudor = props.deudor;
+        this.deudores = props.deudores || [];
     }
 
     public static fromObject(object: { [key: string]: any }): Item {
         const {
             id, nombre, codigo, codigoAlmacen, cantidadDisponible, congelado,
             itemInventario, estaActivo, marca, tipo, empaque, grupo, subgrupo,
-            creadoEl, actualizadoEl, empresaId, deuId,
-            deudor
+            creadoEl, actualizadoEl, empresaId,
+            deudores = [],
         } = object;
 
         if (!id) throw new Error('Id is required');
         if (!nombre) throw new Error('nombre is required');
 
+        const mapped: DeudorInfo[] = Array.isArray(deudores)
+            ? deudores
+                .map((link: any) => link?.deudor)
+                .filter(Boolean)
+                .map((d: any) => ({ id: d.id, correlativo: d.correlativo, nombre: d.nombre }))
+            : [];
+
         return new Item({
-            id, nombre, codigo, codigoAlmacen, cantidadDisponible, congelado, itemInventario, estaActivo, marca, tipo, empaque, grupo, subgrupo, creadoEl, actualizadoEl, empresaId, deuId, deudor
+            id, nombre, codigo, codigoAlmacen, cantidadDisponible, congelado,
+            itemInventario, estaActivo, marca, tipo, empaque, grupo, subgrupo,
+            creadoEl, actualizadoEl, empresaId,
+            deudores: mapped,
         });
     }
 }
