@@ -315,6 +315,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       throw CustomError.internalServer("Error inesperado al consolidar compras.");
     }
   }
+
   private async createOrUpdateCompra(
     productoId: number,
     deudorId: number,
@@ -335,6 +336,7 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       return null;
     }
 
+    // Verificar si la compra ya existe
     const compraExistente = await prisma.compras.findFirst({
       where: {
         productoId,
@@ -344,20 +346,21 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
       },
     });
 
-    let compraFinal: Compras;
     if (compraExistente) {
+      // Si ya existe, actualiza la cantidad
       const nuevaCantidad = (compraExistente.cantidad ?? 0) + cantidadNuevosDetalles;
       const updated = await prisma.compras.update({
         where: { id: compraExistente.id },
         data: { cantidad: nuevaCantidad },
       });
-      compraFinal = Compras.fromObject(updated);
       console.log(`Se actualiza compra id=${compraExistente.id}, nueva cantidad=${nuevaCantidad}`);
+      return Compras.fromObject(updated);
     } else {
+      // Si no existe, crea una nueva compra
       const newDoc = await prisma.compras.create({
         data: {
           productoId,
-          codigo: producto.codigo ?? "",
+          codigo: producto.codigo ?? '',
           nombre: producto.nombre,
           deudorId,
           cantidad: cantidadNuevosDetalles,
@@ -367,10 +370,9 @@ export class ComprasDataSourceImpl implements ComprasDatasource {
           fecha: fechaConsolidacion,
         },
       });
-      compraFinal = Compras.fromObject(newDoc);
       console.log(`Se crea NUEVA compra para producto=${productoId}, cant=${cantidadNuevosDetalles}`);
+      return Compras.fromObject(newDoc);
     }
-    return compraFinal;
   }
 
 

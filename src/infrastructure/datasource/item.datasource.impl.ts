@@ -41,38 +41,20 @@ export class ItemDatasourceImpl implements ItemDatasource {
     //     });
     //     return itemsDB.map(data => Item.fromObject(data));
     // }
-    async getAll({ nombre, codigo }: { nombre?: string; codigo?: string; page?: number; pageSize?: number } = {}): Promise<Item[]> {
+    async getAll({ nombre, codigo }: { nombre?: string; codigo?: string } = {}): Promise<Item[]> {
         const condition: any = {};
-
         if (nombre || codigo) {
             condition.OR = [];
-            if (nombre) {
-                condition.OR.push({
-                    nombre: {
-                        contains: nombre,
-                        mode: 'insensitive'
-                    }
-                });
-            }
-            if (codigo) {
-                condition.OR.push({
-                    codigo: {
-                        contains: codigo,
-                        mode: 'insensitive'
-                    }
-                });
-            }
+            if (nombre) condition.OR.push({ nombre: { contains: nombre, mode: 'insensitive' } });
+            if (codigo) condition.OR.push({ codigo: { contains: codigo, mode: 'insensitive' } });
         }
 
         const itemsDB = await prisma.producto.findMany({
             where: condition,
             orderBy: { id: 'asc' },
             include: {
-                deudor: {
-                    select: {
-                        correlativo: true,
-                        nombre: true,
-                    }
+                deudores: {
+                    include: { deudor: { select: { id: true, correlativo: true, nombre: true } } }
                 },
             },
         });
@@ -101,28 +83,44 @@ export class ItemDatasourceImpl implements ItemDatasource {
         return Item.fromObject(updatedProduct);
     }
 
-    async updateDeudor(id: number, deuId: number | null): Promise<Item> {
-        // Verificar si el id es válido
-        if (!id) {
-            throw new Error("El id del producto es necesario para la actualización");
-        }
+    async setDeudores(productoId: number, deudorIds: number[]): Promise<Item> {
+        await prisma.$transaction([
+            prisma.productoDeudor.deleteMany({ where: { productoId, NOT: { deudorId: { in: deudorIds } } } }),
+            prisma.productoDeudor.createMany({
+                data: deudorIds.map(deudorId => ({ productoId, deudorId })),
+                skipDuplicates: true,
+            }),
+        ]);
 
-        try {
-            const updatedProduct = await prisma.producto.update({
-                where: {
-                    id: id, // Asegúrate de que el id se pase correctamente
-                },
-                data: {
-                    deuId: deuId, // Aquí actualizas el campo deudor
-                },
-                include: {
-                    deudor: true, // Incluye la relación con el deudor
-                },
-            });
-            return Item.fromObject(updatedProduct); // Devuelve el producto actualizado
-        } catch (error) {
-            throw new Error(`Error al actualizar el producto: ${error}`);
-        }
+        const item = await prisma.producto.findUnique({
+            where: { id: productoId },
+            include: { deudores: { include: { deudor: { select: { id: true, correlativo: true, nombre: true } } } } }
+        });
+        if (!item) throw new Error('Producto no encontrado');
+        return Item.fromObject(item as any);
+    }
+
+    async addDeudores(productoId: number, deudorIds: number[]): Promise<Item> {
+        await prisma.productoDeudor.createMany({
+            data: deudorIds.map(deudorId => ({ productoId, deudorId })),
+            skipDuplicates: true,
+        });
+        const item = await prisma.producto.findUnique({
+            where: { id: productoId },
+            include: { deudores: { include: { deudor: { select: { id: true, correlativo: true, nombre: true } } } } }
+        });
+        if (!item) throw new Error('Producto no encontrado');
+        return Item.fromObject(item as any);
+    }
+
+    async removeDeudores(productoId: number, deudorIds: number[]): Promise<Item> {
+        await prisma.productoDeudor.deleteMany({ where: { productoId, deudorId: { in: deudorIds } } });
+        const item = await prisma.producto.findUnique({
+            where: { id: productoId },
+            include: { deudores: { include: { deudor: { select: { id: true, correlativo: true, nombre: true } } } } }
+        });
+        if (!item) throw new Error('Producto no encontrado');
+        return Item.fromObject(item as any);
     }
 
 }
