@@ -154,7 +154,11 @@ export class DetalleOrdenController {
 
             return res.status(201).json(resultado);
         } catch (error) {
-            this.handleError(error, res);
+            if (error instanceof CustomError) {
+                return res.status(error.statusCode).json({ error: error.message });
+            }
+            console.error('Error inesperado:', error);
+            return res.status(500).json({ error: 'Internal Server Error' });
         }
     };
 
