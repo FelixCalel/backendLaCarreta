@@ -21,7 +21,7 @@ export class CopyLastPedidoDetallesCase
             return await this.repository.copyLastPedidoDetalles(params);
         } catch (error) {
             console.error("Error al copiar detalles del último pedido:", error);
-            throw new Error("Error del servidor al copiar los detalles");
+            throw error;
         }
     }
 }
