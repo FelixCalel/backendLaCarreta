@@ -175,7 +175,7 @@ export class SapFunctionsService {
                 U_SubCliente: pedido.tienda.nombre.toUpperCase(),
                 nit: pedido.deudor.nit,
                 fechaEntrega: pedido.fechaOrden.toISOString().slice(0, 10),
-                comentarios: pedido.comentario?.trim() ?? '',
+                comentarios: pedido.comentarioDisplay?.trim() ?? '',
                 detalles: JSON.stringify(lineas)
             };
 
@@ -193,17 +193,17 @@ export class SapFunctionsService {
 
                 resultados.push({
                     pedidoId: pedido.id,
-                    status: ok ? 'SUCCESS' : 'ERROR',
+                    status: ok && typeof docNum === 'number' && typeof docEntry === 'number' ? 'SUCCESS' : 'ERROR',
                     sapResponse: resp
                 });
 
-                if (ok) {
+                if (ok && typeof docNum === 'number' && typeof docEntry === 'number') {
                     await prisma.pedido.update({
                         where: { id: pedido.id },
                         data: {
                             estadoId: 5,
-                            ...(typeof docNum === 'number' ? { docNum } : {}),
-                            ...(typeof docEntry === 'number' ? { docEntry } : {}),
+                            docNum,
+                            docEntry,
                         }
                     });
                 }
