@@ -1,7 +1,7 @@
 import { prisma } from "../../../data/postgres";
 import { CustomError } from "../../../domain/errors/custom.error";
 import { LineaTiempoDataSource } from "../../../domain/datasources/lineaTeimpo.datasource";
-import { generateTrazabilidadTx } from "../../../presentation/middleware/trazabilidad";
+//import { generateTrazabilidadTx } from "../../../presentation/middleware/trazabilidad";
 
 export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
     async procesarPedidosEstado5(): Promise<{ procesados: number; errores: string[] }> {
@@ -20,7 +20,7 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
         for (const pedido of pedidos) {
             try {
                 await prisma.$transaction(async (tx) => {
-                    const traz = await generateTrazabilidadTx(tx, pedido.deudorId);
+                    //const traz = await generateTrazabilidadTx(tx, pedido.deudorId);
                     await tx.proceso_etapa.create({
                         data: {
                             etapa_id: 1,
@@ -42,8 +42,8 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
                             comentario: `Producto ${d.productoId} ×${d.cantidad}`,
                             estado: true,
                             create_by: pedido.usuarioId ?? 1,
-
                         })),
+                        skipDuplicates: true,
                     });
 
                     const asignaciones = await tx.prod_asignacion_area.findMany({
@@ -69,7 +69,7 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
                                 completo: false,
                                 despacho: 0,
                                 faltante: 0,
-                                trazabilidad_Prod: traz,
+                                //trazabilidad_Prod: traz,
                             },
                         });
                         skipDuplicates: true
