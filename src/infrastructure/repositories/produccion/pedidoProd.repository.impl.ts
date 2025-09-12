@@ -71,4 +71,9 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
       throw error;
     }
   }
+
+  async findRechazoByPedidoId(pedidoId: number): Promise<any | null> {
+    return this.dataSource.findRechazoByPedidoId(pedidoId);
+  }
 }
+

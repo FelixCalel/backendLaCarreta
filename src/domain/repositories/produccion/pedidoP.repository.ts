@@ -8,4 +8,5 @@ export interface PedidoPRespository {
   getAllGroupedByPedido(): Promise<PedidoAgrupado[]>;
   getDetallesPorPedido(pedidoId: number): Promise<any[]>;
   getDetallesProduccionPorPedido(pedidoId: number): Promise<any[]>;
+  findRechazoByPedidoId(pedidoId: number): Promise<any | null>;
 }
