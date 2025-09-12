@@ -264,4 +264,20 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
         }
     }
 
+    async findRechazoByPedidoId(pedidoId: number): Promise<any | null> {
+        const pedidoProduccion = await prisma.prod_pedido_produccion.findUnique({
+            where: { id: pedidoId },
+            select: { rechazoId: true }
+        });
+
+        if (!pedidoProduccion || !pedidoProduccion.rechazoId) {
+            return null;
+        }
+
+        return prisma.rechazo.findUnique({
+            where: { id: pedidoProduccion.rechazoId }
+        });
+    }
 }
+
+

@@ -14,4 +14,5 @@ export abstract class PedidoPDataSource {
         id: number,
         data: Partial<PedidoProduccion>
     ): Promise<PedidoProduccion>;
+    abstract findRechazoByPedidoId(pedidoId: number): Promise<any | null>;
 }
