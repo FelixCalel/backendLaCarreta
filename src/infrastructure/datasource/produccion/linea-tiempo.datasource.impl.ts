@@ -11,7 +11,9 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
         });
 
         if (!pedidos.length) {
-            throw CustomError.badRequest("No hay pedidos con estado 5 pendientes");
+            // No es un error, simplemente no hay nada que procesar.
+            // Devuelve un resultado exitoso indicando 0 procesados.
+            return { procesados: 0, errores: [] };
         }
 
         let procesados = 0;
