@@ -66,7 +66,7 @@ export class PedidoProduccionController {
       const result = await useCase.execute(Number(id));
 
       if (!result || result.length === 0) {
-        return res.status(404).json({ error: "Detalles de producción no encontrados." });
+        return res.status(200).json([]); // Devolver array vacío si no hay resultados
       }
 
       return res.status(200).json(result);
