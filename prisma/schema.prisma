@@ -684,6 +684,10 @@ model prod_pedido_receta {
   cantidad_base       Decimal
   cantidad_requerida  Decimal
   nombre_unidad       String
+  mpUtilizada         Int?
+  mp1ra               Int?                   @default(0)
+  mp2da               Int?                   @default(0)
+  mp3ra               Int?                   @default(0)
   create_at           DateTime               @default(now())
   update_at           DateTime               @updatedAt
   create_by           Int?                   @default(1)
