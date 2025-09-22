@@ -1,5 +1,5 @@
 import { IResolvers } from "@graphql-tools/utils";
-import { prisma } from "../config/database"; // Importamos nuestra instancia de Prisma
+import { prisma } from "../../config/database"; // Importamos nuestra instancia de Prisma
 
 // Los resolvers deben coincidir con lo definido en el schema (typeDefs)
 export const resolvers: IResolvers = {
@@ -47,6 +47,23 @@ export const resolvers: IResolvers = {
       });
       // Si quisieras borrarlo de verdad, usarías:
       // return await prisma.proveedor.delete({ where: { id } });
+    },
+
+    actualizarTodosProveedores: async (
+      _parent,
+      args: { estaActivo: boolean }
+    ) => {
+      // Usamos updateMany para actualizar todos los registros que cumplan el criterio.
+      // Un "where" vacío significa "todos los registros".
+      await prisma.proveedor.updateMany({
+        where: {},
+        data: {
+          estaActivo: args.estaActivo,
+        },
+      });
+
+      // Devolvemos todos los proveedores para que el cliente pueda ver el resultado.
+      return await prisma.proveedor.findMany();
     },
   },
 

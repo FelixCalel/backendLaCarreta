@@ -38,5 +38,8 @@ export const typeDefs = gql`
 
     """ Elimina un proveedor por su ID """
     eliminarProveedor(id: ID!): Proveedor
+
+    """ Actualiza el estado de TODOS los proveedores a la vez """
+    actualizarTodosProveedores(estaActivo: Boolean!): [Proveedor!]!
   }
 `;
