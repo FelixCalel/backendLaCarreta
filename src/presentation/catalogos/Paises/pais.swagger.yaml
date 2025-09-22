@@ -1,0 +1,134 @@
+
+# Documentación de la API para el módulo de País
+
+components:
+  schemas:
+    Pais:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: El ID del país.
+        nombre:
+          type: string
+          description: El nombre del país.
+        estaActivo:
+          type: boolean
+          description: Indica si el país está activo.
+      example:
+        id: 1
+        nombre: "Guatemala"
+        estaActivo: true
+
+    PaisInput:
+      type: object
+      properties:
+        nombre:
+          type: string
+      example:
+        nombre: "México"
+
+tags:
+  - name: País
+    description: API para la gestión de países
+
+paths:
+  /pais/todos:
+    get:
+      summary: Obtiene todos los países
+      tags: [País]
+      responses:
+        "200":
+          description: Una lista de todos los países.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pais'
+
+  /pais/create:
+    post:
+      summary: Crea un nuevo país
+      tags: [País]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaisInput'
+      responses:
+        "201":
+          description: País creado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pais'
+
+  /pais/actualizar/{id}:
+    put:
+      summary: Actualiza un país por su ID
+      tags: [País]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID del país a actualizar.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaisInput'
+      responses:
+        "200":
+          description: País actualizado.
+        "404":
+          description: País no encontrado.
+
+  /pais/actualizar-estado/{id}:
+    patch:
+      summary: Actualiza el estado (activo/inactivo) de un país
+      tags: [País]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID del país.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                estaActivo:
+                  type: boolean
+              example:
+                estaActivo: false
+      responses:
+        "200":
+          description: Estado del país actualizado.
+        "404":
+          description: País no encontrado.
+
+  /pais/eliminar/{id}:
+    delete:
+      summary: Elimina un país por su ID
+      tags: [País]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID del país a eliminar.
+      responses:
+        "200":
+          description: País eliminado.
+        "404":
+          description: País no encontrado.

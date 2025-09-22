@@ -1,0 +1,32 @@
+# Documentación de la API para AsignarMO
+components:
+  schemas:
+    AsignarMO:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: ID autogenerado para AsignarMO.
+        nombre:
+          type: string
+          description: Nombre de AsignarMO.
+      example:
+        id: 1
+        nombre: "Ejemplo de AsignarMO"
+tags:
+  - name: AsignarMO
+    description: API para la gestión de AsignarMO
+paths:
+  /asignarmo/listar:
+    get:
+      summary: Lista todos los asignarmo
+      tags: [AsignarMO]
+      responses:
+        "200":
+          description: Una lista de asignarmo.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AsignarMO'

@@ -1,0 +1,133 @@
+# Documentación de la API para el módulo de Empresa
+
+components:
+  schemas:
+    Empresa:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: El ID de la empresa.
+        nombre:
+          type: string
+          description: El nombre de la empresa.
+        estaActivo:
+          type: boolean
+          description: Indica si la empresa está activa.
+      example:
+        id: 1
+        nombre: "Mi Empresa S.A."
+        estaActivo: true
+
+    EmpresaInput:
+      type: object
+      properties:
+        nombre:
+          type: string
+      example:
+        nombre: "Mi Empresa Actualizada S.A."
+
+tags:
+  - name: Empresa
+    description: API para la gestión de empresas
+
+paths:
+  /empresa/todos:
+    get:
+      summary: Obtiene todas las empresas
+      tags: [Empresa]
+      responses:
+        "200":
+          description: Una lista de todas las empresas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Empresa"
+
+  /empresa/create:
+    post:
+      summary: Crea una nueva empresa
+      tags: [Empresa]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmpresaInput"
+      responses:
+        "201":
+          description: Empresa creada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empresa"
+
+  /empresa/actualizar/{id}:
+    put:
+      summary: Actualiza una empresa por su ID
+      tags: [Empresa]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID de la empresa a actualizar.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmpresaInput"
+      responses:
+        "200":
+          description: Empresa actualizada.
+        "404":
+          description: Empresa no encontrada.
+
+  /empresa/actualizar-estado/{id}:
+    patch:
+      summary: Actualiza el estado (activo/inactivo) de una empresa
+      tags: [Empresa]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID de la empresa.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                estaActivo:
+                  type: boolean
+              example:
+                estaActivo: false
+      responses:
+        "200":
+          description: Estado de la empresa actualizado.
+        "404":
+          description: Empresa no encontrada.
+
+  /empresa/eliminar/{id}:
+    delete:
+      summary: Elimina una empresa por su ID
+      tags: [Empresa]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID de la empresa a eliminar.
+      responses:
+        "200":
+          description: Empresa eliminada.
+        "404":
+          description: Empresa no encontrada.

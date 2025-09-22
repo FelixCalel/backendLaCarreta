@@ -1,0 +1,32 @@
+# Documentación de la API para Role
+components:
+  schemas:
+    Role:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: ID autogenerado para Role.
+        nombre:
+          type: string
+          description: Nombre de Role.
+      example:
+        id: 1
+        nombre: "Ejemplo de Role"
+tags:
+  - name: Role
+    description: API para la gestión de Role
+paths:
+  /role/listar:
+    get:
+      summary: Lista todos los role
+      tags: [Role]
+      responses:
+        "200":
+          description: Una lista de role.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Role'
