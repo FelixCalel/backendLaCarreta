@@ -7,6 +7,8 @@ import WebSocket, { Server as WebSocketServer } from "ws";
 import { logger } from "../config/logger";
 import { initDB, prisma } from "../config/database";
 import { createApolloServer } from "../graphql"; // <-- 1. IMPORTAR
+import swaggerUi from "swagger-ui-express";
+import { swaggerSpec } from "../config/swagger.config";
 
 interface Options {
   port: number;
@@ -45,6 +47,9 @@ export class Server {
 
     //* Public Folder
     this.app.use(express.static(this.publicPath));
+
+    //* Swagger API Docs
+    this.app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
     //* Conexion DB
     this.app.get("/health", async (_req, res) => {

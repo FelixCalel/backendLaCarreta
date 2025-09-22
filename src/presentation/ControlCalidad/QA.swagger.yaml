@@ -1,0 +1,32 @@
+# Documentación de la API para QA
+components:
+  schemas:
+    QA:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: ID autogenerado para QA.
+        nombre:
+          type: string
+          description: Nombre de QA.
+      example:
+        id: 1
+        nombre: "Ejemplo de QA"
+tags:
+  - name: QA
+    description: API para la gestión de QA
+paths:
+  /qa/listar:
+    get:
+      summary: Lista todos los qa
+      tags: [QA]
+      responses:
+        "200":
+          description: Una lista de qa.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QA'

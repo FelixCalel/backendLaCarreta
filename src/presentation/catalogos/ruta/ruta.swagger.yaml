@@ -1,0 +1,134 @@
+
+# Documentación de la API para el módulo de Ruta
+
+components:
+  schemas:
+    Ruta:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: El ID de la ruta.
+        nombre:
+          type: string
+          description: El nombre o código de la ruta.
+        estaActivo:
+          type: boolean
+          description: Indica si la ruta está activa.
+      example:
+        id: 1
+        nombre: "Ruta 101"
+        estaActivo: true
+
+    RutaInput:
+      type: object
+      properties:
+        nombre:
+          type: string
+      example:
+        nombre: "Ruta 102"
+
+tags:
+  - name: Ruta
+    description: API para la gestión de rutas
+
+paths:
+  /ruta/todos:
+    get:
+      summary: Obtiene todas las rutas
+      tags: [Ruta]
+      responses:
+        "200":
+          description: Una lista de todas las rutas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ruta'
+
+  /ruta/create:
+    post:
+      summary: Crea una nueva ruta
+      tags: [Ruta]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RutaInput'
+      responses:
+        "201":
+          description: Ruta creada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ruta'
+
+  /ruta/actualizar/{id}:
+    put:
+      summary: Actualiza una ruta por su ID
+      tags: [Ruta]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID de la ruta a actualizar.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RutaInput'
+      responses:
+        "200":
+          description: Ruta actualizada.
+        "404":
+          description: Ruta no encontrada.
+
+  /ruta/actualizar-estado/{id}:
+    patch:
+      summary: Actualiza el estado (activo/inactivo) de una ruta
+      tags: [Ruta]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID de la ruta.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                estaActivo:
+                  type: boolean
+              example:
+                estaActivo: false
+      responses:
+        "200":
+          description: Estado de la ruta actualizado.
+        "404":
+          description: Ruta no encontrada.
+
+  /ruta/eliminar/{id}:
+    delete:
+      summary: Elimina una ruta por su ID
+      tags: [Ruta]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID de la ruta a eliminar.
+      responses:
+        "200":
+          description: Ruta eliminada.
+        "404":
+          description: Ruta no encontrada.

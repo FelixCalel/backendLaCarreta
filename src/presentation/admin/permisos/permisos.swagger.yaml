@@ -1,0 +1,32 @@
+# Documentación de la API para Permisos
+components:
+  schemas:
+    Permisos:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: ID autogenerado para Permisos.
+        nombre:
+          type: string
+          description: Nombre de Permisos.
+      example:
+        id: 1
+        nombre: "Ejemplo de Permisos"
+tags:
+  - name: Permisos
+    description: API para la gestión de Permisos
+paths:
+  /permisos/listar:
+    get:
+      summary: Lista todos los permisos
+      tags: [Permisos]
+      responses:
+        "200":
+          description: Una lista de permisos.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Permisos'
