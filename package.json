@@ -40,6 +40,8 @@
   },
   "dependencies": {
     "@azure/identity": "^4.0.1",
+    "@graphql-tools/load-files": "^7.0.1",
+    "@graphql-tools/merge": "^9.1.1",
     "@microsoft/kiota-abstractions": "^1.0.0-preview.39",
     "@microsoft/kiota-authentication-azure": "^1.0.0-preview.34",
     "@microsoft/kiota-http-fetchlibrary": "^1.0.0-preview.38",

@@ -90,9 +90,9 @@ export class Server {
         `✅ Servidor corriendo en "http://${this.host}:${this.port}"`
       );
       // <-- 4. LOG ADICIONAL PARA GRAPHQL
-      logger.info(
-        `✅ GraphQL Playground disponible en "http://${this.host}:${this.port}${apolloServer.graphqlPath}"`
-      );
+      // logger.info(
+      //   `✅ GraphQL Playground disponible en "http://${this.host}:${this.port}${apolloServer.graphqlPath}"`
+      // );
     });
   }
 }
