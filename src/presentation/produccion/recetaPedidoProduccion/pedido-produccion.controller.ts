@@ -20,7 +20,8 @@ export class PedidoRecetaController {
 
     public getByPedido = async (req: Request, res: Response) => {
         const { pedidoId } = req.params;
-        const [err, dto] = FindOneProdPedidoRecetaDto.create({ id: pedidoId });
+        const { id_almacen } = req.query;
+        const [err, dto] = FindOneProdPedidoRecetaDto.create({ id: pedidoId, id_almacen });
         if (err) return res.status(400).json({ error: err });
 
         new GetByPedidoRecetaCase(this.repository)
