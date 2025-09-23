@@ -14,8 +14,16 @@ export class PedidoRecetaDatasourceImpl
   ): Promise<ProdPedidoReceta[]> {
     await this.ensureRecetasForPedido(dto.id);
 
+    const whereClause: Prisma.prod_pedido_recetaWhereInput = {
+      pedido_produccionid: dto.id,
+    };
+
+    if (dto.id_almacen) {
+      whereClause.id_almacen = dto.id_almacen;
+    }
+
     const rows = await prisma.prod_pedido_receta.findMany({
-      where: { pedido_produccionid: dto.id },
+      where: whereClause,
       orderBy: { id: "asc" },
       include: {
         almacen: { select: { id: true, name: true } },
