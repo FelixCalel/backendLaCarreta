@@ -4,11 +4,9 @@ import { mergeTypeDefs, mergeResolvers } from "@graphql-tools/merge";
 import path from "path";
 import { prisma } from "../config/database";
 
-// Carga todos los archivos .schema.ts de forma recursiva
 const typeDefsArray = loadFilesSync(path.join(__dirname, "./**/*.schema.ts"));
 const typeDefs = mergeTypeDefs(typeDefsArray);
 
-// Carga todos los archivos .resolvers.ts de forma recursiva
 const resolversArray = loadFilesSync(
   path.join(__dirname, "./**/*.resolvers.ts")
 );
