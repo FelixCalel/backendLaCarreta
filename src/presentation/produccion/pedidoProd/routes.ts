@@ -17,6 +17,7 @@ export class PedidoProduccionRoutes {
     router.get("/:id", controller.getPedidoById);
     router.get("/:id/detalles", controller.getDetallesYProduccion);
     router.put("/:id", controller.updatePedido);
+    router.get("/:id/rechazo", controller.getRechazoByPedidoId);
 
     return router;
   }

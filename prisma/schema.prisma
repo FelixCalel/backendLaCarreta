@@ -412,6 +412,7 @@ model Usuario {
   roles                 Role                           @relation("RoleUsuario", fields: [roleId], references: [id])
   deudores              Deudor[]                       @relation("UsuarioDeudores")
   rutas                 Ruta[]                         @relation("UsuarioRutas")
+  Rechazo               Rechazo[]
 
   @@unique([nombre, correo])
   @@map("usuarios")
@@ -652,7 +653,7 @@ model proceso_etapa_detalle_Pedido {
   etapa           etapa_detalle_Pedido @relation(fields: [etapa_id], references: [id])
   usuario         Usuario              @relation(fields: [usuario_id], references: [id])
 
-  @@unique([detalleOrden_id])
+  @@unique([detalleOrden_id, etapa_id])
   @@map("proceso_etapa_detalle_Pedido")
 }
 
@@ -683,6 +684,10 @@ model prod_pedido_receta {
   cantidad_base       Decimal
   cantidad_requerida  Decimal
   nombre_unidad       String
+  mpUtilizada         Int?
+  mp1ra               Int?                   @default(0)
+  mp2da               Int?                   @default(0)
+  mp3ra               Int?                   @default(0)
   create_at           DateTime               @default(now())
   update_at           DateTime               @updatedAt
   create_by           Int?                   @default(1)
@@ -745,11 +750,11 @@ model prod_pedido_produccion {
   despacho          Int?
   faltante          Int?
   cantidad          Decimal?
+  rechazoId         Int?
   trazabilidad_Prod String?
   trazabilidad_Dig  String?
   mpUtilizada       Int?
   mpSobrante        Int?
-  rechazo           Int?
   basura            Int?
   detergente        Decimal?
   Desinfectante     Decimal?
@@ -771,8 +776,10 @@ model prod_pedido_produccion {
   asignacionArea    prod_asignacion_area @relation(fields: [id_asigArea], references: [id], onDelete: Cascade)
   detallePedido     DetalleOrden         @relation(fields: [id_detallePedido], references: [id], onDelete: Cascade)
   unidadMedida      prod_unidad_medida   @relation(fields: [id_unidadMedida], references: [id], onDelete: Cascade)
-  pedidoReceta      prod_pedido_receta[]
-  qa_pedido         qa_pedido[]
+  rechazo           Rechazo?             @relation("prodPedidoProducccionRechazo", fields: [rechazoId], references: [id], onDelete: Cascade)
+
+  pedidoReceta prod_pedido_receta[]
+  qa_pedido    qa_pedido[]
 }
 
 model qa_pedido {
@@ -833,4 +840,17 @@ model muestreo {
   createdAt              DateTime    @default(now())
   updatedAt              DateTime    @updatedAt
   qa_pedido              qa_pedido[]
+}
+
+model Rechazo {
+  id                Int      @id @default(autoincrement())
+  fechaRechazo      DateTime
+  cantidadRechazada Int
+  comentario        String?
+  usuarioId         Int
+  trazabilidad      String?
+
+  // Relations
+  usuario                Usuario                  @relation(fields: [usuarioId], references: [id])
+  Prod_pedido_produccion prod_pedido_produccion[] @relation("prodPedidoProducccionRechazo")
 }

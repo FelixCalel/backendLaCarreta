@@ -1,0 +1,32 @@
+# Documentación de la API para Auth
+components:
+  schemas:
+    Auth:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: ID autogenerado para Auth.
+        nombre:
+          type: string
+          description: Nombre de Auth.
+      example:
+        id: 1
+        nombre: "Ejemplo de Auth"
+tags:
+  - name: Auth
+    description: API para la gestión de Auth
+paths:
+  /auth/listar:
+    get:
+      summary: Lista todos los auth
+      tags: [Auth]
+      responses:
+        "200":
+          description: Una lista de auth.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Auth'

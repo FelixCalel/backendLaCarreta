@@ -1,0 +1,134 @@
+
+# Documentación de la API para el módulo de Ciudad
+
+components:
+  schemas:
+    Ciudad:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: El ID de la ciudad.
+        nombre:
+          type: string
+          description: El nombre de la ciudad.
+        estaActivo:
+          type: boolean
+          description: Indica si la ciudad está activa.
+      example:
+        id: 1
+        nombre: "Guatemala"
+        estaActivo: true
+
+    CiudadInput:
+      type: object
+      properties:
+        nombre:
+          type: string
+      example:
+        nombre: "Quetzaltenango"
+
+tags:
+  - name: Ciudad
+    description: API para la gestión de ciudades
+
+paths:
+  /ciudad/todos:
+    get:
+      summary: Obtiene todas las ciudades
+      tags: [Ciudad]
+      responses:
+        "200":
+          description: Una lista de todas las ciudades.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ciudad'
+
+  /ciudad/create:
+    post:
+      summary: Crea una nueva ciudad
+      tags: [Ciudad]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CiudadInput'
+      responses:
+        "201":
+          description: Ciudad creada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ciudad'
+
+  /ciudad/actualizar/{id}:
+    put:
+      summary: Actualiza una ciudad por su ID
+      tags: [Ciudad]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID de la ciudad a actualizar.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CiudadInput'
+      responses:
+        "200":
+          description: Ciudad actualizada.
+        "404":
+          description: Ciudad no encontrada.
+
+  /ciudad/actualizar-estado/{id}:
+    patch:
+      summary: Actualiza el estado (activo/inactivo) de una ciudad
+      tags: [Ciudad]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID de la ciudad.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                estaActivo:
+                  type: boolean
+              example:
+                estaActivo: false
+      responses:
+        "200":
+          description: Estado de la ciudad actualizado.
+        "404":
+          description: Ciudad no encontrada.
+
+  /ciudad/eliminar/{id}:
+    delete:
+      summary: Elimina una ciudad por su ID
+      tags: [Ciudad]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID de la ciudad a eliminar.
+      responses:
+        "200":
+          description: Ciudad eliminada.
+        "404":
+          description: Ciudad no encontrada.

@@ -14,6 +14,10 @@ export class UpdateProdPedidoRecetaDto {
         public pedido_produccionid?: number,
         public create_at?: Date,
         public update_at?: Date,
+        public mpUtilizada?: number,
+        public mp1ra?: number,
+        public mp2da?: number,
+        public mp3ra?: number,
     ) { }
 
     get values() {
@@ -31,6 +35,10 @@ export class UpdateProdPedidoRecetaDto {
         if (this.pedido_produccionid !== undefined) obj.pedido_produccionid = this.pedido_produccionid;
         if (this.create_at !== undefined) obj.create_at = this.create_at;
         if (this.update_at !== undefined) obj.update_at = this.update_at;
+        if (this.mpUtilizada !== undefined) obj.mpUtilizada = this.mpUtilizada;
+        if (this.mp1ra !== undefined) obj.mp1ra = this.mp1ra;
+        if (this.mp2da !== undefined) obj.mp2da = this.mp2da;
+        if (this.mp3ra !== undefined) obj.mp3ra = this.mp3ra;
         return obj;
     }
 
@@ -50,6 +58,10 @@ export class UpdateProdPedidoRecetaDto {
             pedido_produccionid,
             create_at,
             update_at,
+            mpUtilizada,
+            mp1ra,
+            mp2da,
+            mp3ra,
         } = props;
 
         if (id === undefined || isNaN(Number(id))) {
@@ -76,7 +88,12 @@ export class UpdateProdPedidoRecetaDto {
                 pedido_produccionid !== undefined ? Number(pedido_produccionid) : undefined,
                 create_at,
                 props.update_at,
+                mpUtilizada !== undefined ? Number(mpUtilizada) : undefined,
+                mp1ra !== undefined ? Number(mp1ra) : undefined,
+                mp2da !== undefined ? Number(mp2da) : undefined,
+                mp3ra !== undefined ? Number(mp3ra) : undefined,
             ),
         ];
     }
 }
+
