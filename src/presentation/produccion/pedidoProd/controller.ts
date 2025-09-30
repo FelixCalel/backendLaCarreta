@@ -66,7 +66,7 @@ export class PedidoProduccionController {
       const result = await useCase.execute(Number(id));
 
       if (!result || result.length === 0) {
-        return res.status(404).json({ error: "Detalles de producción no encontrados." });
+        return res.status(200).json([]); // Devolver array vacío si no hay resultados
       }
 
       return res.status(200).json(result);
@@ -100,4 +100,19 @@ export class PedidoProduccionController {
     }
   };
 
+  public getRechazoByPedidoId = async (req: Request, res: Response) => {
+    const { id } = req.params;
+
+    try {
+      const result = await this.pedidoProduccionRepository.findRechazoByPedidoId(Number(id));
+
+      if (!result) {
+        return res.status(404).json({ error: "Rechazo no encontrado para este pedido." });
+      }
+
+      return res.status(200).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  };
 }

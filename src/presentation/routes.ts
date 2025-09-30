@@ -31,9 +31,11 @@ import { LineaTiempoDetalleRoutes } from "./produccion/lineaTiempoDetalle/lineaT
 import { PedidoProduccionRoutes } from "./produccion/pedidoProd/routes";
 import PedidoRecetaRoutes from "./recetaSap/receta.routes";
 import PedidoRecetaRouter from "./produccion/recetaPedidoProduccion/receta-Pedido.routes";
+import { AlmacenRoutes } from "./produccion/almacen/routes";
 import Routes from "twilio/lib/rest/Routes";
 import { QaPedidoRoutes } from "./ControlCalidad/QA.routes";
 import { MuestreoRoutes } from "./catalogos/muestreo/muestreo.routes";
+import { RechazoRoutes } from "./catalogos/Rechazo/rechazo.routes";
 
 export class AppRoutes {
     static get routers(): Router {
@@ -71,8 +73,10 @@ export class AppRoutes {
         router.use('/lineaTiempoDetalle', LineaTiempoDetalleRoutes.routes);
         router.use('/pedidoProduccion', PedidoProduccionRoutes.routes);
         router.use('/receta', PedidoRecetaRouter.routes);
+        router.use('/api/almacen', AlmacenRoutes.routes);
         router.use('/qa', QaPedidoRoutes.routes);
         router.use('/muestreo', MuestreoRoutes.routes);
+        router.use('/rechazo', RechazoRoutes.routes);
 
         return router;
     }

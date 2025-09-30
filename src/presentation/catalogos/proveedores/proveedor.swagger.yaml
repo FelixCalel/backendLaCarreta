@@ -1,0 +1,117 @@
+
+# Este archivo contiene la documentación de la API para el módulo de Proveedores.
+
+components:
+  schemas:
+    Proveedor:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: El ID autogenerado del proveedor.
+        nombre:
+          type: string
+          description: El nombre del proveedor.
+        estaActivo:
+          type: boolean
+          description: Indica si el proveedor está activo.
+        creadoEl:
+          type: string
+          format: date-time
+          description: La fecha de creación del proveedor.
+      example:
+        id: 1
+        nombre: "Proveedor de Ejemplo S.A."
+        estaActivo: true
+        creadoEl: "2025-01-01T12:00:00.000Z"
+
+tags:
+  - name: Proveedores
+    description: API para la gestión de proveedores
+
+paths:
+  /proveedor/listar:
+    get:
+      summary: Lista todos los proveedores activos
+      tags: [Proveedores]
+      responses:
+        "200":
+          description: Una lista de proveedores.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Proveedor'
+
+  /proveedor/crear:
+    post:
+      summary: Crea un nuevo proveedor
+      tags: [Proveedores]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre:
+                  type: string
+                  example: "Nuevo Proveedor"
+      responses:
+        "201":
+          description: El proveedor fue creado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proveedor'
+        "500":
+          description: Error en el servidor.
+
+  /proveedor/update:
+    put:
+      summary: Actualiza un proveedor existente
+      tags: [Proveedores]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: integer
+                nombre:
+                  type: string
+                estaActivo:
+                  type: boolean
+              example:
+                id: 1
+                nombre: "Nombre Actualizado"
+                estaActivo: true
+      responses:
+        "200":
+          description: El proveedor fue actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proveedor'
+        "404":
+          description: Proveedor no encontrado.
+
+  /proveedor/eliminar/{id}:
+    delete:
+      summary: Elimina un proveedor por su ID
+      tags: [Proveedores]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID del proveedor a eliminar.
+      responses:
+        "200":
+          description: Proveedor eliminado.
+        "404":
+          description: Proveedor no encontrado.

@@ -1,0 +1,32 @@
+# Documentación de la API para AsignarRMOP
+components:
+  schemas:
+    AsignarRMOP:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: ID autogenerado para AsignarRMOP.
+        nombre:
+          type: string
+          description: Nombre de AsignarRMOP.
+      example:
+        id: 1
+        nombre: "Ejemplo de AsignarRMOP"
+tags:
+  - name: AsignarRMOP
+    description: API para la gestión de AsignarRMOP
+paths:
+  /asignarrmop/listar:
+    get:
+      summary: Lista todos los asignarrmop
+      tags: [AsignarRMOP]
+      responses:
+        "200":
+          description: Una lista de asignarrmop.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AsignarRMOP'

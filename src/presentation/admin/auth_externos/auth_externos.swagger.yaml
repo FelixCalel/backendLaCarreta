@@ -1,0 +1,32 @@
+# Documentación de la API para AuthExternos
+components:
+  schemas:
+    AuthExternos:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: ID autogenerado para AuthExternos.
+        nombre:
+          type: string
+          description: Nombre de AuthExternos.
+      example:
+        id: 1
+        nombre: "Ejemplo de AuthExternos"
+tags:
+  - name: AuthExternos
+    description: API para la gestión de AuthExternos
+paths:
+  /authexternos/listar:
+    get:
+      summary: Lista todos los authexternos
+      tags: [AuthExternos]
+      responses:
+        "200":
+          description: Una lista de authexternos.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuthExternos'

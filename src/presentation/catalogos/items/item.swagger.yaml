@@ -1,0 +1,150 @@
+
+# Documentación de la API para el módulo de Items
+
+components:
+  schemas:
+    Item:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: El ID del item.
+        nombre:
+          type: string
+          description: El nombre del item.
+        # ... otros campos que pueda tener un item
+      example:
+        id: 101
+        nombre: "Producto de Ejemplo"
+
+    UpdateStatusInput:
+      type: object
+      properties:
+        estaActivo:
+          type: boolean
+      example:
+        estaActivo: false
+
+    DeudoresInput:
+      type: object
+      properties:
+        deudores:
+          type: array
+          items:
+            type: integer
+          description: "Lista de IDs de deudores."
+      example:
+        deudores: [1, 2, 3]
+
+tags:
+  - name: Items
+    description: API para la gestión de items del catálogo
+
+paths:
+  /items/todos:
+    get:
+      summary: Obtiene todos los items
+      tags: [Items]
+      responses:
+        "200":
+          description: Una lista de todos los items.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Item'
+
+  /items/metadata:
+    get:
+      summary: Obtiene metadatos de los items
+      tags: [Items]
+      responses:
+        "200":
+          description: Metadatos de los items.
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /items/status/{id}:
+    put:
+      summary: Actualiza el estado (activo/inactivo) de un item
+      tags: [Items]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID del item a actualizar.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStatusInput'
+      responses:
+        "200":
+          description: Item actualizado.
+        "404":
+          description: Item no encontrado.
+
+  /items/deudores/{id}:
+    put:
+      summary: Establece (reemplaza) la lista de deudores para un item
+      tags: [Items]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID del item.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeudoresInput'
+      responses:
+        "200":
+          description: Deudores actualizados.
+    post:
+      summary: Añade uno o más deudores a un item
+      tags: [Items]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID del item.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeudoresInput'
+      responses:
+        "200":
+          description: Deudores añadidos.
+    delete:
+      summary: Elimina uno o más deudores de un item
+      tags: [Items]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: El ID del item.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeudoresInput'
+      responses:
+        "200":
+          description: Deudores eliminados.
