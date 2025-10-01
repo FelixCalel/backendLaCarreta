@@ -1,15 +1,17 @@
 import { ApolloServer } from "apollo-server-express";
-import { loadFilesSync } from "@graphql-tools/load-files";
 import { mergeTypeDefs, mergeResolvers } from "@graphql-tools/merge";
-import path from "path";
 import { prisma } from "../config/database";
 
-const typeDefsArray = loadFilesSync(path.join(__dirname, "./**/*.schema.ts"));
-const typeDefs = mergeTypeDefs(typeDefsArray);
+// Importar los schemas y resolvers directamente
+import { typeDefs as proveedorTypeDefs } from "./proveedores/proveedor.schema";
+import { resolvers as proveedorResolvers } from "./proveedores/proveedor.resolvers";
 
-const resolversArray = loadFilesSync(
-  path.join(__dirname, "./**/*.resolvers.ts")
-);
+// Crear arrays con los typeDefs y resolvers importados
+const typeDefsArray = [proveedorTypeDefs];
+const resolversArray = [proveedorResolvers];
+
+// Unir los typeDefs y resolvers
+const typeDefs = mergeTypeDefs(typeDefsArray);
 const resolvers = mergeResolvers(resolversArray);
 
 export async function createApolloServer() {
