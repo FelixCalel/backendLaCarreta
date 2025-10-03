@@ -1,6 +1,6 @@
-import * as soap from 'soap';
-import { envs } from './envs';
-import { ListaMaterialesRow } from '../domain/interfaces/iServices/iItems';
+import * as soap from "soap";
+import { envs } from "./envs";
+import { ListaMaterialesRow } from "../domain/interfaces/iServices/iItems";
 
 const wsdlUrl = envs.WSDLURL.toString();
 
@@ -11,7 +11,11 @@ export async function consultaClientesAsync(args: {}) {
 
     const result = await client.consultaClientesAsync(args);
 
-    const datosSerializados = JSON.stringify(result[0]['consultaClientesResult'], null, 2);
+    const datosSerializados = JSON.stringify(
+      result[0]["consultaClientesResult"],
+      null,
+      2
+    );
     const datos = JSON.parse(datosSerializados);
     return datos;
   } catch (error) {
@@ -19,12 +23,11 @@ export async function consultaClientesAsync(args: {}) {
   }
 }
 
-
-
 export async function consultaClientes() {
   try {
     const client = await soap.createClientAsync(wsdlUrl);
-    const result = await client.ConsultaSAPSoap.consultaClientes({ /* parámetros necesarios */ });
+    const result = await client.ConsultaSAPSoap.consultaClientes({
+    });
     return result;
   } catch (err) {
     if (err instanceof Error) {
@@ -37,50 +40,42 @@ export async function consultaClientes() {
   }
 }
 
-
 export async function listaCatalogoSap() {
-
   try {
     const client = await soap.createClientAsync(wsdlUrl);
     const descripcion = client.describe();
-    const catalogo = descripcion['ConsultaSAP']['ConsultaSAPSoap']
+    const catalogo = descripcion["ConsultaSAP"]["ConsultaSAPSoap"];
 
     return catalogo;
-
   } catch (err) {
     console.error(err);
-    return { error: { message: err || 'Error desconocido' } };
+    return { error: { message: err || "Error desconocido" } };
   }
-
 }
 
 export async function listarEmpresas() {
   try {
     const client = await soap.createClientAsync(wsdlUrl);
     const empresas = client.queryGetEmpresasAsync();
-  } catch (error) {
-
-  }
+  } catch (error) {}
 }
-
-
 
 export async function consultaSociosNegocioPorFechas(args: {}) {
   try {
-
     const client = await soap.createClientAsync(wsdlUrl);
     const result = await client.consultaSociosNegocioPorFechasAsync(args);
-    const datosSerializados = JSON.stringify(result[0]['consultaSociosNegocioPorFechasResult'], null, 2);
+    const datosSerializados = JSON.stringify(
+      result[0]["consultaSociosNegocioPorFechasResult"],
+      null,
+      2
+    );
     const datos = JSON.parse(datosSerializados);
 
     return datos;
-
   } catch (error) {
     console.error(error);
-    return { error: { message: error || 'Error desconocido' } };
+    return { error: { message: error || "Error desconocido" } };
   }
-
-
 }
 
 export async function priceListClient(args: object) {
@@ -89,9 +84,9 @@ export async function priceListClient(args: object) {
     const result = await client.vpyConsultaPriceListsAsync(args);
 
     const dataSeralize = JSON.stringify(
-      result[0]['vpyConsultaPriceListsResult'],
+      result[0]["vpyConsultaPriceListsResult"],
       null,
-      2,
+      2
     );
     const data = JSON.parse(dataSeralize);
     return data;
@@ -108,20 +103,18 @@ export async function priceByListClient(args: object) {
     const result = await client.vpyConsultaPreciosxListaAsync(args);
 
     const dataSeralize = JSON.stringify(
-      result[0]['vpyConsultaPreciosxListaResult'],
+      result[0]["vpyConsultaPreciosxListaResult"],
       null,
-      2,
+      2
     );
     const data = JSON.parse(dataSeralize);
 
-    return data
-
+    return data;
   } catch (error) {
     return {
       error: `THIS ERROR IS IN CONFIG Price by list ${error}`,
     };
   }
-
 }
 
 export async function ItemsResultClient(args: object) {
@@ -130,9 +123,9 @@ export async function ItemsResultClient(args: object) {
     const dataRuslt = await client.vpyStockAsync(args);
 
     const dataSeralize = JSON.stringify(
-      dataRuslt[0]['vpyStockResult'],
+      dataRuslt[0]["vpyStockResult"],
       null,
-      2,
+      2
     );
     const data = JSON.parse(dataSeralize);
     return data;
@@ -144,27 +137,34 @@ export async function ItemsResultClient(args: object) {
 }
 
 export interface CrearOrdenArgs {
-  dbsap: string
-  ipsap: string
-  moneda: string
-  cardcode: string
-  U_FacNom: string
-  U_SubCliente: string
-  nit: string
-  fechaEntrega: string
-  comentarios: string
-  detalles: string
+  dbsap: string;
+  ipsap: string;
+  moneda: string;
+  cardcode: string;
+  U_FacNom: string;
+  U_SubCliente: string;
+  nit: string;
+  fechaEntrega: string;
+  comentarios: string;
+  detalles: string;
 }
-export async function crearOrdenVentaAdapter(a: CrearOrdenArgs): Promise<string> {
-  const client = await soap.createClientAsync(wsdlUrl, { escapeXML: false })
-  const [resp] = await client.crear_orden_ventaAsync({
-    ...a,
-    detalles: `<![CDATA[${a.detalles}]]>`
-  })
-  return (resp as any).crear_orden_ventaResult
+export async function crearOrdenVentaAdapter(
+  a: CrearOrdenArgs
+): Promise<string> {
+  try {
+    const client = await soap.createClientAsync(wsdlUrl, { escapeXML: false });
+    const [resp] = await client.crear_orden_ventaAsync({
+      ...a,
+      detalles: `<![CDATA[${a.detalles}]]>`,
+    });
+    const result = (resp as any).crear_orden_ventaResult;
+    console.log("Respuesta completa de SAP:", result);
+    return result;
+  } catch (error) {
+    console.error("Ha ocurrido un error durante la llamada a SAP:", error);
+    throw error;
+  }
 }
-
-
 
 export async function CAListaMaterialesClient(args: {
   parentCode: string;
@@ -176,10 +176,14 @@ export async function CAListaMaterialesClient(args: {
     const client = await soap.createClientAsync(wsdlUrl);
 
     const warehouses = Array.isArray(args.warehouses)
-      ? args.warehouses.map(w => `'${w}'`).join(',')
+      ? args.warehouses.map((w) => `'${w}'`).join(",")
       : args.warehouses;
 
-    console.log('[SOAP‑REQUEST]', { dbsap: args.dbsap, ipsap: args.ipsap, warehouses });
+    console.log("[SOAP‑REQUEST]", {
+      dbsap: args.dbsap,
+      ipsap: args.ipsap,
+      warehouses,
+    });
 
     const [resp] = await client.CAListaMaterialesAsync({
       dbsap: args.dbsap,
@@ -189,16 +193,16 @@ export async function CAListaMaterialesClient(args: {
     });
 
     const raw = resp.CAListaMaterialesResult as unknown;
-    console.log('[SOAP‑RESPONSE‑RAW]', JSON.stringify(raw).slice(0, 300));
+    console.log("[SOAP‑RESPONSE‑RAW]", JSON.stringify(raw).slice(0, 300));
 
-    return typeof raw === 'string' ? JSON.parse(raw) : (raw as ListaMaterialesRow[]);
+    return typeof raw === "string"
+      ? JSON.parse(raw)
+      : (raw as ListaMaterialesRow[]);
   } catch (err) {
-    console.error('[SOAP‑ERROR]', err);
+    console.error("[SOAP‑ERROR]", err);
     return { error: err };
   }
 }
-
-
 
 // if (require.main === module) {
 //   (async () => {
@@ -217,7 +221,6 @@ export async function CAListaMaterialesClient(args: {
 //   })();
 // }
 
-
 // (async () => {
 //   const data = await CAListaMaterialesClient({
 //     dbsap: 'WPruebas_01_PY_MaryLinda',
@@ -230,5 +233,34 @@ export async function CAListaMaterialesClient(args: {
 //     console.dir(data.slice(0, 5), { depth: null });
 //   } else {
 //     console.error('❌ Error:', data);
+//   }
+// })();
+
+// Bloque de prueba para crear_orden_venta
+// (async () => {
+//   try {
+//     console.log("Probando crear_orden_venta...");
+//     const args: CrearOrdenArgs = {
+//       dbsap: "WPruebas_01_PY_MaryLind",
+//       ipsap: "SAP-TEM",
+//       moneda: "QTZ",
+//       cardcode: "DEU-0260",
+//       U_FacNom: "UNISUPER S.A.",
+//       U_SubCliente: "TORRE VILLA NUEVA GUATEMALA",
+//       nit: "2653247-6",
+//       fechaEntrega: "2025-09-25",
+//       comentarios: "comentariooo",
+//       detalles: JSON.stringify([
+//         { itemcode: "025.015.050", cantidad: 11, precio: 0 },
+//         { itemcode: "025.999.018", cantidad: 13, precio: 0 },
+//         { itemcode: "025.015.110", cantidad: 66, precio: 0 },
+//         { itemcode: "305.240.250", cantidad: 30, precio: 0 },
+//       ]),
+//     };
+//     console.log("Enviando a SAP crear_orden_venta con args:", args);
+//     const data = await crearOrdenVentaAdapter(args);
+//     console.log("✅ Respuesta de crear_orden_venta:", data);
+//   } catch (error) {
+//     console.error("❌ Error en la prueba de crear_orden_venta:", error);
 //   }
 // })();
