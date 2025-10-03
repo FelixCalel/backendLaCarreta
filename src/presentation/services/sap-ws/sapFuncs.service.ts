@@ -191,20 +191,30 @@ export class SapFunctionsService {
                 const ok = okByPrefix || okByJson;
                 const { docNum, docEntry } = parsed ?? this.extractDocIds(resp);
 
-                resultados.push({
-                    pedidoId: pedido.id,
-                    status: ok && typeof docNum === 'number' && typeof docEntry === 'number' ? 'SUCCESS' : 'ERROR',
-                    sapResponse: resp
-                });
+                const isSuccess = ok && typeof docNum === 'number' && typeof docEntry === 'number';
+                if (isSuccess) {
+                    resultados.push({
+                        pedidoId: pedido.id,
+                        status: 'SUCCESS',
+                        sapResponse: resp
+                    });
 
-                if (ok && typeof docNum === 'number' && typeof docEntry === 'number') {
                     await prisma.pedido.update({
                         where: { id: pedido.id },
                         data: {
                             estadoId: 5,
                             docNum,
                             docEntry,
+                            comentario: pedido.comentario ?? null,
+                            comentarioDisplay: pedido.comentarioDisplay ?? null,
                         }
+                    });
+                } else {
+                    resultados.push({
+                        pedidoId: pedido.id,
+                        status: 'ERROR',
+                        sapResponse: resp,
+                        message: parsed?.message || `Respuesta de SAP no reconocida como exitosa: ${resp}`
                     });
                 }
 
