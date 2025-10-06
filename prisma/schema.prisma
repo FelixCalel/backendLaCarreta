@@ -293,6 +293,10 @@ model DetalleOrden {
   proveedor             Proveedor?                     @relation(fields: [proveedorId], references: [id], onDelete: Cascade)
   procesoDetalle_Pedido proceso_etapa_detalle_Pedido[]
   pedidoProduccion      prod_pedido_produccion[]
+  createdAt             DateTime?                      @default(now())
+  updatedAt             DateTime?                      @updatedAt
+  createdBy             Int?
+  updatedBy             Int?
 
   @@unique([pedidoId, productoId])
   @@index([pedidoId, productoId])

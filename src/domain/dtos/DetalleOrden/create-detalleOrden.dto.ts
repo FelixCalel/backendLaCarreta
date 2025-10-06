@@ -4,6 +4,7 @@ export class CreateDetalleOrdenDto {
         public productoId: number,
         public cantidad: number,
         public precio: number,
+        public createdBy?: number,
     ) { }
 
     static create(props: { [key: string]: any }): [string?, CreateDetalleOrdenDto?] {
@@ -24,6 +25,7 @@ export class CreateDetalleOrdenDto {
             props.productoId,
             props.cantidad,
             props.precio,
+            props.createdBy,
         )];
     }
 }
