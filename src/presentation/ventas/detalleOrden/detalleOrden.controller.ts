@@ -44,7 +44,8 @@ export class DetalleOrdenController {
 
     const [error, createDetalleOrdenDto] = CreateDetalleOrdenDto.create({
       ...req.body,
-      createdBy: userId,
+      createdBy: userId ? Number(userId) : null,
+      updatedBy: userId ? Number(userId) : null,
     });
 
     if (error) {
@@ -132,7 +133,7 @@ export class DetalleOrdenController {
       id: Number(id),
       pedidoId: Number(pedidoId),
       cantidad: cantidad,
-      updatedBy: userId,
+      updatedBy: userId ? Number(userId) : null,
     });
 
     if (error || !updateDetalleOrdenDto) {
@@ -184,11 +185,9 @@ export class DetalleOrdenController {
       const roleId = parseInt(req.params.roleId, 10);
 
       if (isNaN(roleId)) {
-        return res
-          .status(400)
-          .json({
-            message: "roleId es necesario y debe ser un número valido.",
-          });
+        return res.status(400).json({
+          message: "roleId es necesario y debe ser un número valido.",
+        });
       }
 
       const detalleOrden = await new GetAllDetalleOrdenByRoleIdCase(

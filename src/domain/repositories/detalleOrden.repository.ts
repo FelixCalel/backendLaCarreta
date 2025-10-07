@@ -6,7 +6,6 @@ import { DetalleOrden } from "../entities/DetalleOrden.entity";
 import { Pedido } from "../entities/pedido.entity";
 
 export abstract class DetalleOrdenRepository {
-
   abstract getAll(): Promise<DetalleOrden[]>;
 
   abstract getAllByRoleId(roleId: number): Promise<ConsolidadoPorProducto[]>;

@@ -1,4 +1,4 @@
-import { firebaseAdmin } from '../../config/firebase.config';
+import { firebaseAdmin } from "../../config/firebase.config";
 import { RegistroUsuarioDto } from "../../domain/dtos/socios/auth_externos/registro-usuario.dto";
 import { CustomError } from "../../domain/errors/custom.error";
 import { LoginUsuarioDto } from "../../domain/dtos/socios/auth_externos/login-usuario.dto";
@@ -6,133 +6,140 @@ import { RecuperarClaveDto } from "../../domain/dtos/socios/auth_externos/recupe
 import { EmailService } from "../services/email.services";
 import { UsuarioRepositoryImpl } from "../../infrastructure/repositories/usuario.repository.impl";
 import { prisma } from "../../data/postgres";
-import { bcrypAdapter } from '../../config/bcrypt.adapter';
-import { BuscarUsuariosDto } from '../../domain/dtos/socios/auth_externos/buscar-usuario.dto';
-import * as path from 'path';
+import { bcrypAdapter } from "../../config/bcrypt.adapter";
+import { BuscarUsuariosDto } from "../../domain/dtos/socios/auth_externos/buscar-usuario.dto";
+import * as path from "path";
 
 export class AuthExternoService {
-    constructor(
-        readonly emailServices: EmailService,
-        readonly usuarioRepository: UsuarioRepositoryImpl,
-    ) { }
+  constructor(
+    readonly emailServices: EmailService,
+    readonly usuarioRepository: UsuarioRepositoryImpl
+  ) {}
 
-    public async registroUsuario(dto: RegistroUsuarioDto) {
-        if (!dto.paisId) throw CustomError.badRequest("El campo paisId es requerido.");
-        if (!dto.correo && !dto.telefono)
-            throw CustomError.badRequest("Debe proporcionar correo o teléfono.");
-        if (dto.correo) {
-            const dup = await prisma.usuario.findFirst({ where: { correo: dto.correo } });
-            if (dup) throw CustomError.badRequest("El correo ya existe");
-        }
-
-        const hashed = bcrypAdapter.hash(dto.contrasena);
-
-        try {
-            let userRecord;
-            if (dto.correo) {
-                userRecord = await firebaseAdmin.auth().createUser({
-                    email: dto.correo,
-                    password: dto.contrasena,
-                    displayName: `${dto.nombre} ${dto.apellido}`,
-                });
-                await this.enviarCorreoVerificacion(userRecord.email!);
-            } else {
-                userRecord = await firebaseAdmin.auth().createUser({
-                    phoneNumber: dto.telefono!,
-                    password: dto.contrasena,
-                    displayName: `${dto.nombre} ${dto.apellido}`,
-                });
-            }
-
-            const usuario = await prisma.usuario.create({
-                data: {
-                    nombre: dto.nombre,
-                    apellido: dto.apellido,
-                    correo: dto.correo ?? undefined,
-                    telefono: dto.telefono ?? undefined,
-                    contrasena: hashed,
-                    estaActivo: dto.estaActivo,
-                    correoValidado: dto.correo ? false : true,
-                    firebase_uid: userRecord.uid,
-                    paisId: Number(dto.paisId),
-                    roleId: dto.roleId ?? 2,
-                },
-            });
-
-            const { contrasena, ...rest } = usuario;
-            return { usuario: rest, token: "" };
-        } catch (e) {
-            console.error("registroUsuario error:", e);
-            throw CustomError.internalServer("Error al registrar el usuario.");
-        }
+  public async registroUsuario(dto: RegistroUsuarioDto) {
+    if (!dto.paisId)
+      throw CustomError.badRequest("El campo paisId es requerido.");
+    if (!dto.correo && !dto.telefono)
+      throw CustomError.badRequest("Debe proporcionar correo o teléfono.");
+    if (dto.correo) {
+      const dup = await prisma.usuario.findFirst({
+        where: { correo: dto.correo },
+      });
+      if (dup) throw CustomError.badRequest("El correo ya existe");
     }
 
+    const hashed = bcrypAdapter.hash(dto.contrasena);
 
-    public async login(loginUsuarioDto: LoginUsuarioDto) {
-        try {
-            const userRecord = await firebaseAdmin.auth().getUserByEmail(loginUsuarioDto.correo);
-
-            if (!userRecord.emailVerified) {
-                throw CustomError.badRequest('Por favor verifica tu correo antes de iniciar sesión.');
-            }
-
-            const usuario = await prisma.usuario.findFirst({
-                where: { firebase_uid: userRecord.uid }
-            });
-
-            if (!usuario) {
-                throw CustomError.badRequest('El usuario no está registrado en el sistema.');
-            }
-
-            const token = await firebaseAdmin.auth().createCustomToken(userRecord.uid);
-
-            const { contrasena, ...usuarioDatos } = usuario;
-            return { usuario: usuarioDatos, token };
-        } catch (error) {
-            throw CustomError.badRequest('Error al iniciar sesión.');
-        }
-    }
-
-    public async obtenerDatosPorCorreo(email: string) {
-        const usuario = await prisma.usuario.findFirst({
-            where: { correo: email },
-            include: {
-                rutas: {
-                    where: { estaActivo: true },
-                    select: { id: true, nombre: true }
-                }
-            }
+    try {
+      let userRecord;
+      if (dto.correo) {
+        userRecord = await firebaseAdmin.auth().createUser({
+          email: dto.correo,
+          password: dto.contrasena,
+          displayName: `${dto.nombre} ${dto.apellido}`,
         });
+        await this.enviarCorreoVerificacion(userRecord.email!);
+      } else {
+        userRecord = await firebaseAdmin.auth().createUser({
+          phoneNumber: dto.telefono!,
+          password: dto.contrasena,
+          displayName: `${dto.nombre} ${dto.apellido}`,
+        });
+      }
 
-        if (!usuario) return null;
+      const usuario = await prisma.usuario.create({
+        data: {
+          nombre: dto.nombre,
+          apellido: dto.apellido,
+          correo: dto.correo ?? undefined,
+          telefono: dto.telefono ?? undefined,
+          contrasena: hashed,
+          estaActivo: dto.estaActivo,
+          correoValidado: dto.correo ? false : true,
+          firebase_uid: userRecord.uid,
+          paisId: Number(dto.paisId),
+          roleId: dto.roleId ?? 2,
+        },
+      });
 
-        const { contrasena, ...usuarioSinPass } = usuario;
-        return usuarioSinPass;
+      const { contrasena, ...rest } = usuario;
+      return { usuario: rest, token: "" };
+    } catch (e) {
+      console.error("registroUsuario error:", e);
+      throw CustomError.internalServer("Error al registrar el usuario.");
     }
+  }
 
+  public async login(loginUsuarioDto: LoginUsuarioDto) {
+    try {
+      const userRecord = await firebaseAdmin
+        .auth()
+        .getUserByEmail(loginUsuarioDto.correo);
 
-    public async cambio_clave_email(data: { correo: string }) {
-        try {
-            const usuario = await prisma.usuario.findFirst({
-                where: { correo: data.correo }
-            });
+      if (!userRecord.emailVerified) {
+        throw CustomError.badRequest(
+          "Por favor verifica tu correo antes de iniciar sesión."
+        );
+      }
 
-            if (!usuario) {
-                throw CustomError.badRequest('El correo no existe en el sistema');
-            }
+      const usuario = await prisma.usuario.findFirst({
+        where: { firebase_uid: userRecord.uid },
+      });
 
-            const actionCodeSettings = {
-                url: 'http://localhost:3000/auth/password-reset-success',
-                handleCodeInApp: true
-            };
+      if (!usuario) {
+        throw CustomError.badRequest(
+          "El usuario no está registrado en el sistema."
+        );
+      }
 
+      const token = await firebaseAdmin
+        .auth()
+        .createCustomToken(userRecord.uid);
 
-            const resetLink = await firebaseAdmin.auth().generatePasswordResetLink(
-                data.correo,
-                actionCodeSettings
-            );
+      const { contrasena, ...usuarioDatos } = usuario;
+      return { usuario: usuarioDatos, token };
+    } catch (error) {
+      throw CustomError.badRequest("Error al iniciar sesión.");
+    }
+  }
 
-            const html = `
+  public async obtenerDatosPorCorreo(email: string) {
+    const usuario = await prisma.usuario.findFirst({
+      where: { correo: email },
+      include: {
+        rutas: {
+          where: { estaActivo: true },
+          select: { id: true, nombre: true },
+        },
+      },
+    });
+
+    if (!usuario) return null;
+
+    const { contrasena, ...usuarioSinPass } = usuario;
+    return usuarioSinPass;
+  }
+
+  public async cambio_clave_email(data: { correo: string }) {
+    try {
+      const usuario = await prisma.usuario.findFirst({
+        where: { correo: data.correo },
+      });
+
+      if (!usuario) {
+        throw CustomError.badRequest("El correo no existe en el sistema");
+      }
+
+      const actionCodeSettings = {
+        url: "http://localhost:3000/auth/password-reset-success",
+        handleCodeInApp: true,
+      };
+
+      const resetLink = await firebaseAdmin
+        .auth()
+        .generatePasswordResetLink(data.correo, actionCodeSettings);
+
+      const html = `
             <h1>Recuperación de contraseña</h1>
             <p>Has solicitado cambiar tu contraseña.</p>
             <p>Haz clic en el siguiente enlace para cambiar tu contraseña:</p>
@@ -140,177 +147,193 @@ export class AuthExternoService {
             <p>Si no solicitaste este cambio, ignora este correo.</p>
           `;
 
-            await this.emailServices.sendEmail({
-                to: data.correo,
-                subject: 'Recuperación de contraseña',
-                htmlBody: html
-            });
+      await this.emailServices.sendEmail({
+        to: data.correo,
+        subject: "Recuperación de contraseña",
+        htmlBody: html,
+      });
 
-            return true;
-        } catch (error) {
-            console.error('Error:', error);
-            throw CustomError.internalServer('Error al procesar la solicitud');
-        }
+      return true;
+    } catch (error) {
+      console.error("Error:", error);
+      throw CustomError.internalServer("Error al procesar la solicitud");
     }
+  }
 
-    public async verificarCambioContrasena(email: string): Promise<boolean> {
-        try {
-            const userRecord = await firebaseAdmin.auth().getUserByEmail(email);
-            const usuario = await prisma.usuario.findFirst({
-                where: { firebase_uid: userRecord.uid }
-            });
+  public async verificarCambioContrasena(email: string): Promise<boolean> {
+    try {
+      const userRecord = await firebaseAdmin.auth().getUserByEmail(email);
+      const usuario = await prisma.usuario.findFirst({
+        where: { firebase_uid: userRecord.uid },
+      });
 
-            if (!usuario) {
-                throw CustomError.badRequest('Usuario no encontrado');
-            }
+      if (!usuario) {
+        throw CustomError.badRequest("Usuario no encontrado");
+      }
 
-            const ultimaActualizacion = usuario.actualizadoEl;
-            const ahora = new Date();
-            const diferenciaEnMinutos = (ahora.getTime() - ultimaActualizacion.getTime()) / (1000 * 60);
+      const ultimaActualizacion = usuario.actualizadoEl;
+      const ahora = new Date();
+      const diferenciaEnMinutos =
+        (ahora.getTime() - ultimaActualizacion.getTime()) / (1000 * 60);
 
-            return diferenciaEnMinutos < 5;
-        } catch (error) {
-            console.error('Error al verificar cambio de contraseña:', error);
-            return false;
-        }
+      return diferenciaEnMinutos < 5;
+    } catch (error) {
+      console.error("Error al verificar cambio de contraseña:", error);
+      return false;
     }
+  }
 
-    public async sincronizarContrasena(correo: string) {
-        try {
-            const userRecord = await firebaseAdmin.auth().getUserByEmail(correo);
+  public async sincronizarContrasena(correo: string) {
+    try {
+      const userRecord = await firebaseAdmin.auth().getUserByEmail(correo);
 
-            const usuario = await prisma.usuario.findFirst({
-                where: { firebase_uid: userRecord.uid }
-            });
+      const usuario = await prisma.usuario.findFirst({
+        where: { firebase_uid: userRecord.uid },
+      });
 
-            if (!usuario) {
-                throw CustomError.badRequest('Usuario no encontrado en la base de datos local');
-            }
+      if (!usuario) {
+        throw CustomError.badRequest(
+          "Usuario no encontrado en la base de datos local"
+        );
+      }
 
-            const customToken = await firebaseAdmin.auth().createCustomToken(userRecord.uid);
+      const customToken = await firebaseAdmin
+        .auth()
+        .createCustomToken(userRecord.uid);
 
-            const hashedPassword = bcrypAdapter.hash(customToken);
+      const hashedPassword = bcrypAdapter.hash(customToken);
 
-            await prisma.usuario.update({
-                where: { firebase_uid: userRecord.uid },
-                data: {
-                    contrasena: hashedPassword,
-                    actualizadoEl: new Date()
-                }
-            });
+      await prisma.usuario.update({
+        where: { firebase_uid: userRecord.uid },
+        data: {
+          contrasena: hashedPassword,
+          actualizadoEl: new Date(),
+        },
+      });
 
-            return {
-                message: 'Contraseña sincronizada exitosamente',
-                success: true
-            };
-        } catch (error) {
-            console.error('Error al sincronizar la contraseña:', error);
-            throw CustomError.internalServer('Error al sincronizar la contraseña');
-        }
+      return {
+        message: "Contraseña sincronizada exitosamente",
+        success: true,
+      };
+    } catch (error) {
+      console.error("Error al sincronizar la contraseña:", error);
+      throw CustomError.internalServer("Error al sincronizar la contraseña");
     }
+  }
 
-    public async asignarRutasAUsuario(userId: number, rutaId: number[]) {
-        try {
-            const usuarioExiste = await prisma.usuario.findUnique({ where: { id: userId } });
-            if (!usuarioExiste) {
-                throw new Error('El usuario no existe');
-            }
+  public async asignarRutasAUsuario(userId: number, rutaId: number[]) {
+    try {
+      const usuarioExiste = await prisma.usuario.findUnique({
+        where: { id: userId },
+      });
+      if (!usuarioExiste) {
+        throw new Error("El usuario no existe");
+      }
 
-            const usuarioActualizado = await prisma.usuario.update({
-                where: { id: userId },
-                data: {
-                    rutas: {
-                        connect: rutaId.map((rutaId) => ({ id: rutaId })),
-                    },
-                },
-                include: { rutas: true },
-            });
+      const usuarioActualizado = await prisma.usuario.update({
+        where: { id: userId },
+        data: {
+          rutas: {
+            connect: rutaId.map((rutaId) => ({ id: rutaId })),
+          },
+        },
+        include: { rutas: true },
+      });
 
-            return usuarioActualizado;
-        } catch (error) {
-            console.error('Error al asignar las rutas al usuario:', error);
-            throw new Error('Error al asignar las rutas al usuario.');
-        }
+      return usuarioActualizado;
+    } catch (error) {
+      console.error("Error al asignar las rutas al usuario:", error);
+      throw new Error("Error al asignar las rutas al usuario.");
     }
+  }
 
+  public async desasignarRutasDeUsuario(userId: number, rutaId: number[]) {
+    try {
+      const usuarioExiste = await prisma.usuario.findUnique({
+        where: { id: userId },
+      });
+      if (!usuarioExiste) {
+        throw new Error("El usuario no existe");
+      }
 
-    public async desasignarRutasDeUsuario(userId: number, rutaId: number[]) {
-        try {
-            const usuarioExiste = await prisma.usuario.findUnique({ where: { id: userId } });
-            if (!usuarioExiste) {
-                throw new Error('El usuario no existe');
-            }
+      const usuarioActualizado = await prisma.usuario.update({
+        where: { id: userId },
+        data: {
+          rutas: {
+            disconnect: rutaId.map((id) => ({ id })),
+          },
+        },
+        include: { rutas: true },
+      });
 
-            const usuarioActualizado = await prisma.usuario.update({
-                where: { id: userId },
-                data: {
-                    rutas: {
-                        disconnect: rutaId.map((id) => ({ id })),
-                    },
-                },
-                include: { rutas: true },
-            });
-
-            return usuarioActualizado;
-        } catch (error) {
-            console.error('Error al desasignar las rutas al usuario:', error);
-            throw new Error('Error al desasignar las rutas al usuario.');
-        }
+      return usuarioActualizado;
+    } catch (error) {
+      console.error("Error al desasignar las rutas al usuario:", error);
+      throw new Error("Error al desasignar las rutas al usuario.");
     }
+  }
 
+  public async cambio_clave(recuperarClaveDto: RecuperarClaveDto) {
+    try {
+      if (!recuperarClaveDto.correo || !recuperarClaveDto.clave) {
+        throw CustomError.badRequest(
+          "Correo y nueva contraseña son requeridos"
+        );
+      }
 
+      const userRecord = await firebaseAdmin
+        .auth()
+        .getUserByEmail(recuperarClaveDto.correo);
 
+      await firebaseAdmin.auth().updateUser(userRecord.uid, {
+        password: recuperarClaveDto.clave,
+      });
 
-    public async cambio_clave(recuperarClaveDto: RecuperarClaveDto) {
-        try {
-            if (!recuperarClaveDto.correo || !recuperarClaveDto.clave) {
-                throw CustomError.badRequest('Correo y nueva contraseña son requeridos');
-            }
+      const hashedPassword = bcrypAdapter.hash(recuperarClaveDto.clave);
 
-            const userRecord = await firebaseAdmin.auth().getUserByEmail(recuperarClaveDto.correo);
+      await prisma.usuario.update({
+        where: { firebase_uid: userRecord.uid },
+        data: {
+          contrasena: hashedPassword,
+          actualizadoEl: new Date(),
+        },
+      });
 
-            await firebaseAdmin.auth().updateUser(userRecord.uid, {
-                password: recuperarClaveDto.clave
-            });
-
-            const hashedPassword = bcrypAdapter.hash(recuperarClaveDto.clave);
-
-            await prisma.usuario.update({
-                where: { firebase_uid: userRecord.uid },
-                data: {
-                    contrasena: hashedPassword,
-                    actualizadoEl: new Date()
-                }
-            });
-
-            return true;
-        } catch (error) {
-            console.error('Error al cambiar la contraseña:', error);
-            throw CustomError.internalServer('Error al cambiar la contraseña');
-        }
+      return true;
+    } catch (error) {
+      console.error("Error al cambiar la contraseña:", error);
+      throw CustomError.internalServer("Error al cambiar la contraseña");
     }
+  }
 
-    public async lista_usuarios(buscarUsuariosDto: BuscarUsuariosDto) {
-        const usuarios = await prisma.usuario.findMany({
-            where: { /* condiciones según buscarUsuariosDto */ },
-            //skip: (buscarUsuariosDto.page - 1) * buscarUsuariosDto.limit,
-            //take: buscarUsuariosDto.limit,
-            include: {
-                rutas: true,
-            },
-        });
+  public async lista_usuarios(buscarUsuariosDto: BuscarUsuariosDto) {
+    const usuarios = await prisma.usuario.findMany({
+      where: {
+        /* condiciones según buscarUsuariosDto */
+      },
+      //skip: (buscarUsuariosDto.page - 1) * buscarUsuariosDto.limit,
+      //take: buscarUsuariosDto.limit,
+      include: {
+        rutas: true,
+      },
+    });
 
-        const total = await prisma.usuario.count({ where: { /* condiciones según buscarUsuariosDto */ } });
-        const page = buscarUsuariosDto.page;
-        const limit = buscarUsuariosDto.limit;
+    const total = await prisma.usuario.count({
+      where: {
+        /* condiciones según buscarUsuariosDto */
+      },
+    });
+    const page = buscarUsuariosDto.page;
+    const limit = buscarUsuariosDto.limit;
 
-        return { usuarios, total, page, limit };
-    }
+    return { usuarios, total, page, limit };
+  }
 
-
-    private async enviarCorreoVerificacion(email: string) {
-        const link = await firebaseAdmin.auth().generateEmailVerificationLink(email);
-        const html = `
+  private async enviarCorreoVerificacion(email: string) {
+    const link = await firebaseAdmin
+      .auth()
+      .generateEmailVerificationLink(email);
+    const html = `
     <!DOCTYPE html>
     <html lang="es">
     <head>
@@ -396,79 +419,128 @@ export class AuthExternoService {
     </html>
     `;
 
-        await this.emailServices.sendEmail({
-            to: email,
-            subject: 'Verifica tu correo electrónico',
-            htmlBody: html,
-            attachments: [
-                {
-                    filename: 'headerImage.png',
-                    path: path.join(__dirname, '../../../public/images/LogoLaCarreta.png'),
-                    cid: 'headerImage'
-                },
+    await this.emailServices.sendEmail({
+      to: email,
+      subject: "Verifica tu correo electrónico",
+      htmlBody: html,
+      attachments: [
+        {
+          filename: "headerImage.png",
+          path: path.join(
+            __dirname,
+            "../../../public/images/LogoLaCarreta.png"
+          ),
+          cid: "headerImage",
+        },
+      ],
+    });
+  }
 
-            ]
-        });
+  public async actualizarEstadoUsuario(id: number, estaActivo: boolean) {
+    try {
+      const usuario = await prisma.usuario.findUnique({ where: { id } });
+      if (!usuario) {
+        throw new Error("Usuario no encontrado");
+      }
+
+      const usuarioActualizado = await prisma.usuario.update({
+        where: { id },
+        data: { estaActivo, actualizadoEl: new Date() },
+      });
+
+      return usuarioActualizado;
+    } catch (error) {
+      console.error("Error al actualizar el estado del usuario:", error);
+      throw new Error("Error al actualizar el estado del usuario");
     }
+  }
 
-    public async actualizarEstadoUsuario(id: number, estaActivo: boolean) {
-        try {
-            const usuario = await prisma.usuario.findUnique({ where: { id } });
-            if (!usuario) {
-                throw new Error('Usuario no encontrado');
-            }
-
-            const usuarioActualizado = await prisma.usuario.update({
-                where: { id },
-                data: { estaActivo, actualizadoEl: new Date() },
-            });
-
-            return usuarioActualizado;
-        } catch (error) {
-            console.error('Error al actualizar el estado del usuario:', error);
-            throw new Error('Error al actualizar el estado del usuario');
-        }
+  public async actualizarRolDeUsuario(userId: number, rolId: number) {
+    try {
+      const usuarioActualizado =
+        await this.usuarioRepository.actualizarRolUsuario(userId, rolId);
+      return usuarioActualizado;
+    } catch (error) {
+      console.error("Error al actualizar el rol del usuario:", error);
+      throw new Error("Error al actualizar el rol");
     }
+  }
 
+  public async validateEmail(token: string): Promise<void> {
+    try {
+      const decodedToken = await firebaseAdmin.auth().verifyIdToken(token);
+      const uid = decodedToken.uid;
 
-    public async actualizarRolDeUsuario(userId: number, rolId: number) {
-        try {
-            const usuarioActualizado = await this.usuarioRepository.actualizarRolUsuario(userId, rolId);
-            return usuarioActualizado;
-        } catch (error) {
-            console.error("Error al actualizar el rol del usuario:", error);
-            throw new Error("Error al actualizar el rol");
-        }
+      const userRecord = await firebaseAdmin.auth().getUser(uid);
+      if (userRecord.emailVerified) {
+        throw CustomError.badRequest(
+          "El correo electrónico ya ha sido verificado."
+        );
+      }
+
+      await firebaseAdmin.auth().updateUser(uid, {
+        emailVerified: true,
+      });
+
+      await prisma.usuario.update({
+        where: { firebase_uid: uid },
+        data: {
+          correoValidado: true,
+          estaActivo: true,
+          actualizadoEl: new Date(),
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        (error as any).code === "auth/argument-error"
+      ) {
+        throw CustomError.badRequest("Token inválido o expirado.");
+      }
+      throw CustomError.internalServer(
+        "Error al validar el correo electrónico."
+      );
     }
+  }
 
-    public async validateEmail(token: string): Promise<void> {
-        try {
-            const decodedToken = await firebaseAdmin.auth().verifyIdToken(token);
-            const uid = decodedToken.uid;
+  public async exchangeFirebaseToken(firebaseToken: string) {
+    try {
+      // Verificar el token de Firebase
+      const decodedToken = await firebaseAdmin
+        .auth()
+        .verifyIdToken(firebaseToken);
 
-            const userRecord = await firebaseAdmin.auth().getUser(uid);
-            if (userRecord.emailVerified) {
-                throw CustomError.badRequest('El correo electrónico ya ha sido verificado.');
-            }
+      if (!decodedToken.email) {
+        throw CustomError.badRequest("El token de Firebase no contiene email");
+      }
 
-            await firebaseAdmin.auth().updateUser(uid, {
-                emailVerified: true,
-            });
+      // Buscar el usuario en la base de datos por email
+      const usuario = await prisma.usuario.findFirst({
+        where: {
+          correo: decodedToken.email,
+          estaActivo: true,
+        },
+      });
 
-            await prisma.usuario.update({
-                where: { firebase_uid: uid },
-                data: {
-                    correoValidado: true,
-                    estaActivo: true,
-                    actualizadoEl: new Date(),
-                },
-            });
+      if (!usuario) {
+        throw CustomError.notFound("Usuario no encontrado o inactivo");
+      }
 
-        } catch (error) {
-            if (error instanceof Error && (error as any).code === 'auth/argument-error') {
-                throw CustomError.badRequest('Token inválido o expirado.');
-            }
-            throw CustomError.internalServer('Error al validar el correo electrónico.');
-        }
+      // Importar el servicio de tokens de usuario
+      const { signToken } = await import("./user.service");
+
+      // Generar tokens del backend con el ID numérico del usuario
+      const tokens = await signToken(usuario);
+
+      return tokens;
+    } catch (error) {
+      console.error("Error al intercambiar token de Firebase:", error);
+      if (error instanceof CustomError) {
+        throw error;
+      }
+      throw CustomError.internalServer(
+        "Error al intercambiar token de Firebase"
+      );
     }
+  }
 }
