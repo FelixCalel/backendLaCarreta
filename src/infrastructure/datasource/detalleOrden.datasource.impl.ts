@@ -20,7 +20,8 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
           productoId: createDetalleOrdenDto.productoId,
           cantidad: createDetalleOrdenDto.cantidad,
           precio: createDetalleOrdenDto.precio,
-          // createdBy: createDetalleOrdenDto.createdBy, // Comentado temporalmente hasta que se ejecute la migración
+          createdBy: createDetalleOrdenDto.createdBy,
+          updatedBy: createDetalleOrdenDto.updatedBy,
         },
         include: {
           pedido: true,
@@ -272,7 +273,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         data: {
           cantidad,
           fecha_ingreso,
-          // updatedBy, // Comentado temporalmente hasta que se ejecute la migración
+          updatedBy: updateDetalleOrdenDto.updatedBy,
         },
         include: {
           pedido: true,

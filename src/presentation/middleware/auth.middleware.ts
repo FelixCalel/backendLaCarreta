@@ -63,6 +63,11 @@ export class AuthMiddleware {
 
   // Método estático para extraer el userId de la request sin validación completa
   static extractUserId = (req: Request): number | null => {
+    console.log("Authorization header:", req.headers.authorization);
+    console.log(
+      "Cookie access_token:",
+      req.cookies ? req.cookies.access_token : undefined
+    );
     try {
       let access_token: string | undefined;
 
@@ -83,11 +88,9 @@ export class AuthMiddleware {
         access_token,
         "accessToken"
       );
-
       if (!decoded) {
         return null;
       }
-
       const userId = Number(decoded.sub);
       return isNaN(userId) ? null : userId;
     } catch (error) {

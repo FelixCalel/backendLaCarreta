@@ -297,6 +297,8 @@ model DetalleOrden {
   updatedAt             DateTime?                      @updatedAt
   createdBy             Int?
   updatedBy             Int?
+  usuarioCreador        Usuario?                       @relation("DetalleOrdenCreador", fields: [createdBy], references: [id])
+  usuarioActualizador   Usuario?                       @relation("DetalleOrdenActualizador", fields: [updatedBy], references: [id])
 
   @@unique([pedidoId, productoId])
   @@index([pedidoId, productoId])
@@ -407,6 +409,8 @@ model Usuario {
   paisId                Int
   roleId                Int
   pedidos               Pedido[]                       @relation("UsuarioPedido")
+  detallesCreados       DetalleOrden[]                 @relation("DetalleOrdenCreador")
+  detallesActualizados  DetalleOrden[]                 @relation("DetalleOrdenActualizador")
   procesoEtapa          proceso_etapa[]
   procesoDetalle_Pedido proceso_etapa_detalle_Pedido[]
   prod_area             prod_area[]                    @relation("EncargadoArea")
