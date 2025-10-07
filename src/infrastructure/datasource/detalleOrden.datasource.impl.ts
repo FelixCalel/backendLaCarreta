@@ -14,6 +14,17 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
     createDetalleOrdenDto: CreateDetalleOrdenDto
   ): Promise<DetalleOrden> {
     try {
+      // Validación: ¿ya existe el producto en el pedido?
+      const existe = await prisma.detalleOrden.findFirst({
+        where: {
+          pedidoId: createDetalleOrdenDto.pedidoId,
+          productoId: createDetalleOrdenDto.productoId,
+        },
+      });
+      if (existe) {
+        throw new CustomError(400, "Este producto ya está agregado al pedido.");
+      }
+
       const newDetalle = await prisma.detalleOrden.create({
         data: {
           pedidoId: createDetalleOrdenDto.pedidoId,
