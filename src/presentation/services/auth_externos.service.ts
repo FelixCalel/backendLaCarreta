@@ -511,10 +511,18 @@ export class AuthExternoService {
         const parts = (firebaseToken || '').split('.');
         if (parts.length === 3) {
           const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
+          const now = Math.floor(Date.now() / 1000);
           console.log('[exchangeFirebaseToken] token aud/iss/email:', {
             aud: payload?.aud,
             iss: payload?.iss,
             email: payload?.email,
+          });
+          console.log('[exchangeFirebaseToken] token iat/exp/now (epoch):', {
+            iat: payload?.iat,
+            exp: payload?.exp,
+            now,
+            skewSeconds: (now - (payload?.iat || now)),
+            expiresIn: ((payload?.exp || now) - now),
           });
         }
       } catch { }
@@ -529,8 +537,14 @@ export class AuthExternoService {
           code: e?.code,
           message: e?.message,
         });
-        // Mapear a 401 para que no sea 500 genérico
-        throw CustomError.unauthorized("ID Token inválido o no coincide con el proyecto configurado");
+        // Mapear con más detalle para que el frontend pueda reaccionar
+        if (e?.code === 'auth/id-token-expired') {
+          throw CustomError.unauthorized('auth/id-token-expired');
+        }
+        if (e?.code === 'auth/argument-error') {
+          throw CustomError.unauthorized('auth/argument-error');
+        }
+        throw CustomError.unauthorized('invalid-id-token');
       }
 
       if (!decodedToken.email) {
