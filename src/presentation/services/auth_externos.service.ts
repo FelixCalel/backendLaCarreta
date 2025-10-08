@@ -525,10 +525,11 @@ export class AuthExternoService {
       }
 
       // Buscar el usuario en la base de datos por email
-      console.log("[exchangeFirebaseToken] decoded email:", decodedToken.email);
+      const decodedEmail = (decodedToken.email || "").trim().toLowerCase();
+      console.log("[exchangeFirebaseToken] decoded email:", decodedEmail);
       let usuario = await prisma.usuario.findFirst({
         where: {
-          correo: decodedToken.email,
+          correo: { equals: decodedEmail, mode: 'insensitive' },
           estaActivo: true,
         },
       });
@@ -547,7 +548,15 @@ export class AuthExternoService {
       }
 
       // Importar el servicio de tokens de usuario
-      const { signToken } = await import("./user.service");
+      let signToken: ((u: any) => Promise<{ access_token: string; refresh_token: string }>);
+      try {
+        ({ signToken } = await import("./user.service"));
+      } catch (e: any) {
+        console.error("[exchangeFirebaseToken] Error importando user.service (posible problema con llaves JWT o rutas):", {
+          message: e?.message,
+        });
+        throw CustomError.internalServer("Error al preparar emisión de tokens (revisar llaves JWT en el servidor)");
+      }
 
       // Generar tokens del backend con el ID numérico del usuario
       const tokens = await signToken(usuario);
