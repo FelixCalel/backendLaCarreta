@@ -111,7 +111,9 @@ export const authController = {
             if (!idToken) {
                 return res.status(400).json({ error: "idToken es requerido" });
             }
-
+            try {
+                console.log('[loginWithFirebase] Verificando ID token...');
+            } catch { }
             const decoded = await firebaseAdmin.auth().verifyIdToken(idToken);
             const uid = decoded.uid;
 
@@ -147,7 +149,10 @@ export const authController = {
                 permissions,
             });
         } catch (err) {
-            console.error("[loginWithFirebase] error:", err);
+            console.error("[loginWithFirebase] error:", {
+                message: (err as any)?.message,
+                code: (err as any)?.code,
+            });
             return res.status(401).json({ error: "ID Token inválido" });
         }
     },
