@@ -506,13 +506,26 @@ export class AuthExternoService {
 
   public async exchangeFirebaseToken(firebaseToken: string) {
     try {
+      // Log de diagnóstico: aud/iss/email del token recibido
+      try {
+        const parts = (firebaseToken || '').split('.');
+        if (parts.length === 3) {
+          const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
+          console.log('[exchangeFirebaseToken] token aud/iss/email:', {
+            aud: payload?.aud,
+            iss: payload?.iss,
+            email: payload?.email,
+          });
+        }
+      } catch { }
+
       // Verificar el token de Firebase
-      console.log("[exchangeFirebaseToken] Verificando ID token con projectId:", envs.FIREBASE_PROJECT_ID);
+      console.log('[exchangeFirebaseToken] Verificando ID token con projectId:', envs.FIREBASE_PROJECT_ID);
       let decodedToken: any;
       try {
         decodedToken = await firebaseAdmin.auth().verifyIdToken(firebaseToken);
       } catch (e: any) {
-        console.error("[exchangeFirebaseToken] verifyIdToken falló:", {
+        console.error('[exchangeFirebaseToken] verifyIdToken falló:', {
           code: e?.code,
           message: e?.message,
         });
