@@ -1,4 +1,5 @@
 import { firebaseAdmin } from "../../config/firebase.config";
+import { envs } from "../../config";
 import { RegistroUsuarioDto } from "../../domain/dtos/socios/auth_externos/registro-usuario.dto";
 import { CustomError } from "../../domain/errors/custom.error";
 import { LoginUsuarioDto } from "../../domain/dtos/socios/auth_externos/login-usuario.dto";
@@ -14,7 +15,7 @@ export class AuthExternoService {
   constructor(
     readonly emailServices: EmailService,
     readonly usuarioRepository: UsuarioRepositoryImpl
-  ) {}
+  ) { }
 
   public async registroUsuario(dto: RegistroUsuarioDto) {
     if (!dto.paisId)
@@ -506,21 +507,40 @@ export class AuthExternoService {
   public async exchangeFirebaseToken(firebaseToken: string) {
     try {
       // Verificar el token de Firebase
-      const decodedToken = await firebaseAdmin
-        .auth()
-        .verifyIdToken(firebaseToken);
+      console.log("[exchangeFirebaseToken] Verificando ID token con projectId:", envs.FIREBASE_PROJECT_ID);
+      let decodedToken: any;
+      try {
+        decodedToken = await firebaseAdmin.auth().verifyIdToken(firebaseToken);
+      } catch (e: any) {
+        console.error("[exchangeFirebaseToken] verifyIdToken falló:", {
+          code: e?.code,
+          message: e?.message,
+        });
+        // Mapear a 401 para que no sea 500 genérico
+        throw CustomError.unauthorized("ID Token inválido o no coincide con el proyecto configurado");
+      }
 
       if (!decodedToken.email) {
         throw CustomError.badRequest("El token de Firebase no contiene email");
       }
 
       // Buscar el usuario en la base de datos por email
-      const usuario = await prisma.usuario.findFirst({
+      console.log("[exchangeFirebaseToken] decoded email:", decodedToken.email);
+      let usuario = await prisma.usuario.findFirst({
         where: {
           correo: decodedToken.email,
           estaActivo: true,
         },
       });
+      console.log("[exchangeFirebaseToken] usuario DB por correo:", usuario ? { id: usuario.id, correo: usuario.correo, estaActivo: usuario.estaActivo } : null);
+
+      // Fallback: buscar por firebase_uid si no se encontró por correo
+      if (!usuario && decodedToken.uid) {
+        usuario = await prisma.usuario.findFirst({
+          where: { firebase_uid: decodedToken.uid, estaActivo: true },
+        });
+        console.log("[exchangeFirebaseToken] usuario DB por uid:", usuario ? { id: usuario.id, correo: usuario.correo, estaActivo: usuario.estaActivo } : null);
+      }
 
       if (!usuario) {
         throw CustomError.notFound("Usuario no encontrado o inactivo");
@@ -538,9 +558,7 @@ export class AuthExternoService {
       if (error instanceof CustomError) {
         throw error;
       }
-      throw CustomError.internalServer(
-        "Error al intercambiar token de Firebase"
-      );
+      throw CustomError.internalServer("Error al intercambiar token de Firebase");
     }
   }
 }

@@ -4,16 +4,18 @@ import { JWTGenerator } from "../../config/jwt.adapter";
 
 export const signToken = async (user: any) => {
   try {
-    console.log({ sub: user.id, email: user.email });
+    const email = user?.email ?? user?.correo ?? null;
+    const sub = String(user?.id);
+    console.log({ sub, email });
 
     const access_token_promise = JWTGenerator.generateToken(
-      { sub: user.id, email: user.email },
+      { sub, email },
       'accessToken',
       { expiresIn: `${envs.ACCESS_TOKEN_EXPIRES_IN}m` }
     );
 
     const refresh_token_promise = JWTGenerator.generateToken(
-      { sub: user.id, email: user.email },
+      { sub, email },
       'refreshToken',
       { expiresIn: `${envs.REFRESH_TOKEN_EXPIRES_IN}m` }
     );
@@ -27,9 +29,7 @@ export const signToken = async (user: any) => {
       throw new Error('Failed to generate JWTs');
     }
 
-    const userData = JSON.stringify(user.id);
-
-    if (user.id === undefined || user.id === null) {
+    if (user?.id === undefined || user?.id === null) {
       throw new Error('User ID is undefined or null');
     }
 
