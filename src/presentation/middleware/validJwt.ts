@@ -1,7 +1,6 @@
-import { NextFunction, Request, Response } from 'express';
+import { NextFunction, Response } from 'express';
 import { JwtPayload, verify } from 'jsonwebtoken';
 import dotenv from 'dotenv';
-import { prisma } from '../../data/postgres';
 import { CustomRequest } from '../../domain/interfaces/iexpress';
 // import prismadb from '../models/prismadb';
 // import { CustomRequest } from '../ts/interfaces/iexpress';
@@ -25,7 +24,7 @@ export const validJwt = async (
 
         const secretOrKey = process.env.SECRETORPRIVATEKEY || '';
 
-        const { uid } = verify(token, secretOrKey) as JwtPayload;
+        verify(token, secretOrKey) as JwtPayload;
 
         // const userJWT = await prisma.users.findFirst({
         //     where:{

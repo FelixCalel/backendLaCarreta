@@ -11,17 +11,14 @@ interface AuthenticatedRequest extends Request {
 }
 
 export class AuthMiddleware {
-  static validateJwt = async (
+  static readonly validateJwt = async (
     req: AuthenticatedRequest,
     res: Response,
     next: NextFunction
   ) => {
     let access_token: string | undefined;
 
-    if (
-      req.headers.authorization &&
-      req.headers.authorization.startsWith("Bearer ")
-    ) {
+    if (req.headers.authorization?.startsWith("Bearer ")) {
       access_token = req.headers.authorization.split(" ")[1];
     } else if (req.cookies && (req.cookies as any).access_token) {
       // Proteger acceso cuando no exista cookie-parser o no haya cookies
@@ -33,7 +30,7 @@ export class AuthMiddleware {
     }
 
     try {
-      const decoded = await JWTGenerator.validateToken<{ sub: string }>(
+      const decoded = JWTGenerator.validateToken<{ sub: string }>(
         access_token,
         "accessToken"
       );
@@ -63,7 +60,7 @@ export class AuthMiddleware {
   };
 
   // Método estático para extraer el userId de la request sin validación completa
-  static extractUserId = (req: Request): number | null => {
+  static readonly extractUserId = (req: Request): number | null => {
     console.log("Authorization header:", req.headers.authorization);
     console.log(
       "Cookie access_token:",
@@ -72,10 +69,7 @@ export class AuthMiddleware {
     try {
       let access_token: string | undefined;
 
-      if (
-        req.headers.authorization &&
-        req.headers.authorization.startsWith("Bearer ")
-      ) {
+      if (req.headers.authorization?.startsWith("Bearer ")) {
         access_token = req.headers.authorization.split(" ")[1];
       } else if (req.cookies && (req.cookies as any).access_token) {
         // Evitar TypeError cuando req.cookies es undefined
