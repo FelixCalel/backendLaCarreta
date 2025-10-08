@@ -36,12 +36,16 @@ export class AuthMiddleware {
       );
 
       if (!decoded) {
-        throw CustomError.unauthorized("Invalid Token OR user doesn't exist");
+        return res
+          .status(401)
+          .json({ error: "Token inválido o expirado", code: "TOKEN_INVALID" });
       }
 
       const userId = Number(decoded.sub);
       if (isNaN(userId)) {
-        throw CustomError.unauthorized("Invalid user ID");
+        return res
+          .status(401)
+          .json({ error: "ID de usuario inválido en el token" });
       }
 
       // Agregar información del usuario a la request
@@ -53,9 +57,7 @@ export class AuthMiddleware {
       next();
     } catch (error) {
       console.log(error);
-      res
-        .status(500)
-        .json({ error: "-------- Internal server Error --------" });
+      return res.status(401).json({ error: "No autorizado" });
     }
   };
 

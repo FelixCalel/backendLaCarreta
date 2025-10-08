@@ -16,7 +16,7 @@ import { AuthMiddleware } from "../../middleware/auth.middleware";
 export class DetalleOrdenController {
   constructor(
     private readonly detalleOrdenRepository: DetalleOrdenRepository
-  ) {}
+  ) { }
   private handleError = (error: unknown, res: Response) => {
     if (error instanceof CustomError) {
       return res.status(error.statusCode).json({ error: error.message });
@@ -40,7 +40,7 @@ export class DetalleOrdenController {
 
   public create = async (req: Request, res: Response) => {
     // Extraer el userId del token de autenticación
-    const userId = AuthMiddleware.extractUserId(req);
+    const userId = (req as any).user?.id ?? AuthMiddleware.extractUserId(req);
 
     const [error, createDetalleOrdenDto] = CreateDetalleOrdenDto.create({
       ...req.body,
@@ -127,7 +127,7 @@ export class DetalleOrdenController {
     const { cantidad } = req.body;
 
     // Extraer el userId del token de autenticación
-    const userId = AuthMiddleware.extractUserId(req);
+    const userId = (req as any).user?.id ?? AuthMiddleware.extractUserId(req);
 
     const [error, updateDetalleOrdenDto] = UpdateDetalleOrdenDto.create({
       id: Number(id),
