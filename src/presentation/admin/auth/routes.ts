@@ -14,6 +14,9 @@ export class AuthMicrosfot365Routes {
 
         // ===== JWT =====
         route.post("/login", authController.login);
+        // Ruta REST esperada por el frontend: /api/login/firebase
+        route.post("/firebase", authController.loginWithFirebase);
+        // Alias de compatibilidad (antes quedaba /api/login/login/firebase)
         route.post("/login/firebase", authController.loginWithFirebase);
         route.post("/refresh-token", authController.refreshToken);
         route.get("/me", AuthMiddleware.validateJwt, authController.me);
