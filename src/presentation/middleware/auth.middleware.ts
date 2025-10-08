@@ -23,8 +23,9 @@ export class AuthMiddleware {
       req.headers.authorization.startsWith("Bearer ")
     ) {
       access_token = req.headers.authorization.split(" ")[1];
-    } else if (req.cookies.access_token) {
-      access_token = req.cookies.access_token;
+    } else if (req.cookies && (req.cookies as any).access_token) {
+      // Proteger acceso cuando no exista cookie-parser o no haya cookies
+      access_token = (req.cookies as any).access_token;
     }
 
     if (!access_token) {
@@ -76,8 +77,9 @@ export class AuthMiddleware {
         req.headers.authorization.startsWith("Bearer ")
       ) {
         access_token = req.headers.authorization.split(" ")[1];
-      } else if (req.cookies.access_token) {
-        access_token = req.cookies.access_token;
+      } else if (req.cookies && (req.cookies as any).access_token) {
+        // Evitar TypeError cuando req.cookies es undefined
+        access_token = (req.cookies as any).access_token;
       }
 
       if (!access_token) {
