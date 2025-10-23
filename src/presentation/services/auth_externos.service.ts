@@ -1,5 +1,6 @@
 import { firebaseAdmin } from "../../config/firebase.config";
 import { envs } from "../../config";
+import { JWTGenerator } from "../../config/jwt.adapter";
 import { RegistroUsuarioDto } from "../../domain/dtos/socios/auth_externos/registro-usuario.dto";
 import { CustomError } from "../../domain/errors/custom.error";
 import { LoginUsuarioDto } from "../../domain/dtos/socios/auth_externos/login-usuario.dto";
@@ -93,12 +94,25 @@ export class AuthExternoService {
         );
       }
 
-      const token = await firebaseAdmin
+      const firebaseToken = await firebaseAdmin
         .auth()
         .createCustomToken(userRecord.uid);
 
+      const payload = {
+        sub: String(usuario.id),
+        email: usuario.correo,
+        roleId: usuario.roleId,
+        nombre: usuario.nombre,
+        apellido: usuario.apellido,
+      };
+      const jwt = JWTGenerator.generateToken(
+        payload,
+        'accessToken',
+        { expiresIn: `${envs.ACCESS_TOKEN_EXPIRES_IN}m` }
+      );
+
       const { contrasena, ...usuarioDatos } = usuario;
-      return { usuario: usuarioDatos, token };
+      return { usuario: usuarioDatos, token: jwt, firebaseToken };
     } catch (error) {
       throw CustomError.badRequest("Error al iniciar sesión.");
     }
