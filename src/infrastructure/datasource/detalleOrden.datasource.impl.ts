@@ -383,7 +383,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
 
   async getAllByRoleId(roleId: number): Promise<ConsolidadoPorProducto[]> {
     const detalles = await prisma.detalleOrden.findMany({
-      where: { pedido: { estadoId: 5 } },
+      where: { pedido: { estadoId: { gte: 5 } } },
       include: {
         producto: {
           select: { nombre: true, codigo: true, cantidadDisponible: true },
@@ -404,13 +404,13 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
     const map = new Map<string, ConsolidadoPorProducto>();
 
     for (const raw of detalles) {
-      const fecha = raw.pedido.fechaOrden.toISOString();
       const deudorId = raw.pedido.deudorId!;
       const nombreDeudor = raw.pedido.deudor.nombre;
       const nombreCorrelativo = raw.pedido.deudor.correlativo;
       const provId = raw.proveedor?.id;
       const provName = raw.proveedor?.nombre ?? "Sin proveedores";
-      const key = `${raw.productoId}_${deudorId}_${fecha}`;
+      // Consolidar solo por productoId y deudorId
+      const key = `${raw.productoId}_${deudorId}`;
 
       const entidad = DetalleOrden.fromObject({
         ...raw,
@@ -427,18 +427,18 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
           deudorId,
           nombreDeudor,
           nombreCorrelativo,
-          fechaOrden: raw.pedido.fechaOrden,
+          // fechaOrden: raw.pedido.fechaOrden, // ya no se usa para agrupar
           cantidadTotal: entidad.cantidad,
           items: [entidad],
           proveedorId: provId ? [provId] : [],
           proveedoresAsignados: provId
             ? [
-                {
-                  proveedorId: provId,
-                  nombre: provName,
-                  cantidad: entidad.cantidad,
-                },
-              ]
+              {
+                proveedorId: provId,
+                nombre: provName,
+                cantidad: entidad.cantidad,
+              },
+            ]
             : [],
         });
       } else {

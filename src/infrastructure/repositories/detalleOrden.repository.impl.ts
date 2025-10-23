@@ -9,7 +9,6 @@ export type ConsolidadoPorProducto = {
   productoId: number;
   nombreProducto: string;
   codigo: string;
-  fechaOrden: Date;
   deudorId: number;
   nombreDeudor: string;
   nombreCorrelativo: string;
@@ -23,7 +22,7 @@ export type ConsolidadoPorProducto = {
   }[];
 };
 export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
-  constructor(private readonly datasource: DetalleOrdenDatasource) {}
+  constructor(private readonly datasource: DetalleOrdenDatasource) { }
 
   getAll(): Promise<DetalleOrden[]> {
     return this.datasource.getAll();
