@@ -73,7 +73,7 @@ export class AppRoutes {
         router.use('/lineaTiempoDetalle', LineaTiempoDetalleRoutes.routes);
         router.use('/pedidoProduccion', PedidoProduccionRoutes.routes);
         router.use('/receta', PedidoRecetaRouter.routes);
-        router.use('/api/almacen', AlmacenRoutes.routes);
+        router.use('/almacen', AlmacenRoutes.routes);
         router.use('/qa', QaPedidoRoutes.routes);
         router.use('/muestreo', MuestreoRoutes.routes);
         router.use('/rechazo', RechazoRoutes.routes);

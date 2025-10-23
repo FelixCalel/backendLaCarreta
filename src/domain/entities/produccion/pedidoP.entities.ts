@@ -36,6 +36,8 @@ export class PedidoProduccion {
     etapaId?: number | null;
     etapaNombre?: string | null;
     ptmq?: boolean;
+    id_almacen?: number | null;
+    almacen?: any | null;
 
     constructor({
         id,
@@ -74,6 +76,8 @@ export class PedidoProduccion {
         etapaId = null,
         etapaNombre = null,
         ptmq = false,
+        id_almacen = null,
+        almacen = null,
     }: Partial<PedidoProduccion>) {
         if (id === undefined) throw new Error("El campo 'id' es obligatorio");
         if (id_asigArea === undefined) throw new Error("El campo 'id_asigArea' es obligatorio");
@@ -117,6 +121,8 @@ export class PedidoProduccion {
         this.etapaId = etapaId;
         this.etapaNombre = etapaNombre;
         this.ptmq = ptmq;
+        this.id_almacen = id_almacen;
+        this.almacen = almacen;
     }
 
     static fromJson(json: Partial<PedidoProduccion>): PedidoProduccion {
@@ -161,6 +167,8 @@ export class PedidoProduccion {
             etapaId: obj.etapaId,
             etapaNombre: obj.etapaNombre,
             ptmq: obj.ptmq,
+            id_almacen: obj.id_almacen,
+            almacen: obj.almacen,
         });
     }
 
@@ -202,6 +210,8 @@ export class PedidoProduccion {
             etapaId: this.etapaId,
             etapaNombre: this.etapaNombre,
             ptmq: this.ptmq,
+            id_almacen: this.id_almacen,
+            almacen: this.almacen,
         };
     }
 }
