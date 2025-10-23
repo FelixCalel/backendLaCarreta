@@ -712,16 +712,17 @@ model prod_pedido_receta {
 }
 
 model prod_almacen {
-  id          Int                  @id @default(autoincrement())
-  name        String               @unique
-  create_at   DateTime             @default(now())
-  update_at   DateTime             @updatedAt
-  create_by   Int                  @default(1)
-  update_by   Int?                 @default(1)
-  state       Boolean              @default(true)
-  descripcion String?
-  recetas     prod_pedido_receta[] @relation("almacenPedidoReceta")
-  prodReceta  prod_receta[]        @relation("almacenProdReceta")
+  id                Int                      @id @default(autoincrement())
+  name              String                   @unique
+  create_at         DateTime                 @default(now())
+  update_at         DateTime                 @updatedAt
+  create_by         Int                      @default(1)
+  update_by         Int?                     @default(1)
+  state             Boolean                  @default(true)
+  descripcion       String?
+  recetas           prod_pedido_receta[]     @relation("almacenPedidoReceta")
+  prodReceta        prod_receta[]            @relation("almacenProdReceta")
+  pedidosProduccion prod_pedido_produccion[]
 }
 
 model prod_mp_Solicitada {
@@ -752,6 +753,7 @@ model prod_unidad_medida {
 model prod_pedido_produccion {
   id                Int                  @id @default(autoincrement())
   id_asigArea       Int
+  id_almacen        Int?
   cantidadUnidad    Decimal?
   id_unidadMedida   Int
   NoBatch           Int?
@@ -782,6 +784,7 @@ model prod_pedido_produccion {
   estadoSAP         Boolean              @default(false)
   lote              lote[]
   mpSolicitada      prod_mp_Solicitada[]
+  almacen           prod_almacen?        @relation(fields: [id_almacen], references: [id])
   asignacionArea    prod_asignacion_area @relation(fields: [id_asigArea], references: [id], onDelete: Cascade)
   detallePedido     DetalleOrden         @relation(fields: [id_detallePedido], references: [id], onDelete: Cascade)
   unidadMedida      prod_unidad_medida   @relation(fields: [id_unidadMedida], references: [id], onDelete: Cascade)

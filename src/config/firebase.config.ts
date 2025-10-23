@@ -9,12 +9,6 @@ admin.initializeApp({
   }),
 });
 
-// Log de diagnóstico (no expone secretos)
-console.log('[FirebaseAdmin] init OK:', {
-  projectId: envs.FIREBASE_PROJECT_ID,
-  clientEmail: envs.FIREBASE_CLIENT_EMAIL,
-});
-
 export const firebaseAdmin = admin;
 
 

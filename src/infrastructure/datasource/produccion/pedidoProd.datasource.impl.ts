@@ -39,6 +39,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 },
                 unidadMedida: true,
                 asignacionArea: true,
+                almacen: true,
             },
         });
 
@@ -51,13 +52,15 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
             const pais = tienda.ciudad.pais;
             return PedidoProduccion.fromObject({
                 ...r,
+                id_almacen: r.id_almacen ?? r.almacen?.id ?? null,
                 itemCode: prod.codigo,
                 productoNombre: prod.nombre,
                 tienda: tienda.nombre,
                 pais: pais.nombre,
                 unidadMedida: r.unidadMedida.unidad,
                 etapaId: etapaActual?.id ?? 1,          // 1 = 'Orden Pedido'
-                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido'
+                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido',
+                almacen: r.almacen ? { id: r.almacen.id, name: r.almacen.name } : null
             });
         });
     }
@@ -91,6 +94,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 },
                 unidadMedida: true,
                 asignacionArea: true,
+                almacen: true,
             },
         });
 
@@ -162,6 +166,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                     },
                     unidadMedida: true,
                     asignacionArea: true,
+                    almacen: true,
                 }
             });
 
@@ -185,7 +190,9 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 pais: pais.nombre,
                 unidadMedida: r.unidadMedida.unidad,
                 etapaId: etapaActual?.id ?? 1,
-                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido'
+                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido',
+                id_almacen: r.id_almacen ?? r.almacen?.id ?? null,
+                almacen: r.almacen ? { id: r.almacen.id, name: r.almacen.name } : null
             });
 
         } catch (error) {
@@ -216,12 +223,23 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
             }
         });
 
-        const updated = await prisma.prod_pedido_produccion.update({
+        await prisma.prod_pedido_produccion.update({
             where: { id },
             data,
         });
 
-        return PedidoProduccion.fromObject(updated);
+        // Ahora obtenemos el pedido actualizado con la relación almacen
+        const updatedWithAlmacen = await prisma.prod_pedido_produccion.findUnique({
+            where: { id },
+            include: { almacen: true },
+        });
+
+        return PedidoProduccion.fromObject({
+            ...updatedWithAlmacen,
+            almacen: updatedWithAlmacen?.almacen
+                ? { id: updatedWithAlmacen.almacen.id, name: updatedWithAlmacen.almacen.name }
+                : undefined,
+        });
     }
 
     async getDetallesYProduccion(pedidoId: number): Promise<any[]> {
