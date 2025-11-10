@@ -349,6 +349,7 @@ export class UsuarioController {
         message: "Token intercambiado exitosamente",
         access_token: result.access_token,
         refresh_token: result.refresh_token,
+        permissions: result.permissions,
       });
     } catch (error) {
       console.error("Error al intercambiar token de Firebase:", error);
