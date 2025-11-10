@@ -5,239 +5,281 @@ import { firebaseAdmin } from "../../../config/firebase.config";
 import { JWTGenerator } from "../../../config/jwt.adapter";
 
 type JwtUserClaims = {
-    sub: string;
-    roleId: number;
-    name?: string | null;
-    email?: string | null;
+  sub: string;
+  roleId: number;
+  name?: string | null;
+  email?: string | null;
 };
 
 const dedup = <T, K extends keyof T>(arr: T[], key: K) => {
-    const seen = new Set<any>();
-    return arr.filter((item) => {
-        const v = (item as any)[key];
-        if (seen.has(v)) return false;
-        seen.add(v);
-        return true;
-    });
+  const seen = new Set<any>();
+  return arr.filter((item) => {
+    const v = (item as any)[key];
+    if (seen.has(v)) return false;
+    seen.add(v);
+    return true;
+  });
 };
 
 async function getPermissionsForRole(roleId: number) {
-    const rows = await prisma.asignar_role_modulo_opcion_permiso.findMany({
-        where: { role_id: roleId },
-        include: {
-            modulo: { select: { id: true, nombre: true, ruta: true } },
-            opcion: { select: { id: true, nombre: true, ruta: true } },
-            permiso: { select: { id: true, nombre: true } },
-        },
-    });
+  const rows = await prisma.asignar_role_modulo_opcion_permiso.findMany({
+    where: { role_id: roleId },
+    include: {
+      modulo: { select: { id: true, nombre: true, ruta: true } },
+      opcion: { select: { id: true, nombre: true, ruta: true } },
+      permiso: { select: { id: true, nombre: true } },
+    },
+  });
 
-    const modules = dedup(
-        rows
-            .filter(r => r.modulo?.ruta)
-            .map(r => r.modulo!)
-        , "id"
-    );
+  const modules = dedup(
+    rows.filter((r) => r.modulo?.ruta).map((r) => r.modulo!),
+    "id"
+  );
 
-    const options = dedup(
-        rows
-            .filter(r => r.opcion?.ruta)
-            .map(r => r.opcion!)
-        , "id"
-    );
+  const options = dedup(
+    rows.filter((r) => r.opcion?.ruta).map((r) => r.opcion!),
+    "id"
+  );
 
-    const perms = Array.from(new Set(rows.map(r => r.permiso?.nombre).filter(Boolean))) as string[];
-    const routes = Array.from(new Set([
-        ...modules.map(m => m.ruta).filter(Boolean),
-        ...options.map(o => o.ruta).filter(Boolean),
-    ] as string[]));
+  const perms = Array.from(
+    new Set(rows.map((r) => r.permiso?.nombre).filter(Boolean))
+  ) as string[];
 
-    return { modules, options, perms, routes };
+  const allRoutes = [
+    ...modules.map((m) => m.ruta).filter(Boolean),
+    ...options.map((o) => o.ruta).filter(Boolean),
+  ] as string[];
+
+  const routes = Array.from(
+    new Set(
+      allRoutes.map((ruta) => {
+        const parts = ruta.split("/").filter(Boolean);
+        return parts.length > 0 ? `/${parts[0]}` : ruta;
+      })
+    )
+  );
+
+  return { modules, options, perms, routes };
 }
 
 export const authController = {
-    login: async (req: Request, res: Response) => {
-        try {
-            const { username, password } = req.body;
-            if (!username || !password) {
-                return res.status(400).json({ error: "username y password son requeridos" });
-            }
+  login: async (req: Request, res: Response) => {
+    try {
+      const { username, password } = req.body;
+      if (!username || !password) {
+        return res
+          .status(400)
+          .json({ error: "username y password son requeridos" });
+      }
 
-            const user = await prisma.usuario.findFirst({
-                where: {
-                    estaActivo: true,
-                    OR: [{ correo: username }, { nombre: username }],
-                },
-                select: {
-                    id: true,
-                    roleId: true,
-                    nombre: true,
-                    correo: true,
-                    contrasena: true,
-                },
-            });
+      const user = await prisma.usuario.findFirst({
+        where: {
+          estaActivo: true,
+          OR: [{ correo: username }, { nombre: username }],
+        },
+        select: {
+          id: true,
+          roleId: true,
+          nombre: true,
+          correo: true,
+          contrasena: true,
+        },
+      });
 
-            if (!user) return res.status(401).json({ error: "Credenciales inválidas" });
+      if (!user)
+        return res.status(401).json({ error: "Credenciales inválidas" });
 
-            const ok = await bcrypt.compare(password, user.contrasena);
-            if (!ok) return res.status(401).json({ error: "Credenciales inválidas" });
+      const ok = await bcrypt.compare(password, user.contrasena);
+      if (!ok) return res.status(401).json({ error: "Credenciales inválidas" });
 
-            const claims: JwtUserClaims = {
-                sub: String(user.id),
-                roleId: user.roleId,
-                name: user.nombre,
-                email: user.correo ?? undefined,
-            };
+      const claims: JwtUserClaims = {
+        sub: String(user.id),
+        roleId: user.roleId,
+        name: user.nombre,
+        email: user.correo ?? undefined,
+      };
 
-            const accessToken = JWTGenerator.generateToken(claims, "accessToken");
-            const refreshToken = JWTGenerator.generateToken({ sub: String(user.id), roleId: user.roleId }, "refreshToken");
+      const accessToken = JWTGenerator.generateToken(claims, "accessToken");
+      const refreshToken = JWTGenerator.generateToken(
+        { sub: String(user.id), roleId: user.roleId },
+        "refreshToken"
+      );
 
-            const permissions = await getPermissionsForRole(user.roleId);
+      const permissions = await getPermissionsForRole(user.roleId);
 
-            return res.json({
-                accessToken,
-                refreshToken,
-                user: { id: user.id, roleId: user.roleId, nombre: user.nombre, correo: user.correo },
-                permissions,
-            });
-        } catch (err) {
-            console.error("[login] error:", err);
-            return res.status(500).json({ error: "Error interno" });
-        }
-    },
+      return res.json({
+        accessToken,
+        refreshToken,
+        user: {
+          id: user.id,
+          roleId: user.roleId,
+          nombre: user.nombre,
+          correo: user.correo,
+        },
+        permissions,
+      });
+    } catch (err) {
+      console.error("[login] error:", err);
+      return res.status(500).json({ error: "Error interno" });
+    }
+  },
 
-    loginWithFirebase: async (req: Request, res: Response) => {
-        try {
-            const { idToken } = req.body;
-            if (!idToken) {
-                return res.status(400).json({ error: "idToken es requerido" });
-            }
-            try {
-                console.log('[loginWithFirebase] Verificando ID token...');
-            } catch { }
-            const decoded = await firebaseAdmin.auth().verifyIdToken(idToken);
-            const uid = decoded.uid;
+  loginWithFirebase: async (req: Request, res: Response) => {
+    try {
+      const { idToken } = req.body;
+      if (!idToken) {
+        return res.status(400).json({ error: "idToken es requerido" });
+      }
+      try {
+        console.log("[loginWithFirebase] Verificando ID token...");
+      } catch {}
+      const decoded = await firebaseAdmin.auth().verifyIdToken(idToken);
+      const uid = decoded.uid;
 
-            const user = await prisma.usuario.findFirst({
-                where: { firebase_uid: uid, estaActivo: true },
-                select: {
-                    id: true,
-                    roleId: true,
-                    nombre: true,
-                    correo: true,
-                },
-            });
+      const user = await prisma.usuario.findFirst({
+        where: { firebase_uid: uid, estaActivo: true },
+        select: {
+          id: true,
+          roleId: true,
+          nombre: true,
+          correo: true,
+        },
+      });
 
-            if (!user) {
-                return res.status(401).json({ error: "Usuario no registrado/activo en el sistema." });
-            }
+      if (!user) {
+        return res
+          .status(401)
+          .json({ error: "Usuario no registrado/activo en el sistema." });
+      }
 
-            const claims: JwtUserClaims = {
-                sub: String(user.id),
-                roleId: user.roleId,
-                name: user.nombre,
-                email: user.correo ?? undefined,
-            };
+      const claims: JwtUserClaims = {
+        sub: String(user.id),
+        roleId: user.roleId,
+        name: user.nombre,
+        email: user.correo ?? undefined,
+      };
 
-            const accessToken = JWTGenerator.generateToken(claims, "accessToken");
-            const refreshToken = JWTGenerator.generateToken({ sub: String(user.id), roleId: user.roleId }, "refreshToken");
-            const permissions = await getPermissionsForRole(user.roleId);
+      const accessToken = JWTGenerator.generateToken(claims, "accessToken");
+      const refreshToken = JWTGenerator.generateToken(
+        { sub: String(user.id), roleId: user.roleId },
+        "refreshToken"
+      );
+      const permissions = await getPermissionsForRole(user.roleId);
 
-            return res.json({
-                accessToken,
-                refreshToken,
-                user,
-                permissions,
-            });
-        } catch (err) {
-            console.error("[loginWithFirebase] error:", {
-                message: (err as any)?.message,
-                code: (err as any)?.code,
-            });
-            return res.status(401).json({ error: "ID Token inválido" });
-        }
-    },
+      return res.json({
+        accessToken,
+        refreshToken,
+        user,
+        permissions,
+      });
+    } catch (err) {
+      console.error("[loginWithFirebase] error:", {
+        message: (err as any)?.message,
+        code: (err as any)?.code,
+      });
+      return res.status(401).json({ error: "ID Token inválido" });
+    }
+  },
 
-    refreshToken: (req: Request, res: Response) => {
-        try {
-            const { refreshToken } = req.body;
-            if (!refreshToken) {
-                return res.status(400).json({ error: "refreshToken es requerido" });
-            }
+  refreshToken: (req: Request, res: Response) => {
+    try {
+      const { refreshToken } = req.body;
+      if (!refreshToken) {
+        return res.status(400).json({ error: "refreshToken es requerido" });
+      }
 
-            const decoded = JWTGenerator.validateToken(refreshToken, "refreshToken") as
-                | { sub?: string; roleId?: number }
-                | null;
+      const decoded = JWTGenerator.validateToken(
+        refreshToken,
+        "refreshToken"
+      ) as { sub?: string; roleId?: number } | null;
 
-            if (!decoded || !decoded.sub) {
-                return res.status(401).json({ error: "Refresh token no válido" });
-            }
+      if (!decoded || !decoded.sub) {
+        return res.status(401).json({ error: "Refresh token no válido" });
+      }
 
-            const claims: JwtUserClaims = {
-                sub: String(decoded.sub),
-                roleId: decoded.roleId ?? 0,
-            };
+      const claims: JwtUserClaims = {
+        sub: String(decoded.sub),
+        roleId: decoded.roleId ?? 0,
+      };
 
-            const newAccessToken = JWTGenerator.generateToken(claims, "accessToken");
-            return res.json({ accessToken: newAccessToken });
-        } catch (err) {
-            console.error("[refresh-token] error:", err);
-            return res.status(500).json({ error: "Error interno" });
-        }
-    },
+      const newAccessToken = JWTGenerator.generateToken(claims, "accessToken");
+      return res.json({ accessToken: newAccessToken });
+    } catch (err) {
+      console.error("[refresh-token] error:", err);
+      return res.status(500).json({ error: "Error interno" });
+    }
+  },
 
-    me: async (req: Request, res: Response) => {
-        try {
-            const auth = req.headers.authorization;
-            if (!auth?.startsWith("Bearer ")) return res.status(401).json({ error: "No token" });
+  me: async (req: Request, res: Response) => {
+    try {
+      const auth = req.headers.authorization;
+      if (!auth?.startsWith("Bearer "))
+        return res.status(401).json({ error: "No token" });
 
-            const token = auth.split(" ")[1];
-            const claims = JWTGenerator.validateToken<JwtUserClaims>(token, "accessToken");
-            if (!claims) return res.status(401).json({ error: "Token inválido" });
+      const token = auth.split(" ")[1];
+      const claims = JWTGenerator.validateToken<JwtUserClaims>(
+        token,
+        "accessToken"
+      );
+      if (!claims) return res.status(401).json({ error: "Token inválido" });
 
-            const user = await prisma.usuario.findFirst({
-                where: { id: Number(claims.sub) },
-                select: { id: true, roleId: true, nombre: true, correo: true, estaActivo: true },
-            });
+      const user = await prisma.usuario.findFirst({
+        where: { id: Number(claims.sub) },
+        select: {
+          id: true,
+          roleId: true,
+          nombre: true,
+          correo: true,
+          estaActivo: true,
+        },
+      });
 
-            return res.json({ claims, user });
-        } catch (e) {
-            return res.status(500).json({ error: "Error interno" });
-        }
-    },
+      return res.json({ claims, user });
+    } catch (e) {
+      return res.status(500).json({ error: "Error interno" });
+    }
+  },
 
-    permissions: async (req: Request, res: Response) => {
-        try {
-            const auth = req.headers.authorization;
-            if (!auth?.startsWith("Bearer ")) return res.status(401).json({ error: "No token" });
+  permissions: async (req: Request, res: Response) => {
+    try {
+      const auth = req.headers.authorization;
+      if (!auth?.startsWith("Bearer "))
+        return res.status(401).json({ error: "No token" });
 
-            const token = auth.split(" ")[1];
-            const claims = JWTGenerator.validateToken<JwtUserClaims>(token, "accessToken");
-            if (!claims) return res.status(401).json({ error: "Token inválido" });
+      const token = auth.split(" ")[1];
+      const claims = JWTGenerator.validateToken<JwtUserClaims>(
+        token,
+        "accessToken"
+      );
+      if (!claims) return res.status(401).json({ error: "Token inválido" });
 
-            const permissions = await getPermissionsForRole(claims.roleId);
-            return res.json(permissions);
-        } catch (e) {
-            console.error("[permissions] error:", e);
-            return res.status(500).json({ error: "Error interno" });
-        }
-    },
+      const permissions = await getPermissionsForRole(claims.roleId);
+      return res.json(permissions);
+    } catch (e) {
+      console.error("[permissions] error:", e);
+      return res.status(500).json({ error: "Error interno" });
+    }
+  },
 
-    publico: (_req: Request, res: Response) => {
-        return res.json({ ok: true, message: "Endpoint público (sin token)" });
-    },
+  publico: (_req: Request, res: Response) => {
+    return res.json({ ok: true, message: "Endpoint público (sin token)" });
+  },
 
-    privado: (req: Request, res: Response) => {
-        let claims: JwtUserClaims | null = null;
-        const auth = req.headers.authorization;
-        if (auth?.startsWith("Bearer ")) {
-            const token = auth.split(" ")[1];
-            claims = JWTGenerator.validateToken(token, "accessToken") as JwtUserClaims | null;
-        }
+  privado: (req: Request, res: Response) => {
+    let claims: JwtUserClaims | null = null;
+    const auth = req.headers.authorization;
+    if (auth?.startsWith("Bearer ")) {
+      const token = auth.split(" ")[1];
+      claims = JWTGenerator.validateToken(
+        token,
+        "accessToken"
+      ) as JwtUserClaims | null;
+    }
 
-        return res.json({
-            ok: true,
-            message: "Endpoint privado: token válido",
-            claims,
-        });
-    },
+    return res.json({
+      ok: true,
+      message: "Endpoint privado: token válido",
+      claims,
+    });
+  },
 };

@@ -16,7 +16,7 @@ export class AuthExternoService {
   constructor(
     readonly emailServices: EmailService,
     readonly usuarioRepository: UsuarioRepositoryImpl
-  ) { }
+  ) {}
 
   public async registroUsuario(dto: RegistroUsuarioDto) {
     if (!dto.paisId)
@@ -105,11 +105,9 @@ export class AuthExternoService {
         nombre: usuario.nombre,
         apellido: usuario.apellido,
       };
-      const jwt = JWTGenerator.generateToken(
-        payload,
-        'accessToken',
-        { expiresIn: `${envs.ACCESS_TOKEN_EXPIRES_IN}m` }
-      );
+      const jwt = JWTGenerator.generateToken(payload, "accessToken", {
+        expiresIn: `${envs.ACCESS_TOKEN_EXPIRES_IN}m`,
+      });
 
       const { contrasena, ...usuarioDatos } = usuario;
       return { usuario: usuarioDatos, token: jwt, firebaseToken };
@@ -520,95 +518,169 @@ export class AuthExternoService {
 
   public async exchangeFirebaseToken(firebaseToken: string) {
     try {
-      // Log de diagnóstico: aud/iss/email del token recibido
       try {
-        const parts = (firebaseToken || '').split('.');
+        const parts = (firebaseToken || "").split(".");
         if (parts.length === 3) {
-          const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
+          const payload = JSON.parse(
+            Buffer.from(parts[1], "base64").toString("utf8")
+          );
           const now = Math.floor(Date.now() / 1000);
-          console.log('[exchangeFirebaseToken] token aud/iss/email:', {
+          console.log("[exchangeFirebaseToken] token aud/iss/email:", {
             aud: payload?.aud,
             iss: payload?.iss,
             email: payload?.email,
           });
-          console.log('[exchangeFirebaseToken] token iat/exp/now (epoch):', {
+          console.log("[exchangeFirebaseToken] token iat/exp/now (epoch):", {
             iat: payload?.iat,
             exp: payload?.exp,
             now,
-            skewSeconds: (now - (payload?.iat || now)),
-            expiresIn: ((payload?.exp || now) - now),
+            skewSeconds: now - (payload?.iat || now),
+            expiresIn: (payload?.exp || now) - now,
           });
         }
-      } catch { }
+      } catch {}
 
-      // Verificar el token de Firebase
-      console.log('[exchangeFirebaseToken] Verificando ID token con projectId:', envs.FIREBASE_PROJECT_ID);
+      console.log(
+        "[exchangeFirebaseToken] Verificando ID token con projectId:",
+        envs.FIREBASE_PROJECT_ID
+      );
       let decodedToken: any;
       try {
         decodedToken = await firebaseAdmin.auth().verifyIdToken(firebaseToken);
       } catch (e: any) {
-        console.error('[exchangeFirebaseToken] verifyIdToken falló:', {
+        console.error("[exchangeFirebaseToken] verifyIdToken falló:", {
           code: e?.code,
           message: e?.message,
         });
-        // Mapear con más detalle para que el frontend pueda reaccionar
-        if (e?.code === 'auth/id-token-expired') {
-          throw CustomError.unauthorized('auth/id-token-expired');
+        if (e?.code === "auth/id-token-expired") {
+          throw CustomError.unauthorized("auth/id-token-expired");
         }
-        if (e?.code === 'auth/argument-error') {
-          throw CustomError.unauthorized('auth/argument-error');
+        if (e?.code === "auth/argument-error") {
+          throw CustomError.unauthorized("auth/argument-error");
         }
-        throw CustomError.unauthorized('invalid-id-token');
+        throw CustomError.unauthorized("invalid-id-token");
       }
 
       if (!decodedToken.email) {
         throw CustomError.badRequest("El token de Firebase no contiene email");
       }
 
-      // Buscar el usuario en la base de datos por email
       const decodedEmail = (decodedToken.email || "").trim().toLowerCase();
       console.log("[exchangeFirebaseToken] decoded email:", decodedEmail);
       let usuario = await prisma.usuario.findFirst({
         where: {
-          correo: { equals: decodedEmail, mode: 'insensitive' },
+          correo: { equals: decodedEmail, mode: "insensitive" },
           estaActivo: true,
         },
       });
-      console.log("[exchangeFirebaseToken] usuario DB por correo:", usuario ? { id: usuario.id, correo: usuario.correo, estaActivo: usuario.estaActivo } : null);
+      console.log(
+        "[exchangeFirebaseToken] usuario DB por correo:",
+        usuario
+          ? {
+              id: usuario.id,
+              correo: usuario.correo,
+              estaActivo: usuario.estaActivo,
+            }
+          : null
+      );
 
-      // Fallback: buscar por firebase_uid si no se encontró por correo
       if (!usuario && decodedToken.uid) {
         usuario = await prisma.usuario.findFirst({
           where: { firebase_uid: decodedToken.uid, estaActivo: true },
         });
-        console.log("[exchangeFirebaseToken] usuario DB por uid:", usuario ? { id: usuario.id, correo: usuario.correo, estaActivo: usuario.estaActivo } : null);
+        console.log(
+          "[exchangeFirebaseToken] usuario DB por uid:",
+          usuario
+            ? {
+                id: usuario.id,
+                correo: usuario.correo,
+                estaActivo: usuario.estaActivo,
+              }
+            : null
+        );
       }
 
       if (!usuario) {
         throw CustomError.notFound("Usuario no encontrado o inactivo");
       }
 
-      // Importar el servicio de tokens de usuario
-      let signToken: ((u: any) => Promise<{ access_token: string; refresh_token: string }>);
+      let signToken: (
+        u: any
+      ) => Promise<{ access_token: string; refresh_token: string }>;
       try {
         ({ signToken } = await import("./user.service"));
       } catch (e: any) {
-        console.error("[exchangeFirebaseToken] Error importando user.service (posible problema con llaves JWT o rutas):", {
-          message: e?.message,
-        });
-        throw CustomError.internalServer("Error al preparar emisión de tokens (revisar llaves JWT en el servidor)");
+        console.error(
+          "[exchangeFirebaseToken] Error importando user.service (posible problema con llaves JWT o rutas):",
+          {
+            message: e?.message,
+          }
+        );
+        throw CustomError.internalServer(
+          "Error al preparar emisión de tokens (revisar llaves JWT en el servidor)"
+        );
       }
 
-      // Generar tokens del backend con el ID numérico del usuario
       const tokens = await signToken(usuario);
 
-      return tokens;
+      const rows = await prisma.asignar_role_modulo_opcion_permiso.findMany({
+        where: { role_id: usuario.roleId },
+        include: {
+          modulo: { select: { id: true, nombre: true, ruta: true } },
+          opcion: { select: { id: true, nombre: true, ruta: true } },
+          permiso: { select: { id: true, nombre: true } },
+        },
+      });
+
+      const dedup = <T, K extends keyof T>(arr: T[], key: K) => {
+        const seen = new Set<any>();
+        return arr.filter((item) => {
+          const v = (item as any)[key];
+          if (seen.has(v)) return false;
+          seen.add(v);
+          return true;
+        });
+      };
+
+      const modules = dedup(
+        rows.filter((r) => r.modulo?.ruta).map((r) => r.modulo!),
+        "id"
+      );
+
+      const options = dedup(
+        rows.filter((r) => r.opcion?.ruta).map((r) => r.opcion!),
+        "id"
+      );
+
+      const perms = Array.from(
+        new Set(rows.map((r) => r.permiso?.nombre).filter(Boolean))
+      ) as string[];
+
+      const allRoutes = [
+        ...modules.map((m) => m.ruta).filter(Boolean),
+        ...options.map((o) => o.ruta).filter(Boolean),
+      ] as string[];
+
+      const routes = Array.from(
+        new Set(
+          allRoutes.map((ruta) => {
+            const parts = ruta.split("/").filter(Boolean);
+            return parts.length > 0 ? `/${parts[0]}` : ruta;
+          })
+        )
+      );
+
+      const permissions = { modules, options, perms, routes };
+
+      return { ...tokens, permissions };
     } catch (error) {
       console.error("Error al intercambiar token de Firebase:", error);
       if (error instanceof CustomError) {
         throw error;
       }
-      throw CustomError.internalServer("Error al intercambiar token de Firebase");
+      throw CustomError.internalServer(
+        "Error al intercambiar token de Firebase"
+      );
     }
   }
 }
