@@ -670,7 +670,22 @@ export class AuthExternoService {
         )
       );
 
-      const permissions = { modules, options, perms, routes };
+      // Determinar acceso admin dinámicamente:
+      // - Si el usuario tiene rutas que contienen "/admin" en módulos u opciones
+      // - O si el roleId está entre 1-10 (roles de sistema con acceso admin)
+      const hasAdminRoutes = allRoutes.some(
+        (ruta) =>
+          ruta.toLowerCase().includes("/admin") ||
+          ruta.toLowerCase().startsWith("admin")
+      );
+
+      // Por convención: roleIds 1-10 son roles administrativos del sistema
+      // Esto permite que nuevos roles creados desde la BD no tengan acceso admin por defecto
+      const isSystemAdminRole = usuario.roleId >= 1 && usuario.roleId <= 10;
+
+      const hasAdminAccess = hasAdminRoutes || isSystemAdminRole;
+
+      const permissions = { modules, options, perms, routes, hasAdminAccess };
 
       return { ...tokens, permissions };
     } catch (error) {

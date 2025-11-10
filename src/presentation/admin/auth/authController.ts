@@ -59,7 +59,17 @@ async function getPermissionsForRole(roleId: number) {
     )
   );
 
-  return { modules, options, perms, routes };
+  const hasAdminRoutes = allRoutes.some(
+    (ruta) =>
+      ruta.toLowerCase().includes("/admin") ||
+      ruta.toLowerCase().startsWith("admin")
+  );
+
+  const isSystemAdminRole = roleId >= 1 && roleId <= 10;
+
+  const hasAdminAccess = hasAdminRoutes || isSystemAdminRole;
+
+  return { modules, options, perms, routes, hasAdminAccess };
 }
 
 export const authController = {
