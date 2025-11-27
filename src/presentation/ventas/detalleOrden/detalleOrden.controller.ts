@@ -6,7 +6,7 @@ import { CreateDetalleOrdenDto } from "../../../domain/dtos/DetalleOrden/create-
 import { CreateDetalleOrdenCase } from "../../../domain/use-case/detalleOrden/create-detalleOrden";
 import { DeleteDetalleOrdenCase } from "../../../domain/use-case/detalleOrden/delete-detalleOrden";
 import { GetDetallesByPedidoIdCase } from "../../../domain/use-case/detalleOrden/buscar-detalleOrden";
-import { GetCommonProductsByUserCase } from "../../../domain/use-case/detalleOrden/get-pedidoComun";
+import { GetPedidoModeloByUserCase } from "../../../domain/use-case/detalleOrden/get-pedidoModelo";
 import { UpdateDetalleOrdenDto } from "../../../domain/dtos/DetalleOrden/actualizar-detalleOrden.dto";
 import { UpdateDetalleOrdenCase } from "../../../domain/use-case/detalleOrden/update-detalleOrden";
 import { CopyLastPedidoDetallesCase } from "../../../domain/use-case/detalleOrden/copy-last-detalles";
@@ -109,16 +109,16 @@ export class DetalleOrdenController {
     }
   };
 
-  public getCommonProducts = async (req: Request, res: Response) => {
+  public getPedidoModelo = async (req: Request, res: Response) => {
     const { deudorId, pedidoId, tiendaId } = req.params;
     try {
-      const commonProducts = await new GetCommonProductsByUserCase(
+      const pedidoModelo = await new GetPedidoModeloByUserCase(
         this.detalleOrdenRepository
       ).execute(Number(deudorId), Number(pedidoId), Number(tiendaId));
-      res.json(commonProducts);
+      res.json(pedidoModelo);
     } catch (error) {
-      console.error("Error al obtener productos comunes:", error);
-      res.status(500).json({ message: "Error al obtener productos comunes." });
+      console.error("Error al obtener pedido modelo:", error);
+      res.status(500).json({ message: "Error al obtener pedido modelo." });
     }
   };
 

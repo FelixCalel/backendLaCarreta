@@ -52,12 +52,12 @@ export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
     return await this.datasource.updatedById(updateDetalleOrdenDto);
   }
 
-  async getCommonProductsByDeudorId(
+  async getPedidoModeloByDeudorId(
     deudorId: number,
     pedidoId: number,
     tiendaId: number
   ): Promise<any[]> {
-    return await this.datasource.getCommonProductsByDeudorId(
+    return await this.datasource.getPedidoModeloByDeudorId(
       deudorId,
       pedidoId,
       tiendaId

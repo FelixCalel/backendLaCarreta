@@ -18,7 +18,7 @@ export abstract class DetalleOrdenRepository {
 
   abstract updateById(dto: UpdateDetalleOrdenDto): Promise<DetalleOrden>;
 
-  abstract getCommonProductsByDeudorId(
+  abstract getPedidoModeloByDeudorId(
     deudorId: number,
     pedidoId: number,
     tiendaId: number

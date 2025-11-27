@@ -161,106 +161,100 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
     console.log("Detalle de Orden eliminado exitosamente");
   }
 
-  async getCommonProductsByDeudorId(
+  async getPedidoModeloByDeudorId(
     deudorId: number,
     pedidoId: number,
     tiendaId: number
   ): Promise<any[]> {
     console.log(
-      `Obteniendo productos comunes para deudorId: ${deudorId}, pedidoId: ${pedidoId}, tiendaId: ${tiendaId}`
+      `Obteniendo todos los productos activos para deudorId: ${deudorId}, pedidoId: ${pedidoId}, tiendaId: ${tiendaId}`
     );
-    const pedidosAprobadosYPendientes = await prisma.pedido.findMany({
+
+    // 1. Obtener todos los productos activos asociados al deudor
+    const productos = await prisma.producto.findMany({
       where: {
-        deudorId,
-        tiendaId,
-        estadoId: { in: [2, 3, 5, 6] },
+        estaActivo: true,
+        deudores: {
+          some: {
+            deudorId: deudorId,
+            estado: true,
+          },
+        },
       },
-      select: { id: true, fechaOrden: true },
+      select: {
+        id: true,
+        nombre: true,
+        codigo: true,
+        cantidadDisponible: true,
+      },
     });
-    if (pedidosAprobadosYPendientes.length === 0) {
+
+    if (productos.length === 0) {
       console.log(
-        "No se encontraron pedidos aprobados o pendientes para el deudor en la tienda especificada."
+        "No se encontraron productos activos para el deudor especificado."
       );
       return [];
     }
 
-    pedidosAprobadosYPendientes.sort(
-      (a, b) =>
-        new Date(b.fechaOrden).getTime() - new Date(a.fechaOrden).getTime()
-    );
-    const pedidoIds = pedidosAprobadosYPendientes.map((p) => p.id);
-    const productosComunes = await prisma.detalleOrden.groupBy({
-      by: ["productoId"],
+    console.log(`Se encontraron ${productos.length} productos activos.`);
+
+    // 2. Obtener los detalles que YA existen en el pedido para no duplicarlos
+    const detallesExistentes = await prisma.detalleOrden.findMany({
       where: {
-        pedidoId: { in: pedidoIds },
+        pedidoId: pedidoId,
+        productoId: { in: productos.map((p) => p.id) },
       },
-      _max: {
-        cantidad: true,
-      },
-      orderBy: {
-        _max: {
-          cantidad: "desc",
-        },
-      },
-      take: 10,
+      select: { productoId: true },
     });
-    console.log("Productos comunes agrupados:", productosComunes);
-    const detallesPedidosCreados = await Promise.all(
-      productosComunes.map(async (detalle) => {
-        const producto = await prisma.producto.findUnique({
-          where: { id: detalle.productoId },
+
+    const idsExistentes = new Set(detallesExistentes.map((d) => d.productoId));
+
+    // 3. Filtrar los productos que NO están en el pedido
+    const productosNuevos = productos.filter((p) => !idsExistentes.has(p.id));
+
+    if (productosNuevos.length > 0) {
+      // 4. Insertar masivamente los nuevos detalles
+      await prisma.detalleOrden.createMany({
+        data: productosNuevos.map((p) => ({
+          pedidoId: pedidoId,
+          productoId: p.id,
+          cantidad: 0,
+          precio: 0,
+        })),
+        skipDuplicates: true,
+      });
+      console.log(`Se insertaron ${productosNuevos.length} nuevos detalles.`);
+    } else {
+      console.log("Todos los productos activos ya estaban en el pedido.");
+    }
+
+    // 5. Devolver TODOS los detalles del pedido (nuevos + existentes) enriquecidos con info del producto
+    //    Podríamos hacer un findMany final o construir la respuesta en memoria.
+    //    Para consistencia y asegurar IDs correctos, hacemos un query final de los detalles de estos productos.
+    const detallesFinales = await prisma.detalleOrden.findMany({
+      where: {
+        pedidoId: pedidoId,
+        productoId: { in: productos.map((p) => p.id) },
+      },
+      include: {
+        producto: {
           select: {
             nombre: true,
             codigo: true,
             cantidadDisponible: true,
           },
-        });
-        if (!producto) return null;
-        const detalleExistente = await prisma.detalleOrden.findFirst({
-          where: {
-            pedidoId: pedidoId,
-            productoId: detalle.productoId,
-          },
-        });
-        if (detalleExistente) {
-          console.log(
-            `El producto ${producto.nombre} ya está agregado al pedido.`
-          );
-          return {
-            detallePedidoId: detalleExistente.id,
-            productoId: detalle.productoId,
-            nombreProducto: producto.nombre,
-            codigo: producto.codigo,
-            cantidad: detalleExistente.cantidad,
-            cantidadDisponible: producto.cantidadDisponible,
-          };
-        }
+        },
+      },
+    });
 
-        const detallePedido = await prisma.detalleOrden.create({
-          data: {
-            pedidoId: pedidoId,
-            productoId: detalle.productoId,
-            cantidad: detalle._max.cantidad ?? 0,
-            precio: 0,
-          },
-        });
-
-        console.log(
-          `Detalle de pedido creado: ${detallePedido.id} para producto ${producto.nombre}`
-        );
-
-        return {
-          detallePedidoId: detallePedido.id,
-          productoId: detalle.productoId,
-          nombreProducto: producto.nombre,
-          codigo: producto.codigo,
-          cantidad: detallePedido.cantidad,
-          cantidadDisponible: producto.cantidadDisponible,
-        };
-      })
-    );
-
-    return detallesPedidosCreados.filter(Boolean);
+    return detallesFinales.map((d) => ({
+      detallePedidoId: d.id,
+      productoId: d.productoId,
+      nombreProducto: d.producto?.nombre,
+      codigo: d.producto?.codigo,
+      cantidad: d.cantidad,
+      cantidadDisponible: d.producto?.cantidadDisponible,
+    }));
   }
 
   async updatedById(

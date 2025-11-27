@@ -19,7 +19,7 @@ export class DetalleOrdenRoute {
     router.get('/todos', detalleOrdenController.getAll);
     router.delete('/eliminar/:id', detalleOrdenController.deleteById);
     router.get('/listar/:pedidoId', detalleOrdenController.getByPedidoId);
-    router.get('/pedidosComunes/:deudorId/:pedidoId/:tiendaId', detalleOrdenController.getCommonProducts);
+    router.get('/pedidoModelo/:deudorId/:pedidoId/:tiendaId', detalleOrdenController.getPedidoModelo);
     router.put('/actualizar/:pedidoId/:id', detalleOrdenController.updateById);
     router.get('/proveedores', detalleOrdenController.getProveedores);
     router.post('/copiar-ultimo', detalleOrdenController.copyLastPedidoDetails);

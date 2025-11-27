@@ -36,7 +36,7 @@ export abstract class DetalleOrdenDatasource {
 
   abstract delete(id: number): Promise<void>;
 
-  abstract getCommonProductsByDeudorId(
+  abstract getPedidoModeloByDeudorId(
     deudorId: number,
     pedidoId: number,
     tiendaId: number
