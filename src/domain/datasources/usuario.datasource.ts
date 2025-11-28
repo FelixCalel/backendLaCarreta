@@ -10,5 +10,7 @@ export abstract class usuarioDataSource {
     abstract actualizarRolUsuario(userId: number, rolId: number): Promise<Usuario | null>;
 
     abstract buscarPorCorreo(correo: string): Promise<Usuario | null>;
+    abstract actualizarUsuario(id: number, data: Partial<Usuario>): Promise<Usuario | null>;
+    abstract getUsuarioById(id: number): Promise<Usuario | null>;
 
 }

@@ -9,6 +9,7 @@ import { initDB, prisma } from "../config/database";
 import { createApolloServer } from "../graphql"; // <-- 1. IMPORTAR
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "../config/swagger.config";
+import { WssService } from "./services/wss.service";
 
 interface Options {
   port: number;
@@ -41,8 +42,8 @@ export class Server {
     this.app.use(cors({ origin: "*" }));
 
     //* Middlewares
-    this.app.use(express.json());
-    this.app.use(express.urlencoded({ extended: true }));
+    this.app.use(express.json({ limit: "50mb" }));
+    this.app.use(express.urlencoded({ extended: true, limit: "50mb" }));
     this.app.use(cacheMiddleware(300));
 
     //* Public Folder
@@ -78,8 +79,11 @@ export class Server {
     const server = createServer(this.app);
     const wss = new WebSocketServer({ server });
 
+    WssService.init({ server: wss });
+
     wss.on("connection", (ws: WebSocket) => {
-      ws.on("message", (msg) => logger.info("Mensaje recibido:", msg));
+      // console.log('Client connected');
+      ws.on("message", (msg) => console.log("Mensaje recibido:", msg));
 
       ws.send(
         JSON.stringify({

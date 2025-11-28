@@ -12,6 +12,7 @@ export class Usuario {
     estaActivo: boolean;
     estaValidado: boolean;
     roleId: number;
+    avatar: string | null;
 
     nombrePais?: string;
 
@@ -27,7 +28,8 @@ export class Usuario {
         estaValidado = false,
         paisId,
         nombrePais,
-        roleId
+        roleId,
+        avatar
     }: Partial<Usuario>) {
         this.id = id!;
         this.nombre = nombre!;
@@ -43,6 +45,7 @@ export class Usuario {
         this.paisId = paisId!;
         this.nombrePais = nombrePais;
         this.roleId = roleId!;
+        this.avatar = avatar || null;
     }
 
     static fromJson(json: Partial<Usuario>): Usuario {
@@ -63,7 +66,8 @@ export class Usuario {
             estaValidado,
             paisId,
             nombrePais,
-            roleId
+            roleId,
+            avatar
         } = object;
 
         return new Usuario({
@@ -78,7 +82,8 @@ export class Usuario {
             estaValidado,
             paisId,
             nombrePais,
-            roleId
+            roleId,
+            avatar
         });
     }
 }

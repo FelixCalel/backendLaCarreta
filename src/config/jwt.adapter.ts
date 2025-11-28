@@ -41,7 +41,6 @@ export class JWTGenerator {
         try {
             return verify(token, key) as T;
         } catch (err) {
-            console.error('Error al verificar el token:', err);
             return null;
         }
     }

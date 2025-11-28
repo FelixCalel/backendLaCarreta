@@ -93,6 +93,7 @@ export const authController = {
           nombre: true,
           correo: true,
           contrasena: true,
+          avatar: true,
         },
       });
 
@@ -109,10 +110,13 @@ export const authController = {
         email: user.correo ?? undefined,
       };
 
-      const accessToken = JWTGenerator.generateToken(claims, "accessToken");
+      const accessToken = JWTGenerator.generateToken(claims, "accessToken", {
+        expiresIn: "365d",
+      });
       const refreshToken = JWTGenerator.generateToken(
         { sub: String(user.id), roleId: user.roleId },
-        "refreshToken"
+        "refreshToken",
+        { expiresIn: "365d" }
       );
 
       const permissions = await getPermissionsForRole(user.roleId);
@@ -125,6 +129,7 @@ export const authController = {
           roleId: user.roleId,
           nombre: user.nombre,
           correo: user.correo,
+          avatar: user.avatar,
         },
         permissions,
       });
@@ -142,7 +147,7 @@ export const authController = {
       }
       try {
         console.log("[loginWithFirebase] Verificando ID token...");
-      } catch {}
+      } catch { }
       const decoded = await firebaseAdmin.auth().verifyIdToken(idToken);
       const uid = decoded.uid;
 
@@ -153,6 +158,7 @@ export const authController = {
           roleId: true,
           nombre: true,
           correo: true,
+          avatar: true,
         },
       });
 
@@ -169,10 +175,13 @@ export const authController = {
         email: user.correo ?? undefined,
       };
 
-      const accessToken = JWTGenerator.generateToken(claims, "accessToken");
+      const accessToken = JWTGenerator.generateToken(claims, "accessToken", {
+        expiresIn: "365d",
+      });
       const refreshToken = JWTGenerator.generateToken(
         { sub: String(user.id), roleId: user.roleId },
-        "refreshToken"
+        "refreshToken",
+        { expiresIn: "365d" }
       );
       const permissions = await getPermissionsForRole(user.roleId);
 
@@ -241,6 +250,7 @@ export const authController = {
           nombre: true,
           correo: true,
           estaActivo: true,
+          avatar: true,
         },
       });
 
