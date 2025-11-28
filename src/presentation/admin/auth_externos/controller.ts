@@ -8,7 +8,7 @@ import { BuscarUsuariosDto } from "../../../domain/dtos/socios/auth_externos/bus
 import { GetUsuarioMetadataUseCase } from "../../../domain/use-case/usuarios/get-usuario-metadata";
 
 export class UsuarioController {
-  constructor(public readonly authExternoService: AuthExternoService) {}
+  constructor(public readonly authExternoService: AuthExternoService) { }
   public registro = async (req: Request, res: Response) => {
     const [error, registroUsuarioDto] = RegistroUsuarioDto.crear(req.body);
     console.log("Datos de registro recibidos:", registroUsuarioDto);
@@ -17,8 +17,10 @@ export class UsuarioController {
     }
 
     try {
+      const frontendUrl = req.headers.origin || process.env.FRONTEND_URL || "http://localhost:5173";
       const usuario = await this.authExternoService.registroUsuario(
-        registroUsuarioDto!
+        registroUsuarioDto!,
+        frontendUrl
       );
       res
         .status(201)
@@ -359,6 +361,105 @@ export class UsuarioController {
       res
         .status(500)
         .json({ message: "Error interno del servidor al intercambiar token" });
+    }
+  };
+
+  public recuperarClaveCustom = async (req: Request, res: Response) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ message: "El correo electrónico es requerido." });
+      }
+
+      // 1. Generar link de recuperación con Firebase Admin
+      const { firebaseAdmin } = await import("../../../config/firebase.config");
+      const link = await firebaseAdmin.auth().generatePasswordResetLink(email);
+
+      // Extraer el oobCode del link generado por Firebase
+      const urlObj = new URL(link);
+      const oobCode = urlObj.searchParams.get("oobCode");
+
+      // Construir el link personalizado del frontend usando el origen de la petición
+      const frontendUrl = req.headers.origin || process.env.FRONTEND_URL || "http://localhost:5173";
+      const customLink = `${frontendUrl}/auth/reset-password?oobCode=${oobCode}`;
+
+      // 2. Enviar correo personalizado
+      const { EmailService } = await import("../../services/email.services");
+      const emailService = new EmailService();
+      const path = await import("path");
+
+      const htmlBody = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <style>
+            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f7fafc; color: #2d3748; margin: 0; padding: 0; }
+            .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); border: 1px solid #e2e8f0; }
+            .header { background-color: #025205; padding: 30px 20px; text-align: center; } /* brand.500 */
+            .logo { max-width: 100px; margin-bottom: 10px; height: auto; }
+            .content { padding: 40px; text-align: center; }
+            .button { display: inline-block; background-color: #025205; color: #ffffff !important; padding: 18px 36px; text-decoration: none; border-radius: 8px; font-weight: 700; margin-top: 30px; transition: background-color 0.2s; font-size: 18px; letter-spacing: 0.5px; }
+            .button:hover { background-color: #025905; } /* brand.600 */
+            .footer { background-color: #f7fafc; padding: 30px; text-align: center; font-size: 12px; color: #718096; border-top: 1px solid #e2e8f0; }
+            h1 { margin: 0; color: white; font-size: 24px; font-weight: 600; margin-top: 10px; }
+            p { color: #4a5568; line-height: 1.8; font-size: 16px; margin-bottom: 15px; }
+            .highlight { color: #025205; font-weight: 700; }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <div class="header">
+              <img src="cid:logoLaCarreta" alt="La Carreta Logo" class="logo" />
+              <h1>Recuperación de Contraseña</h1>
+            </div>
+            <div class="content">
+              <p>Hola,</p>
+              <p>Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en <span class="highlight">La Carreta</span>.</p>
+              <p>Para continuar con el proceso y crear una nueva contraseña, por favor haz clic en el siguiente botón:</p>
+              <a href="${customLink}" class="button">Restablecer Contraseña</a>
+              <p style="margin-top: 40px; font-size: 14px; color: #718096;">Si no solicitaste este cambio, puedes ignorar este correo de forma segura. Tu cuenta sigue protegida.</p>
+            </div>
+            <div class="footer">
+              <p>&copy; ${new Date().getFullYear()} La Carreta - Popoyán S.A. Todos los derechos reservados.</p>
+              <p>Este es un mensaje automático, por favor no respondas a este correo.</p>
+            </div>
+          </div>
+        </body>
+        </html>
+      `;
+
+      // Ruta al logo en el frontend
+      const logoPath = path.join(__dirname, "../../../../../Fronted_La_Carreta/public/images/logo.png");
+
+      const sent = await emailService.sendEmail({
+        to: email,
+        subject: "Restablece tu contraseña - La Carreta",
+        htmlBody: htmlBody,
+        textBody: `Hola, hemos recibido una solicitud para restablecer tu contraseña. Haz clic en el siguiente enlace para continuar: ${customLink}`,
+        attachments: [
+          {
+            filename: 'logo.png',
+            path: logoPath,
+            cid: 'logoLaCarreta'
+          }
+        ]
+      });
+
+      if (!sent) {
+        throw new Error("No se pudo enviar el correo electrónico.");
+      }
+
+      res.status(200).json({ message: "Correo de recuperación enviado exitosamente." });
+
+    } catch (error: any) {
+      console.error("Error en recuperarClaveCustom:", error);
+      let message = "Error al procesar la solicitud.";
+      if (error.code === 'auth/user-not-found') {
+        message = "No existe una cuenta asociada a este correo electrónico.";
+      } else if (error.code === 'auth/invalid-email') {
+        message = "El correo electrónico no es válido.";
+      }
+      res.status(500).json({ message });
     }
   };
 }

@@ -16,9 +16,9 @@ export class AuthExternoService {
   constructor(
     readonly emailServices: EmailService,
     readonly usuarioRepository: UsuarioRepositoryImpl
-  ) {}
+  ) { }
 
-  public async registroUsuario(dto: RegistroUsuarioDto) {
+  public async registroUsuario(dto: RegistroUsuarioDto, frontendUrl: string = "http://localhost:5173") {
     if (!dto.paisId)
       throw CustomError.badRequest("El campo paisId es requerido.");
     if (!dto.correo && !dto.telefono)
@@ -40,7 +40,7 @@ export class AuthExternoService {
           password: dto.contrasena,
           displayName: `${dto.nombre} ${dto.apellido}`,
         });
-        await this.enviarCorreoVerificacion(userRecord.email!);
+        await this.enviarCorreoVerificacion(userRecord.email!, frontendUrl);
       } else {
         userRecord = await firebaseAdmin.auth().createUser({
           phoneNumber: dto.telefono!,
@@ -72,6 +72,10 @@ export class AuthExternoService {
     }
   }
 
+  // ... (login method remains unchanged) ...
+
+
+
   public async login(loginUsuarioDto: LoginUsuarioDto) {
     try {
       const userRecord = await firebaseAdmin
@@ -84,14 +88,26 @@ export class AuthExternoService {
         );
       }
 
-      const usuario = await prisma.usuario.findFirst({
+      let usuario = await prisma.usuario.findFirst({
         where: { firebase_uid: userRecord.uid },
       });
 
       if (!usuario) {
         throw CustomError.badRequest(
-          "El usuario no está registrado en el sistema."
+          "Este correo no está registrado en el sistema. Por favor regístrate o crea una cuenta."
         );
+      }
+
+      // Sincronizar estado de validación y activo si ya verificó en Firebase
+      if (userRecord.emailVerified && (!usuario.correoValidado || !usuario.estaActivo)) {
+        usuario = await prisma.usuario.update({
+          where: { id: usuario.id },
+          data: {
+            correoValidado: true,
+            estaActivo: true,
+            actualizadoEl: new Date()
+          }
+        });
       }
 
       const firebaseToken = await firebaseAdmin
@@ -112,6 +128,9 @@ export class AuthExternoService {
       const { contrasena, ...usuarioDatos } = usuario;
       return { usuario: usuarioDatos, token: jwt, firebaseToken };
     } catch (error) {
+      if (error instanceof CustomError) {
+        throw error;
+      }
       throw CustomError.badRequest("Error al iniciar sesión.");
     }
   }
@@ -342,108 +361,71 @@ export class AuthExternoService {
     return { usuarios, total, page, limit };
   }
 
-  private async enviarCorreoVerificacion(email: string) {
+  private async enviarCorreoVerificacion(email: string, frontendUrl: string) {
     const link = await firebaseAdmin
       .auth()
       .generateEmailVerificationLink(email);
+
+    // Extraer oobCode y crear link personalizado
+    const urlObj = new URL(link);
+    const oobCode = urlObj.searchParams.get("oobCode");
+
+    // Usar la URL del frontend proporcionada
+    const customLink = `${frontendUrl}/auth/verify-email?oobCode=${oobCode}`;
+
     const html = `
     <!DOCTYPE html>
-    <html lang="es">
+    <html>
     <head>
-        <meta charset="UTF-8">
-        <title>Verificación de correo electrónico</title>
-        <style>
-            /* Estilos básicos para el correo */
-            body {
-                font-family: Arial, sans-serif;
-                color: #333333;
-                margin: 0;
-                padding: 0;
-                background-color: #f7f7f7;
-            }
-            .container {
-                width: 100%;
-                max-width: 600px;
-                margin: 0 auto;
-                background-color: #ffffff;
-                border: 1px solid #dddddd;
-            }
-            .header {
-                background-color:rgb(0, 128, 4); /* Color corporativo */
-                padding: 20px;
-                text-align: center;
-                color: #ffffff;
-            }
-            .header img {
-                max-width: 150px;
-            }
-            .content {
-                padding: 20px;
-            }
-            .content p {
-                font-size: 16px;
-                line-height: 1.5;
-            }
-            .button {
-                display: inline-block;
-                padding: 15px 25px;
-                margin: 20px 0;
-                background-color: rgb(0, 128, 4); /* Color corporativo */
-                color: #ffffff !important;
-                text-decoration: none;
-                border-radius: 5px;
-                font-size: 16px;
-            }
-            .footer {
-                background-color:rgb(0, 128, 4);
-                padding: 10px;
-                text-align: center;
-                color: #777777;
-            }
-            .footer p {
-                margin: 5px 0;
-            }
-            .footer img {
-                max-width: 100px;
-                margin-top: 10px;
-            }
-        </style>
+      <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f7fafc; color: #2d3748; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); border: 1px solid #e2e8f0; }
+        .header { background-color: #025205; padding: 30px 20px; text-align: center; } /* brand.500 */
+        .logo { max-width: 100px; margin-bottom: 10px; height: auto; }
+        .content { padding: 40px; text-align: center; }
+        .button { display: inline-block; background-color: #025205; color: #ffffff !important; padding: 18px 36px; text-decoration: none; border-radius: 8px; font-weight: 700; margin-top: 30px; transition: background-color 0.2s; font-size: 18px; letter-spacing: 0.5px; }
+        .button:hover { background-color: #025905; } /* brand.600 */
+        .footer { background-color: #f7fafc; padding: 30px; text-align: center; font-size: 12px; color: #718096; border-top: 1px solid #e2e8f0; }
+        h1 { margin: 0; color: white; font-size: 24px; font-weight: 600; margin-top: 10px; }
+        p { color: #4a5568; line-height: 1.8; font-size: 16px; margin-bottom: 15px; }
+        .highlight { color: #025205; font-weight: 700; }
+      </style>
     </head>
     <body>
-        <div class="container">
-            <div class="header">
-                <img src="cid:headerImage" alt="Logo de la empresa">
-            </div>
-            <div class="content">
-                <p>Hola,</p>
-                <p>Gracias por registrarte en <strong>La Carreta</strong>. Para completar tu registro, por favor verifica tu correo electrónico haciendo clic en el siguiente botón:</p>
-                <p style="text-align: center;">
-                    <a href="${link}" class="button">Verificar mi correo</a>
-                </p>
-                <p>Si no has solicitado este correo, puedes ignorarlo.</p>
-            </div>
-            <div class="footer">
-                <p>Atentamente,</p>
-                <p>El equipo de Popoyán S.A</p>
-                <img src="cid:footerImage" alt="Logo Pie de pag">
-            </div>
+      <div class="container">
+        <div class="header">
+          <img src="cid:logoLaCarreta" alt="La Carreta Logo" class="logo" />
+          <h1>Verificación de Correo</h1>
         </div>
+        <div class="content">
+          <p>Hola,</p>
+          <p>Gracias por registrarte en <span class="highlight">La Carreta</span>.</p>
+          <p>Para completar tu registro y acceder a todas las funciones, por favor verifica tu correo electrónico haciendo clic en el siguiente botón:</p>
+          <a href="${customLink}" class="button">Verificar mi Correo</a>
+          <p style="margin-top: 40px; font-size: 14px; color: #718096;">Si no has solicitado este correo, puedes ignorarlo de forma segura.</p>
+        </div>
+        <div class="footer">
+          <p>&copy; ${new Date().getFullYear()} La Carreta - Popoyán S.A. Todos los derechos reservados.</p>
+          <p>Este es un mensaje automático, por favor no respondas a este correo.</p>
+        </div>
+      </div>
     </body>
     </html>
     `;
 
+    // Ruta al logo en el frontend
+    const logoPath = path.join(__dirname, "../../../../Fronted_La_Carreta/public/images/logo.png");
+
     await this.emailServices.sendEmail({
       to: email,
-      subject: "Verifica tu correo electrónico",
+      subject: "Verifica tu correo electrónico - La Carreta",
       htmlBody: html,
+      textBody: `Hola, gracias por registrarte en La Carreta. Por favor verifica tu correo electrónico en el siguiente enlace: ${customLink}`,
       attachments: [
         {
-          filename: "headerImage.png",
-          path: path.join(
-            __dirname,
-            "../../../public/images/LogoLaCarreta.png"
-          ),
-          cid: "headerImage",
+          filename: "logo.png",
+          path: logoPath,
+          cid: "logoLaCarreta",
         },
       ],
     });
@@ -538,7 +520,7 @@ export class AuthExternoService {
             expiresIn: (payload?.exp || now) - now,
           });
         }
-      } catch {}
+      } catch { }
 
       console.log(
         "[exchangeFirebaseToken] Verificando ID token con projectId:",
@@ -577,10 +559,10 @@ export class AuthExternoService {
         "[exchangeFirebaseToken] usuario DB por correo:",
         usuario
           ? {
-              id: usuario.id,
-              correo: usuario.correo,
-              estaActivo: usuario.estaActivo,
-            }
+            id: usuario.id,
+            correo: usuario.correo,
+            estaActivo: usuario.estaActivo,
+          }
           : null
       );
 
@@ -592,10 +574,10 @@ export class AuthExternoService {
           "[exchangeFirebaseToken] usuario DB por uid:",
           usuario
             ? {
-                id: usuario.id,
-                correo: usuario.correo,
-                estaActivo: usuario.estaActivo,
-              }
+              id: usuario.id,
+              correo: usuario.correo,
+              estaActivo: usuario.estaActivo,
+            }
             : null
         );
       }
