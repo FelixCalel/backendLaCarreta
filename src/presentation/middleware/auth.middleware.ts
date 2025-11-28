@@ -56,6 +56,13 @@ export class AuthMiddleware {
 
       next();
     } catch (error) {
+      // Suppress stack trace for expected errors like token expiration
+      if ((error as any)?.name === "TokenExpiredError") {
+        // console.log("Token expired"); // Optional: log a simple message or nothing
+        return res
+          .status(401)
+          .json({ error: "Token expirado", code: "TOKEN_EXPIRED" });
+      }
       console.log(error);
       return res.status(401).json({ error: "No autorizado" });
     }

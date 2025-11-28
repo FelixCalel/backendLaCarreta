@@ -28,7 +28,7 @@ export class UsuarioRepositoryImpl implements UsuarioRepository {
 
     }
 
-    async obtenerDatosPorCorreo(correo: string): Promise<Usuario | null> {
+    async buscarPorCorreo(correo: string): Promise<Usuario | null> {
         const raw = await this.datasoruce.buscarPorCorreo(correo);
         return raw ? new Usuario(raw) : null;
     }
@@ -62,6 +62,16 @@ export class UsuarioRepositoryImpl implements UsuarioRepository {
             console.error("Error al actualizar el rol del usuario:", error);
             throw error;
         }
+    }
+
+    async actualizarUsuario(id: number, data: Partial<Usuario>): Promise<Usuario | null> {
+        const raw = await this.datasoruce.actualizarUsuario(id, data);
+        return raw ? new Usuario(raw) : null;
+    }
+
+    async getUsuarioById(id: number): Promise<Usuario | null> {
+        const raw = await this.datasoruce.getUsuarioById(id);
+        return raw ? new Usuario(raw) : null;
     }
 
 }

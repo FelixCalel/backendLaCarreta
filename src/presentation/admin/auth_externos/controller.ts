@@ -462,4 +462,54 @@ export class UsuarioController {
       res.status(500).json({ message });
     }
   };
+  public actualizarUsuario = async (req: Request, res: Response) => {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "ID de usuario inválido" });
+    }
+    try {
+      const usuario = await this.authExternoService.actualizarUsuario(id, req.body);
+      return res.status(200).json({ message: "Usuario actualizado correctamente", usuario });
+    } catch (error) {
+      if (error instanceof CustomError) {
+        return res.status(error.statusCode).json({ message: error.message });
+      }
+      console.error("Error al actualizar usuario:", error);
+      return res.status(500).json({ message: "Error interno al actualizar usuario" });
+    }
+  };
+
+  public getUsuarioById = async (req: Request, res: Response) => {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "ID de usuario inválido" });
+    }
+    try {
+      const usuario = await this.authExternoService.obtenerUsuarioPorId(id);
+      return res.status(200).json({ usuario });
+    } catch (error) {
+      if (error instanceof CustomError) {
+        return res.status(error.statusCode).json({ message: error.message });
+      }
+      console.error("Error al obtener usuario:", error);
+      return res.status(500).json({ message: "Error interno al obtener usuario" });
+    }
+  };
+
+  public sincronizarVerificacion = async (req: Request, res: Response) => {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ message: "El email es requerido" });
+    }
+    try {
+      await this.authExternoService.sincronizarVerificacion(email);
+      return res.status(200).json({ message: "Verificación sincronizada correctamente" });
+    } catch (error) {
+      if (error instanceof CustomError) {
+        return res.status(error.statusCode).json({ message: error.message });
+      }
+      console.error("Error al sincronizar verificación:", error);
+      return res.status(500).json({ message: "Error interno al sincronizar verificación" });
+    }
+  };
 }

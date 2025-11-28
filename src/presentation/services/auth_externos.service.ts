@@ -498,6 +498,39 @@ export class AuthExternoService {
     }
   }
 
+  public async sincronizarVerificacion(email: string): Promise<void> {
+    try {
+      const userRecord = await firebaseAdmin.auth().getUserByEmail(email);
+
+      if (!userRecord.emailVerified) {
+        throw CustomError.badRequest("El correo no ha sido verificado en Firebase.");
+      }
+
+      const usuario = await prisma.usuario.findFirst({
+        where: { correo: email },
+      });
+
+      if (!usuario) {
+        throw CustomError.notFound("Usuario no encontrado en el sistema.");
+      }
+
+      if (!usuario.correoValidado) {
+        await prisma.usuario.update({
+          where: { id: usuario.id },
+          data: {
+            correoValidado: true,
+            estaActivo: true,
+            actualizadoEl: new Date(),
+          },
+        });
+      }
+    } catch (error) {
+      console.error("Error al sincronizar verificación:", error);
+      if (error instanceof CustomError) throw error;
+      throw CustomError.internalServer("Error al sincronizar la verificación del correo.");
+    }
+  }
+
   public async exchangeFirebaseToken(firebaseToken: string) {
     try {
       try {
@@ -678,6 +711,33 @@ export class AuthExternoService {
       throw CustomError.internalServer(
         "Error al intercambiar token de Firebase"
       );
+    }
+  }
+  public async actualizarUsuario(id: number, data: any) {
+    try {
+      const usuarioActualizado = await this.usuarioRepository.actualizarUsuario(id, data);
+      if (!usuarioActualizado) {
+        throw CustomError.notFound("Usuario no encontrado");
+      }
+      const { contrasena, ...rest } = usuarioActualizado;
+      return rest;
+    } catch (error) {
+      console.error("Error al actualizar usuario:", error);
+      throw CustomError.internalServer("Error al actualizar usuario");
+    }
+  }
+
+  public async obtenerUsuarioPorId(id: number) {
+    try {
+      const usuario = await this.usuarioRepository.getUsuarioById(id);
+      if (!usuario) {
+        throw CustomError.notFound("Usuario no encontrado");
+      }
+      const { contrasena, ...rest } = usuario;
+      return rest;
+    } catch (error) {
+      console.error("Error al obtener usuario:", error);
+      throw CustomError.internalServer("Error al obtener usuario");
     }
   }
 }

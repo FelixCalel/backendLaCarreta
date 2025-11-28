@@ -41,6 +41,9 @@ export class UsuarioRoutes {
     router.post("/exchange-token", usuarioController.exchangeFirebaseToken);
     router.put("/actualizar-rol/:id", usuarioController.actualizarRol);
     router.post("/recuperar-clave-custom", usuarioController.recuperarClaveCustom);
+    router.put("/:id", usuarioController.actualizarUsuario);
+    router.get("/:id", usuarioController.getUsuarioById);
+    router.post("/sync-verification", usuarioController.sincronizarVerificacion);
 
     return router;
   }

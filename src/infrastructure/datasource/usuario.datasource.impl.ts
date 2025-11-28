@@ -149,4 +149,38 @@ export class UsuarioDataSourceImpl implements usuarioDataSource {
             return false;
         }
     }
+
+    async actualizarUsuario(id: number, data: Partial<Usuario>): Promise<Usuario | null> {
+        try {
+            console.log(`Actualizando usuario ${id}, avatar presente:`, data.avatar ? `SÍ (length: ${data.avatar.length})` : 'NO');
+            const usuario = await prisma.usuario.update({
+                where: { id },
+                data: {
+                    ...data,
+                    actualizadoEl: new Date()
+                }
+            });
+            return usuario;
+        } catch (error) {
+            console.error("Error al actualizar usuario:", error);
+            return null;
+        }
+    }
+
+    async getUsuarioById(id: number): Promise<Usuario | null> {
+        try {
+            const usuario = await prisma.usuario.findUnique({
+                where: { id },
+                include: {
+                    pais: true,
+                    roles: true,
+                    rutas: true,
+                },
+            });
+            return usuario;
+        } catch (error) {
+            console.error("Error al obtener usuario por ID:", error);
+            return null;
+        }
+    }
 }
