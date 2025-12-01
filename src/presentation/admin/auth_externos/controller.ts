@@ -6,6 +6,7 @@ import { CustomError } from "../../../domain/errors/custom.error";
 import { RecuperarClaveDto } from "../../../domain/dtos/socios/auth_externos/recuperar_clave.dto";
 import { BuscarUsuariosDto } from "../../../domain/dtos/socios/auth_externos/buscar-usuario.dto";
 import { GetUsuarioMetadataUseCase } from "../../../domain/use-case/usuarios/get-usuario-metadata";
+import { envs } from "../../../config/envs";
 
 export class UsuarioController {
   constructor(public readonly authExternoService: AuthExternoService) { }
@@ -429,7 +430,7 @@ export class UsuarioController {
       `;
 
       // Ruta al logo en el frontend
-      const logoPath = path.join(__dirname, "../../../../../Fronted_La_Carreta/public/images/logo.png");
+      const logoPath = path.join(__dirname, `../../../../../${envs.FRONTEND_FOLDER_NAME}/public/images/logo.png`);
 
       const sent = await emailService.sendEmail({
         to: email,

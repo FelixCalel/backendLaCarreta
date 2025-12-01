@@ -1,5 +1,5 @@
 import { firebaseAdmin } from "../../config/firebase.config";
-import { envs } from "../../config";
+import { envs } from "../../config/envs";
 import { JWTGenerator } from "../../config/jwt.adapter";
 import { RegistroUsuarioDto } from "../../domain/dtos/socios/auth_externos/registro-usuario.dto";
 import { CustomError } from "../../domain/errors/custom.error";
@@ -414,7 +414,7 @@ export class AuthExternoService {
     `;
 
     // Ruta al logo en el frontend
-    const logoPath = path.join(__dirname, "../../../../Fronted_La_Carreta/public/images/logo.png");
+    const logoPath = path.join(__dirname, `../../../../${envs.FRONTEND_FOLDER_NAME}/public/images/logo.png`);
 
     await this.emailServices.sendEmail({
       to: email,
