@@ -273,6 +273,7 @@ model Pedido {
   tienda            Tienda          @relation("TiendaPedido", fields: [tiendaId], references: [id])
   usuario           Usuario?        @relation("UsuarioPedido", fields: [usuarioId], references: [id])
   procesoEtapa      proceso_etapa[]
+  notificaciones    Notificacion[]
 
   @@index([usuarioId])
   @@map("pedidos")
@@ -423,6 +424,7 @@ model Usuario {
   deudores              Deudor[]                       @relation("UsuarioDeudores")
   rutas                 Ruta[]                         @relation("UsuarioRutas")
   Rechazo               Rechazo[]
+  Notificacion          Notificacion[]
 
   @@unique([nombre, correo])
   @@map("usuarios")
@@ -796,25 +798,26 @@ model prod_pedido_produccion {
 }
 
 model qa_pedido {
-  id                 Int                    @id @default(autoincrement())
-  pedidoProduccionId Int                    @map("pedidoId")
-  loteId             Int                    @unique
-  caracteristicas    String
-  cantidad           Int
-  id_unidadMedida    Int
-  observaciones      String?
-  estado             Boolean                @default(true)
-  muestreoId         Int?
-  proveedorId        Int?
-  createdBy          Int
-  updatedBy          Int
-  createdAt          DateTime               @default(now())
-  updatedAt          DateTime               @updatedAt
-  unidadMedida       prod_unidad_medida     @relation(fields: [id_unidadMedida], references: [id])
-  lote               lote                   @relation(fields: [loteId], references: [id], onDelete: Cascade)
-  muestreo           muestreo?              @relation(fields: [muestreoId], references: [id])
-  pedidoProduccion   prod_pedido_produccion @relation(fields: [pedidoProduccionId], references: [id], onDelete: Cascade)
-  proveedor          Proveedor?             @relation("proveedorQA", fields: [proveedorId], references: [id])
+  id                 Int @id @default(autoincrement())
+  pedidoProduccionId Int @map("pedidoId")
+
+  loteId           Int                    @unique
+  caracteristicas  String
+  cantidad         Int
+  id_unidadMedida  Int
+  observaciones    String?
+  estado           Boolean                @default(true)
+  muestreoId       Int?
+  proveedorId      Int?
+  createdBy        Int
+  updatedBy        Int
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  unidadMedida     prod_unidad_medida     @relation(fields: [id_unidadMedida], references: [id])
+  lote             lote                   @relation(fields: [loteId], references: [id], onDelete: Cascade)
+  muestreo         muestreo?              @relation(fields: [muestreoId], references: [id])
+  pedidoProduccion prod_pedido_produccion @relation(fields: [pedidoProduccionId], references: [id], onDelete: Cascade)
+  proveedor        Proveedor?             @relation("proveedorQA", fields: [proveedorId], references: [id])
 
   @@index([pedidoProduccionId])
   @@index([createdAt])
@@ -866,4 +869,22 @@ model Rechazo {
   // Relations
   usuario                Usuario                  @relation(fields: [usuarioId], references: [id])
   Prod_pedido_produccion prod_pedido_produccion[] @relation("prodPedidoProducccionRechazo")
+}
+
+model Notificacion {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int
+  titulo    String
+  mensaje   String
+  tipo      String   @default("info") // info, success, warning, error
+  leido     Boolean  @default(false)
+  data      Json?
+  creadoEl  DateTime @default(now())
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id])
+  pedidoId  Int?
+  pedido    Pedido?  @relation(fields: [pedidoId], references: [id])
+
+  @@index([usuarioId])
+  @@index([pedidoId])
+  @@map("notificaciones")
 }

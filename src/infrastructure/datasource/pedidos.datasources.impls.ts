@@ -5,6 +5,8 @@ import { CreatePedidosDto } from "../../domain/dtos/Pedidos/create-pedido";
 import { PedidosDatasource } from "../../domain/datasources/pedidos.datasource";
 import { UpdatePedidosDto } from "../../domain/dtos/Pedidos/update.pedidos";
 import { Prisma } from "@prisma/client";
+import { WssService } from "../../presentation/services/wss.service";
+import { NotificacionService } from "../../presentation/services/notificacion.service";
 
 
 export class PedidosDataSourceImpl implements PedidosDatasource {
@@ -27,6 +29,53 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             });
 
             console.log('Pedido creado exitosamente:', newDoc);
+
+            // Notificar a usuarios de Ventas (Role 3) asignados a la ruta de la tienda
+            try {
+                const notificacionService = new NotificacionService();
+                const tienda = await prisma.tienda.findUnique({
+                    where: { id: newDoc.tiendaId },
+                    select: { rutaId: true }
+                });
+
+                if (tienda && tienda.rutaId) {
+                    const vendedores = await prisma.usuario.findMany({
+                        where: {
+                            roleId: 3, // Ventas
+                            rutas: { some: { id: tienda.rutaId } }
+                        }
+                    });
+
+                    for (const vendedor of vendedores) {
+                        const titulo = `Nuevo pedido Entrante #${newDoc.id}`;
+                        const mensaje = `Se ha creado un nuevo pedido que requiere atención.`;
+
+                        const notificacion = await notificacionService.crearNotificacion({
+                            usuarioId: vendedor.id,
+                            titulo,
+                            mensaje,
+                            tipo: 'info',
+                            data: { pedidoId: newDoc.id, estadoId: newDoc.estadoId },
+                            pedidoId: newDoc.id
+                        });
+
+                        WssService.instance.sendMessage('notification', {
+                            id: notificacion.id,
+                            usuarioId: vendedor.id,
+                            titulo,
+                            mensaje,
+                            tipo: 'info',
+                            pedidoId: newDoc.id,
+                            estadoId: newDoc.estadoId,
+                            creadoEl: notificacion.creadoEl,
+                            data: { pedidoId: newDoc.id }
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error("Error enviando notificación al crear pedido:", error);
+            }
+
             return Pedido.fromObject(newDoc);
 
         } catch (error) {
@@ -215,6 +264,217 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             where: { id },
             data: cleanUpdateData,
         });
+
+        // Notificación de cambio de estado
+        if (cleanUpdateData.estadoId) {
+            try {
+                const notificacionService = new NotificacionService();
+                let titulo = `Actualización de pedido #${updatedDoc.id}`;
+                let mensaje = `El estado de tu pedido ha cambiado.`;
+                let tipo = 'info';
+
+                switch (updatedDoc.estadoId) {
+                    case 2: // Pendiente
+                        titulo = `Pedido #${updatedDoc.id} Pendiente`;
+                        mensaje = `El pedido está pendiente de aprobación.`;
+                        tipo = 'warning';
+                        break;
+                    case 3: // Aprobado
+                        titulo = `Pedido #${updatedDoc.id} Aprobado`;
+                        mensaje = `El pedido ha sido aprobado exitosamente.`;
+                        tipo = 'success';
+                        break;
+                    case 4: // Cancelado
+                        titulo = `Pedido #${updatedDoc.id} Cancelado`;
+                        mensaje = `El pedido ha sido cancelado.`;
+                        tipo = 'error';
+                        break;
+                    case 5: // Exportado
+                        titulo = `Pedido #${updatedDoc.id} Exportado`;
+                        mensaje = `El pedido ha sido exportado a SAP.`;
+                        tipo = 'info';
+                        break;
+                }
+
+                // Crear o actualizar notificación en DB
+                if (updatedDoc.usuarioId) {
+                    const existingNotifs = await prisma.notificacion.findMany({
+                        where: { usuarioId: updatedDoc.usuarioId, pedidoId: updatedDoc.id },
+                        orderBy: { creadoEl: 'desc' }
+                    });
+
+                    let notificacion;
+                    if (existingNotifs.length > 0) {
+                        // Update the most recent one
+                        notificacion = await prisma.notificacion.update({
+                            where: { id: existingNotifs[0].id },
+                            data: {
+                                titulo,
+                                mensaje,
+                                tipo,
+                                leido: false, // Mark as unread on update
+                                creadoEl: new Date(), // Bump timestamp
+                                data: { pedidoId: updatedDoc.id, estadoId: updatedDoc.estadoId }
+                            }
+                        });
+
+                        // Delete duplicates if any
+                        if (existingNotifs.length > 1) {
+                            const idsToDelete = existingNotifs.slice(1).map(n => n.id);
+                            await prisma.notificacion.deleteMany({
+                                where: { id: { in: idsToDelete } }
+                            });
+                        }
+                    } else {
+                        notificacion = await notificacionService.crearNotificacion({
+                            usuarioId: updatedDoc.usuarioId,
+                            titulo,
+                            mensaje,
+                            tipo,
+                            data: { pedidoId: updatedDoc.id, estadoId: updatedDoc.estadoId },
+                            pedidoId: updatedDoc.id
+                        });
+                    }
+
+                    // Enviar evento WebSocket
+                    WssService.instance.sendMessage('notification', {
+                        id: notificacion.id,
+                        usuarioId: updatedDoc.usuarioId,
+                        titulo,
+                        mensaje,
+                        tipo,
+                        pedidoId: updatedDoc.id,
+                        estadoId: updatedDoc.estadoId,
+                        creadoEl: notificacion.creadoEl,
+                        data: { pedidoId: updatedDoc.id }
+                    });
+                }
+
+                // 2. Notificar a usuarios de Ventas (Role 3) asignados a la ruta de la tienda
+                // 2. Notificar a usuarios de Ventas (Role 3) asignados a la ruta de la tienda
+                // SOLO si el estado es PENDIENTE (2). No notificar a ventas si se aprueba, cancela o exporta.
+                if (updatedDoc.estadoId === 2) {
+                    const tienda = await prisma.tienda.findUnique({
+                        where: { id: updatedDoc.tiendaId },
+                        select: { rutaId: true }
+                    });
+
+                    if (tienda && tienda.rutaId) {
+                        const vendedores = await prisma.usuario.findMany({
+                            where: {
+                                roleId: 3, // Ventas
+                                rutas: { some: { id: tienda.rutaId } }
+                            }
+                        });
+
+                        for (const vendedor of vendedores) {
+                            // Evitar duplicar si el vendedor es el mismo usuarioId (ya notificado arriba)
+                            if (vendedor.id === updatedDoc.usuarioId) continue;
+
+                            const existingNotifs = await prisma.notificacion.findMany({
+                                where: { usuarioId: vendedor.id, pedidoId: updatedDoc.id },
+                                orderBy: { creadoEl: 'desc' }
+                            });
+
+                            let notificacion;
+                            if (existingNotifs.length > 0) {
+                                notificacion = await prisma.notificacion.update({
+                                    where: { id: existingNotifs[0].id },
+                                    data: {
+                                        titulo,
+                                        mensaje,
+                                        tipo,
+                                        leido: false,
+                                        creadoEl: new Date(),
+                                        data: { pedidoId: updatedDoc.id, estadoId: updatedDoc.estadoId }
+                                    }
+                                });
+
+                                // Delete duplicates if any
+                                if (existingNotifs.length > 1) {
+                                    const idsToDelete = existingNotifs.slice(1).map(n => n.id);
+                                    await prisma.notificacion.deleteMany({
+                                        where: { id: { in: idsToDelete } }
+                                    });
+                                }
+                            } else {
+                                notificacion = await notificacionService.crearNotificacion({
+                                    usuarioId: vendedor.id,
+                                    titulo,
+                                    mensaje,
+                                    tipo,
+                                    data: { pedidoId: updatedDoc.id, estadoId: updatedDoc.estadoId },
+                                    pedidoId: updatedDoc.id
+                                });
+                            }
+
+                            WssService.instance.sendMessage('notification', {
+                                id: notificacion.id,
+                                usuarioId: vendedor.id,
+                                titulo: notificacion.titulo,
+                                mensaje: notificacion.mensaje,
+                                tipo: notificacion.tipo,
+                                pedidoId: updatedDoc.id,
+                                estadoId: updatedDoc.estadoId,
+                                creadoEl: notificacion.creadoEl,
+                                data: { pedidoId: updatedDoc.id }
+                            });
+                        }
+                    }
+                } else {
+                    // Si el estado NO es pendiente (es aprobado, cancelado, etc.),
+                    // LIMPIAR la notificación pendiente del vendedor para que no le estorbe.
+                    const tienda = await prisma.tienda.findUnique({
+                        where: { id: updatedDoc.tiendaId },
+                        select: { rutaId: true }
+                    });
+
+                    if (tienda && tienda.rutaId) {
+                        const vendedores = await prisma.usuario.findMany({
+                            where: {
+                                roleId: 3, // Ventas
+                                rutas: { some: { id: tienda.rutaId } }
+                            }
+                        });
+
+                        for (const vendedor of vendedores) {
+                            // Buscar notificaciones pendientes de este pedido para este vendedor
+                            const existingNotifs = await prisma.notificacion.findMany({
+                                where: {
+                                    usuarioId: vendedor.id,
+                                    pedidoId: updatedDoc.id,
+                                    leido: false // Solo las no leídas
+                                }
+                            });
+
+                            for (const notif of existingNotifs) {
+                                // Marcar como leída
+                                await prisma.notificacion.update({
+                                    where: { id: notif.id },
+                                    data: { leido: true }
+                                });
+
+                                // Enviar evento WebSocket para actualizar frontend (remover de la lista)
+                                WssService.instance.sendMessage('notification', {
+                                    id: notif.id,
+                                    usuarioId: vendedor.id,
+                                    titulo: notif.titulo,
+                                    mensaje: notif.mensaje,
+                                    tipo: notif.tipo,
+                                    pedidoId: updatedDoc.id,
+                                    estadoId: updatedDoc.estadoId,
+                                    creadoEl: notif.creadoEl,
+                                    leido: true, // Importante para que el frontend la filtre
+                                    data: { pedidoId: updatedDoc.id }
+                                });
+                            }
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error("Error enviando notificación:", error);
+            }
+        }
 
         return Pedido.fromObject(updatedDoc);
     }

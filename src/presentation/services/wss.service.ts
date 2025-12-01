@@ -38,8 +38,8 @@ export class WssService {
 
     public start() {
         this.wss.on('connection', (ws: any) => {
-            console.log('Client connected');
-            ws.on('close', () => console.log('Client disconnected'));
+            // console.log('Client connected');
+            // ws.on('close', () => console.log('Client disconnected'));
         });
     }
 }
