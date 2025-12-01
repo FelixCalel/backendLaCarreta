@@ -94,6 +94,7 @@ export const authController = {
           correo: true,
           contrasena: true,
           avatar: true,
+          rutas: { select: { id: true, nombre: true } },
         },
       });
 
@@ -130,6 +131,7 @@ export const authController = {
           nombre: user.nombre,
           correo: user.correo,
           avatar: user.avatar,
+          rutas: user.rutas,
         },
         permissions,
       });
@@ -251,6 +253,7 @@ export const authController = {
           correo: true,
           estaActivo: true,
           avatar: true,
+          rutas: { select: { id: true, nombre: true } },
         },
       });
 
