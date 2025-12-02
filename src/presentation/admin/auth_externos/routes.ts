@@ -29,6 +29,7 @@ export class UsuarioRoutes {
     );
     router.post("/recuperar-clave", usuarioController.cambiarClave);
     router.get("/todos", usuarioController.getAll);
+    router.get("/lista/:id", usuarioController.getAll);
     router.post("/:id/asignar-ruta", usuarioController.asignarRutas);
     router.post("/:id/desasignar-ruta", usuarioController.desasignarRutas);
     router.get("/metadata", usuarioController.getUsuarioMetadata);

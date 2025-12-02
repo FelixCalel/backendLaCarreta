@@ -162,8 +162,15 @@ export class UsuarioDataSourceImpl implements usuarioDataSource {
             });
             return usuario;
         } catch (error) {
+            if (error instanceof PrismaClientKnownRequestError) {
+                if (error.code === 'P2002') {
+                    const target = (error.meta?.target as string[]) || [];
+                    const field = target.join(', ');
+                    throw CustomError.badRequest(`El valor ingresado ya está en uso: ${field}`);
+                }
+            }
             console.error("Error al actualizar usuario:", error);
-            return null;
+            throw error;
         }
     }
 
