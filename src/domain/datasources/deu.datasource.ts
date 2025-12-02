@@ -19,5 +19,7 @@ export abstract class DeuDatasource {
     abstract getAllInactives(): Promise<Deudor[]>;
 
     abstract findByCorrelativoOrNombre(correlativo?: string, nombre?: string): Promise<Deudor[]>;
-    
+
+    abstract getPaginated(page: number, limit: number): Promise<{ data: Deudor[], total: number }>;
+
 }

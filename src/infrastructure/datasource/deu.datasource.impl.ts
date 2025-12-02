@@ -134,5 +134,39 @@ export class DeusDataSourceImpl implements DeuDatasource {
         return results.map(result => Deudor.fromObject(result));
     }
 
+    async getPaginated(page: number = 1, limit: number = 10): Promise<{ data: Deudor[], total: number }> {
+        const skip = (page - 1) * limit;
+
+        const [total, deus] = await Promise.all([
+            prisma.deudor.count(),
+            prisma.deudor.findMany({
+                skip,
+                take: limit,
+                orderBy: { id: 'asc' },
+                include: {
+                    empresa: {
+                        include: {
+                            pais: true
+                        }
+                    },
+                    tiendas: {
+                        include: {
+                            ciudad: true
+                        }
+                    }
+                }
+            })
+        ]);
+
+        const data = deus.map(data => Deudor.fromObject({
+            ...data,
+            empresaId: data.empresaId,
+            ciudadId: data.tiendas[0]?.ciudad?.id,
+            paisId: data.empresa?.pais?.id
+        }));
+
+        return { data, total };
+    }
+
 
 }
