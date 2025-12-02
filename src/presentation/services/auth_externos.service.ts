@@ -266,7 +266,7 @@ export class AuthExternoService {
         where: { id: userId },
         data: {
           rutas: {
-            connect: rutaId.map((rutaId) => ({ id: rutaId })),
+            set: rutaId.map((rutaId) => ({ id: rutaId })),
           },
         },
         include: { rutas: true },
@@ -715,6 +715,9 @@ export class AuthExternoService {
   }
   public async actualizarUsuario(id: number, data: any) {
     try {
+      if (data.telefono === "") {
+        data.telefono = null;
+      }
       const usuarioActualizado = await this.usuarioRepository.actualizarUsuario(id, data);
       if (!usuarioActualizado) {
         throw CustomError.notFound("Usuario no encontrado");
@@ -722,6 +725,9 @@ export class AuthExternoService {
       const { contrasena, ...rest } = usuarioActualizado;
       return rest;
     } catch (error) {
+      if (error instanceof CustomError) {
+        throw error;
+      }
       console.error("Error al actualizar usuario:", error);
       throw CustomError.internalServer("Error al actualizar usuario");
     }
