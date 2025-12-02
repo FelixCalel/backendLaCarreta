@@ -72,10 +72,6 @@ export class AuthExternoService {
     }
   }
 
-  // ... (login method remains unchanged) ...
-
-
-
   public async login(loginUsuarioDto: LoginUsuarioDto) {
     try {
       const userRecord = await firebaseAdmin
@@ -98,7 +94,6 @@ export class AuthExternoService {
         );
       }
 
-      // Sincronizar estado de validación y activo si ya verificó en Firebase
       if (userRecord.emailVerified && (!usuario.correoValidado || !usuario.estaActivo)) {
         usuario = await prisma.usuario.update({
           where: { id: usuario.id },
@@ -341,10 +336,7 @@ export class AuthExternoService {
   public async lista_usuarios(buscarUsuariosDto: BuscarUsuariosDto) {
     const usuarios = await prisma.usuario.findMany({
       where: {
-        /* condiciones según buscarUsuariosDto */
       },
-      //skip: (buscarUsuariosDto.page - 1) * buscarUsuariosDto.limit,
-      //take: buscarUsuariosDto.limit,
       include: {
         rutas: true,
       },
@@ -352,7 +344,6 @@ export class AuthExternoService {
 
     const total = await prisma.usuario.count({
       where: {
-        /* condiciones según buscarUsuariosDto */
       },
     });
     const page = buscarUsuariosDto.page;
@@ -366,11 +357,9 @@ export class AuthExternoService {
       .auth()
       .generateEmailVerificationLink(email);
 
-    // Extraer oobCode y crear link personalizado
     const urlObj = new URL(link);
     const oobCode = urlObj.searchParams.get("oobCode");
 
-    // Usar la URL del frontend proporcionada
     const customLink = `${frontendUrl}/auth/verify-email?oobCode=${oobCode}`;
 
     const html = `
@@ -413,7 +402,6 @@ export class AuthExternoService {
     </html>
     `;
 
-    // Ruta al logo en el frontend
     const logoPath = path.join(__dirname, `../../../../${envs.FRONTEND_FOLDER_NAME}/public/images/logo.png`);
 
     await this.emailServices.sendEmail({
@@ -685,17 +673,12 @@ export class AuthExternoService {
         )
       );
 
-      // Determinar acceso admin dinámicamente:
-      // - Si el usuario tiene rutas que contienen "/admin" en módulos u opciones
-      // - O si el roleId está entre 1-10 (roles de sistema con acceso admin)
       const hasAdminRoutes = allRoutes.some(
         (ruta) =>
           ruta.toLowerCase().includes("/admin") ||
           ruta.toLowerCase().startsWith("admin")
       );
 
-      // Por convención: roleIds 1-10 son roles administrativos del sistema
-      // Esto permite que nuevos roles creados desde la BD no tengan acceso admin por defecto
       const isSystemAdminRole = usuario.roleId >= 1 && usuario.roleId <= 10;
 
       const hasAdminAccess = hasAdminRoutes || isSystemAdminRole;

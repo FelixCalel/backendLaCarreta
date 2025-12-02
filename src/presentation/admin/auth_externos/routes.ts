@@ -9,7 +9,6 @@ export class UsuarioRoutes {
   static get routes(): Router {
     const router = Router();
 
-    // Instancia de dependencias necesarias
     const emailService = new EmailService();
     const usuarioDataSource = new UsuarioDataSourceImpl();
     const usuarioRepositoryImpl = new UsuarioRepositoryImpl(usuarioDataSource);
@@ -19,7 +18,6 @@ export class UsuarioRoutes {
     );
     const usuarioController = new UsuarioController(authExternoService);
 
-    // Definir las rutas
     router.post("/registro", usuarioController.registro);
     router.post("/login", usuarioController.login);
     router.get("/validate-email/:token", usuarioController.validateToken);

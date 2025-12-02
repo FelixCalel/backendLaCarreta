@@ -2,7 +2,7 @@ import { Server } from 'ws';
 
 interface WssOptions {
     server: Server;
-    path?: string; // Optional path if needed in future
+    path?: string;
 }
 
 export class WssService {
@@ -11,7 +11,7 @@ export class WssService {
     private wss: Server;
 
     private constructor(options: WssOptions) {
-        const { server, path = '/ws' } = options; // Default path if not provided, though currently handled by server upgrade
+        const { server, path = '/ws' } = options;
         this.wss = server;
         this.start();
     }
@@ -30,7 +30,7 @@ export class WssService {
 
     public sendMessage(type: string, payload: Object) {
         this.wss.clients.forEach(client => {
-            if (client.readyState === 1) { // WebSocket.OPEN
+            if (client.readyState === 1) {
                 client.send(JSON.stringify({ type, payload }));
             }
         });
