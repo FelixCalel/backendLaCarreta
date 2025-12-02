@@ -173,6 +173,10 @@ export class DetalleOrdenController {
       return res.status(201).json(resultado);
     } catch (error) {
       if (error instanceof CustomError) {
+        // Si no existe un pedido anterior, no es un error fatal, simplemente no se copian detalles
+        if (error.message === "No existe un pedido aprobado anterior") {
+          return res.status(200).json({ message: "No hay pedidos anteriores para copiar, se inicia pedido vacío." });
+        }
         return res.status(error.statusCode).json({ error: error.message });
       }
       console.error("Error inesperado:", error);
