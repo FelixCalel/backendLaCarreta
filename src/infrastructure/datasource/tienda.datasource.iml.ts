@@ -58,7 +58,7 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
             });
 
             console.log('Tienda creada exitosamente:', newDoc);
-            return Tienda.fromObject(newDoc);
+            return Tienda.fromObject({ ...newDoc, ciudad });
 
         } catch (error) {
             if (error instanceof CustomError) {
@@ -91,6 +91,7 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
         const updatedDoc = await prisma.tienda.update({
             where: { id },
             data: cleanUpdateData,
+            include: { ciudad: true }
         });
 
         return Tienda.fromObject(updatedDoc);
@@ -113,7 +114,10 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
 
 
     async getById(id: number): Promise<Tienda> {
-        const getOneData = await prisma.tienda.findFirst({ where: { id, estaActivo: true } });
+        const getOneData = await prisma.tienda.findFirst({
+            where: { id, estaActivo: true },
+            include: { ciudad: true }
+        });
 
         if (getOneData?.estaActivo === false) throw CustomError.badRequest('Datos no disponibles revisar documentos en la DB');
         if (!getOneData) throw CustomError.badRequest('Datos no encontrados o no existen en la DB');

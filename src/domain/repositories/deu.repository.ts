@@ -7,7 +7,7 @@ export abstract class DeuRepository {
     getAllInactives(): Promise<Deudor[]> {
         throw new Error('Method not implemented.');
     }
-    
+
     delete(id: number): Promise<void> {
         throw new Error('Method not implemented.');
     }
@@ -23,4 +23,5 @@ export abstract class DeuRepository {
 
     abstract getAll(): Promise<Deudor[]>;
     abstract findByCorrelativoOrNombre(correlativo?: string, nombre?: string): Promise<Deudor[]>;
+    abstract getPaginated(page: number, limit: number): Promise<{ data: Deudor[], total: number }>;
 }

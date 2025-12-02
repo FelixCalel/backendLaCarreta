@@ -8,6 +8,7 @@ export class Tienda {
     usuarioEliminadoPorId?: number | null;
     deudorId: number;
     ciudadId: number;
+    paisId?: number;
     rutaId: number;
     zona: string;
     creadoEl: Date;
@@ -29,6 +30,7 @@ export class Tienda {
         usuarioEliminadoPorId = null,
         deudorId,
         ciudadId,
+        paisId,
         rutaId,
         zona,
         creadoEl,
@@ -59,6 +61,7 @@ export class Tienda {
         this.usuarioEliminadoPorId = usuarioEliminadoPorId;
         this.deudorId = deudorId;
         this.ciudadId = ciudadId;
+        this.paisId = paisId;
         this.rutaId = rutaId;
         this.zona = zona;
         this.creadoEl = creadoEl;
@@ -78,8 +81,8 @@ export class Tienda {
         (object as any).nombreDeu = object.deudor?.nombre;
         (object as any).nombreCorrelativo = object.deudor?.correlativo;
 
-        // Aquí obtenemos el empresaId de la ciudad, que está vinculada al país y la empresa
-        const empresaId = object.ciudad?.pais?.empresas?.[0]?.id || null; // Manejar si no existe la relación correctamente
+        const empresaId = object.ciudad?.pais?.empresas?.[0]?.id || null;
+        const paisId = object.ciudad?.paisId || object.ciudad?.pais?.id;
 
         const {
             id,
@@ -111,6 +114,7 @@ export class Tienda {
             usuarioEliminadoPorId: usuarioEliminadoPorId ?? null,  // Aceptar null
             deudorId,
             ciudadId,
+            paisId,
             rutaId,
             zona,
             creadoEl,
