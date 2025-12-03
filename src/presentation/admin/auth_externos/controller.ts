@@ -429,8 +429,8 @@ export class UsuarioController {
         </html>
       `;
 
-      // Ruta al logo en el frontend
-      const logoPath = path.join(__dirname, `../../../../../${envs.FRONTEND_FOLDER_NAME}/public/images/logo.png`);
+      // Ruta al logo en el backend
+      const logoPath = path.join(__dirname, `../../../../public/images/logo.png`);
 
       const sent = await emailService.sendEmail({
         to: email,
