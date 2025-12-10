@@ -3,7 +3,6 @@ import { ValidateUsuarioDto } from "../../domain/dtos/socios/auth_externos/valid
 import { RecuperarClaveDto } from "../../domain/dtos/socios/auth_externos/recuperar_clave.dto";
 import { UsuarioRepository } from "../../domain/repositories/usuario.repository";
 import { Usuario } from "../../domain/entities/usuarios.entity";
-// data/postgres.ts
 import { PrismaClient } from "@prisma/client";
 
 export const prisma = new PrismaClient();
@@ -53,7 +52,6 @@ export class UsuarioRepositoryImpl implements UsuarioRepository {
                     actualizadoEl: true,
                     firebase_uid: true,
                     estaActivo: true,
-                    //resetTokenExpiracion: true,
                 },
             });
 

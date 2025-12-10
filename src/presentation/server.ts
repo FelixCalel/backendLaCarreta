@@ -6,7 +6,7 @@ import { createServer } from "http";
 import WebSocket, { Server as WebSocketServer } from "ws";
 import { logger } from "../config/logger";
 import { initDB, prisma } from "../config/database";
-import { createApolloServer } from "../graphql"; // <-- 1. IMPORTAR
+import { createApolloServer } from "../graphql";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "../config/swagger.config";
 import { WssService } from "./services/wss.service";
@@ -35,13 +35,9 @@ export class Server {
 
   async start() {
     await initDB();
-
-    // <-- 2. CREAR EL SERVIDOR APOLLO
     const apolloServer = await createApolloServer();
 
     this.app.use(cors({ origin: "*" }));
-
-    //* Middlewares
     this.app.use(express.json({ limit: "50mb" }));
     this.app.use(express.urlencoded({ extended: true, limit: "50mb" }));
     this.app.use(cacheMiddleware(300));
