@@ -385,7 +385,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         for (const vendedor of vendedores) {
                             if (vendedor.id === updatedDoc.usuarioId) continue;
 
-                            // Logic to remove notification for Sales (Role 3) if state is not Pending (2)
                             if (vendedor.roleId === 3 && updatedDoc.estadoId !== 2) {
                                 const existingNotifs = await prisma.notificacion.findMany({
                                     where: { usuarioId: vendedor.id, pedidoId: updatedDoc.id }
@@ -396,7 +395,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                                         where: { usuarioId: vendedor.id, pedidoId: updatedDoc.id }
                                     });
 
-                                    // Send notification-deleted event
                                     existingNotifs.forEach(notif => {
                                         WssService.instance.sendMessage('notification-deleted', {
                                             id: notif.id,
@@ -405,7 +403,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                                         });
                                     });
                                 }
-                                continue; // Skip creating/updating notification for this user
+                                continue;
                             }
 
                             let tituloNotif = titulo;
@@ -468,7 +466,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         }
                     }
                 } else {
-                    // 1. Cleanup Role 3 Notifications (Delete them if state is not 2)
                     const role3Notifs = await prisma.notificacion.findMany({
                         where: {
                             pedidoId: updatedDoc.id,
@@ -490,7 +487,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         });
                     }
 
-                    // 2. Notify Role 2 (Display) about status changes
                     const tienda = await prisma.tienda.findUnique({
                         where: { id: updatedDoc.tiendaId },
                         select: { rutaId: true }
@@ -499,7 +495,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     if (tienda && tienda.rutaId) {
                         const vendedores = await prisma.usuario.findMany({
                             where: {
-                                roleId: 2, // Target Role 2 (Display)
+                                roleId: 2,
                                 rutas: { some: { id: tienda.rutaId } }
                             }
                         });
@@ -582,6 +578,4 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
         return Pedido.fromObject(updatedDoc);
     }
-
-
 }
