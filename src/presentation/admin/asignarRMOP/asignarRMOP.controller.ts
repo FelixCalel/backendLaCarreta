@@ -34,7 +34,7 @@ export class AsignarRMOPController {
         try {
             const moduloCase = new GetAsignarRMOPMetadataUseCase();
             const metadata = await moduloCase.execute();
-            return res.json(metadata);  // Debes asegurarte de que esta línea esté devolviendo la metadata correcta
+            return res.json(metadata);
         } catch (error) {
             return res.status(500).json({ message: "Error al obtener la metadata", error });
         }
@@ -53,7 +53,6 @@ export class AsignarRMOPController {
         for (const asignacionData of asignacionesArray) {
             const [error, asignacionDto] = CrearAsignacionRMOPDto.create(asignacionData);
             if (error !== 'SUCCESS') {
-                // Si hay un error en la validación, lo devolvemos
                 return res.status(400).json({ error });
             }
 
@@ -67,7 +66,6 @@ export class AsignarRMOPController {
             }
         }
 
-        // Notificar a todos los clientes que los permisos han cambiado
         try {
             WssService.instance.sendMessage('permissions-updated', {
                 type: 'create',
@@ -77,7 +75,7 @@ export class AsignarRMOPController {
             console.error('Error sending WS message:', e);
         }
 
-        return res.status(200).json(resultados);  // Devuelve los resultados después de procesar todo el array
+        return res.status(200).json(resultados);
     };
 
 
@@ -100,8 +98,6 @@ export class AsignarRMOPController {
                 res.status(200).json(opcion)
             })
             .catch(error => res.status(400).json({ error }))
-
-
     }
 
     public listarmodulosId = async (req: Request, res: Response) => {
@@ -130,7 +126,7 @@ export class AsignarRMOPController {
         try {
             const moduloCase = new GetAsignarRMOPMetadataUseCase();
             const metadata = await moduloCase.execute();
-            return res.json(metadata);  // Debes asegurarte de que esta línea esté devolviendo la metadata correcta
+            return res.json(metadata);
         } catch (error) {
             return res.status(500).json({ message: "Error al obtener la metadata", error });
         }
@@ -151,7 +147,7 @@ export class AsignarRMOPController {
                     console.error('Error sending WS message:', e);
                 }
                 res.status(204).send()
-            }) // 204 No Content cuando se elimina correctamente
+            })
             .catch((error: Error) => res.status(400).json({ error: error.message }));
     };
 
