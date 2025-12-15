@@ -3,9 +3,6 @@ import { RecuperarClaveDto } from "../dtos/socios/auth_externos/recuperar_clave.
 import { Usuario } from "../entities/usuarios.entity";
 
 
-
-
-
 export abstract class UsuarioRepository {
 
     abstract getAll(): Promise<Usuario[]>;

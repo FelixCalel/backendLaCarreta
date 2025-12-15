@@ -1,12 +1,12 @@
 import nodemailer, { Transporter } from 'nodemailer';
 import { envs } from '../../config/envs';
-import * as path from 'path'; // Asegúrate de importar 'path'
+import * as path from 'path';
 
 export interface SendMailOptions {
   to: string | string[];
   subject: string;
   htmlBody: string;
-  textBody?: string; // Opcional pero recomendado
+  textBody?: string;
   attachments?: Attachement[];
 }
 
@@ -23,7 +23,7 @@ export class EmailService {
     this.transporter = nodemailer.createTransport({
       host: envs.SMTP_HOST,
       port: envs.SMTP_PORT,
-      secure: envs.SMTP_SECURE, // True para SSL, False para TLS
+      secure: envs.SMTP_SECURE,
       auth: {
         user: envs.SMTP_USER,
         pass: envs.SMTP_PASS,
@@ -38,7 +38,7 @@ export class EmailService {
         to: options.to,
         subject: options.subject,
         html: options.htmlBody,
-        text: options.textBody, // Versión de texto plano para anti-spam
+        text: options.textBody,
         attachments: options.attachments,
       });
 
