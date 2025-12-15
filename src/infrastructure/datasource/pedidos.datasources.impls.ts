@@ -607,6 +607,4 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
         return Pedido.fromObject(updatedDoc);
     }
-
-
 }
