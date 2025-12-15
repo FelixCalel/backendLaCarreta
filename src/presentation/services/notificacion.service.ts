@@ -37,7 +37,7 @@ export class NotificacionService {
             const notificaciones = await prisma.notificacion.findMany({
                 where: { usuarioId },
                 orderBy: { creadoEl: "desc" },
-                take: 50, // Limit to last 50 notifications
+                take: 50,
             });
             return notificaciones;
         } catch (error) {
