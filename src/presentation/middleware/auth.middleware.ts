@@ -2,7 +2,6 @@ import { NextFunction, Request, Response } from "express";
 import { JWTGenerator } from "../../config/jwt.adapter";
 import { CustomError } from "../../domain/errors/custom.error";
 
-// Extender la interfaz Request para incluir información del usuario
 interface AuthenticatedRequest extends Request {
   user?: {
     id: number;
@@ -21,12 +20,11 @@ export class AuthMiddleware {
     if (req.headers.authorization?.startsWith("Bearer ")) {
       access_token = req.headers.authorization.split(" ")[1];
     } else if (req.cookies && (req.cookies as any).access_token) {
-      // Proteger acceso cuando no exista cookie-parser o no haya cookies
       access_token = (req.cookies as any).access_token;
     }
 
     if (!access_token) {
-      return next(CustomError.unauthorized("You are not logged in"));
+      return res.status(401).json({ error: "No authenticated" });
     }
 
     try {
@@ -48,7 +46,6 @@ export class AuthMiddleware {
           .json({ error: "ID de usuario inválido en el token" });
       }
 
-      // Agregar información del usuario a la request
       req.user = {
         id: userId,
         sub: decoded.sub,
@@ -56,9 +53,7 @@ export class AuthMiddleware {
 
       next();
     } catch (error) {
-      // Suppress stack trace for expected errors like token expiration
       if ((error as any)?.name === "TokenExpiredError") {
-        // console.log("Token expired"); // Optional: log a simple message or nothing
         return res
           .status(401)
           .json({ error: "Token expirado", code: "TOKEN_EXPIRED" });
@@ -68,7 +63,6 @@ export class AuthMiddleware {
     }
   };
 
-  // Método estático para extraer el userId de la request sin validación completa
   static readonly extractUserId = (req: Request): number | null => {
     console.log("Authorization header:", req.headers.authorization);
     console.log(
@@ -81,7 +75,6 @@ export class AuthMiddleware {
       if (req.headers.authorization?.startsWith("Bearer ")) {
         access_token = req.headers.authorization.split(" ")[1];
       } else if (req.cookies && (req.cookies as any).access_token) {
-        // Evitar TypeError cuando req.cookies es undefined
         access_token = (req.cookies as any).access_token;
       }
 

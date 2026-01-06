@@ -37,35 +37,58 @@ import { QaPedidoRoutes } from "./ControlCalidad/QA.routes";
 import { MuestreoRoutes } from "./catalogos/muestreo/muestreo.routes";
 import { RechazoRoutes } from "./catalogos/Rechazo/rechazo.routes";
 import { NotificacionRoutes } from "./notificacion/routes";
+import { AuthMiddleware } from "./middleware/auth.middleware";
 
 export class AppRoutes {
     static get routers(): Router {
 
         const router = Router();
-        router.use('/sap/api', SapRoutes.routes)
+        // Login y Autenticación (Microsoft/Firebase/Local) - Tienen protección interna
+        router.use('/login', AuthMicrosfot365Routes.routes);
+
+        // Gestión de Usuarios (Registro/Login públicos, admin protegido internamente)
+        router.use('/usuarios', UsuarioRoutes.routes);
+
+        // Webhooks y Callbacks (SMS, etc.)
+        router.use('/sms/', SmsRoutes.routes);
+
+        // Header: Authorization: Bearer <token>
+        router.use(AuthMiddleware.validateJwt);
+
+        // Integraciones SAP
+        router.use('/sap/api', SapRoutes.routes);
         router.use('/sap/items', ItemsSapRoutes.routes);
         router.use('/sap/deus', DeuSapRoutes.routes);
         router.use('/sap/receta', PedidoRecetaRoutes.routes);
-        router.use('/login', AuthMicrosfot365Routes.routes)
+
+        // Producción y Asignaciones
         router.use('/api/asignacionMO', AsignarMORoutes.routes);
         router.use('/api/asignarRMOP', AsignarRMOPRoutes.routes);
-        router.use('/usuarios', UsuarioRoutes.routes)
-        router.use('/sms/', SmsRoutes.routes)
-        router.use('/empresa', EmpresaRoute.routes)
-        router.use('/deus', DeuRouter.routes)
-        router.use('/items', ItemRouter.routes)
-        router.use('/form/pedidos', PedidosRoute.routes)
-        router.use('/detalle/pedido', DetalleOrdenRoute.routes)
-        router.use('/ruta', rutaRoute.routes)
+
+        // Catálogos Generales
+        router.use('/empresa', EmpresaRoute.routes);
+        router.use('/deus', DeuRouter.routes);
+        router.use('/items', ItemRouter.routes);
+        router.use('/ruta', rutaRoute.routes);
         router.use('/tienda', tiendaRoute.routes);
         router.use('/ciudad', ciudadRoute.routes);
         router.use('/pais', paisRoute.routes);
+        router.use('/proveedor', ProveedoresRoutes.routes);
+
+        // Ventas y Pedidos
+        router.use('/form/pedidos', PedidosRoute.routes);
+        router.use('/detalle/pedido', DetalleOrdenRoute.routes);
+
+        // Seguridad y Permisos
         router.use('/api/modulos', ModuloRoutes.routes);
         router.use('/api/opciones', OpcionRoutes.routes);
         router.use('/api/permisos', PermisoRoutes.routes);
         router.use('/api/roles', RoleRoutes.routes);
-        router.use('/proveedor', ProveedoresRoutes.routes);
+
+        // Compras
         router.use('/compras', ComprasRouter.routes);
+
+        // Producción
         router.use('/mesa', MesaRoutes.routes);
         router.use('/area', AreaRoutes.routes);
         router.use('/asignarAM', AsignarAMRoutes.routes);
@@ -75,9 +98,13 @@ export class AppRoutes {
         router.use('/pedidoProduccion', PedidoProduccionRoutes.routes);
         router.use('/receta', PedidoRecetaRouter.routes);
         router.use('/almacen', AlmacenRoutes.routes);
+
+        // Control de Calidad
         router.use('/qa', QaPedidoRoutes.routes);
         router.use('/muestreo', MuestreoRoutes.routes);
         router.use('/rechazo', RechazoRoutes.routes);
+
+        // Sistema
         router.use('/notificaciones', NotificacionRoutes.routes);
 
         return router;
