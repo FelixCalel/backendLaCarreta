@@ -20,6 +20,10 @@ model Pais {
   empresas      Empresa[] @relation("PaisEmpresa")
   rutas         Ruta[]    @relation("PaisRuta")
   usuarios      Usuario[] @relation("PaisUsuario")
+  createdBy     Int?
+  updatedBy     Int?
+  usuarioCreador Usuario? @relation("CreadorPais", fields: [createdBy], references: [id])
+  usuarioEditor  Usuario? @relation("EditorPais", fields: [updatedBy], references: [id])
 
   @@map("paises")
 }
@@ -32,6 +36,10 @@ model Proveedor {
   asignaciones ProveedorAsignado[]
   detalleOrden DetalleOrden[]
   qa_pedido    qa_pedido[]         @relation("proveedorQA")
+  createdBy     Int?
+  updatedBy     Int?
+  usuarioCreador Usuario? @relation("CreadorProveedor", fields: [createdBy], references: [id])
+  usuarioEditor  Usuario? @relation("EditorProveedor", fields: [updatedBy], references: [id])
 
   @@map("proveedores")
 }
@@ -62,6 +70,10 @@ model Compras {
   producto           Producto             @relation("ComprasProducto", fields: [productoId], references: [id], onDelete: Cascade)
   ExportacionCompra  ExportacionCompra[]
   asignaciones       ProveedorAsignado[]
+  createdBy          Int?
+  updatedBy          Int?
+  usuarioCreador     Usuario?            @relation("CreadorCompras", fields: [createdBy], references: [id])
+  usuarioEditor      Usuario?            @relation("EditorCompras", fields: [updatedBy], references: [id])
 
   @@unique([codigo, nombre, deudorId], map: "unique_codigo_nombre_deudor")
 }
@@ -111,6 +123,10 @@ model Deudor {
   usuarios Usuario[] @relation("UsuarioDeudores")
 
   productos ProductoDeudor[]
+  createdBy     Int?
+  updatedBy     Int?
+  usuarioCreador Usuario? @relation("CreadorDeudor", fields: [createdBy], references: [id])
+  usuarioEditor  Usuario? @relation("EditorDeudor", fields: [updatedBy], references: [id])
 
   @@index([correlativo, id])
   @@map("deudores")
@@ -146,6 +162,10 @@ model Empresa {
   deudores      Deudor[]
   pais          Pais       @relation("PaisEmpresa", fields: [paisId], references: [id], onDelete: Cascade)
   productos     Producto[]
+  createdBy     Int?
+  updatedBy     Int?
+  usuarioCreador Usuario? @relation("CreadorEmpresa", fields: [createdBy], references: [id])
+  usuarioEditor  Usuario? @relation("EditorEmpresa", fields: [updatedBy], references: [id])
 
   @@map("empresas")
 }
@@ -187,6 +207,10 @@ model Ruta {
   pais          Pais      @relation("PaisRuta", fields: [paisId], references: [id])
   tiendas       Tienda[]  @relation("RutaTienda")
   usuarios      Usuario[] @relation("UsuarioRutas")
+  createdBy     Int?
+  updatedBy     Int?
+  usuarioCreador Usuario? @relation("CreadorRuta", fields: [createdBy], references: [id])
+  usuarioEditor  Usuario? @relation("EditorRuta", fields: [updatedBy], references: [id])
 
   @@index([id, nombre])
   @@map("rutas")
@@ -198,6 +222,10 @@ model Telefono {
   estaActivo     Boolean  @default(true)
   creadoEl       DateTime @default(now())
   actualizadoEl  DateTime @updatedAt
+  createdBy     Int?
+  updatedBy     Int?
+  usuarioCreador Usuario? @relation("CreadorTelefono", fields: [createdBy], references: [id])
+  usuarioEditor  Usuario? @relation("EditorTelefono", fields: [updatedBy], references: [id])
 
   @@map("telefonos")
 }
@@ -218,6 +246,10 @@ model Direccion {
   actualizadoEl   DateTime @updatedAt
   ciudad          Ciudad   @relation("DireccionCiudad", fields: [ciudadId], references: [id])
   tienda          Tienda?  @relation("DireccionTienda", fields: [tiendaId], references: [id])
+  createdBy     Int?
+  updatedBy     Int?
+  usuarioCreador Usuario? @relation("CreadorDireccion", fields: [createdBy], references: [id])
+  usuarioEditor  Usuario? @relation("EditorDireccion", fields: [updatedBy], references: [id])
 
   @@unique([id, contactoId, tiendaId, ciudadId])
   @@index([id, creadoEl])
@@ -229,6 +261,10 @@ model TipoEstado {
   nombre      String   @unique
   descripcion String?
   pedidos     Pedido[] @relation("EstadoPedido")
+  createdBy     Int?
+  updatedBy     Int?
+  usuarioCreador Usuario? @relation("CreadorTipoEstado", fields: [createdBy], references: [id])
+  usuarioEditor  Usuario? @relation("EditorTipoEstado", fields: [updatedBy], references: [id])
 
   @@map("tipos_estado")
 }
@@ -244,6 +280,10 @@ model Ciudad {
   direcciones   Direccion[] @relation("DireccionCiudad")
   pedidos       Pedido[]    @relation("CiudadPedido")
   tiendas       Tienda[]    @relation("CiudadTienda")
+  createdBy     Int?
+  updatedBy     Int?
+  usuarioCreador Usuario? @relation("CreadorCiudad", fields: [createdBy], references: [id])
+  usuarioEditor  Usuario? @relation("EditorCiudad", fields: [updatedBy], references: [id])
 
   @@unique([id, paisId, nombre])
   @@index([id, nombre])
@@ -274,6 +314,10 @@ model Pedido {
   usuario           Usuario?        @relation("UsuarioPedido", fields: [usuarioId], references: [id])
   procesoEtapa      proceso_etapa[]
   notificaciones    Notificacion[]
+  createdBy         Int?
+  updatedBy         Int?
+  usuarioCreador    Usuario?       @relation("CreadorPedido", fields: [createdBy], references: [id])
+  usuarioEditor     Usuario?       @relation("EditorPedido", fields: [updatedBy], references: [id])
 
   @@index([usuarioId])
   @@map("pedidos")
@@ -316,6 +360,10 @@ model ListaPrecios {
   actualizadoEl      DateTime        @updatedAt
   estaActivo         Boolean         @default(true)
   preciosEnProductos PrecioProducto?
+  createdBy          Int?
+  updatedBy          Int?
+  usuarioCreador     Usuario?        @relation("CreadorListaPrecios", fields: [createdBy], references: [id])
+  usuarioEditor      Usuario?        @relation("EditorListaPrecios", fields: [updatedBy], references: [id])
 
   @@index([idLista, id])
   @@map("listas_precios")
@@ -331,6 +379,10 @@ model PrecioProducto {
   estaActivo    Boolean      @default(true)
   listaPrecios  ListaPrecios @relation(fields: [listaPrecioId], references: [id])
   productos     Producto     @relation(fields: [productoId], references: [id])
+  createdBy     Int?
+  updatedBy     Int?
+  usuarioCreador Usuario? @relation("CreadorPrecioProducto", fields: [createdBy], references: [id])
+  usuarioEditor  Usuario? @relation("EditorPrecioProducto", fields: [updatedBy], references: [id])
 
   @@index([listaPrecioId, productoId])
   @@map("precios_productos")
@@ -362,6 +414,10 @@ model Producto {
   recetas              prod_receta[]
   deudores             ProductoDeudor[]
   empresas             Empresa?               @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  createdBy            Int?
+  updatedBy            Int?
+  usuarioCreador       Usuario?               @relation("CreadorProducto", fields: [createdBy], references: [id])
+  usuarioEditor        Usuario?               @relation("EditorProducto", fields: [updatedBy], references: [id])
 
   @@unique([codigo, empresaId])
   @@index([id])
@@ -378,6 +434,10 @@ model DescripcionProducto {
   creadoEl      DateTime @default(now())
   actualizadoEl DateTime @updatedAt
   producto      Producto @relation("ProductoDescripcion", fields: [productoId], references: [id])
+  createdBy     Int?
+  updatedBy     Int?
+  usuarioCreador Usuario? @relation("CreadorDescripcionProducto", fields: [createdBy], references: [id])
+  usuarioEditor  Usuario? @relation("EditorDescripcionProducto", fields: [updatedBy], references: [id])
 
   @@index([productoId])
   @@map("descripciones_productos")
@@ -425,6 +485,38 @@ model Usuario {
   rutas                 Ruta[]                         @relation("UsuarioRutas")
   Rechazo               Rechazo[]
   Notificacion          Notificacion[]
+
+  // Auditoria
+  paisesCreados           Pais[]                @relation("CreadorPais")
+  paisesEditados          Pais[]                @relation("EditorPais")
+  proveedoresCreados      Proveedor[]           @relation("CreadorProveedor")
+  proveedoresEditados     Proveedor[]           @relation("EditorProveedor")
+  comprasCreadas          Compras[]             @relation("CreadorCompras")
+  comprasEditadas         Compras[]             @relation("EditorCompras")
+  deudoresCreados         Deudor[]              @relation("CreadorDeudor")
+  deudoresEditados        Deudor[]              @relation("EditorDeudor")
+  empresasCreadas         Empresa[]             @relation("CreadorEmpresa")
+  empresasEditadas        Empresa[]             @relation("EditorEmpresa")
+  rutasCreadas            Ruta[]                @relation("CreadorRuta")
+  rutasEditadas           Ruta[]                @relation("EditorRuta")
+  telefonosCreados        Telefono[]            @relation("CreadorTelefono")
+  telefonosEditados       Telefono[]            @relation("EditorTelefono")
+  direccionesCreadas      Direccion[]           @relation("CreadorDireccion")
+  direccionesEditadas     Direccion[]           @relation("EditorDireccion")
+  tiposEstadoCreados      TipoEstado[]          @relation("CreadorTipoEstado")
+  tiposEstadoEditados     TipoEstado[]          @relation("EditorTipoEstado")
+  ciudadesCreadas         Ciudad[]              @relation("CreadorCiudad")
+  ciudadesEditadas        Ciudad[]              @relation("EditorCiudad")
+  pedidosCreadosAudit     Pedido[]              @relation("CreadorPedido")
+  pedidosEditadosAudit    Pedido[]              @relation("EditorPedido")
+  productosCreados        Producto[]            @relation("CreadorProducto")
+  productosEditados       Producto[]            @relation("EditorProducto")
+  listasPreciosCreadas    ListaPrecios[]        @relation("CreadorListaPrecios")
+  listasPreciosEditadas   ListaPrecios[]        @relation("EditorListaPrecios")
+  preciosProdCreados      PrecioProducto[]      @relation("CreadorPrecioProducto")
+  preciosProdEditados     PrecioProducto[]      @relation("EditorPrecioProducto")
+  descProdCreadas         DescripcionProducto[] @relation("CreadorDescripcionProducto")
+  descProdEditadas        DescripcionProducto[] @relation("EditorDescripcionProducto")
 
   @@unique([nombre, correo])
   @@map("usuarios")
