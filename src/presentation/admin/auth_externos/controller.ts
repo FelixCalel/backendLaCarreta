@@ -46,26 +46,52 @@ export class UsuarioController {
     if (error) {
       return res
         .status(400)
-        .json({ error: "Datos inválidos en la solicitud de login." });
+        .json({ error });
     }
     try {
-      const usuario = await this.authExternoService.login(loginUsuarioDto!);
-      return res
-        .status(200)
-        .json({ message: "Inicio de sesión exitoso", usuario });
+      const result = await this.authExternoService.login(loginUsuarioDto!);
+      return res.status(200).json(result);
     } catch (err) {
-      if (err instanceof CustomError && err.statusCode === 400) {
-        return res.status(400).json({ error: err.message });
-      }
-      if (err instanceof CustomError && err.statusCode === 401) {
-        return res
-          .status(401)
-          .json({ error: "Error de autenticación: " + err.message });
+      if (err instanceof CustomError) {
+        return res.status(err.statusCode).json({ error: err.message });
       }
       console.error("Error desconocido en login:", err);
       return res
         .status(500)
         .json({ error: "Error interno del servidor al iniciar sesión." });
+    }
+  };
+
+  public verifyLogin = async (req: Request, res: Response) => {
+    const { userId, code } = req.body;
+    if (!userId || !code) return res.status(400).json({ error: "Faltan datos." });
+
+    try {
+      const result = await this.authExternoService.verifyLogin2FA(userId, code);
+      return res.status(200).json(result);
+    } catch (err) {
+      if (err instanceof CustomError) {
+        return res.status(err.statusCode).json({ error: err.message });
+      }
+      console.error(err);
+      return res.status(500).json({ error: "Error de verificación." });
+    }
+  };
+
+  public verifyPhone = async (req: Request, res: Response) => {
+    const { telefono, code } = req.body;
+    if (!telefono || !code) return res.status(400).json({ error: "Faltan datos." });
+
+    try {
+      const result = await this.authExternoService.verifyUserPhone(telefono, code);
+      if (result.valid) {
+        return res.status(200).json({ message: "Teléfono verificado correctamente." });
+      } else {
+        return res.status(400).json({ message: result.message || "Código inválido." });
+      }
+    } catch (err) {
+      console.error(err);
+      return res.status(500).json({ error: "Error de verificación." });
     }
   };
 

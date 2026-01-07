@@ -22,6 +22,8 @@ export class UsuarioRoutes {
     // Rutas Públicas
     router.post("/registro", usuarioController.registro);
     router.post("/login", usuarioController.login);
+    router.post("/verify-login", usuarioController.verifyLogin);
+    router.post("/verify-phone", usuarioController.verifyPhone);
     router.get("/validate-email/:token", usuarioController.validateToken);
     router.post("/recuperar_clave_email", usuarioController.recuperarClaveEmail);
     router.post("/recuperar-clave", usuarioController.cambiarClave);

@@ -26,7 +26,7 @@ try { crypto.createPublicKey(REFRESH_PUBLIC); } catch { throw new Error('REFRESH
 export class JWTGenerator {
     static generateToken(
         payload: object,
-        keyType: 'accessToken' | 'refreshToken',
+        keyType: 'accessToken' | 'refreshToken' | 'trustToken',
         options: SignOptions = {}
     ): string {
         const key = keyType === 'accessToken' ? ACCESS_PRIVATE : REFRESH_PRIVATE;
@@ -35,7 +35,7 @@ export class JWTGenerator {
 
     static validateToken<T>(
         token: string,
-        keyType: 'accessToken' | 'refreshToken'
+        keyType: 'accessToken' | 'refreshToken' | 'trustToken'
     ): T | null {
         const key = keyType === 'accessToken' ? ACCESS_PUBLIC : REFRESH_PUBLIC;
         try {
