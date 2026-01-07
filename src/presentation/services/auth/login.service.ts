@@ -119,7 +119,7 @@ export class LoginService {
             });
 
             const client = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
-            const body = `Tu código de acceso de La Carreta es: ${code}.\n\n@lacarreta.com.gt #${code}`;
+            const body = `Tu código de acceso de La Carreta es: ${code}.\n\n@app.lacarreta.com.gt #${code}`;
 
             const messageOptions: any = {
                 body: body,
@@ -128,10 +128,15 @@ export class LoginService {
 
             if (process.env.TWILIO_MESSAGING_SERVICE_SID) {
                 messageOptions.messagingServiceSid = process.env.TWILIO_MESSAGING_SERVICE_SID;
-            } else {
+            }
+
+            if (process.env.TWILIO_SENDER_ID) {
+                messageOptions.from = process.env.TWILIO_SENDER_ID;
+            } else if (!process.env.TWILIO_MESSAGING_SERVICE_SID) {
                 messageOptions.from = process.env.TWILIO_PHONE_NUMBER;
             }
 
+            console.log("Enviando SMS con opciones:", { ...messageOptions, body: "***" });
             await client.messages.create(messageOptions);
 
             return {
