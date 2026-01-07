@@ -51,6 +51,7 @@ export class AppRoutes {
 
         // Webhooks y Callbacks (SMS, etc.)
         router.use('/sms/', SmsRoutes.routes);
+        router.use('/pais', paisRoute.routes);
 
         // Header: Authorization: Bearer <token>
         router.use(AuthMiddleware.validateJwt);
@@ -72,7 +73,9 @@ export class AppRoutes {
         router.use('/ruta', rutaRoute.routes);
         router.use('/tienda', tiendaRoute.routes);
         router.use('/ciudad', ciudadRoute.routes);
-        router.use('/pais', paisRoute.routes);
+        router.use('/tienda', tiendaRoute.routes);
+        router.use('/ciudad', ciudadRoute.routes);
+
         router.use('/proveedor', ProveedoresRoutes.routes);
 
         // Ventas y Pedidos
