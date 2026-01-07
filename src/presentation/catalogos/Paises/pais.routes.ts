@@ -2,31 +2,31 @@ import { Router } from "express";
 import { PaisController } from "./pais.controller";
 import { PaisDataSourceImpl } from "../../../infrastructure/datasource/pais.datasource.impl";
 import { PaisRepositoryImpl } from "../../../infrastructure/repositories/pais.repository.impl";
+import { AuthMiddleware } from "../../middleware/auth.middleware";
 
 
+export class paisRoute {
 
-export class paisRoute{
-
-    static get routes(): Router{
+    static get routes(): Router {
 
         const router = Router();
-        const datasource = new PaisDataSourceImpl ()
-        const permissionRepository= new PaisRepositoryImpl (datasource);
+        const datasource = new PaisDataSourceImpl()
+        const permissionRepository = new PaisRepositoryImpl(datasource);
         const paisController = new PaisController(permissionRepository);
 
         // Para Crear un nuevo Pais
-       router.post('/create',paisController.create)
+        router.post('/create', [AuthMiddleware.validateJwt], paisController.create)
         // Para obtener todos los paises
-        router.get('/todos',paisController.getAll)
+        router.get('/todos', paisController.getAll)
         // Para actualizar un Pais
-        router.put('/actualizar/:id',paisController.updatePaisById)
+        router.put('/actualizar/:id', [AuthMiddleware.validateJwt], paisController.updatePaisById)
         // Para Eliminar un Pais
-        router.delete('/eliminar/:id',paisController.deleteById)
+        router.delete('/eliminar/:id', [AuthMiddleware.validateJwt], paisController.deleteById)
         // Para cambiar el estado activo o inactivo
-        router.patch('/actualizar-estado/:id', paisController.updateEstadoPaisById)
+        router.patch('/actualizar-estado/:id', [AuthMiddleware.validateJwt], paisController.updateEstadoPaisById)
 
         return router;
-    
+
     }
 
 }
