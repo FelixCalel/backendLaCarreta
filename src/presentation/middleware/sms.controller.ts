@@ -1,56 +1,78 @@
 import { Request, Response } from 'express';
-import Twilio from 'twilio';
+import twilio from 'twilio';
+import { prisma } from '../../data/postgres';
 
 export class SmsController {
-  private client: Twilio.Twilio;
-  private serviceSid: string;
+  private client: twilio.Twilio;
 
   constructor() {
-    this.client = Twilio(
+    this.client = twilio(
       process.env.TWILIO_ACCOUNT_SID!,
       process.env.TWILIO_AUTH_TOKEN!
     );
-    this.serviceSid = process.env.TWILIO_VERIFY_SERVICE_SID!;
   }
 
-  public sendSms = async (req: Request, res: Response) => {
+  public sendSms = async (req: Request, res: Response): Promise<any> => {
     const { to } = req.body;
     if (!to) {
       return res.status(400).json({ message: 'Falta el número "to" en el body' });
     }
 
     try {
-      const verification = await this.client.verify
-        .v2.services(this.serviceSid)
-        .verifications.create({ to, channel: 'sms' });
+      const code = Math.floor(100000 + Math.random() * 900000).toString();
 
-      return res
-        .status(200)
-        .json({ sid: verification.sid, status: verification.status });
+      const user = await prisma.usuario.findFirst({ where: { telefono: to } });
+      if (!user) {
+        return res.status(404).json({ message: "Usuario no encontrado con ese teléfono" });
+      }
+
+      await prisma.usuario.update({
+        where: { id: user.id },
+        data: {
+          otpCode: code,
+          otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000)
+        }
+      });
+      const body = `Tu código de verificación de La Carreta es: ${code}.\n\n@lacarreta.com.gt #${code}`;
+
+      const messageOptions: any = {
+        body: body,
+        to: to
+      };
+
+      if (process.env.TWILIO_MESSAGING_SERVICE_SID) {
+        messageOptions.messagingServiceSid = process.env.TWILIO_MESSAGING_SERVICE_SID;
+      } else {
+        messageOptions.from = process.env.TWILIO_PHONE_NUMBER;
+      }
+
+      const message = await this.client.messages.create(messageOptions);
+      res.status(200).json({ sid: message.sid, status: message.status });
+
     } catch (err: any) {
-      console.error('Twilio Verify Error (sendSms):', err);
+      console.error('Manual SMS Error:', err);
       return res.status(500).json({ message: err.message });
     }
   };
 
-
-  public verifyCode = async (req: Request, res: Response) => {
+  public verifyCode = async (req: Request, res: Response): Promise<any> => {
     const { to, code } = req.body;
     if (!to || !code) {
       return res.status(400).json({ message: 'Faltan "to" o "code" en el body' });
     }
 
     try {
-      const check = await this.client.verify
-        .v2.services(this.serviceSid)
-        .verificationChecks.create({ to, code });
+      const user = await prisma.usuario.findFirst({ where: { telefono: to } });
+      if (!user) return res.status(400).json({ valid: false, message: "Usuario no encontrado" });
 
-      return res.status(200).json({
-        valid: check.status === 'approved',
-        status: check.status
-      });
+      if (user.otpCode === code && user.otpExpiresAt && user.otpExpiresAt > new Date()) {
+        res.status(200).json({ valid: true, status: 'approved' });
+      } else {
+        res.status(200).json({ valid: false, status: 'failed' });
+      }
+
     } catch (err: any) {
-      console.error('Twilio Verify Check Error (verifyCode):', err);
+      console.error('Verify Manual Error:', err);
       return res.status(500).json({ message: err.message });
     }
   };

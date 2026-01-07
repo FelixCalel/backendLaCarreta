@@ -257,7 +257,11 @@ export const authController = {
         },
       });
 
-      return res.json({ claims, user });
+      if (!user) return res.status(401).json({ error: "Usuario no encontrado" });
+
+      const permissions = await getPermissionsForRole(user.roleId);
+
+      return res.json({ claims, user, permissions });
     } catch (e) {
       return res.status(500).json({ error: "Error interno" });
     }

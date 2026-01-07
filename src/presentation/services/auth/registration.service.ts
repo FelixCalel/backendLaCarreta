@@ -1,0 +1,135 @@
+import { firebaseAdmin } from "../../../config/firebase.config";
+import { envs } from "../../../config/envs";
+import { RegistroUsuarioDto } from "../../../domain/dtos/socios/auth_externos/registro-usuario.dto";
+import { CustomError } from "../../../domain/errors/custom.error";
+import { EmailService } from "../../services/email.services";
+import { prisma } from "../../../data/postgres";
+import { bcrypAdapter } from "../../../config/bcrypt.adapter";
+import * as path from "path";
+
+export class RegistrationService {
+    constructor(
+        private readonly emailServices: EmailService,
+    ) { }
+
+    public async registroUsuario(dto: RegistroUsuarioDto, frontendUrl: string = envs.FRONTEND_URL) {
+        if (!dto.paisId)
+            throw CustomError.badRequest("El campo paisId es requerido.");
+        if (!dto.correo && !dto.telefono)
+            throw CustomError.badRequest("Debe proporcionar correo o teléfono.");
+        if (dto.correo) {
+            const dup = await prisma.usuario.findFirst({
+                where: { correo: dto.correo },
+            });
+            if (dup) throw CustomError.badRequest("El correo ya existe");
+        }
+
+        const hashed = bcrypAdapter.hash(dto.contrasena);
+
+        try {
+            let userRecord;
+            if (dto.correo) {
+                userRecord = await firebaseAdmin.auth().createUser({
+                    email: dto.correo,
+                    password: dto.contrasena,
+                    displayName: `${dto.nombre} ${dto.apellido}`,
+                });
+                await this.enviarCorreoVerificacion(userRecord.email!, frontendUrl);
+            } else {
+                userRecord = await firebaseAdmin.auth().createUser({
+                    phoneNumber: dto.telefono!,
+                    password: dto.contrasena,
+                    displayName: `${dto.nombre} ${dto.apellido}`,
+                });
+            }
+
+            const usuario = await prisma.usuario.create({
+                data: {
+                    nombre: dto.nombre,
+                    apellido: dto.apellido,
+                    correo: dto.correo ?? undefined,
+                    telefono: dto.telefono ?? undefined,
+                    contrasena: hashed,
+                    estaActivo: dto.estaActivo,
+                    correoValidado: false,
+                    firebase_uid: userRecord.uid,
+                    paisId: Number(dto.paisId),
+                    roleId: dto.roleId ?? 2,
+                },
+            });
+
+            const { contrasena, ...rest } = usuario;
+            return { usuario: rest, token: "" };
+        } catch (e) {
+            console.error("registroUsuario error:", e);
+            throw CustomError.internalServer("Error al registrar el usuario.");
+        }
+    }
+
+    private async enviarCorreoVerificacion(email: string, frontendUrl: string) {
+        const link = await firebaseAdmin
+            .auth()
+            .generateEmailVerificationLink(email);
+
+        const urlObj = new URL(link);
+        const oobCode = urlObj.searchParams.get("oobCode");
+
+        const customLink = `${frontendUrl}/auth/verify-email?oobCode=${oobCode}`;
+
+        const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f7fafc; color: #2d3748; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); border: 1px solid #e2e8f0; }
+        .header { background-color: #025205; padding: 30px 20px; text-align: center; } /* brand.500 */
+        .logo { max-width: 100px; margin-bottom: 10px; height: auto; }
+        .content { padding: 40px; text-align: center; }
+        .button { display: inline-block; background-color: #025205; color: #ffffff !important; padding: 18px 36px; text-decoration: none; border-radius: 8px; font-weight: 700; margin-top: 30px; transition: background-color 0.2s; font-size: 18px; letter-spacing: 0.5px; }
+        .button:hover { background-color: #025905; } /* brand.600 */
+        .footer { background-color: #f7fafc; padding: 30px; text-align: center; font-size: 12px; color: #718096; border-top: 1px solid #e2e8f0; }
+        h1 { margin: 0; color: white; font-size: 24px; font-weight: 600; margin-top: 10px; }
+        p { color: #4a5568; line-height: 1.8; font-size: 16px; margin-bottom: 15px; }
+        .highlight { color: #025205; font-weight: 700; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <img src="cid:logoLaCarreta" alt="La Carreta Logo" class="logo" />
+          <h1>Verificación de Correo</h1>
+        </div>
+        <div class="content">
+          <p>Hola,</p>
+          <p>Gracias por registrarte en <span class="highlight">La Carreta</span>.</p>
+          <p>Para completar tu registro y acceder a todas las funciones, por favor verifica tu correo electrónico haciendo clic en el siguiente botón:</p>
+          <a href="${customLink}" class="button">Verificar mi Correo</a>
+          <p style="margin-top: 40px; font-size: 14px; color: #718096;">Si no has solicitado este correo, puedes ignorarlo de forma segura.</p>
+        </div>
+        <div class="footer">
+          <p>&copy; ${new Date().getFullYear()} La Carreta - Popoyán S.A. Todos los derechos reservados.</p>
+          <p>Este es un mensaje automático, por favor no respondas a este correo.</p>
+        </div>
+      </div>
+    </body>
+    </html>
+    `;
+
+        const logoPath = path.join(__dirname, `../../../../Fronted_La_Carreta/public/images/logo.png`);
+
+        await this.emailServices.sendEmail({
+            to: email,
+            subject: "Verifica tu correo electrónico - La Carreta",
+            htmlBody: html,
+            textBody: `Hola, gracias por registrarte en La Carreta. Por favor verifica tu correo electrónico en el siguiente enlace: ${customLink}`,
+            attachments: [
+                {
+                    filename: "logo.png",
+                    path: logoPath,
+                    cid: "logoLaCarreta",
+                },
+            ],
+        });
+    }
+}

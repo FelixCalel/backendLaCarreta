@@ -1,4 +1,3 @@
-// src/presentation/middleware/sms.routes.ts
 import { Router } from 'express';
 import { SmsController } from './sms.controller';
 
