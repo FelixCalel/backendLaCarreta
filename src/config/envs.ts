@@ -64,5 +64,6 @@ export const envs = {
     TWILIO_MESSAGING_SERVICE_SID: get('TWILIO_MESSAGING_SERVICE_SID').required().asString(),
     TWILIO_VERIFY_SERVICE_SID: get('TWILIO_VERIFY_SERVICE_SID').required().asString(),
     TWILIO_PHONE_NUMBER: get('TWILIO_PHONE_NUMBER').required().asString(),
+    TWILIO_SENDER_ID: get('TWILIO_SENDER_ID').asString(),
     FRONTEND_FOLDER_NAME: get('FRONTEND_FOLDER_NAME').asString(),
 };
