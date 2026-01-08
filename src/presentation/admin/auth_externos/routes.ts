@@ -32,6 +32,11 @@ export class UsuarioRoutes {
     router.post("/exchange-token", usuarioController.exchangeFirebaseToken);
     router.post("/sync-verification", usuarioController.sincronizarVerificacion);
 
+    // SMS Password Recovery
+    router.post("/recuperar-clave-sms", usuarioController.requestSmsRecovery);
+    router.post("/verificar-clave-sms", usuarioController.verifySmsRecovery);
+    router.post("/cambiar-clave-sms", usuarioController.resetPasswordSms);
+
     // Middleware de Autenticación (Todo lo de abajo requiere Token)
     router.use(AuthMiddleware.validateJwt);
 

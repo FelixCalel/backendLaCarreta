@@ -114,12 +114,13 @@ export class LoginService {
             });
 
             let domain = "app.lacarreta.com.gt";
-            try {
+            // Uncomment to use dynamic domain, but prefer hardcoded for production consistency
+            /* try {
                 const url = new URL(envs.FRONTEND_URL);
                 domain = url.hostname;
             } catch (e) {
                 console.warn("Invalid FRONTEND_URL parsed, using default domain for WebOTP");
-            }
+            } */
 
             const client = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
             const body = `Tu código de acceso de La Carreta es: ${code}.\n\n@${domain} #${code}`;

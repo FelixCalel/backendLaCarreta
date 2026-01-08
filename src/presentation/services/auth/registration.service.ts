@@ -24,6 +24,41 @@ export class RegistrationService {
             if (dup) throw CustomError.badRequest("El correo ya existe");
         }
 
+        if (dto.telefono) {
+            const cleanPhone = dto.telefono.replace(/\s/g, '');
+            // Direct check
+            let dupPhone = await prisma.usuario.findFirst({ where: { telefono: dto.telefono } });
+
+            if (!dupPhone) {
+                // Smart check with country codes
+                const countries = await prisma.pais.findMany({
+                    where: { estaActivo: true, dialCode: { not: null } },
+                    select: { dialCode: true }
+                });
+
+                for (const country of countries) {
+                    if (!country.dialCode) continue;
+                    const prefix = country.dialCode.startsWith('+') ? country.dialCode : `+${country.dialCode}`;
+
+                    // Check if input is "5791..." and DB has "+5025791..."
+                    const localToInternational = `${prefix}${cleanPhone}`;
+                    // Check if input is "+5025791..." and DB has "5791..." (rare but possible)
+                    const internationalToLocal = cleanPhone.startsWith(prefix) ? cleanPhone.slice(prefix.length) : null;
+
+                    const possibleMatches = [localToInternational];
+                    if (internationalToLocal) possibleMatches.push(internationalToLocal);
+
+                    dupPhone = await prisma.usuario.findFirst({
+                        where: { telefono: { in: possibleMatches } }
+                    });
+
+                    if (dupPhone) break;
+                }
+            }
+
+            if (dupPhone) throw CustomError.badRequest("El número de teléfono ya está registrado.");
+        }
+
         const hashed = bcrypAdapter.hash(dto.contrasena);
 
         try {
