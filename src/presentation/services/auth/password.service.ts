@@ -149,9 +149,31 @@ export class PasswordService {
 
     public async recuperarClaveSMS(telefono: string) {
         try {
-            const usuario = await prisma.usuario.findFirst({
+            let usuario = await prisma.usuario.findFirst({
                 where: { telefono: telefono }
             });
+
+            if (!usuario) {
+                // Fuzzy search logic
+                const cleanPhone = telefono.replace(/\s/g, '');
+                const isNumeric = /^\d+$/.test(cleanPhone);
+
+                if (isNumeric) {
+                    const countries = await prisma.pais.findMany({
+                        where: { estaActivo: true, dialCode: { not: null } },
+                        select: { dialCode: true }
+                    });
+
+                    for (const country of countries) {
+                        if (!country.dialCode) continue;
+                        const prefix = country.dialCode.startsWith('+') ? country.dialCode : `+${country.dialCode}`;
+                        const potentialPhone = `${prefix}${cleanPhone}`;
+
+                        usuario = await prisma.usuario.findFirst({ where: { telefono: potentialPhone } });
+                        if (usuario) break;
+                    }
+                }
+            }
 
             if (!usuario) {
                 throw CustomError.badRequest("El número de teléfono no está registrado.");
@@ -168,19 +190,20 @@ export class PasswordService {
             });
 
             let domain = "app.lacarreta.com.gt";
-            try {
+            // Force domain for WebOTP consistency
+            /* try {
                 if (process.env.FRONTEND_URL) {
                     const url = new URL(process.env.FRONTEND_URL);
                     domain = url.hostname;
                 }
-            } catch (e) { }
+            } catch (e) { } */
 
             const body = `Tu código de recuperación para La Carreta es: ${code}.\n\n@${domain} #${code}`;
 
             const client = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
             const messageOptions: any = {
                 body: body,
-                to: telefono
+                to: usuario.telefono || telefono // Use stored phone if available to ensure correct format
             };
 
             if (process.env.TWILIO_MESSAGING_SERVICE_SID) {
@@ -194,7 +217,7 @@ export class PasswordService {
 
             await client.messages.create(messageOptions);
 
-            return { message: "Código enviado exitosamente", maskedPhone: telefono.slice(-4) };
+            return { message: "Código enviado exitosamente", maskedPhone: (usuario.telefono || telefono).slice(-4) };
 
         } catch (error) {
             console.error("Error recuperarClaveSMS:", error);
@@ -204,7 +227,30 @@ export class PasswordService {
     }
 
     public async verificarCodigoRecuperacionSMS(telefono: string, code: string) {
-        const usuario = await prisma.usuario.findFirst({ where: { telefono } });
+        let usuario = await prisma.usuario.findFirst({ where: { telefono } });
+
+        if (!usuario) {
+            // Fuzzy search logic
+            const cleanPhone = telefono.replace(/\s/g, '');
+            const isNumeric = /^\d+$/.test(cleanPhone);
+
+            if (isNumeric) {
+                const countries = await prisma.pais.findMany({
+                    where: { estaActivo: true, dialCode: { not: null } },
+                    select: { dialCode: true }
+                });
+
+                for (const country of countries) {
+                    if (!country.dialCode) continue;
+                    const prefix = country.dialCode.startsWith('+') ? country.dialCode : `+${country.dialCode}`;
+                    const potentialPhone = `${prefix}${cleanPhone}`;
+
+                    usuario = await prisma.usuario.findFirst({ where: { telefono: potentialPhone } });
+                    if (usuario) break;
+                }
+            }
+        }
+
         if (!usuario) throw CustomError.badRequest("Usuario no encontrado.");
 
         const isValid = usuario.otpCode === code && usuario.otpExpiresAt && usuario.otpExpiresAt > new Date();
