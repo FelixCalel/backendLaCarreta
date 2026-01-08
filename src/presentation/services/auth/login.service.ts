@@ -70,7 +70,7 @@ export class LoginService {
                         const found = await prisma.usuario.findFirst({ where: { telefono: potentialPhone } });
                         if (found) {
                             usuario = found;
-                            break; // Stop at first match
+                            break;
                         }
                     }
                 }
@@ -82,10 +82,6 @@ export class LoginService {
 
             if (!usuario.estaActivo) {
                 throw CustomError.badRequest("Usuario inactivo.");
-            }
-
-            if (!usuario.correoValidado) {
-                throw CustomError.forbidden("Cuenta no verificada. Por favor verifica tu correo o teléfono.");
             }
 
             const isMatching = bcrypAdapter.compare(contrasena, usuario.contrasena);
@@ -104,7 +100,6 @@ export class LoginService {
             }
 
             let phoneToSend = usuario.telefono;
-
             if (!phoneToSend) {
                 throw CustomError.badRequest("El usuario no tiene un teléfono configurado para 2FA.");
             }
@@ -118,8 +113,16 @@ export class LoginService {
                 }
             });
 
+            let domain = "app.lacarreta.com.gt";
+            try {
+                const url = new URL(envs.FRONTEND_URL);
+                domain = url.hostname;
+            } catch (e) {
+                console.warn("Invalid FRONTEND_URL parsed, using default domain for WebOTP");
+            }
+
             const client = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
-            const body = `Tu código de acceso de La Carreta es: ${code}.\n\n@app.lacarreta.com.gt #${code}`;
+            const body = `Tu código de acceso de La Carreta es: ${code}.\n\n@${domain} #${code}`;
 
             const messageOptions: any = {
                 body: body,
@@ -166,7 +169,12 @@ export class LoginService {
 
         await prisma.usuario.update({
             where: { id: userId },
-            data: { otpCode: null, otpExpiresAt: null }
+            data: {
+                otpCode: null,
+                otpExpiresAt: null,
+                correoValidado: true,
+                estaActivo: true
+            }
         });
 
         const payload = {

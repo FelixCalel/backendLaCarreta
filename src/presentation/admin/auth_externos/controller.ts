@@ -166,6 +166,52 @@ export class UsuarioController {
     }
   };
 
+  public requestSmsRecovery = async (req: Request, res: Response) => {
+    try {
+      const { telefono } = req.body;
+      if (!telefono) return res.status(400).json({ message: "Teléfono requerido." });
+
+      const result = await this.authExternoService.recuperarClaveSMS(telefono);
+      return res.status(200).json(result);
+    } catch (error) {
+      if (error instanceof CustomError) {
+        return res.status(error.statusCode).json({ message: error.message });
+      }
+      console.error(error);
+      return res.status(500).json({ message: "Error al solicitar recuperación por SMS." });
+    }
+  };
+
+  public verifySmsRecovery = async (req: Request, res: Response) => {
+    try {
+      const { telefono, code } = req.body;
+      if (!telefono || !code) return res.status(400).json({ message: "Datos incompletos." });
+
+      const result = await this.authExternoService.verificarCodigoRecuperacionSMS(telefono, code);
+      return res.status(200).json(result);
+    } catch (error) {
+      if (error instanceof CustomError) {
+        return res.status(error.statusCode).json({ message: error.message });
+      }
+      return res.status(500).json({ message: "Error al verificar código." });
+    }
+  };
+
+  public resetPasswordSms = async (req: Request, res: Response) => {
+    try {
+      const { token, nuevaClave } = req.body;
+      if (!token || !nuevaClave) return res.status(400).json({ message: "Datos incompletos." });
+
+      const result = await this.authExternoService.cambiarClaveToken(token, nuevaClave);
+      return res.status(200).json(result);
+    } catch (error) {
+      if (error instanceof CustomError) {
+        return res.status(error.statusCode).json({ message: error.message });
+      }
+      return res.status(500).json({ message: "Error al restablecer contraseña." });
+    }
+  };
+
   public asignarRutas = async (req: Request, res: Response) => {
     const userId = parseInt(req.params.id, 10);
     const { rutaId } = req.body;

@@ -69,6 +69,18 @@ export class AuthExternoService {
     return this.passwordService.cambio_clave(dto);
   }
 
+  public recuperarClaveSMS(telefono: string) {
+    return this.passwordService.recuperarClaveSMS(telefono);
+  }
+
+  public verificarCodigoRecuperacionSMS(telefono: string, code: string) {
+    return this.passwordService.verificarCodigoRecuperacionSMS(telefono, code);
+  }
+
+  public cambiarClaveToken(token: string, nuevaClave: string) {
+    return this.passwordService.cambiarClaveToken(token, nuevaClave);
+  }
+
   public lista_usuarios(dto: BuscarUsuariosDto) {
     return this.adminService.lista_usuarios(dto);
   }

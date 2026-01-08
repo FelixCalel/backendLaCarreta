@@ -4,6 +4,9 @@ import { EmailService } from "../../services/email.services";
 import { prisma } from "../../../data/postgres";
 import { bcrypAdapter } from "../../../config/bcrypt.adapter";
 import { RecuperarClaveDto } from "../../../domain/dtos/socios/auth_externos/recuperar_clave.dto";
+import twilio from "twilio";
+import { envs } from "../../../config/envs";
+import { JWTGenerator } from "../../../config/jwt.adapter";
 
 export class PasswordService {
     constructor(
@@ -141,6 +144,128 @@ export class PasswordService {
         } catch (error) {
             console.error("Error al cambiar la contraseña:", error);
             throw CustomError.internalServer("Error al cambiar la contraseña");
+        }
+    }
+
+    public async recuperarClaveSMS(telefono: string) {
+        try {
+            const usuario = await prisma.usuario.findFirst({
+                where: { telefono: telefono }
+            });
+
+            if (!usuario) {
+                throw CustomError.badRequest("El número de teléfono no está registrado.");
+            }
+
+            const code = Math.floor(100000 + Math.random() * 900000).toString();
+
+            await prisma.usuario.update({
+                where: { id: usuario.id },
+                data: {
+                    otpCode: code,
+                    otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000)
+                }
+            });
+
+            let domain = "app.lacarreta.com.gt";
+            try {
+                if (process.env.FRONTEND_URL) {
+                    const url = new URL(process.env.FRONTEND_URL);
+                    domain = url.hostname;
+                }
+            } catch (e) { }
+
+            const body = `Tu código de recuperación para La Carreta es: ${code}.\n\n@${domain} #${code}`;
+
+            const client = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
+            const messageOptions: any = {
+                body: body,
+                to: telefono
+            };
+
+            if (process.env.TWILIO_MESSAGING_SERVICE_SID) {
+                messageOptions.messagingServiceSid = process.env.TWILIO_MESSAGING_SERVICE_SID;
+            }
+            if (process.env.TWILIO_SENDER_ID) {
+                messageOptions.from = process.env.TWILIO_SENDER_ID;
+            } else if (!process.env.TWILIO_MESSAGING_SERVICE_SID) {
+                messageOptions.from = process.env.TWILIO_PHONE_NUMBER;
+            }
+
+            await client.messages.create(messageOptions);
+
+            return { message: "Código enviado exitosamente", maskedPhone: telefono.slice(-4) };
+
+        } catch (error) {
+            console.error("Error recuperarClaveSMS:", error);
+            if (error instanceof CustomError) throw error;
+            throw CustomError.internalServer("Error al enviar el código de recuperación.");
+        }
+    }
+
+    public async verificarCodigoRecuperacionSMS(telefono: string, code: string) {
+        const usuario = await prisma.usuario.findFirst({ where: { telefono } });
+        if (!usuario) throw CustomError.badRequest("Usuario no encontrado.");
+
+        const isValid = usuario.otpCode === code && usuario.otpExpiresAt && usuario.otpExpiresAt > new Date();
+
+        if (!isValid) {
+            throw CustomError.badRequest("Código de verificación inválido o expirado.");
+        }
+
+        const resetToken = JWTGenerator.generateToken(
+            { sub: String(usuario.id), scope: 'password_reset' },
+            "trustToken",
+            { expiresIn: '10m' }
+        );
+
+        await prisma.usuario.update({
+            where: { id: usuario.id },
+            data: { otpCode: null, otpExpiresAt: null }
+        });
+
+        return { token: resetToken };
+    }
+
+    public async cambiarClaveToken(token: string, nuevaClave: string) {
+        try {
+            const payload = await JWTGenerator.validateToken<{ sub: string, scope?: string }>(token, 'trustToken');
+
+            if (!payload || payload.scope !== 'password_reset') {
+                throw CustomError.badRequest("Token de recuperación inválido o expirado.");
+            }
+
+            const userId = Number(payload.sub);
+            const usuario = await prisma.usuario.findUnique({ where: { id: userId } });
+
+            if (!usuario) throw CustomError.badRequest("Usuario no existe.");
+
+            const hashedPassword = bcrypAdapter.hash(nuevaClave);
+
+            await prisma.usuario.update({
+                where: { id: userId },
+                data: {
+                    contrasena: hashedPassword,
+                    actualizadoEl: new Date()
+                }
+            });
+
+            if (usuario.firebase_uid) {
+                try {
+                    await firebaseAdmin.auth().updateUser(usuario.firebase_uid, {
+                        password: nuevaClave
+                    });
+                } catch (e) {
+                    console.warn("Failed to update Firebase password during SMS reset", e);
+                    // Don't throw, let local update persist
+                }
+            }
+
+            return { success: true, message: "Contraseña actualizada correctamente" };
+
+        } catch (error) {
+            console.error("Error cambiarClaveToken:", error);
+            throw CustomError.badRequest("Error al cambiar la contraseña. El token puede haber expirado.");
         }
     }
 }

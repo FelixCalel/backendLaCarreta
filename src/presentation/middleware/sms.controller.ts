@@ -33,7 +33,18 @@ export class SmsController {
           otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000)
         }
       });
-      const body = `Tu código de verificación de La Carreta es: ${code}.\n\n@app.lacarreta.com.gt #${code}`;
+      let domain = "app.lacarreta.com.gt";
+      try {
+        if (process.env.FRONTEND_URL) {
+          const urlString = process.env.FRONTEND_URL || "http://app.lacarreta.com.gt";
+          const url = new URL(urlString);
+          domain = url.hostname;
+        }
+      } catch (e) {
+        console.warn("Invalid FRONTEND_URL parsed in SmsController");
+      }
+
+      const body = `Tu código de verificación de La Carreta es: ${code}.\n\n@${domain} #${code}`;
 
       const messageOptions: any = {
         body: body,
