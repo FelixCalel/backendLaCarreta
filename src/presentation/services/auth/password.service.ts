@@ -24,7 +24,7 @@ export class PasswordService {
             }
 
             const actionCodeSettings = {
-                url: "http://localhost:3000/auth/password-reset-success",
+                url: `${envs.FRONTEND_URL}/auth/reset-password`,
                 handleCodeInApp: true,
             };
 
