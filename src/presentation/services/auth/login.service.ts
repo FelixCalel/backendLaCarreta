@@ -77,7 +77,10 @@ export class LoginService {
             }
 
             if (!usuario) {
-                throw CustomError.badRequest("Credenciales inválidas.");
+                if (!usuario) {
+                    // User requested explicit message for non-existent users
+                    throw CustomError.badRequest("El usuario no está registrado.");
+                }
             }
 
             if (!usuario.estaActivo) {
