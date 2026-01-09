@@ -137,6 +137,13 @@ export class LoginService {
             } */
 
             const client = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
+
+            console.log("DEBUG ENV VARS:", {
+                SID_START: process.env.TWILIO_ACCOUNT_SID ? process.env.TWILIO_ACCOUNT_SID.substring(0, 4) : 'MISSING',
+                TOKEN_START: process.env.TWILIO_AUTH_TOKEN ? process.env.TWILIO_AUTH_TOKEN.substring(0, 4) : 'MISSING',
+                PHONE: process.env.TWILIO_PHONE_NUMBER
+            });
+
             const body = `Tu código de acceso de La Carreta es: ${code}.\n\n@${domain} #${code}`;
 
             const messageOptions: any = {
