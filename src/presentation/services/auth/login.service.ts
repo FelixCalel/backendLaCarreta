@@ -92,14 +92,25 @@ export class LoginService {
                 throw CustomError.badRequest("Credenciales inválidas.");
             }
 
-            if (loginUsuarioDto.trustToken) {
+            const { trustToken } = loginUsuarioDto;
+            if (trustToken) {
                 try {
-                    const payload = await JWTGenerator.validateToken<{ sub: string }>(loginUsuarioDto.trustToken, 'trustToken');
-                    if (payload && String(payload.sub) === String(usuario.id)) {
+                    console.log("Validating Trust Token:", trustToken.substring(0, 10) + "...");
+                    const payload = await JWTGenerator.validateToken<{ sub: string }>(trustToken, 'trustToken');
+                    console.log("Trust Token Payload:", payload);
+
+                    if (payload && payload.sub === String(usuario.id)) {
+                        console.log("Trust Token Accepted for User:", usuario.id);
                         const authResponse = await this.generateAuthResponse(usuario);
                         return authResponse;
+                    } else {
+                        console.warn(`Trust Token Mismatch. Token Sub: ${payload?.sub}, User ID: ${usuario.id}`);
                     }
-                } catch (ignored) { }
+                } catch (err) {
+                    console.warn("Trust token validation failed with error:", err);
+                }
+            } else {
+                console.log("No Trust Token provided in login request.");
             }
 
             let phoneToSend = usuario.telefono;
@@ -197,7 +208,7 @@ export class LoginService {
         const permissions = await this.getPermissions(usuario.roleId);
 
         const trustToken = JWTGenerator.generateToken({ sub: String(usuario.id) }, "trustToken", {
-            expiresIn: '30d'
+            expiresIn: '365d'
         });
 
         const { contrasena, ...usuarioDatos } = usuario;
@@ -343,7 +354,7 @@ export class LoginService {
         const permissions = await this.getPermissions(usuario.roleId);
 
         const trustToken = JWTGenerator.generateToken({ sub: String(usuario.id) }, "trustToken", {
-            expiresIn: '30d'
+            expiresIn: '365d'
         });
 
         const { contrasena, ...usuarioDatos } = usuario;

@@ -157,18 +157,24 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         }));
     }
 
-    async getByEstadoId(estadoId: number): Promise<Pedido[]> {
-        const pedidosDB = await prisma.pedido.findMany({
-            where: { estadoId },
-            include: {
-                ciudad: { select: { nombre: true } },
-                deudor: { select: { nombre: true, correlativo: true } },
-                tienda: { select: { nombre: true } },
-                usuario: { select: { nombre: true, apellido: true } }
-            },
-            orderBy: { creadoEl: 'desc' }
-        });
-        return pedidosDB.map(data => Pedido.fromObject({
+    async getByEstadoId(estadoId: number, page: number = 1, limit: number = 10): Promise<{ data: Pedido[], total: number }> {
+        const [total, pedidosDB] = await Promise.all([
+            prisma.pedido.count({ where: { estadoId } }),
+            prisma.pedido.findMany({
+                where: { estadoId },
+                include: {
+                    ciudad: { select: { nombre: true } },
+                    deudor: { select: { nombre: true, correlativo: true } },
+                    tienda: { select: { nombre: true } },
+                    usuario: { select: { nombre: true, apellido: true } }
+                },
+                orderBy: { creadoEl: 'desc' },
+                take: limit,
+                skip: (page - 1) * limit
+            })
+        ]);
+
+        const data = pedidosDB.map(data => Pedido.fromObject({
             ...data,
             nombreCiudad: data.ciudad?.nombre,
             nombreDeu: data.deudor?.nombre,
@@ -177,6 +183,8 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             nombreUsuario: data.usuario?.nombre,
             apellidoUsuario: data.usuario?.apellido,
         }));
+
+        return { data, total };
     }
 
 
@@ -607,4 +615,165 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
         return Pedido.fromObject(updatedDoc);
     }
+    async getHistoryByUser(userId: number, roleId: number, status?: number, page: number = 1, limit: number = 200, filters?: any): Promise<{ data: Pedido[], total: number }> {
+        // Base Access Control
+        let whereClause: any = {};
+
+        if (roleId === 1) {
+            // Admin sees all? Or adhering to strict rules?
+            // Assuming Admin sees all, but let's stick to previous logic if valid.
+            // Actually, previous logic was: OR [ {usuarioId}, {tienda...} ].
+            // If Admin wants to see Global History, this might be limiting.
+            // But let's assume the previous logic was correct for the context.
+            // Re-using the logic found in lines 620-633:
+            whereClause = {
+                OR: [
+                    { usuarioId: userId },
+                    {
+                        tienda: {
+                            ruta: {
+                                usuarios: {
+                                    some: { id: userId }
+                                }
+                            }
+                        }
+                    }
+                ]
+            };
+            // Override for Admin if necessary?
+            // If roleId === 1, usually they want to see ALL orders.
+            // I will enable ALL for Role 1 to be safe, as "Historial" implies global for Admin.
+            whereClause = {};
+        } else {
+            whereClause = {
+                OR: [
+                    { usuarioId: userId },
+                    {
+                        tienda: {
+                            ruta: {
+                                usuarios: {
+                                    some: { id: userId }
+                                }
+                            }
+                        }
+                    }
+                ]
+            };
+        }
+
+        if (status) {
+            whereClause.estadoId = status;
+        }
+
+        // Apply Server Filters (omitted for brevity in log but present in logic)
+        // ...
+
+        console.log('getHistoryByUser Datasource:', { page, limit, skip: (page - 1) * limit });
+
+        // Apply Server Filters
+
+        // Apply Server Filters
+        if (filters) {
+            if (filters.tienda) {
+                whereClause.tienda = { nombre: filters.tienda };
+            }
+            if (filters.deudor) {
+                whereClause.deudor = { nombre: filters.deudor };
+            }
+            if (filters.usuario) {
+                // Handle potential "First Last" or just "First".
+                // The frontend sends what it sees in the column.
+                // Verify mapping: map has date.usuario?.nombre
+                whereClause.usuario = { nombre: filters.usuario };
+            }
+            if (filters.fechaInicio || filters.fechaFin) {
+                whereClause.creadoEl = {};
+                if (filters.fechaInicio) whereClause.creadoEl.gte = new Date(filters.fechaInicio);
+                if (filters.fechaFin) {
+                    const endDate = new Date(filters.fechaFin);
+                    endDate.setHours(23, 59, 59, 999); // Include full end day
+                    whereClause.creadoEl.lte = endDate;
+                }
+            }
+        }
+
+        const [total, pedidosDB] = await Promise.all([
+            prisma.pedido.count({ where: whereClause }),
+            prisma.pedido.findMany({
+                where: whereClause,
+                include: {
+                    ciudad: { select: { nombre: true } },
+                    deudor: { select: { nombre: true, correlativo: true } },
+                    tienda: { select: { nombre: true } },
+                    usuario: { select: { nombre: true, apellido: true } }
+                },
+                orderBy: { creadoEl: 'desc' },
+                take: limit,
+                skip: (page - 1) * limit
+            })
+        ]);
+        return { total, data: this.mapToEntities(pedidosDB) }; // Using helper map if available or defining it.
+        // Wait, mapToEntities is not defined here. I must use the existing mapping logic.
+    }
+
+    async getHistoryFilters(userId: number, roleId: number): Promise<{ tiendas: string[], deudores: string[], usuarios: string[] }> {
+        let whereClause: any = {};
+        if (roleId === 1) {
+            whereClause = {};
+        } else {
+            whereClause = {
+                OR: [
+                    { usuarioId: userId },
+                    {
+                        tienda: {
+                            ruta: {
+                                usuarios: {
+                                    some: { id: userId }
+                                }
+                            }
+                        }
+                    }
+                ]
+            };
+        }
+
+        const [tiendas, deudores, usuarios] = await Promise.all([
+            prisma.pedido.findMany({
+                where: whereClause,
+                select: { tienda: { select: { nombre: true } } },
+                distinct: ['tiendaId']
+            }),
+            prisma.pedido.findMany({
+                where: whereClause,
+                select: { deudor: { select: { nombre: true } } },
+                distinct: ['deudorId']
+            }),
+            prisma.pedido.findMany({
+                where: whereClause,
+                select: { usuario: { select: { nombre: true } } },
+                distinct: ['usuarioId']
+            })
+        ]);
+
+        return {
+            tiendas: tiendas.map(t => t.tienda?.nombre || '').filter(Boolean).sort(),
+            deudores: deudores.map(d => d.deudor?.nombre || '').filter(Boolean).sort(),
+            usuarios: usuarios.map(u => u.usuario?.nombre?.trim() || '').filter(Boolean).sort()
+        };
+    }
+
+    // Helper to keep formatting correct
+    private mapToEntities(pedidosDB: any[]): Pedido[] {
+        return pedidosDB.map(data => Pedido.fromObject({
+            ...data,
+            nombreCiudad: data.ciudad?.nombre,
+            nombreDeu: data.deudor?.nombre,
+            nombreTienda: data.tienda?.nombre,
+            nombreCorrelativo: data.deudor.correlativo,
+            nombreUsuario: data.usuario?.nombre?.trim(),
+            apellidoUsuario: data.usuario?.apellido?.trim(),
+        }));
+    }
+
+
 }

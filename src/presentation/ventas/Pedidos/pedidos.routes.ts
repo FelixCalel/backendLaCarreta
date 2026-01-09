@@ -24,6 +24,9 @@ export class PedidosRoute {
         router.patch('/actualizar-activacion/:id', pedidosController.updateActivacionById);
         // Para obtener pedidos por estado
         router.get('/estado/:estadoId', pedidosController.getByEstadoId);
+        // Para obtener historial filtrado por usuario
+        router.get('/historial/filtros/:userId', pedidosController.getFilters);
+        router.get('/historial/:userId', pedidosController.getHistory);
 
         return router;
     }
