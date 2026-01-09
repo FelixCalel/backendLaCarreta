@@ -9,6 +9,7 @@ import { UpdateEstadoPedidosCase } from '../../../domain/use-case/pedido/state-p
 import { UpdatePedidosDto } from '../../../domain/dtos/Pedidos/update.pedidos';
 import { UpdateFechaOrdenCase } from '../../../domain/use-case/pedido/update-fecha';
 import { UpdateActivacionPedidoCase } from '../../../domain/use-case/pedido/updateActivacionPedido';
+import { GetHistoryByUser } from '../../../domain/use-case/pedido/get-history-by-user';
 
 
 export class PedidosController {
@@ -33,16 +34,59 @@ export class PedidosController {
 
     public getByEstadoId = async (req: Request, res: Response) => {
         const { estadoId } = req.params;
+        const { page, limit } = req.query;
+
         try {
-            const pedidos = await this.pedidosRepository.getByEstadoId(Number(estadoId));
-            if (pedidos.length === 0) {
-                return res.status(404).json({ message: 'No se encontraron pedidos con el estado especificado' });
-            }
-            res.json(pedidos);
+            const result = await this.pedidosRepository.getByEstadoId(
+                Number(estadoId),
+                page ? Number(page) : undefined,
+                limit ? Number(limit) : undefined
+            );
+
+            // Return { data, total } structure directly
+            // If checking empty:
+            /* if (result.data.length === 0) {
+                 // Not returning 404 because empty list is valid response for pagination
+                 // return res.status(404).json({ message: 'No se encontraron pedidos...' }); 
+                 // Actually, empty list is fine.
+            } */
+
+            res.json(result);
         } catch (error) {
             console.error('Error al obtener pedidos por estado:', error);
             this.handleError(error, res);
         }
+    }
+
+    public getHistory = async (req: Request, res: Response) => {
+        const userId = +req.params.userId;
+        const roleId = +req.query.roleId!;
+        const status = req.query.status ? +req.query.status! : undefined;
+        const page = req.query.page ? +req.query.page! : 1;
+        const limit = req.query.limit ? +req.query.limit! : 200;
+
+        console.log('getHistory Request:', { userId, roleId, status, page, limit, query: req.query });
+
+        const filters = {
+            tienda: req.query.tienda as string,
+            deudor: req.query.deudor as string,
+            usuario: req.query.usuario as string,
+            fechaInicio: req.query.fechaInicio as string,
+            fechaFin: req.query.fechaFin as string,
+        };
+
+        new GetHistoryByUser(this.pedidosRepository)
+            .execute(userId, roleId, status, page, limit, filters)
+            .then(pedidos => res.json(pedidos))
+            .catch(error => this.handleError(error, res));
+    }
+
+    public getFilters = (req: Request, res: Response) => {
+        const userId = +req.params.userId;
+        const roleId = +req.query.roleId!;
+        this.pedidosRepository.getHistoryFilters(userId, roleId)
+            .then(data => res.json(data))
+            .catch(error => this.handleError(error, res));
     }
 
 

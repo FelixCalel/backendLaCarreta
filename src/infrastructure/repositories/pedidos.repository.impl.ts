@@ -14,8 +14,8 @@ export class PedidosRepositoryImpl implements PedidosRepository {
         return this.datasource.getAll();
     }
 
-    getByEstadoId(estadoId: number): Promise<Pedido[]> {
-        return this.datasource.getByEstadoId(estadoId);
+    getByEstadoId(estadoId: number, page?: number, limit?: number): Promise<{ data: Pedido[], total: number }> {
+        return this.datasource.getByEstadoId(estadoId, page, limit);
     }
 
     async create(createPedidosDto: CreatePedidosDto): Promise<Pedido> {
@@ -35,5 +35,11 @@ export class PedidosRepositoryImpl implements PedidosRepository {
 
     async delete(id: number): Promise<void> {
         return this.datasource.delete(id);
+    }
+    async getHistoryByUser(userId: number, roleId: number, status?: number, page?: number, limit?: number, filters?: any): Promise<{ data: Pedido[]; total: number; }> {
+        return this.datasource.getHistoryByUser(userId, roleId, status, page, limit, filters);
+    }
+    getHistoryFilters(userId: number, roleId: number): Promise<{ tiendas: string[]; deudores: string[]; usuarios: string[]; }> {
+        return this.datasource.getHistoryFilters(userId, roleId);
     }
 }

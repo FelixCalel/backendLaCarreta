@@ -13,7 +13,7 @@ import { UpdateEstadoTiendaCase } from '../../../domain/use-case/tienda/state-ti
 export class TiendaController {
 
     constructor(
-        private readonly tiendaRepository: TiendaRepository){}
+        private readonly tiendaRepository: TiendaRepository) { }
 
     private handleError = (error: unknown, res: Response) => {
         if (error instanceof CustomError) {
@@ -30,7 +30,7 @@ export class TiendaController {
             .catch(error => this.handleError(error, res));
     }
 
-    
+
     public create = async (req: Request, res: Response) => {
         const [error, createTiendaDto] = CreateTiendaDto.create(req.body);
         if (error) {
@@ -48,7 +48,7 @@ export class TiendaController {
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
-    
+
     public updateTiendaById = async (req: Request, res: Response) => {
         const { id } = req.params;
         const [error, updateTiendaDto] = UpdateTiendaDto.create({ ...req.body, id: Number(id) });
@@ -56,7 +56,7 @@ export class TiendaController {
             console.log('Error:', error);
             return res.status(400).json({ message: error });
         }
-    
+
         try {
             new UpdateTiendaCase(this.tiendaRepository)
                 .execute(updateTiendaDto!)
@@ -70,7 +70,7 @@ export class TiendaController {
 
     public deleteById = async (req: Request, res: Response) => {
         const { id } = req.params;
-    
+
         try {
             new DeleteTiendaCase(this.tiendaRepository)
                 .execute(Number(id))
@@ -89,7 +89,7 @@ export class TiendaController {
 
     public updateEstadoTiendaById = async (req: Request, res: Response) => {
         const { id } = req.params;
-        const { estaActivo } = req.body; // Cambiado de isActive a estaActivo
+        const { estaActivo } = req.body;
         const [error, updateTiendaDto] = UpdateTiendaDto.create({ id: Number(id), estaActivo });
         if (error) {
             console.log('Error:', error);
@@ -107,29 +107,24 @@ export class TiendaController {
         }
     };
 
-        // Obtener tiendas por rutaId
-        public getByRuta = async (req: Request, res: Response) => {
-            const { rutaId } = req.params;
-            try {
-                const tiendas = await this.tiendaRepository.getByRuta(Number(rutaId));
-                res.status(200).json(tiendas);
-            } catch (error) {
-                this.handleError(error, res);
-            }
-        };
-    
-        // Obtener tiendas por paisId
-        public getByPais = async (req: Request, res: Response) => {
-            const { paisId } = req.params;
-            try {
-                const tiendas = await this.tiendaRepository.getByPais(Number(paisId));
-                res.status(200).json(tiendas);
-            } catch (error) {
-                this.handleError(error, res);
-            }
-        };
+    public getByRuta = async (req: Request, res: Response) => {
+        const { rutaId } = req.params;
+        try {
+            const tiendas = await this.tiendaRepository.getByRuta(Number(rutaId));
+            res.status(200).json(tiendas);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
 
-
-        
+    public getByPais = async (req: Request, res: Response) => {
+        const { paisId } = req.params;
+        try {
+            const tiendas = await this.tiendaRepository.getByPais(Number(paisId));
+            res.status(200).json(tiendas);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
 
 }
