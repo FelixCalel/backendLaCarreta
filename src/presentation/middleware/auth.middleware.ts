@@ -57,7 +57,7 @@ export class AuthMiddleware {
         }
       }
 
-      req.user = {
+      (req as any).user = {
         id: userId,
         sub: decoded.sub,
         roleId: roleId,
