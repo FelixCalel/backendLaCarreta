@@ -50,9 +50,9 @@ export class AuthMiddleware {
       const roleId = (decoded as any).roleId ?? 0;
       if (roleId === 0) {
         const allowedPaths = [
-          "/api/auth/me",
-          "/api/auth/permissions",
-          "/api/auth/refresh-token"
+          "/api/login/me",
+          "/api/login/permissions",
+          "/api/login/refresh-token"
         ];
 
         const isAllowed = allowedPaths.some(p => req.originalUrl.includes(p));
