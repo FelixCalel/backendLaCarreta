@@ -2,17 +2,9 @@ import { NextFunction, Request, Response } from "express";
 import { JWTGenerator } from "../../config/jwt.adapter";
 import { CustomError } from "../../domain/errors/custom.error";
 
-interface AuthenticatedRequest extends Request {
-  user?: {
-    id: number;
-    sub: string;
-    roleId: number;
-  };
-}
-
 export class AuthMiddleware {
   static readonly validateJwt = async (
-    req: AuthenticatedRequest,
+    req: Request,
     res: Response,
     next: NextFunction
   ) => {

@@ -6,6 +6,7 @@ declare global {
       user?: {
         id: number;
         sub: string;
+        roleId: number;
       };
     }
   }
