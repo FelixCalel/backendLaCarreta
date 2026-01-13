@@ -2,6 +2,8 @@ import express, { Router } from "express";
 import { cacheMiddleware } from "../presentation/middleware/cache.middleware";
 import path from "path";
 import cors from "cors";
+import helmet from "helmet";
+import { envs } from "../config/envs";
 import { createServer } from "http";
 import WebSocket, { Server as WebSocketServer } from "ws";
 import { logger } from "../config/logger";
@@ -37,7 +39,11 @@ export class Server {
     await initDB();
     const apolloServer = await createApolloServer();
 
-    this.app.use(cors({ origin: "*" }));
+    this.app.use(helmet());
+    this.app.use(cors({
+      origin: envs.FRONTEND_URL,
+      credentials: true
+    }));
     this.app.use(express.json({ limit: "50mb" }));
     this.app.use(express.urlencoded({ extended: true, limit: "50mb" }));
     this.app.use(cacheMiddleware(300));
@@ -78,7 +84,6 @@ export class Server {
     WssService.init({ server: wss });
 
     wss.on("connection", (ws: WebSocket) => {
-      // console.log('Client connected');
       ws.on("message", (msg) => console.log("Mensaje recibido:", msg));
 
       ws.send(
