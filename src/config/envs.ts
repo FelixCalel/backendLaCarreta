@@ -58,6 +58,7 @@ export const envs = {
     USE_HTTPS: get('USE_HTTPS').required().asBool(),
     REDIS_HOST: get('REDIS_HOST').required().asString(),
     REDIS_PORT: get('REDIS_PORT').required().asPortNumber(),
+    RECAPTCHA_SECRET_KEY: get('RECAPTCHA_SECRET_KEY').required().asString(),
 
     TWILIO_ACCOUNT_SID: get('TWILIO_ACCOUNT_SID').required().asString(),
     TWILIO_AUTH_TOKEN: get('TWILIO_AUTH_TOKEN').required().asString(),

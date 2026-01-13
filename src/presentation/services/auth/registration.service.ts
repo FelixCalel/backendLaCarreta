@@ -6,6 +6,7 @@ import { EmailService } from "../../services/email.services";
 import { prisma } from "../../../data/postgres";
 import { bcrypAdapter } from "../../../config/bcrypt.adapter";
 import * as path from "path";
+import { verifyRecaptcha } from "./recaptcha.utils";
 
 export class RegistrationService {
     constructor(
@@ -17,6 +18,13 @@ export class RegistrationService {
             throw CustomError.badRequest("El campo paisId es requerido.");
         if (!dto.correo && !dto.telefono)
             throw CustomError.badRequest("Debe proporcionar correo o teléfono.");
+
+        if ((dto as any).captchaToken) {
+            const isHuman = await verifyRecaptcha((dto as any).captchaToken);
+            if (!isHuman) {
+                throw CustomError.badRequest("Verificación de seguridad fallida (Bot detectado).");
+            }
+        }
         if (dto.correo) {
             const dup = await prisma.usuario.findFirst({
                 where: { correo: dto.correo },
@@ -26,11 +34,9 @@ export class RegistrationService {
 
         if (dto.telefono) {
             const cleanPhone = dto.telefono.replace(/\s/g, '');
-            // Direct check
             let dupPhone = await prisma.usuario.findFirst({ where: { telefono: dto.telefono } });
 
             if (!dupPhone) {
-                // Smart check with country codes
                 const countries = await prisma.pais.findMany({
                     where: { estaActivo: true, dialCode: { not: null } },
                     select: { dialCode: true }
@@ -40,9 +46,7 @@ export class RegistrationService {
                     if (!country.dialCode) continue;
                     const prefix = country.dialCode.startsWith('+') ? country.dialCode : `+${country.dialCode}`;
 
-                    // Check if input is "5791..." and DB has "+5025791..."
                     const localToInternational = `${prefix}${cleanPhone}`;
-                    // Check if input is "+5025791..." and DB has "5791..." (rare but possible)
                     const internationalToLocal = cleanPhone.startsWith(prefix) ? cleanPhone.slice(prefix.length) : null;
 
                     const possibleMatches = [localToInternational];
@@ -89,7 +93,7 @@ export class RegistrationService {
                     correoValidado: false,
                     firebase_uid: userRecord.uid,
                     paisId: Number(dto.paisId),
-                    roleId: dto.roleId ?? 2,
+                    roleId: dto.roleId ?? 0,
                 },
             });
 
