@@ -13,6 +13,7 @@ export interface CustomRequest extends Request {
     user?: {
         id: number;
         sub: string;
+        roleId: number;
     };
 }
 
