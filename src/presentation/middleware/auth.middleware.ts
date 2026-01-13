@@ -6,6 +6,7 @@ interface AuthenticatedRequest extends Request {
   user?: {
     id: number;
     sub: string;
+    roleId: number;
   };
 }
 
@@ -46,9 +47,28 @@ export class AuthMiddleware {
           .json({ error: "ID de usuario inválido en el token" });
       }
 
+      const roleId = (decoded as any).roleId ?? 0;
+      if (roleId === 0) {
+        const allowedPaths = [
+          "/api/auth/me",
+          "/api/auth/permissions",
+          "/api/auth/refresh-token"
+        ];
+
+        const isAllowed = allowedPaths.some(p => req.originalUrl.includes(p));
+
+        if (!isAllowed) {
+          return res.status(403).json({
+            error: "Cuenta pendiente de aprobación. Contacte al administrador.",
+            code: "ACCOUNT_PENDING"
+          });
+        }
+      }
+
       req.user = {
         id: userId,
         sub: decoded.sub,
+        roleId: roleId,
       };
 
       next();

@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import twilio from 'twilio';
 import { prisma } from '../../data/postgres';
+import { verifyRecaptcha } from '../services/auth/recaptcha.utils';
 
 export class SmsController {
   private client: twilio.Twilio;
@@ -13,9 +14,18 @@ export class SmsController {
   }
 
   public sendSms = async (req: Request, res: Response): Promise<any> => {
-    const { to } = req.body;
+    const { to, captchaToken } = req.body;
     if (!to) {
       return res.status(400).json({ message: 'Falta el número "to" en el body' });
+    }
+
+    if (captchaToken) {
+      const isHuman = await verifyRecaptcha(captchaToken);
+      if (!isHuman) {
+        return res.status(400).json({ message: "Verificación de seguridad fallida (Bot detectado)." });
+      }
+    } else {
+      return res.status(400).json({ message: "Verificación de seguridad requerida." });
     }
 
     try {

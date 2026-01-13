@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "../../../data/postgres";
 import { firebaseAdmin } from "../../../config/firebase.config";
 import { JWTGenerator } from "../../../config/jwt.adapter";
+import { verifyRecaptcha } from "../../services/auth/recaptcha.utils";
 
 type JwtUserClaims = {
   sub: string;
@@ -75,11 +76,18 @@ async function getPermissionsForRole(roleId: number) {
 export const authController = {
   login: async (req: Request, res: Response) => {
     try {
-      const { username, password } = req.body;
+      const { username, password, captchaToken } = req.body;
       if (!username || !password) {
         return res
           .status(400)
           .json({ error: "username y password son requeridos" });
+      }
+
+      if (captchaToken) {
+        const isHuman = await verifyRecaptcha(captchaToken);
+        if (!isHuman) {
+          return res.status(400).json({ error: "Verificación de seguridad fallida (Bot detectado)." });
+        }
       }
 
       const user = await prisma.usuario.findFirst({
