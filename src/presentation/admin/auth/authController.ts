@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "../../../data/postgres";
 import { firebaseAdmin } from "../../../config/firebase.config";
 import { JWTGenerator } from "../../../config/jwt.adapter";
-import { verifyRecaptcha } from "../../services/auth/recaptcha.utils";
+import { RecaptchaService } from "../../../infrastructure/services/recaptcha.service";
 
 type JwtUserClaims = {
   sub: string;
@@ -84,9 +84,15 @@ export const authController = {
       }
 
       if (captchaToken) {
-        const isHuman = await verifyRecaptcha(captchaToken);
-        if (!isHuman) {
-          return res.status(400).json({ error: "Verificación de seguridad fallida (Bot detectado)." });
+        const recaptchaService = new RecaptchaService();
+        const assessment = await recaptchaService.createAssessment(captchaToken);
+
+        if (!assessment.valid) {
+          return res.status(400).json({ error: "Verificación de seguridad fallida (Token inválido)." });
+        }
+
+        if ((assessment.score ?? 0) < 0.5) {
+          return res.status(400).json({ error: `Verificación de seguridad fallida (Puntuación baja: ${assessment.score}).` });
         }
       }
 

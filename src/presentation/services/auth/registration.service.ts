@@ -6,7 +6,7 @@ import { EmailService } from "../../services/email.services";
 import { prisma } from "../../../data/postgres";
 import { bcrypAdapter } from "../../../config/bcrypt.adapter";
 import * as path from "path";
-import { verifyRecaptcha } from "./recaptcha.utils";
+import { RecaptchaService } from '../../../infrastructure/services/recaptcha.service';
 
 export class RegistrationService {
     constructor(
@@ -20,8 +20,10 @@ export class RegistrationService {
             throw CustomError.badRequest("Debe proporcionar correo o teléfono.");
 
         if ((dto as any).captchaToken) {
-            const isHuman = await verifyRecaptcha((dto as any).captchaToken);
-            if (!isHuman) {
+            const recaptchaService = new RecaptchaService();
+            const assessment = await recaptchaService.createAssessment((dto as any).captchaToken, 'register');
+
+            if (!assessment.valid || (assessment.score ?? 0) < 0.5) {
                 throw CustomError.badRequest("Verificación de seguridad fallida (Bot detectado).");
             }
         }
