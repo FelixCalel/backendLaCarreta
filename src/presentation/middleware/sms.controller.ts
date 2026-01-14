@@ -1,8 +1,7 @@
 import { Request, Response } from 'express';
 import twilio from 'twilio';
 import { prisma } from '../../data/postgres';
-import { verifyRecaptcha } from '../services/auth/recaptcha.utils';
-
+import { RecaptchaService } from '../../infrastructure/services/recaptcha.service';
 export class SmsController {
   private client: twilio.Twilio;
 
@@ -20,9 +19,14 @@ export class SmsController {
     }
 
     if (captchaToken) {
-      const isHuman = await verifyRecaptcha(captchaToken);
-      if (!isHuman) {
-        return res.status(400).json({ message: "Verificación de seguridad fallida (Bot detectado)." });
+      const recaptchaService = new RecaptchaService();
+      const assessment = await recaptchaService.createAssessment(captchaToken, 'register');
+
+      if (!assessment.valid) {
+        return res.status(400).json({ message: "Verificación de seguridad fallida (Token inválido)." });
+      }
+      if ((assessment.score ?? 0) < 0.5) {
+        return res.status(400).json({ message: "Verificación de seguridad fallida (Puntuación baja)." });
       }
     } else {
       return res.status(400).json({ message: "Verificación de seguridad requerida." });
