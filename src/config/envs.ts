@@ -60,7 +60,6 @@ export const envs = {
     REDIS_PORT: get('REDIS_PORT').required().asPortNumber(),
     GOOGLE_CLOUD_PROJECT_ID: get('GOOGLE_CLOUD_PROJECT_ID').required().asString(),
     RECAPTCHA_SITE_KEY: get('RECAPTCHA_SITE_KEY').required().asString(),
-
     TWILIO_ACCOUNT_SID: get('TWILIO_ACCOUNT_SID').required().asString(),
     TWILIO_AUTH_TOKEN: get('TWILIO_AUTH_TOKEN').required().asString(),
     TWILIO_MESSAGING_SERVICE_SID: get('TWILIO_MESSAGING_SERVICE_SID').required().asString(),
