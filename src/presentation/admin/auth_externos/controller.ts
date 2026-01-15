@@ -7,6 +7,7 @@ import { RecuperarClaveDto } from "../../../domain/dtos/socios/auth_externos/rec
 import { BuscarUsuariosDto } from "../../../domain/dtos/socios/auth_externos/buscar-usuario.dto";
 import { GetUsuarioMetadataUseCase } from "../../../domain/use-case/usuarios/get-usuario-metadata";
 import { envs } from "../../../config/envs";
+import { WssService } from "../../services/wss.service";
 
 export class UsuarioController {
   constructor(public readonly authExternoService: AuthExternoService) { }
@@ -323,6 +324,15 @@ export class UsuarioController {
         });
       }
 
+      try {
+        WssService.instance.sendMessage('permissions-updated', {
+          type: 'update',
+          id: userId
+        });
+      } catch (e) {
+        console.error('Error sending WS message:', e);
+      }
+
       return res.status(200).json({
         message: "Rol actualizado correctamente.",
         usuario: usuarioActualizado,
@@ -444,19 +454,15 @@ export class UsuarioController {
         return res.status(400).json({ message: "El correo electrónico es requerido." });
       }
 
-      // 1. Generar link de recuperación con Firebase Admin
       const { firebaseAdmin } = await import("../../../config/firebase.config");
       const link = await firebaseAdmin.auth().generatePasswordResetLink(email);
 
-      // Extraer el oobCode del link generado por Firebase
       const urlObj = new URL(link);
       const oobCode = urlObj.searchParams.get("oobCode");
 
-      // Construir el link personalizado del frontend usando el origen de la petición
       const frontendUrl = req.headers.origin || process.env.FRONTEND_URL || "http://localhost:5173";
       const customLink = `${frontendUrl}/auth/reset-password?oobCode=${oobCode}`;
 
-      // 2. Enviar correo personalizado
       const { EmailService } = await import("../../services/email.services");
       const emailService = new EmailService();
       const path = await import("path");
@@ -501,7 +507,6 @@ export class UsuarioController {
         </html>
       `;
 
-      // Ruta al logo en el backend
       const logoPath = path.join(__dirname, `../../../../public/images/logo.png`);
 
       const sent = await emailService.sendEmail({
@@ -542,6 +547,16 @@ export class UsuarioController {
     }
     try {
       const usuario = await this.authExternoService.actualizarUsuario(id, req.body);
+
+      try {
+        WssService.instance.sendMessage('permissions-updated', {
+          type: 'update',
+          id: id
+        });
+      } catch (e) {
+        console.error('Error sending WS message:', e);
+      }
+
       return res.status(200).json({ message: "Usuario actualizado correctamente", usuario });
     } catch (error) {
       if (error instanceof CustomError) {
