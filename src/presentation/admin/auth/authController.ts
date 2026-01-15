@@ -51,6 +51,11 @@ async function getPermissionsForRole(roleId: number) {
     ...options.map((o) => o.ruta).filter(Boolean),
   ] as string[];
 
+  // [FIX] Ensure role 2 (Usuario) always has access to /pedido since logic in HomePage depends on it
+  if (roleId === 2) {
+    allRoutes.push("/pedido");
+  }
+
   const routes = Array.from(
     new Set(
       allRoutes.map((ruta) => {
@@ -69,6 +74,12 @@ async function getPermissionsForRole(roleId: number) {
   const isSystemAdminRole = roleId >= 1 && roleId <= 10;
 
   const hasAdminAccess = hasAdminRoutes || isSystemAdminRole;
+
+  console.log(`[DEBUG] getPermissionsForRole roleId=${roleId}:`, {
+    modules: modules.map(m => m.nombre),
+    routes,
+    hasAdminAccess
+  });
 
   return { modules, options, perms, routes, hasAdminAccess };
 }
@@ -275,7 +286,21 @@ export const authController = {
 
       const permissions = await getPermissionsForRole(user.roleId);
 
-      return res.json({ claims, user, permissions });
+      // Refresh token if role changed or just to be safe
+      let newAccessToken = undefined;
+      if (claims.roleId !== user.roleId) {
+        const newClaims: JwtUserClaims = {
+          sub: String(user.id),
+          roleId: user.roleId,
+          name: user.nombre,
+          email: user.correo ?? undefined,
+        };
+        newAccessToken = JWTGenerator.generateToken(newClaims, "accessToken", {
+          expiresIn: "365d",
+        });
+      }
+
+      return res.json({ claims, user, permissions, token: newAccessToken });
     } catch (e) {
       return res.status(500).json({ error: "Error interno" });
     }

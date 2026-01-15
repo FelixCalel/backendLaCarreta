@@ -79,7 +79,7 @@ export class Server {
     });
 
     const server = createServer(this.app);
-    const wss = new WebSocketServer({ server });
+    const wss = new WebSocketServer({ server, path: '/ws' });
 
     WssService.init({ server: wss });
 
