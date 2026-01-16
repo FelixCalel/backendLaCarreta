@@ -54,8 +54,9 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         tipo: 'warning',
                         pedidoId: newDoc.id,
                         estadoId: newDoc.estadoId,
+                        tiendaId: newDoc.tiendaId,
                         creadoEl: notificacion.creadoEl,
-                        data: { pedidoId: newDoc.id }
+                        data: { pedidoId: newDoc.id, tiendaId: newDoc.tiendaId }
                     });
                 }
 
@@ -96,7 +97,9 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                             pedidoId: newDoc.id,
                             estadoId: newDoc.estadoId,
                             creadoEl: notificacion.creadoEl,
-                            data: { pedidoId: newDoc.id }
+                            tiendaId: newDoc.tiendaId,
+                            rutaId: tienda.rutaId,
+                            data: { pedidoId: newDoc.id, tiendaId: newDoc.tiendaId, rutaId: tienda.rutaId }
                         });
                     }
                 }
@@ -329,10 +332,9 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             try {
                 const notificacionService = new NotificacionService();
 
-                // [NEW] Emitir evento de cambio de estado para actualización en tiempo real
                 WssService.instance.sendMessage('on-order-status-changed', {
                     pedidoId: updatedDoc.id,
-                    estadoId: updatedDoc.estadoId, // 3=Aprobado, 2=Pendiente, 5=Exportado, etc.
+                    estadoId: updatedDoc.estadoId,
                     deudorId: updatedDoc.deudorId,
                     tiendaId: updatedDoc.tiendaId
                 });
@@ -410,7 +412,8 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         pedidoId: updatedDoc.id,
                         estadoId: updatedDoc.estadoId,
                         creadoEl: notificacion.creadoEl,
-                        data: { pedidoId: updatedDoc.id }
+                        tiendaId: updatedDoc.tiendaId,
+                        data: { pedidoId: updatedDoc.id, tiendaId: updatedDoc.tiendaId }
                     });
                 }
 
@@ -625,16 +628,9 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         return Pedido.fromObject(updatedDoc);
     }
     async getHistoryByUser(userId: number, roleId: number, status?: number, page: number = 1, limit: number = 200, filters?: any): Promise<{ data: Pedido[], total: number }> {
-        // Base Access Control
         let whereClause: any = {};
 
         if (roleId === 1) {
-            // Admin sees all? Or adhering to strict rules?
-            // Assuming Admin sees all, but let's stick to previous logic if valid.
-            // Actually, previous logic was: OR [ {usuarioId}, {tienda...} ].
-            // If Admin wants to see Global History, this might be limiting.
-            // But let's assume the previous logic was correct for the context.
-            // Re-using the logic found in lines 620-633:
             whereClause = {
                 OR: [
                     { usuarioId: userId },
@@ -674,14 +670,8 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             whereClause.estadoId = status;
         }
 
-        // Apply Server Filters (omitted for brevity in log but present in logic)
-        // ...
-
         console.log('getHistoryByUser Datasource:', { page, limit, skip: (page - 1) * limit });
 
-        // Apply Server Filters
-
-        // Apply Server Filters
         if (filters) {
             if (filters.tienda) {
                 whereClause.tienda = { nombre: filters.tienda };
@@ -690,9 +680,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                 whereClause.deudor = { nombre: filters.deudor };
             }
             if (filters.usuario) {
-                // Handle potential "First Last" or just "First".
-                // The frontend sends what it sees in the column.
-                // Verify mapping: map has date.usuario?.nombre
                 whereClause.usuario = { nombre: filters.usuario };
             }
             if (filters.fechaInicio || filters.fechaFin) {
@@ -700,7 +687,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                 if (filters.fechaInicio) whereClause.creadoEl.gte = new Date(filters.fechaInicio);
                 if (filters.fechaFin) {
                     const endDate = new Date(filters.fechaFin);
-                    endDate.setHours(23, 59, 59, 999); // Include full end day
+                    endDate.setHours(23, 59, 59, 999);
                     whereClause.creadoEl.lte = endDate;
                 }
             }
@@ -721,8 +708,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                 skip: (page - 1) * limit
             })
         ]);
-        return { total, data: this.mapToEntities(pedidosDB) }; // Using helper map if available or defining it.
-        // Wait, mapToEntities is not defined here. I must use the existing mapping logic.
+        return { total, data: this.mapToEntities(pedidosDB) };
     }
 
     async getHistoryFilters(userId: number, roleId: number): Promise<{ tiendas: string[], deudores: string[], usuarios: string[] }> {
@@ -771,7 +757,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         };
     }
 
-    // Helper to keep formatting correct
     private mapToEntities(pedidosDB: any[]): Pedido[] {
         return pedidosDB.map(data => Pedido.fromObject({
             ...data,
@@ -783,6 +768,4 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             apellidoUsuario: data.usuario?.apellido?.trim(),
         }));
     }
-
-
 }
