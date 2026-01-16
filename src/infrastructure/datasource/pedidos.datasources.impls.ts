@@ -328,6 +328,15 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         if (cleanUpdateData.estadoId) {
             try {
                 const notificacionService = new NotificacionService();
+
+                // [NEW] Emitir evento de cambio de estado para actualización en tiempo real
+                WssService.instance.sendMessage('on-order-status-changed', {
+                    pedidoId: updatedDoc.id,
+                    estadoId: updatedDoc.estadoId, // 3=Aprobado, 2=Pendiente, 5=Exportado, etc.
+                    deudorId: updatedDoc.deudorId,
+                    tiendaId: updatedDoc.tiendaId
+                });
+
                 let titulo = `Actualización de pedido #${updatedDoc.id}`;
                 let mensaje = `El estado de tu pedido ha cambiado.`;
                 let tipo = 'info';
