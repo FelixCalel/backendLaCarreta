@@ -18,7 +18,6 @@ async function main() {
         console.log('No approved orders found in the database.');
     }
 
-    // Also check order 3110 again just to be sure
     const p3110 = await prisma.pedido.findUnique({ where: { id: 3110 }, select: { estadoId: true } });
     console.log('Order 3110 status:', p3110?.estadoId);
 }
