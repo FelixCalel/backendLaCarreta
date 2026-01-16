@@ -75,12 +75,6 @@ async function getPermissionsForRole(roleId: number) {
 
   const hasAdminAccess = hasAdminRoutes || isSystemAdminRole;
 
-  console.log(`[DEBUG] getPermissionsForRole roleId=${roleId}:`, {
-    modules: modules.map(m => m.nombre),
-    routes,
-    hasAdminAccess
-  });
-
   return { modules, options, perms, routes, hasAdminAccess };
 }
 
