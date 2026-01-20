@@ -4,9 +4,9 @@ import { EmailService } from "../../services/email.services";
 import { prisma } from "../../../data/postgres";
 import { bcrypAdapter } from "../../../config/bcrypt.adapter";
 import { RecuperarClaveDto } from "../../../domain/dtos/socios/auth_externos/recuperar_clave.dto";
-import twilio from "twilio";
 import { envs } from "../../../config/envs";
 import { JWTGenerator } from "../../../config/jwt.adapter";
+import { sendSms } from "../../../config/sms.service";
 
 export class PasswordService {
     constructor(
@@ -147,14 +147,14 @@ export class PasswordService {
         }
     }
 
-    public async recuperarClaveSMS(telefono: string) {
+
+    public async recuperarClaveSMS(telefono: string, metadata?: { ip?: string, userAgent?: string }) {
         try {
             let usuario = await prisma.usuario.findFirst({
                 where: { telefono: telefono }
             });
 
             if (!usuario) {
-                // Fuzzy search logic
                 const cleanPhone = telefono.replace(/\s/g, '');
                 const isNumeric = /^\d+$/.test(cleanPhone);
 
@@ -190,32 +190,15 @@ export class PasswordService {
             });
 
             let domain = "app.lacarreta.com.gt";
-            // Force domain for WebOTP consistency
-            /* try {
-                if (process.env.FRONTEND_URL) {
-                    const url = new URL(process.env.FRONTEND_URL);
-                    domain = url.hostname;
-                }
-            } catch (e) { } */
-
             const body = `Tu código de recuperación para La Carreta es: ${code}.\n\n@${domain} #${code}`;
 
-            const client = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
-            const messageOptions: any = {
-                body: body,
-                to: usuario.telefono || telefono // Use stored phone if available to ensure correct format
-            };
-
-            if (process.env.TWILIO_MESSAGING_SERVICE_SID) {
-                messageOptions.messagingServiceSid = process.env.TWILIO_MESSAGING_SERVICE_SID;
-            }
-            if (process.env.TWILIO_SENDER_ID) {
-                messageOptions.from = process.env.TWILIO_SENDER_ID;
-            } else if (!process.env.TWILIO_MESSAGING_SERVICE_SID) {
-                messageOptions.from = process.env.TWILIO_PHONE_NUMBER;
-            }
-
-            await client.messages.create(messageOptions);
+            await sendSms(
+                usuario.telefono || telefono,
+                body,
+                'PASSWORD_RECOVERY_SMS',
+                usuario.id,
+                metadata
+            );
 
             return { message: "Código enviado exitosamente", maskedPhone: (usuario.telefono || telefono).slice(-4) };
 
@@ -226,11 +209,11 @@ export class PasswordService {
         }
     }
 
+
     public async verificarCodigoRecuperacionSMS(telefono: string, code: string) {
         let usuario = await prisma.usuario.findFirst({ where: { telefono } });
 
         if (!usuario) {
-            // Fuzzy search logic
             const cleanPhone = telefono.replace(/\s/g, '');
             const isNumeric = /^\d+$/.test(cleanPhone);
 
@@ -303,7 +286,6 @@ export class PasswordService {
                     });
                 } catch (e) {
                     console.warn("Failed to update Firebase password during SMS reset", e);
-                    // Don't throw, let local update persist
                 }
             }
 
