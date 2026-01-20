@@ -1,16 +1,8 @@
 import { Request, Response } from 'express';
-import twilio from 'twilio';
 import { prisma } from '../../data/postgres';
 import { RecaptchaService } from '../../infrastructure/services/recaptcha.service';
+import { sendSms } from '../../config/sms.service';
 export class SmsController {
-  private client: twilio.Twilio;
-
-  constructor() {
-    this.client = twilio(
-      process.env.TWILIO_ACCOUNT_SID!,
-      process.env.TWILIO_AUTH_TOKEN!
-    );
-  }
 
   public sendSms = async (req: Request, res: Response): Promise<any> => {
     const { to, captchaToken } = req.body;
@@ -50,7 +42,7 @@ export class SmsController {
       let domain = "app.lacarreta.com.gt";
       try {
         if (process.env.FRONTEND_URL) {
-          const urlString = process.env.FRONTEND_URL || "http://app.lacarreta.com.gt";
+          const urlString = process.env.FRONTEND_URL;
           const url = new URL(urlString);
           domain = url.hostname;
         }
@@ -59,23 +51,17 @@ export class SmsController {
       }
 
       const body = `Tu código de verificación de La Carreta es: ${code}.\n\n@${domain} #${code}`;
+      const ip = (req.headers['x-forwarded-for'] as string) || req.ip;
+      const userAgent = req.headers['user-agent'];
 
-      const messageOptions: any = {
-        body: body,
-        to: to
-      };
+      const message = await sendSms(
+        to,
+        body,
+        'OTP_REQUEST',
+        user.id,
+        { ip, userAgent }
+      );
 
-      if (process.env.TWILIO_MESSAGING_SERVICE_SID) {
-        messageOptions.messagingServiceSid = process.env.TWILIO_MESSAGING_SERVICE_SID;
-      }
-
-      if (process.env.TWILIO_SENDER_ID) {
-        messageOptions.from = process.env.TWILIO_SENDER_ID;
-      } else if (!process.env.TWILIO_MESSAGING_SERVICE_SID) {
-        messageOptions.from = process.env.TWILIO_PHONE_NUMBER;
-      }
-
-      const message = await this.client.messages.create(messageOptions);
       res.status(200).json({ sid: message.sid, status: message.status });
 
     } catch (err: any) {

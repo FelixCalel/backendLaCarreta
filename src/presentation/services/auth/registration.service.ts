@@ -7,13 +7,14 @@ import { prisma } from "../../../data/postgres";
 import { bcrypAdapter } from "../../../config/bcrypt.adapter";
 import * as path from "path";
 import { RecaptchaService } from '../../../infrastructure/services/recaptcha.service';
+import { sendSms } from "../../../config/sms.service";
 
 export class RegistrationService {
     constructor(
         private readonly emailServices: EmailService,
     ) { }
 
-    public async registroUsuario(dto: RegistroUsuarioDto, frontendUrl: string = envs.FRONTEND_URL) {
+    public async registroUsuario(dto: RegistroUsuarioDto, frontendUrl: string = envs.FRONTEND_URL, metadata?: { ip?: string, userAgent?: string }) {
         if (!dto.paisId)
             throw CustomError.badRequest("El campo paisId es requerido.");
         if (!dto.correo && !dto.telefono)
@@ -98,6 +99,28 @@ export class RegistrationService {
                     roleId: dto.roleId ?? 0,
                 },
             });
+
+            if (dto.telefono) {
+                const code = Math.floor(100000 + Math.random() * 900000).toString();
+                await prisma.usuario.update({
+                    where: { id: usuario.id },
+                    data: {
+                        otpCode: code,
+                        otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000)
+                    }
+                });
+
+                let domain = "app.lacarreta.com.gt";
+                const body = `Tu código de verificación de La Carreta es: ${code}.\n\n@${domain} #${code}`;
+
+                await sendSms(
+                    dto.telefono,
+                    body,
+                    'REGISTRATION_VERIFICATION',
+                    usuario.id,
+                    metadata
+                );
+            }
 
             const { contrasena, ...rest } = usuario;
             return { usuario: rest, token: "" };
