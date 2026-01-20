@@ -174,7 +174,7 @@ export class SapFunctionsService {
                 U_FacNom: pedido.deudor.nombre,
                 U_SubCliente: pedido.tienda.nombre.toUpperCase(),
                 nit: pedido.deudor.nit,
-                fechaEntrega: pedido.fechaOrden.toISOString().slice(0, 10),
+                fechaEntrega: (pedido.fechaOrdenDisplay || pedido.fechaOrden).toISOString().slice(0, 10),
                 comentarios: pedido.comentarioDisplay?.trim() ?? '',
                 detalles: JSON.stringify(lineas)
             };
