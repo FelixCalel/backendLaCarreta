@@ -19,10 +19,14 @@ export class UsuarioController {
     }
 
     try {
-      const frontendUrl = req.headers.origin || process.env.FRONTEND_URL || "http://localhost:5173";
+      const frontendUrl = req.headers.origin || process.env.FRONTEND_URL;
+      const ip = (req.headers['x-forwarded-for'] as string) || req.ip;
+      const userAgent = req.headers['user-agent'];
+
       const usuario = await this.authExternoService.registroUsuario(
         registroUsuarioDto!,
-        frontendUrl
+        frontendUrl,
+        { ip, userAgent }
       );
       res
         .status(201)
@@ -50,7 +54,10 @@ export class UsuarioController {
         .json({ error });
     }
     try {
-      const result = await this.authExternoService.login(loginUsuarioDto!);
+      const ip = (req.headers['x-forwarded-for'] as string) || req.ip;
+      const userAgent = req.headers['user-agent'];
+
+      const result = await this.authExternoService.login(loginUsuarioDto!, { ip, userAgent });
       return res.status(200).json(result);
     } catch (err) {
       if (err instanceof CustomError) {
@@ -172,7 +179,10 @@ export class UsuarioController {
       const { telefono } = req.body;
       if (!telefono) return res.status(400).json({ message: "Teléfono requerido." });
 
-      const result = await this.authExternoService.recuperarClaveSMS(telefono);
+      const ip = (req.headers['x-forwarded-for'] as string) || req.ip;
+      const userAgent = req.headers['user-agent'];
+
+      const result = await this.authExternoService.recuperarClaveSMS(telefono, { ip, userAgent });
       return res.status(200).json(result);
     } catch (error) {
       if (error instanceof CustomError) {

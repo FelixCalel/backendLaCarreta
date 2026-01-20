@@ -487,6 +487,7 @@ model Usuario {
   rutas                 Ruta[]                         @relation("UsuarioRutas")
   Rechazo               Rechazo[]
   Notificacion          Notificacion[]
+  smsAudits             SmsAudit[]
 
   // Auditoria
   paisesCreados         Pais[]                @relation("CreadorPais")
@@ -981,4 +982,24 @@ model Notificacion {
   @@index([usuarioId])
   @@index([pedidoId])
   @@map("notificaciones")
+}
+
+model SmsAudit {
+  id        Int      @id @default(autoincrement())
+  to        String
+  body      String?
+  sid       String?
+  status    String?
+  context   String   // e.g., 'LOGIN', 'REGISTER', 'PASSWORD_RECOVERY'
+  ip        String?
+  userAgent String?
+  metadata  Json?
+  usuarioId Int?
+  usuario   Usuario? @relation(fields: [usuarioId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([usuarioId])
+  @@index([to])
+  @@index([context])
+  @@map("sms_audit")
 }
