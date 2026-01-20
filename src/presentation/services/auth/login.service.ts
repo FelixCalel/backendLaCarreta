@@ -5,7 +5,7 @@ import { LoginUsuarioDto } from "../../../domain/dtos/socios/auth_externos/login
 import { CustomError } from "../../../domain/errors/custom.error";
 import { prisma } from "../../../data/postgres";
 import { bcrypAdapter } from "../../../config/bcrypt.adapter";
-import twilio from "twilio";
+import { sendSms } from "../../../config/sms.service";
 
 export class LoginService {
     constructor() { }
@@ -39,7 +39,7 @@ export class LoginService {
         }
     }
 
-    public async login(loginUsuarioDto: LoginUsuarioDto) {
+    public async login(loginUsuarioDto: LoginUsuarioDto, metadata?: { ip?: string, userAgent?: string }) {
         try {
             const { identifier, contrasena } = loginUsuarioDto;
 
@@ -78,7 +78,6 @@ export class LoginService {
 
             if (!usuario) {
                 if (!usuario) {
-                    // User requested explicit message for non-existent users
                     throw CustomError.badRequest("El usuario no está registrado.");
                 }
             }
@@ -128,35 +127,16 @@ export class LoginService {
             });
 
             let domain = "app.lacarreta.com.gt";
-            // Uncomment to use dynamic domain, but prefer hardcoded for production consistency
-            /* try {
-                const url = new URL(envs.FRONTEND_URL);
-                domain = url.hostname;
-            } catch (e) {
-                console.warn("Invalid FRONTEND_URL parsed, using default domain for WebOTP");
-            } */
-
-            const client = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
 
             const body = `Tu código de acceso de La Carreta es: ${code}.\n\n@${domain} #${code}`;
 
-            const messageOptions: any = {
-                body: body,
-                to: phoneToSend
-            };
-
-            if (process.env.TWILIO_MESSAGING_SERVICE_SID) {
-                messageOptions.messagingServiceSid = process.env.TWILIO_MESSAGING_SERVICE_SID;
-            }
-
-            if (process.env.TWILIO_SENDER_ID) {
-                messageOptions.from = process.env.TWILIO_SENDER_ID;
-            } else if (!process.env.TWILIO_MESSAGING_SERVICE_SID) {
-                messageOptions.from = process.env.TWILIO_PHONE_NUMBER;
-            }
-
-            console.log("Enviando SMS con opciones:", { ...messageOptions, body: "***" });
-            await client.messages.create(messageOptions);
+            await sendSms(
+                phoneToSend,
+                body,
+                'LOGIN_2FA',
+                usuario.id,
+                metadata
+            );
 
             return {
                 status: '2fa_required',

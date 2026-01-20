@@ -25,16 +25,16 @@ export class AuthExternoService {
     this.adminService = new AdminService(usuarioRepository);
   }
 
-  public registroUsuario(dto: RegistroUsuarioDto, frontendUrl?: string) {
-    return this.registrationService.registroUsuario(dto, frontendUrl);
+  public registroUsuario(dto: RegistroUsuarioDto, frontendUrl?: string, metadata?: { ip?: string, userAgent?: string }) {
+    return this.registrationService.registroUsuario(dto, frontendUrl, metadata);
   }
 
   public verifyUserPhone(telefono: string, code: string) {
     return this.loginService.verifyUserPhone(telefono, code);
   }
 
-  public login(loginUsuarioDto: LoginUsuarioDto) {
-    return this.loginService.login(loginUsuarioDto);
+  public login(loginUsuarioDto: LoginUsuarioDto, metadata?: { ip?: string, userAgent?: string }) {
+    return this.loginService.login(loginUsuarioDto, metadata);
   }
 
   public verifyLogin2FA(userId: number, code: string) {
@@ -69,8 +69,8 @@ export class AuthExternoService {
     return this.passwordService.cambio_clave(dto);
   }
 
-  public recuperarClaveSMS(telefono: string) {
-    return this.passwordService.recuperarClaveSMS(telefono);
+  public recuperarClaveSMS(telefono: string, metadata?: { ip?: string, userAgent?: string }) {
+    return this.passwordService.recuperarClaveSMS(telefono, metadata);
   }
 
   public verificarCodigoRecuperacionSMS(telefono: string, code: string) {
