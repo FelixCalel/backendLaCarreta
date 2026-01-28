@@ -14,7 +14,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
     createDetalleOrdenDto: CreateDetalleOrdenDto
   ): Promise<DetalleOrden> {
     try {
-      // Validación: ¿ya existe el producto en el pedido?
       const existe = await prisma.detalleOrden.findFirst({
         where: {
           pedidoId: createDetalleOrdenDto.pedidoId,
@@ -120,8 +119,8 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
           select: {
             deudorId: true,
             tiendaId: true,
-            comentarioDisplay: true, // Trae el comentario de la orden
-            fechaOrdenDisplay: true, // Trae la fecha de la orden
+            comentarioDisplay: true,
+            fechaOrdenDisplay: true,
           },
         },
       },
@@ -138,8 +137,8 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         nombreProducto: data.producto?.nombre,
         codigo: data.producto?.codigo,
         cantidadDisponible: data.producto?.cantidadDisponible,
-        comentarioDisplay: data.pedido?.comentarioDisplay, // Asocia el comentario a todos los detalles
-        fechaOrdenDisplay: data.pedido?.fechaOrdenDisplay, // Asocia la fecha a todos los detalles
+        comentarioDisplay: data.pedido?.comentarioDisplay,
+        fechaOrdenDisplay: data.pedido?.fechaOrdenDisplay,
       })
     );
   }
@@ -170,7 +169,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
       `Obteniendo todos los productos activos para deudorId: ${deudorId}, pedidoId: ${pedidoId}, tiendaId: ${tiendaId}`
     );
 
-    // 1. Obtener todos los productos activos asociados al deudor
     const productos = await prisma.producto.findMany({
       where: {
         estaActivo: true,
@@ -198,7 +196,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
 
     console.log(`Se encontraron ${productos.length} productos activos.`);
 
-    // 2. Obtener los detalles que YA existen en el pedido para no duplicarlos
     const detallesExistentes = await prisma.detalleOrden.findMany({
       where: {
         pedidoId: pedidoId,
@@ -209,11 +206,9 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
 
     const idsExistentes = new Set(detallesExistentes.map((d) => d.productoId));
 
-    // 3. Filtrar los productos que NO están en el pedido
     const productosNuevos = productos.filter((p) => !idsExistentes.has(p.id));
 
     if (productosNuevos.length > 0) {
-      // 4. Insertar masivamente los nuevos detalles
       await prisma.detalleOrden.createMany({
         data: productosNuevos.map((p) => ({
           pedidoId: pedidoId,
@@ -228,9 +223,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
       console.log("Todos los productos activos ya estaban en el pedido.");
     }
 
-    // 5. Devolver TODOS los detalles del pedido (nuevos + existentes) enriquecidos con info del producto
-    //    Podríamos hacer un findMany final o construir la respuesta en memoria.
-    //    Para consistencia y asegurar IDs correctos, hacemos un query final de los detalles de estos productos.
     const detallesFinales = await prisma.detalleOrden.findMany({
       where: {
         pedidoId: pedidoId,
@@ -331,27 +323,40 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         estadoId: { in: [2, 3, 5] },
       },
       orderBy: { fechaOrden: "desc" },
-      include: { detallesPedido: true },
+      include: {
+        detallesPedido: {
+          include: {
+            producto: true,
+          },
+        },
+      },
     });
 
-    if (!pedidoAnterior)
+    if (!pedidoAnterior) {
       throw CustomError.notFound("No existe un pedido aprobado anterior.");
+    }
 
     if (pedidoAnterior.detallesPedido.length === 0)
       throw CustomError.badRequest(
         "El último pedido no tiene detalles que copiar."
       );
 
-    await prisma.detalleOrden.createMany({
-      data: pedidoAnterior.detallesPedido.map((d) => ({
-        pedidoId: pedidoNuevo.id,
-        productoId: d.productoId,
-        cantidad: d.cantidad,
-        precio: d.precio,
-        // createdBy: usuarioId, // Comentado temporalmente hasta que se ejecute la migración
-      })),
-      skipDuplicates: true,
-    });
+    const detallesActivos = pedidoAnterior.detallesPedido.filter(
+      (d) => d.producto && d.producto.estaActivo
+    );
+
+    if (detallesActivos.length > 0) {
+      await prisma.detalleOrden.createMany({
+        data: detallesActivos.map((d) => ({
+          pedidoId: pedidoNuevo.id,
+          productoId: d.productoId,
+          cantidad: d.cantidad,
+          precio: d.precio,
+          createdBy: usuarioId,
+        })),
+        skipDuplicates: true,
+      });
+    }
 
     const detallesNuevos = await prisma.detalleOrden.findMany({
       where: { pedidoId: pedidoNuevo.id },
@@ -403,7 +408,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
       const nombreCorrelativo = raw.pedido.deudor.correlativo;
       const provId = raw.proveedor?.id;
       const provName = raw.proveedor?.nombre ?? "Sin proveedores";
-      // Consolidar solo por productoId y deudorId
       const key = `${raw.productoId}_${deudorId}`;
 
       const entidad = DetalleOrden.fromObject({
@@ -421,7 +425,6 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
           deudorId,
           nombreDeudor,
           nombreCorrelativo,
-          // fechaOrden: raw.pedido.fechaOrden, // ya no se usa para agrupar
           cantidadTotal: entidad.cantidad,
           items: [entidad],
           proveedorId: provId ? [provId] : [],
