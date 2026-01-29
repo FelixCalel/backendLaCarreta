@@ -132,9 +132,14 @@ export class SapFunctionsService {
     }
 
 
-    async exportarPedidosPendientes(dbsap: string, ipsap: string): Promise<ResultadoExport[]> {
+    async exportarPedidosPendientes(dbsap: string, ipsap: string, orderIds?: number[]): Promise<ResultadoExport[]> {
+        const whereClause: any = { estadoId: 3 };
+        if (orderIds && orderIds.length > 0) {
+            whereClause.id = { in: orderIds };
+        }
+
         const pedidos = await prisma.pedido.findMany({
-            where: { estadoId: 3 },
+            where: whereClause,
             include: {
                 deudor: true,
                 tienda: true,
@@ -190,7 +195,6 @@ export class SapFunctionsService {
                 const okByJson = parsed && /^(success|ok)$/i.test(String(parsed.status));
                 const ok = okByPrefix || okByJson;
                 const { docNum, docEntry } = parsed ?? this.extractDocIds(resp);
-
                 const isSuccess = ok && typeof docNum === 'number' && typeof docEntry === 'number';
                 if (isSuccess) {
                     resultados.push({
@@ -209,6 +213,17 @@ export class SapFunctionsService {
                             comentarioDisplay: pedido.comentarioDisplay ?? null,
                         }
                     });
+
+                    try {
+                        WssService.instance.sendMessage('on-order-status-changed', {
+                            pedidoId: pedido.id,
+                            estadoId: 5,
+                            deudorId: pedido.deudorId,
+                            tiendaId: pedido.tiendaId
+                        });
+                    } catch (error) {
+                        console.error('Error emitting WSS event:', error);
+                    }
 
                 } else {
                     const errorMessage = parsed?.message || `Respuesta de SAP no reconocida como exitosa: ${resp}`;
@@ -360,8 +375,6 @@ export class SapFunctionsService {
 
         return resultados;
     }
-
-
 
     public async listarCatalogoSap() {
         console.log("Iniciando la solicitud del catálogo de SAP...");

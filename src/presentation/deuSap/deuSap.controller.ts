@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
 import { SapFunctionsService } from '../services/sap-ws/sapFuncs.service';
-// import { consultaClientesAsync } from '../../config/soapCliente.adapter';
 
 export class SapController {
     constructor(
@@ -36,14 +35,14 @@ export class SapController {
     }
 
     public exportarPedidosSAP = async (req: Request, res: Response) => {
-        const { dbsap, ipsap } = req.body;
+        const { dbsap, ipsap, ids } = req.body;
         if (!dbsap || !ipsap) {
             return res.status(400).json({
                 msg: 'Debe enviar "dbsap" e "ipsap" en el cuerpo de la petición',
             });
         }
         try {
-            const resultado = await this.clientes.exportarPedidosPendientes(dbsap, ipsap);
+            const resultado = await this.clientes.exportarPedidosPendientes(dbsap, ipsap, ids);
             return res.status(200).json({ enviados: resultado });
         } catch (error) {
             return res.status(500).json({

@@ -14,6 +14,7 @@ export class UpdatePedidosDto {
         public fechaOrdenDisplay?: Date | null,
         public actualizadoEl?: Date,
         public isActive?: boolean,
+        public updatedBy?: number,
     ) { }
 
     get values() {
@@ -31,6 +32,7 @@ export class UpdatePedidosDto {
         if (this.fechaOrdenDisplay) returnObj.fechaOrdenDisplay = this.fechaOrdenDisplay;
         if (this.actualizadoEl) returnObj.actualizadoEl = this.actualizadoEl;
         if (this.isActive) returnObj.isActive = this.isActive;
+        if (this.updatedBy) returnObj.updatedBy = this.updatedBy;
 
         return returnObj;
     }
@@ -49,7 +51,8 @@ export class UpdatePedidosDto {
             fechaOrden,
             fechaOrdenDisplay,
             actualizadoEl,
-            isActive
+            isActive,
+            updatedBy
         } = props
 
         let newUpdatedAt = new Date();
@@ -73,6 +76,7 @@ export class UpdatePedidosDto {
             fechaOrden,
             fechaOrdenDisplay,
             actualizadoEl,
-            isActive)];
+            isActive,
+            updatedBy)];
     }
 }
