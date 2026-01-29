@@ -34,7 +34,7 @@ export abstract class DetalleOrdenDatasource {
     updateDetalleOrdenDto: UpdateDetalleOrdenDto
   ): Promise<DetalleOrden>;
 
-  abstract delete(id: number): Promise<void>;
+  abstract delete(id: number, userId?: number): Promise<void>;
 
   abstract getPedidoModeloByDeudorId(
     deudorId: number,

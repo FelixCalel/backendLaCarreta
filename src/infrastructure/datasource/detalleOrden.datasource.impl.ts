@@ -52,7 +52,17 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         throw CustomError.badRequest("El Producto no existe");
       }
 
-      console.log("Detalle de Orden creado exitosamente:", newDetalle);
+      if (createDetalleOrdenDto.createdBy || createDetalleOrdenDto.updatedBy) {
+        const auditUser = createDetalleOrdenDto.createdBy || createDetalleOrdenDto.updatedBy;
+        prisma.pedido.update({
+          where: { id: createDetalleOrdenDto.pedidoId },
+          data: {
+            updatedBy: auditUser,
+            actualizadoEl: new Date()
+          }
+        }).catch(console.error);
+      }
+
       return DetalleOrden.fromObject(newDetalle);
     } catch (error) {
       if (error instanceof CustomError) {
@@ -143,7 +153,7 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
     );
   }
 
-  async delete(id: number): Promise<void> {
+  async delete(id: number, userId?: number): Promise<void> {
     const detalleExistente = await prisma.detalleOrden.findUnique({
       where: { id: id },
     });
@@ -157,7 +167,18 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
     await prisma.detalleOrden.delete({
       where: { id: detalleExistente.id },
     });
-    console.log("Detalle de Orden eliminado exitosamente");
+
+    if (userId) {
+      prisma.pedido.update({
+        where: { id: detalleExistente.pedidoId },
+        data: {
+          updatedBy: userId,
+          actualizadoEl: new Date()
+        }
+      }).catch(err => {
+        console.error(`Error updating parent pedido ${detalleExistente.pedidoId} audit fields:`, err);
+      });
+    }
   }
 
   async getPedidoModeloByDeudorId(
@@ -277,7 +298,17 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
           producto: true,
         },
       });
-      console.log("Detalle de Orden actualizado exitosamente:", updatedDetalle);
+
+      if (updateDetalleOrdenDto.updatedBy) {
+        prisma.pedido.update({
+          where: { id: updatedDetalle.pedidoId },
+          data: {
+            updatedBy: updateDetalleOrdenDto.updatedBy,
+            actualizadoEl: new Date()
+          }
+        }).catch(console.error);
+      }
+
       return DetalleOrden.fromObject(updatedDetalle);
     } catch (error) {
       if (error instanceof Error) {

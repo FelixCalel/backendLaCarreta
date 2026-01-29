@@ -24,7 +24,8 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     creadoEl: new Date(),
                     fechaOrden: createPedidosDto.fechaOrden ?? new Date(),
                     fechaOrdenDisplay: createPedidosDto.fechaOrdenDisplay ?? new Date(),
-                    actualizadoEl: new Date()
+                    actualizadoEl: new Date(),
+                    createdBy: createPedidosDto.createdBy,
                 }
             });
 
@@ -55,7 +56,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         pedidoId: newDoc.id,
                         estadoId: newDoc.estadoId,
                         creadoEl: notificacion.creadoEl,
-                        data: { pedidoId: newDoc.id }
+                        data: { pedidoId: newDoc.id, estadoId: newDoc.estadoId }
                     });
                 }
 
@@ -83,7 +84,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                             titulo,
                             mensaje,
                             tipo: 'info',
-                            data: { pedidoId: newDoc.id, estadoId: newDoc.estadoId },
+                            data: { pedidoId: newDoc.id, estadoId: newDoc.estadoId, rutaId: tienda.rutaId },
                             pedidoId: newDoc.id
                         });
 
@@ -95,8 +96,9 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                             tipo: 'info',
                             pedidoId: newDoc.id,
                             estadoId: newDoc.estadoId,
+                            rutaId: tienda.rutaId,
                             creadoEl: notificacion.creadoEl,
-                            data: { pedidoId: newDoc.id }
+                            data: { pedidoId: newDoc.id, rutaId: tienda.rutaId }
                         });
                     }
                 }
@@ -285,6 +287,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
         if (comentario !== undefined) data.comentario = comentario;
         if (comentarioDisplay !== undefined) data.comentarioDisplay = comentarioDisplay;
+        if (updatePedidosDto.updatedBy) (data as any).updatedBy = updatePedidosDto.updatedBy;
 
         if (Object.keys(data).length === 0) {
             throw new CustomError(
@@ -318,8 +321,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             }
         });
 
-        console.log('Datos a actualizar en la DB:', cleanUpdateData);
-
         const updatedDoc = await prisma.pedido.update({
             where: { id },
             data: cleanUpdateData,
@@ -329,10 +330,9 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             try {
                 const notificacionService = new NotificacionService();
 
-                // [NEW] Emitir evento de cambio de estado para actualización en tiempo real
                 WssService.instance.sendMessage('on-order-status-changed', {
                     pedidoId: updatedDoc.id,
-                    estadoId: updatedDoc.estadoId, // 3=Aprobado, 2=Pendiente, 5=Exportado, etc.
+                    estadoId: updatedDoc.estadoId,
                     deudorId: updatedDoc.deudorId,
                     tiendaId: updatedDoc.tiendaId
                 });
@@ -493,7 +493,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                                     titulo: tituloNotif,
                                     mensaje: mensajeNotif,
                                     tipo: tipoNotif,
-                                    data: { pedidoId: updatedDoc.id, estadoId: updatedDoc.estadoId },
+                                    data: { pedidoId: updatedDoc.id, estadoId: updatedDoc.estadoId, rutaId: tienda.rutaId },
                                     pedidoId: updatedDoc.id
                                 });
                             }
@@ -506,8 +506,9 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                                 tipo: notificacion.tipo,
                                 pedidoId: updatedDoc.id,
                                 estadoId: updatedDoc.estadoId,
+                                rutaId: tienda.rutaId,
                                 creadoEl: notificacion.creadoEl,
-                                data: { pedidoId: updatedDoc.id }
+                                data: { pedidoId: updatedDoc.id, rutaId: tienda.rutaId }
                             });
                         }
                     }
@@ -612,7 +613,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                                 pedidoId: updatedDoc.id,
                                 estadoId: updatedDoc.estadoId,
                                 creadoEl: notificacion.creadoEl,
-                                data: { pedidoId: updatedDoc.id }
+                                data: { pedidoId: updatedDoc.id, rutaId: tienda.rutaId }
                             });
                         }
                     }
@@ -625,16 +626,9 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         return Pedido.fromObject(updatedDoc);
     }
     async getHistoryByUser(userId: number, roleId: number, status?: number, page: number = 1, limit: number = 200, filters?: any): Promise<{ data: Pedido[], total: number }> {
-        // Base Access Control
         let whereClause: any = {};
 
         if (roleId === 1) {
-            // Admin sees all? Or adhering to strict rules?
-            // Assuming Admin sees all, but let's stick to previous logic if valid.
-            // Actually, previous logic was: OR [ {usuarioId}, {tienda...} ].
-            // If Admin wants to see Global History, this might be limiting.
-            // But let's assume the previous logic was correct for the context.
-            // Re-using the logic found in lines 620-633:
             whereClause = {
                 OR: [
                     { usuarioId: userId },
@@ -649,9 +643,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     }
                 ]
             };
-            // Override for Admin if necessary?
-            // If roleId === 1, usually they want to see ALL orders.
-            // I will enable ALL for Role 1 to be safe, as "Historial" implies global for Admin.
             whereClause = {};
         } else {
             whereClause = {
@@ -670,37 +661,28 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             };
         }
 
-        if (status) {
+        if (status !== undefined && status !== null) {
             whereClause.estadoId = status;
+        } else {
+            whereClause.estadoId = { not: 1 };
         }
 
-        // Apply Server Filters (omitted for brevity in log but present in logic)
-        // ...
-
-        console.log('getHistoryByUser Datasource:', { page, limit, skip: (page - 1) * limit });
-
-        // Apply Server Filters
-
-        // Apply Server Filters
         if (filters) {
             if (filters.tienda) {
-                whereClause.tienda = { nombre: filters.tienda };
+                whereClause.tienda = { nombre: { contains: filters.tienda.trim(), mode: 'insensitive' } };
             }
             if (filters.deudor) {
-                whereClause.deudor = { nombre: filters.deudor };
+                whereClause.deudor = { nombre: { contains: filters.deudor.trim(), mode: 'insensitive' } };
             }
             if (filters.usuario) {
-                // Handle potential "First Last" or just "First".
-                // The frontend sends what it sees in the column.
-                // Verify mapping: map has date.usuario?.nombre
-                whereClause.usuario = { nombre: filters.usuario };
+                whereClause.usuario = { nombre: { contains: filters.usuario.trim(), mode: 'insensitive' } };
             }
             if (filters.fechaInicio || filters.fechaFin) {
                 whereClause.creadoEl = {};
                 if (filters.fechaInicio) whereClause.creadoEl.gte = new Date(filters.fechaInicio);
                 if (filters.fechaFin) {
                     const endDate = new Date(filters.fechaFin);
-                    endDate.setHours(23, 59, 59, 999); // Include full end day
+                    endDate.setHours(23, 59, 59, 999);
                     whereClause.creadoEl.lte = endDate;
                 }
             }
@@ -721,8 +703,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                 skip: (page - 1) * limit
             })
         ]);
-        return { total, data: this.mapToEntities(pedidosDB) }; // Using helper map if available or defining it.
-        // Wait, mapToEntities is not defined here. I must use the existing mapping logic.
+        return { total, data: this.mapToEntities(pedidosDB) };
     }
 
     async getHistoryFilters(userId: number, roleId: number): Promise<{ tiendas: string[], deudores: string[], usuarios: string[] }> {
@@ -771,7 +752,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         };
     }
 
-    // Helper to keep formatting correct
     private mapToEntities(pedidosDB: any[]): Pedido[] {
         return pedidosDB.map(data => Pedido.fromObject({
             ...data,
@@ -783,6 +763,4 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             apellidoUsuario: data.usuario?.apellido?.trim(),
         }));
     }
-
-
 }
