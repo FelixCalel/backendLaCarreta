@@ -86,8 +86,6 @@ export class TiendaDataSourceImpl implements TiendaDatasource {
             }
         });
 
-        console.log('Datos a actualizar en la DB:', cleanUpdateData);
-
         const updatedDoc = await prisma.tienda.update({
             where: { id },
             data: cleanUpdateData,

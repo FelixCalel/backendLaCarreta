@@ -39,13 +39,17 @@ export class DetalleOrdenController {
   };
 
   public create = async (req: Request, res: Response) => {
-    // Extraer el userId del token de autenticación
-    const userId = (req as any).user?.id ?? AuthMiddleware.extractUserId(req);
+    let userId = (req as any).user?.id;
+    if (!userId) {
+      userId = AuthMiddleware.extractUserId(req);
+    }
+
+    const finalUserId = userId ? Number(userId) : (req.body.createdBy ? Number(req.body.createdBy) : null);
 
     const [error, createDetalleOrdenDto] = CreateDetalleOrdenDto.create({
       ...req.body,
-      createdBy: userId ? Number(userId) : null,
-      updatedBy: userId ? Number(userId) : null,
+      createdBy: finalUserId,
+      updatedBy: finalUserId,
     });
 
     if (error) {
@@ -69,8 +73,14 @@ export class DetalleOrdenController {
     const { id } = req.params;
 
     try {
+      let userId = (req as any).user?.id;
+      if (!userId) {
+        userId = AuthMiddleware.extractUserId(req);
+      }
+      const finalUserId = userId ? Number(userId) : null;
+
       await new DeleteDetalleOrdenCase(this.detalleOrdenRepository)
-        .execute(Number(id))
+        .execute(Number(id), finalUserId ?? undefined)
         .then(() =>
           res
             .status(200)
@@ -126,14 +136,18 @@ export class DetalleOrdenController {
     const { id, pedidoId } = req.params;
     const { cantidad } = req.body;
 
-    // Extraer el userId del token de autenticación
-    const userId = (req as any).user?.id ?? AuthMiddleware.extractUserId(req);
+    let userId = (req as any).user?.id;
+    if (!userId) {
+      userId = AuthMiddleware.extractUserId(req);
+    }
+
+    const finalUserId = userId ? Number(userId) : (req.body.updatedBy ? Number(req.body.updatedBy) : null);
 
     const [error, updateDetalleOrdenDto] = UpdateDetalleOrdenDto.create({
       id: Number(id),
       pedidoId: Number(pedidoId),
       cantidad: cantidad,
-      updatedBy: userId ? Number(userId) : null,
+      updatedBy: finalUserId,
     });
 
     if (error || !updateDetalleOrdenDto) {
@@ -173,7 +187,6 @@ export class DetalleOrdenController {
       return res.status(201).json(resultado);
     } catch (error) {
       if (error instanceof CustomError) {
-        // Si no existe un pedido anterior, no es un error fatal, simplemente no se copian detalles
         if (error.message === "No existe un pedido aprobado anterior") {
           return res.status(200).json({ message: "No hay pedidos anteriores para copiar, se inicia pedido vacío." });
         }
