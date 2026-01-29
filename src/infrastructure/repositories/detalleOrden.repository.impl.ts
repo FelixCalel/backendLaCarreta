@@ -38,8 +38,8 @@ export class DetalleOrdenRepositoryImpl implements DetalleOrdenRepository {
     return await this.datasource.create(createDetalleOrdenDto);
   }
 
-  async delete(id: number): Promise<void> {
-    await this.datasource.delete(id);
+  async delete(id: number, userId?: number): Promise<void> {
+    await this.datasource.delete(id, userId);
   }
 
   async getByPedidoId(pedidoId: number): Promise<DetalleOrden[]> {

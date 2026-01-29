@@ -27,7 +27,7 @@ export interface UpdateDetalleOrdenUseCase {
 }
 
 export interface DeleteDetalleOrdenUseCase {
-    execute(id: number, pedidoId: number): Promise<void>;
+    execute(id: number, userId?: number): Promise<void>;
 }
 
 

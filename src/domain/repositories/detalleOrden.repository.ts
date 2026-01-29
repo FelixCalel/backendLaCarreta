@@ -1,4 +1,3 @@
-// src/domain/repositories/detalleOrden.repository.ts
 import { ConsolidadoPorProducto } from "../datasources/detalleOrden.datasource";
 import { UpdateDetalleOrdenDto } from "../dtos/DetalleOrden/actualizar-detalleOrden.dto";
 import { CreateDetalleOrdenDto } from "../dtos/DetalleOrden/create-detalleOrden.dto";
@@ -12,7 +11,7 @@ export abstract class DetalleOrdenRepository {
 
   abstract create(dto: CreateDetalleOrdenDto): Promise<DetalleOrden>;
 
-  abstract delete(id: number): Promise<void>;
+  abstract delete(id: number, userId?: number): Promise<void>;
 
   abstract getByPedidoId(pedidoId: number): Promise<DetalleOrden[]>;
 
