@@ -320,6 +320,12 @@ model Pedido {
   usuarioEditor     Usuario?        @relation("EditorPedido", fields: [updatedBy], references: [id])
 
   @@index([usuarioId])
+  @@index([estadoId])
+  @@index([tiendaId])
+  @@index([deudorId])
+  @@index([creadoEl])
+  @@index([estadoId, creadoEl])
+  @@index([usuarioId, creadoEl])
   @@map("pedidos")
 }
 
@@ -990,7 +996,7 @@ model SmsAudit {
   body      String?
   sid       String?
   status    String?
-  context   String   // e.g., 'LOGIN', 'REGISTER', 'PASSWORD_RECOVERY'
+  context   String // e.g., 'LOGIN', 'REGISTER', 'PASSWORD_RECOVERY'
   ip        String?
   userAgent String?
   metadata  Json?
