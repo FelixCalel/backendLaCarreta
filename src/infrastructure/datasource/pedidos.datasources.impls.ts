@@ -24,7 +24,8 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     creadoEl: new Date(),
                     fechaOrden: createPedidosDto.fechaOrden ?? new Date(),
                     fechaOrdenDisplay: createPedidosDto.fechaOrdenDisplay ?? new Date(),
-                    actualizadoEl: new Date()
+                    actualizadoEl: new Date(),
+                    createdBy: createPedidosDto.createdBy,
                 }
             });
 
@@ -56,7 +57,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         estadoId: newDoc.estadoId,
                         tiendaId: newDoc.tiendaId,
                         creadoEl: notificacion.creadoEl,
-                        data: { pedidoId: newDoc.id, tiendaId: newDoc.tiendaId }
+                        data: { pedidoId: newDoc.id, estadoId: newDoc.estadoId }
                     });
                 }
 
@@ -68,8 +69,10 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                 if (tienda && tienda.rutaId) {
                     const vendedores = await prisma.usuario.findMany({
                         where: {
-                            roleId: 3,
-                            rutas: { some: { id: tienda.rutaId } }
+                            OR: [
+                                { roleId: 3, rutas: { some: { id: tienda.rutaId } } },
+                                { roleId: 1 } // Include Admins
+                            ]
                         }
                     });
 
@@ -84,7 +87,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                             titulo,
                             mensaje,
                             tipo: 'info',
-                            data: { pedidoId: newDoc.id, estadoId: newDoc.estadoId },
+                            data: { pedidoId: newDoc.id, estadoId: newDoc.estadoId, rutaId: tienda.rutaId },
                             pedidoId: newDoc.id
                         });
 
@@ -96,10 +99,9 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                             tipo: 'info',
                             pedidoId: newDoc.id,
                             estadoId: newDoc.estadoId,
-                            creadoEl: notificacion.creadoEl,
-                            tiendaId: newDoc.tiendaId,
                             rutaId: tienda.rutaId,
-                            data: { pedidoId: newDoc.id, tiendaId: newDoc.tiendaId, rutaId: tienda.rutaId }
+                            creadoEl: notificacion.creadoEl,
+                            data: { pedidoId: newDoc.id, rutaId: tienda.rutaId }
                         });
                     }
                 }
@@ -147,6 +149,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                 }
             },
             orderBy: { creadoEl: 'desc' },
+            take: 20,
         });
 
         return pedidosDB.map(data => Pedido.fromObject({
@@ -288,6 +291,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
         if (comentario !== undefined) data.comentario = comentario;
         if (comentarioDisplay !== undefined) data.comentarioDisplay = comentarioDisplay;
+        if (updatePedidosDto.updatedBy) (data as any).updatedBy = updatePedidosDto.updatedBy;
 
         if (Object.keys(data).length === 0) {
             throw new CustomError(
@@ -320,8 +324,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                 cleanUpdateData[key] = value;
             }
         });
-
-        console.log('Datos a actualizar en la DB:', cleanUpdateData);
 
         const updatedDoc = await prisma.pedido.update({
             where: { id },
@@ -426,8 +428,10 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     if (tienda && tienda.rutaId) {
                         const vendedores = await prisma.usuario.findMany({
                             where: {
-                                roleId: 3,
-                                rutas: { some: { id: tienda.rutaId } }
+                                OR: [
+                                    { roleId: 3, rutas: { some: { id: tienda.rutaId } } },
+                                    { roleId: 1 } // Include Admins
+                                ]
                             }
                         });
 
@@ -496,7 +500,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                                     titulo: tituloNotif,
                                     mensaje: mensajeNotif,
                                     tipo: tipoNotif,
-                                    data: { pedidoId: updatedDoc.id, estadoId: updatedDoc.estadoId },
+                                    data: { pedidoId: updatedDoc.id, estadoId: updatedDoc.estadoId, rutaId: tienda.rutaId },
                                     pedidoId: updatedDoc.id
                                 });
                             }
@@ -509,33 +513,13 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                                 tipo: notificacion.tipo,
                                 pedidoId: updatedDoc.id,
                                 estadoId: updatedDoc.estadoId,
+                                rutaId: tienda.rutaId,
                                 creadoEl: notificacion.creadoEl,
-                                data: { pedidoId: updatedDoc.id }
+                                data: { pedidoId: updatedDoc.id, rutaId: tienda.rutaId }
                             });
                         }
                     }
                 } else {
-                    const role3Notifs = await prisma.notificacion.findMany({
-                        where: {
-                            pedidoId: updatedDoc.id,
-                            usuario: { roleId: 3 }
-                        }
-                    });
-
-                    if (role3Notifs.length > 0) {
-                        await prisma.notificacion.deleteMany({
-                            where: { id: { in: role3Notifs.map(n => n.id) } }
-                        });
-
-                        role3Notifs.forEach(notif => {
-                            WssService.instance.sendMessage('notification-deleted', {
-                                id: notif.id,
-                                pedidoId: updatedDoc.id,
-                                usuarioId: notif.usuarioId
-                            });
-                        });
-                    }
-
                     const tienda = await prisma.tienda.findUnique({
                         where: { id: updatedDoc.tiendaId },
                         select: { rutaId: true }
@@ -544,8 +528,11 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     if (tienda && tienda.rutaId) {
                         const vendedores = await prisma.usuario.findMany({
                             where: {
-                                roleId: 2,
-                                rutas: { some: { id: tienda.rutaId } }
+                                OR: [
+                                    { roleId: 2, rutas: { some: { id: tienda.rutaId } } }, // Display (Role 2)
+                                    { roleId: 3, rutas: { some: { id: tienda.rutaId } } }, // Ventas (Role 3) - Mantener actualizado
+                                    { roleId: 1 } // Admin (Role 1) - Mantener actualizado
+                                ]
                             }
                         });
 
@@ -615,7 +602,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                                 pedidoId: updatedDoc.id,
                                 estadoId: updatedDoc.estadoId,
                                 creadoEl: notificacion.creadoEl,
-                                data: { pedidoId: updatedDoc.id }
+                                data: { pedidoId: updatedDoc.id, rutaId: tienda.rutaId }
                             });
                         }
                     }
@@ -645,9 +632,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     }
                 ]
             };
-            // Override for Admin if necessary?
-            // If roleId === 1, usually they want to see ALL orders.
-            // I will enable ALL for Role 1 to be safe, as "Historial" implies global for Admin.
             whereClause = {};
         } else {
             whereClause = {
@@ -666,21 +650,21 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
             };
         }
 
-        if (status) {
+        if (status !== undefined && status !== null) {
             whereClause.estadoId = status;
+        } else {
+            whereClause.estadoId = { not: 1 };
         }
-
-        console.log('getHistoryByUser Datasource:', { page, limit, skip: (page - 1) * limit });
 
         if (filters) {
             if (filters.tienda) {
-                whereClause.tienda = { nombre: filters.tienda };
+                whereClause.tienda = { nombre: { contains: filters.tienda.trim(), mode: 'insensitive' } };
             }
             if (filters.deudor) {
-                whereClause.deudor = { nombre: filters.deudor };
+                whereClause.deudor = { nombre: { contains: filters.deudor.trim(), mode: 'insensitive' } };
             }
             if (filters.usuario) {
-                whereClause.usuario = { nombre: filters.usuario };
+                whereClause.usuario = { nombre: { contains: filters.usuario.trim(), mode: 'insensitive' } };
             }
             if (filters.fechaInicio || filters.fechaFin) {
                 whereClause.creadoEl = {};
