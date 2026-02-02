@@ -68,8 +68,10 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                 if (tienda && tienda.rutaId) {
                     const vendedores = await prisma.usuario.findMany({
                         where: {
-                            roleId: 3,
-                            rutas: { some: { id: tienda.rutaId } }
+                            OR: [
+                                { roleId: 3, rutas: { some: { id: tienda.rutaId } } },
+                                { roleId: 1 } // Include Admins
+                            ]
                         }
                     });
 
@@ -146,6 +148,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                 }
             },
             orderBy: { creadoEl: 'desc' },
+            take: 20,
         });
 
         return pedidosDB.map(data => Pedido.fromObject({
@@ -423,8 +426,10 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     if (tienda && tienda.rutaId) {
                         const vendedores = await prisma.usuario.findMany({
                             where: {
-                                roleId: 3,
-                                rutas: { some: { id: tienda.rutaId } }
+                                OR: [
+                                    { roleId: 3, rutas: { some: { id: tienda.rutaId } } },
+                                    { roleId: 1 } // Include Admins
+                                ]
                             }
                         });
 
@@ -513,27 +518,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         }
                     }
                 } else {
-                    const role3Notifs = await prisma.notificacion.findMany({
-                        where: {
-                            pedidoId: updatedDoc.id,
-                            usuario: { roleId: 3 }
-                        }
-                    });
-
-                    if (role3Notifs.length > 0) {
-                        await prisma.notificacion.deleteMany({
-                            where: { id: { in: role3Notifs.map(n => n.id) } }
-                        });
-
-                        role3Notifs.forEach(notif => {
-                            WssService.instance.sendMessage('notification-deleted', {
-                                id: notif.id,
-                                pedidoId: updatedDoc.id,
-                                usuarioId: notif.usuarioId
-                            });
-                        });
-                    }
-
                     const tienda = await prisma.tienda.findUnique({
                         where: { id: updatedDoc.tiendaId },
                         select: { rutaId: true }
@@ -542,8 +526,11 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     if (tienda && tienda.rutaId) {
                         const vendedores = await prisma.usuario.findMany({
                             where: {
-                                roleId: 2,
-                                rutas: { some: { id: tienda.rutaId } }
+                                OR: [
+                                    { roleId: 2, rutas: { some: { id: tienda.rutaId } } }, // Display (Role 2)
+                                    { roleId: 3, rutas: { some: { id: tienda.rutaId } } }, // Ventas (Role 3) - Mantener actualizado
+                                    { roleId: 1 } // Admin (Role 1) - Mantener actualizado
+                                ]
                             }
                         });
 
