@@ -1,4 +1,4 @@
-import { CreateCiudadDto } from "../dtos/ciudad/create-ciuad";
+import { CreateCiudadDto } from "../dtos/ciudad/create-ciudad";
 import { UpdateCiudadDto } from "../dtos/ciudad/update.ciudad";
 import { Ciudad } from "../entities/ciudad.entity";
 
