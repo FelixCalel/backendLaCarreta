@@ -2,7 +2,7 @@ import { UpdateCiudadDto } from "../../domain/dtos/ciudad/update.ciudad";
 import { Ciudad } from "../../domain/entities/ciudad.entity";
 import { CustomError } from "../../domain/errors/custom.error";
 import { prisma } from "../../data/postgres";
-import { CreateCiudadDto } from "../../domain/dtos/ciudad/create-ciuad";
+import { CreateCiudadDto } from "../../domain/dtos/ciudad/create-ciudad";
 import { CiudadDatasource } from "../../domain/datasources/ciudad.datasource";
 
 export class CiudadDataSourceImpl implements CiudadDatasource {
