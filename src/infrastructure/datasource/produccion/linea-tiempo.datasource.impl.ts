@@ -11,8 +11,6 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
         });
 
         if (!pedidos.length) {
-            // No es un error, simplemente no hay nada que procesar.
-            // Devuelve un resultado exitoso indicando 0 procesados.
             return { procesados: 0, errores: [] };
         }
 

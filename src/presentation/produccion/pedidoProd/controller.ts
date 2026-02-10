@@ -30,14 +30,16 @@ export class PedidoProduccionController {
     }
   };
 
-  public getPedidosAgrupados = async (_req: Request, res: Response) => {
-    try {
-      const useCase = new GetAllPedidosAgrupadosCase(this.pedidoProduccionRepository);
-      const resultado = await useCase.execute();
-      return res.status(200).json(resultado);
-    } catch (error) {
-      return this.handleError(error, res);
-    }
+  public getAllPedidosAgrupados = (req: Request, res: Response) => {
+    const { etapaId, completed } = req.query;
+
+    const parsedEtapaId = etapaId ? Number(etapaId) : undefined;
+    const parsedCompleted = completed === 'true' ? true : (completed === 'false' ? false : undefined);
+
+    new GetAllPedidosAgrupadosCase(this.pedidoProduccionRepository)
+      .execute(parsedEtapaId, parsedCompleted)
+      .then(pedidos => res.json(pedidos))
+      .catch(error => this.handleError(error, res));
   };
 
   public getPedidoById = async (req: Request, res: Response) => {
@@ -57,7 +59,6 @@ export class PedidoProduccionController {
     }
   };
 
-  // Nuevo endpoint para obtener los detalles del pedido y su estado en producción
   public getDetallesYProduccion = async (req: Request, res: Response) => {
     const { id } = req.params;
 
@@ -66,7 +67,7 @@ export class PedidoProduccionController {
       const result = await useCase.execute(Number(id));
 
       if (!result || result.length === 0) {
-        return res.status(200).json([]); // Devolver array vacío si no hay resultados
+        return res.status(200).json([]);
       }
 
       return res.status(200).json(result);

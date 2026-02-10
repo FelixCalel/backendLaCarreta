@@ -18,8 +18,8 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
     }
   }
 
-  async getAllGroupedByPedido(): Promise<PedidoAgrupado[]> {
-    const agrupados = await this.dataSource.getAllGroupedByPedido();
+  async getAllGroupedByPedido(etapaId?: number, completed?: boolean): Promise<PedidoAgrupado[]> {
+    const agrupados = await this.dataSource.getAllGroupedByPedido(etapaId, completed);
     return agrupados.map(g => ({
       pedidoId: g.pedidoId,
       tienda: g.tienda,
@@ -63,7 +63,7 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
   async getDetallesProduccionPorPedido(pedidoId: number): Promise<any[]> {
     try {
       const detallesProduccion = await prisma.prod_pedido_produccion.findMany({
-        where: { id_detallePedido: { in: [pedidoId] } }, // Usamos `id_detallePedido` para filtrar
+        where: { id_detallePedido: { in: [pedidoId] } },
       });
       return detallesProduccion;
     } catch (error) {

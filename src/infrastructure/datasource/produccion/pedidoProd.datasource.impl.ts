@@ -58,7 +58,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 tienda: tienda.nombre,
                 pais: pais.nombre,
                 unidadMedida: r.unidadMedida.unidad,
-                etapaId: etapaActual?.id ?? 1,          // 1 = 'Orden Pedido'
+                etapaId: etapaActual?.id ?? 1,
                 etapaNombre: etapaActual?.nombre ?? 'Orden Pedido',
                 almacen: r.almacen ? { id: r.almacen.id, name: r.almacen.name } : null
             });
@@ -66,8 +66,26 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
     }
 
 
-    async getAllGroupedByPedido(): Promise<PedidoAgrupado[]> {
+    async getAllGroupedByPedido(etapaId?: number, completed?: boolean): Promise<PedidoAgrupado[]> {
+        const whereClause: Prisma.prod_pedido_produccionWhereInput = {};
+
+        if (etapaId !== undefined) {
+            whereClause.detallePedido = {
+                procesoDetalle_Pedido: {
+                    some: {
+                        etapa_id: etapaId,
+                        estado: true
+                    }
+                }
+            };
+        }
+
+        if (completed !== undefined) {
+            whereClause.completo = completed;
+        }
+
         const registros = await prisma.prod_pedido_produccion.findMany({
+            where: whereClause,
             include: {
                 detallePedido: {
                     include: {
@@ -125,7 +143,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 tienda: tiendaName,
                 pais: paisName,
                 unidadMedida: r.unidadMedida.unidad,
-                etapaId: etapaActual?.id ?? 1,          // 1 = 'Orden Pedido'
+                etapaId: etapaActual?.id ?? 1,
                 etapaNombre: etapaActual?.nombre ?? 'Orden Pedido'
             });
 
@@ -228,7 +246,6 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
             data,
         });
 
-        // Ahora obtenemos el pedido actualizado con la relación almacen
         const updatedWithAlmacen = await prisma.prod_pedido_produccion.findUnique({
             where: { id },
             include: { almacen: true },
@@ -297,5 +314,3 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
         });
     }
 }
-
-
