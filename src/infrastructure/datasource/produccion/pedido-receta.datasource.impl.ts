@@ -6,9 +6,35 @@ import { ProdPedidoReceta } from "../../../domain/entities/produccion/prod-pedid
 import { CustomError } from "../../../domain/errors/custom.error";
 import { Prisma } from "@prisma/client";
 
+import { CreateProdPedidoRecetaDto } from "../../../domain/dtos/produccion/pedidoReceta/create-prod-pedido-receta.dto";
+
 export class PedidoRecetaDatasourceImpl
-  implements PedidoRecetaProduccionDatasource
-{
+  implements PedidoRecetaProduccionDatasource {
+  async create(dto: CreateProdPedidoRecetaDto): Promise<ProdPedidoReceta> {
+    const created = await prisma.prod_pedido_receta.create({
+      data: {
+        pedido_produccionid: dto.pedido_produccionid,
+        item: dto.item,
+        descripcion: dto.descripcion,
+        cantidad_base: dto.cantidad_base,
+        cantidad_requerida: dto.cantidad_requerida,
+        nombre_unidad: dto.nombre_unidad,
+        id_almacen: dto.id_almacen,
+        mpUtilizada: dto.mpUtilizada,
+        mp1ra: 0,
+        mp2da: 0,
+        mp3ra: 0,
+        create_by: 1,
+        state: true,
+      },
+      include: {
+        almacen: { select: { id: true, name: true } },
+      },
+    });
+
+    return ProdPedidoReceta.fromObject(created);
+  }
+
   async findByPedidoId(
     dto: FindOneProdPedidoRecetaDto
   ): Promise<ProdPedidoReceta[]> {

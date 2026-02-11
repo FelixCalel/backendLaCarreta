@@ -41,7 +41,7 @@ export class ItemDatasourceImpl implements ItemDatasource {
     //     });
     //     return itemsDB.map(data => Item.fromObject(data));
     // }
-    async getAll({ nombre, codigo }: { nombre?: string; codigo?: string } = {}): Promise<Item[]> {
+    async getAll({ nombre, codigo, page = 1, pageSize = 10 }: { nombre?: string; codigo?: string; page?: number; pageSize?: number } = {}): Promise<{ items: Item[]; totalItems: number }> {
         const condition: any = {};
         if (nombre || codigo) {
             condition.OR = [];
@@ -49,17 +49,25 @@ export class ItemDatasourceImpl implements ItemDatasource {
             if (codigo) condition.OR.push({ codigo: { contains: codigo, mode: 'insensitive' } });
         }
 
-        const itemsDB = await prisma.producto.findMany({
-            where: condition,
-            orderBy: { id: 'asc' },
-            include: {
-                deudores: {
-                    include: { deudor: { select: { id: true, correlativo: true, nombre: true } } }
+        const [itemsDB, totalItems] = await Promise.all([
+            prisma.producto.findMany({
+                where: condition,
+                orderBy: { id: 'asc' },
+                skip: (page - 1) * pageSize,
+                take: pageSize,
+                include: {
+                    deudores: {
+                        include: { deudor: { select: { id: true, correlativo: true, nombre: true } } }
+                    },
                 },
-            },
-        });
+            }),
+            prisma.producto.count({ where: condition }),
+        ]);
 
-        return itemsDB.map(data => Item.fromObject(data));
+        return {
+            items: itemsDB.map(data => Item.fromObject(data)),
+            totalItems
+        };
     }
 
 

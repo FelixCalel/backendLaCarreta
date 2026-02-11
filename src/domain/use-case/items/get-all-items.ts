@@ -12,7 +12,7 @@ export interface GetAllItemsParams {
 export class GetAllItemCase implements GetAllItemUseCase {
     constructor(private readonly repository: ItemRepository) { }
 
-    execute(params: GetAllItemsParams): Promise<Item[]> {
+    execute(params: GetAllItemsParams): Promise<{ items: Item[]; totalItems: number }> {
         return this.repository.getAll(params);
     }
 }

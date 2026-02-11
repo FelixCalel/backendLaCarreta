@@ -13,6 +13,7 @@ export class PedidoRecetaRouter {
 
         router.get('/pedido/:pedidoId', controller.getByPedido);
         router.put('/:id', controller.updateById);
+        router.post('/', controller.create);
 
         return router;
     }
