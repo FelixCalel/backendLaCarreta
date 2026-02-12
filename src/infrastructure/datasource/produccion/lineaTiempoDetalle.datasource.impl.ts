@@ -70,7 +70,6 @@ export class LineaTiempoDetalleDataSourceImpl implements LineaTiempoDetalleDataS
         });
       } catch (error) {
         console.error("Error updating SAP fields for details:", error);
-        // Optionally add to errors, but main process succeeded
       }
     }
 

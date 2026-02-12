@@ -3,6 +3,8 @@ export interface PedidoAgrupado {
     pedidoId: number;
     tienda: string;
     pais: string;
+    deudorCodigo: string;
+    deudorNombre: string;
     items: PedidoProduccion[];
 }
 
@@ -15,4 +17,5 @@ export abstract class PedidoPDataSource {
         data: Partial<PedidoProduccion>
     ): Promise<PedidoProduccion>;
     abstract findRechazoByPedidoId(pedidoId: number): Promise<any | null>;
+    abstract updateMany(ids: number[], data: Partial<PedidoProduccion>): Promise<void>;
 }

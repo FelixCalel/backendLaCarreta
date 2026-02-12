@@ -7,6 +7,8 @@ export interface PedidoAgrupado {
     pedidoId: number;
     tienda: string;
     pais: string;
+    deudorCodigo: string;
+    deudorNombre: string;
     items: PedidoProduccion[];
 }
 
@@ -92,6 +94,9 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                         producto: { select: { codigo: true, nombre: true } },
                         pedido: {
                             include: {
+                                deudor: {
+                                    select: { correlativo: true, nombre: true }
+                                },
                                 tienda: {
                                     include: {
                                         ciudad: {
@@ -118,17 +123,22 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
 
         const mapa: Record<number, PedidoAgrupado> = {};
 
+
         for (const r of registros) {
             const ped = r.detallePedido.pedido;
             const pedidoId = ped.id;
             const tiendaName = ped.tienda?.nombre ?? "";
             const paisName = ped.tienda?.ciudad?.pais?.nombre ?? "";
+            const deudorCodigo = ped.deudor?.correlativo ?? "";
+            const deudorNombre = ped.deudor?.nombre ?? "";
 
             if (!mapa[pedidoId]) {
                 mapa[pedidoId] = {
                     pedidoId,
                     tienda: tiendaName,
                     pais: paisName,
+                    deudorCodigo,
+                    deudorNombre,
                     items: [],
                 };
             }
@@ -142,6 +152,8 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 productoNombre: prod.nombre,
                 tienda: tiendaName,
                 pais: paisName,
+                deudorCodigo,
+                deudorNombre,
                 unidadMedida: r.unidadMedida.unidad,
                 etapaId: etapaActual?.id ?? 1,
                 etapaNombre: etapaActual?.nombre ?? 'Orden Pedido'
@@ -245,6 +257,20 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
             almacen: updatedWithAlmacen?.almacen
                 ? { id: updatedWithAlmacen.almacen.id, name: updatedWithAlmacen.almacen.name }
                 : undefined,
+        });
+    }
+
+    async updateMany(ids: number[], cambios: Partial<PedidoProduccion>): Promise<void> {
+        const data: Record<string, any> = {};
+        Object.entries(cambios).forEach(([key, value]) => {
+            if (value !== undefined) {
+                data[key] = value;
+            }
+        });
+
+        await prisma.prod_pedido_produccion.updateMany({
+            where: { id: { in: ids } },
+            data,
         });
     }
 

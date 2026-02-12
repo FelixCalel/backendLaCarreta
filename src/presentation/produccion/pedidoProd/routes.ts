@@ -16,6 +16,7 @@ export class PedidoProduccionRoutes {
     router.get("/agrupados", controller.getAllPedidosAgrupados);
     router.get("/:id", controller.getPedidoById);
     router.get("/:id/detalles", controller.getDetallesYProduccion);
+    router.put("/multiple", controller.updateMultiplePedidos);
     router.put("/:id", controller.updatePedido);
     router.get("/:id/rechazo", controller.getRechazoByPedidoId);
 

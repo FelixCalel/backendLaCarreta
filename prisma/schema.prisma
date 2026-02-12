@@ -900,6 +900,12 @@ model prod_pedido_produccion {
 
   fecha_orden_sap DateTime?
   comentario_sap  String?
+
+  @@index([id_detallePedido])
+  @@index([state])
+  @@index([completo])
+  @@index([state, completo])
+  @@index([id_detallePedido, state])
 }
 
 model qa_pedido {
