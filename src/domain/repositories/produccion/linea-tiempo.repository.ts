@@ -1,5 +1,3 @@
-// src/domain/repositories/lineaTiempo.repository.ts
-
 import { ResultadoProceso } from "../../use-case/produccion/linea-tiempo/interface";
 
 export abstract class LineaTiempoRepository {

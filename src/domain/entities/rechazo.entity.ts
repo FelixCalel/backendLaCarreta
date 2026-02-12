@@ -6,8 +6,8 @@ export class Rechazo {
         public comentario: string | null,
         public usuarioId: number,
         public trazabilidad: string | null,
-        public almacenId?: number, // Nuevo campo
-        public usuario?: any, // Or a proper Usuario entity if it exists
+        public almacenId?: number,
+        public usuario?: any,
     ) { }
 
     static fromObject(obj: any): Rechazo {

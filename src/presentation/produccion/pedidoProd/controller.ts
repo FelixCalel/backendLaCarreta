@@ -7,6 +7,7 @@ import { UpdatePedidosProduccion } from "../../../domain/use-case/produccion/ped
 import { GetDetallesYProduccion } from "../../../domain/use-case/produccion/pedidosProduccion/get-detalles-produccion"; // Nuevo caso de uso
 import { GetPedidoProductionMetadataUseCase } from "../../../domain/use-case/pedido/get-pedidoProduction-metadata";
 import { GetAllPedidosAgrupadosCase } from "../../../domain/use-case/produccion/pedidosProduccion/get-pedidos-agrupados";
+import { UpdateMultiplePedidosProduccion } from "../../../domain/use-case/produccion/pedidosProduccion/update-multiple-pedidos";
 
 export class PedidoProduccionController {
   constructor(
@@ -85,6 +86,23 @@ export class PedidoProduccionController {
       const result = await useCase.execute(Number(id), data);
 
       return res.status(200).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  };
+
+  public updateMultiplePedidos = async (req: Request, res: Response) => {
+    const { ids } = req.body;
+    const data: UpdatePedidoProduccionDto = req.body.data;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ error: "Se requiere un array de IDs" });
+    }
+
+    try {
+      const useCase = new UpdateMultiplePedidosProduccion(this.pedidoProduccionRepository);
+      await useCase.execute(ids, data);
+      return res.status(200).json({ message: "Pedidos actualizados correctamente" });
     } catch (error) {
       return this.handleError(error, res);
     }

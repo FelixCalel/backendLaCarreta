@@ -24,6 +24,8 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
       pedidoId: g.pedidoId,
       tienda: g.tienda,
       pais: g.pais,
+      deudorCodigo: g.deudorCodigo,
+      deudorNombre: g.deudorNombre,
       items: g.items.map(i => PedidoProduccion.fromObject(i)),
     }));
   }
@@ -45,6 +47,15 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
     } catch (error) {
       console.error(`Error al actualizar el pedido con ID ${id}:`, error);
       throw new Error("Error en el repositorio al actualizar pedido.");
+    }
+  }
+
+  async updateMany(ids: number[], data: Partial<PedidoProduccion>): Promise<void> {
+    try {
+      await this.dataSource.updateMany(ids, data);
+    } catch (error) {
+      console.error("Error al actualizar múltiples pedidos:", error);
+      throw new Error("Error en el repositorio al actualizar múltiples pedidos.");
     }
   }
 
