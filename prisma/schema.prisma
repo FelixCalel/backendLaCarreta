@@ -827,6 +827,7 @@ model prod_almacen {
   recetas           prod_pedido_receta[]     @relation("almacenPedidoReceta")
   prodReceta        prod_receta[]            @relation("almacenProdReceta")
   pedidosProduccion prod_pedido_produccion[]
+  rechazos          Rechazo[]                @relation("almacenRechazo")
 }
 
 model prod_mp_Solicitada {
@@ -970,6 +971,8 @@ model Rechazo {
   // Relations
   usuario                Usuario                  @relation(fields: [usuarioId], references: [id])
   Prod_pedido_produccion prod_pedido_produccion[] @relation("prodPedidoProducccionRechazo")
+  almacen                prod_almacen?            @relation("almacenRechazo", fields: [almacenId], references: [id])
+  almacenId              Int?
 }
 
 model Notificacion {

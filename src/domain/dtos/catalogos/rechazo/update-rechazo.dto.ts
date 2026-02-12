@@ -6,6 +6,7 @@ export class UpdateRechazoDto {
         public comentario?: string,
         public usuarioId?: number,
         public trazabilidad?: string,
+        public almacenId?: number,
     ) { }
 
     static create(props: { [k: string]: any }): [string?, UpdateRechazoDto?] {
@@ -16,6 +17,7 @@ export class UpdateRechazoDto {
             comentario,
             usuarioId,
             trazabilidad,
+            almacenId,
         } = props;
 
         if (id === undefined || isNaN(Number(id))) return ['id inválido'];
@@ -29,6 +31,7 @@ export class UpdateRechazoDto {
                 comentario,
                 usuarioId !== undefined ? Number(usuarioId) : undefined,
                 trazabilidad,
+                almacenId !== undefined ? Number(almacenId) : undefined,
             ),
         ];
     }
@@ -40,6 +43,7 @@ export class UpdateRechazoDto {
         if (this.comentario !== undefined) v.comentario = this.comentario;
         if (this.usuarioId !== undefined) v.usuarioId = this.usuarioId;
         if (this.trazabilidad !== undefined) v.trazabilidad = this.trazabilidad;
+        if (this.almacenId !== undefined) v.almacenId = this.almacenId;
         return v;
     }
 }

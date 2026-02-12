@@ -6,6 +6,7 @@ export class Rechazo {
         public comentario: string | null,
         public usuarioId: number,
         public trazabilidad: string | null,
+        public almacenId?: number, // Nuevo campo
         public usuario?: any, // Or a proper Usuario entity if it exists
     ) { }
 
@@ -18,6 +19,7 @@ export class Rechazo {
             rest.comentario,
             Number(rest.usuarioId),
             rest.trazabilidad,
+            rest.almacenId ? Number(rest.almacenId) : undefined,
             usuario,
         );
     }
