@@ -6,6 +6,7 @@ export class CreateRechazoDto {
         public usuarioId: number,
         public trazabilidad: string | null,
         public id_pedidoProd: number,
+        public almacenId?: number,
     ) { }
 
     static create(props: { [k: string]: any }): [string?, CreateRechazoDto?] {
@@ -16,6 +17,7 @@ export class CreateRechazoDto {
             usuarioId,
             trazabilidad,
             id_pedidoProd,
+            almacenId,
         } = props;
 
         const errors: string[] = [];
@@ -23,9 +25,9 @@ export class CreateRechazoDto {
         if (cantidadRechazada === undefined) errors.push('cantidadRechazada es requerida');
         if (usuarioId === undefined) errors.push('usuarioId es requerido');
         if (id_pedidoProd === undefined) errors.push('id_pedidoProd es requerido');
-        
+
         if (errors.length) return [errors.join(', ')];
-        
+
         return [
             undefined,
             new CreateRechazoDto(
@@ -35,6 +37,7 @@ export class CreateRechazoDto {
                 Number(usuarioId),
                 trazabilidad,
                 Number(id_pedidoProd),
+                almacenId ? Number(almacenId) : undefined,
             ),
         ];
     }
@@ -47,6 +50,7 @@ export class CreateRechazoDto {
             usuarioId: this.usuarioId,
             trazabilidad: this.trazabilidad,
             id_pedidoProd: this.id_pedidoProd,
+            almacenId: this.almacenId,
         };
     }
 }

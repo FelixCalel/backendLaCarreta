@@ -221,18 +221,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
 
     async update(
         id: number,
-        cambios: Partial<{
-            cantidadUnidad: number;
-            completo: boolean;
-            despacho: number;
-            faltante: number;
-            mpUtilizada: number;
-            mpSobrante: number;
-            rechazo: number;
-            basura: number;
-            trazabilidad_Prod: string;
-            trazabilidad_Dig: string;
-        }>
+        cambios: Partial<PedidoProduccion>
     ): Promise<PedidoProduccion> {
         const data: Record<string, any> = {};
         Object.entries(cambios).forEach(([key, value]) => {
