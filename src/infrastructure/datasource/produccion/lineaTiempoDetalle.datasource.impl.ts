@@ -44,7 +44,7 @@ export class LineaTiempoDetalleDataSourceImpl implements LineaTiempoDetalleDataS
     return `Detalle ${detalleOrdenId} avanzó a etapa ${etapaSiguiente.id}`;
   }
 
-  async avanzarEtapaDetalles(detalleOrdenIds: number[], usuarioId: number): Promise<{ procesados: number; errores: string[] }> {
+  async avanzarEtapaDetalles(detalleOrdenIds: number[], usuarioId: number, comentario?: string, fechaOrden?: string): Promise<{ procesados: number; errores: string[] }> {
     let procesados = 0;
     const errores: string[] = [];
 
@@ -54,6 +54,23 @@ export class LineaTiempoDetalleDataSourceImpl implements LineaTiempoDetalleDataS
         procesados++;
       } catch (err) {
         errores.push(`Detalle ${id}: ${err instanceof Error ? err.message : err}`);
+      }
+    }
+
+    if (fechaOrden) {
+      try {
+        await prisma.prod_pedido_produccion.updateMany({
+          where: {
+            id_detallePedido: { in: detalleOrdenIds },
+          },
+          data: {
+            fecha_orden_sap: new Date(fechaOrden),
+            comentario_sap: comentario,
+          },
+        });
+      } catch (error) {
+        console.error("Error updating SAP fields for details:", error);
+        // Optionally add to errors, but main process succeeded
       }
     }
 

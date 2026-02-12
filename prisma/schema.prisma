@@ -897,6 +897,9 @@ model prod_pedido_produccion {
 
   pedidoReceta prod_pedido_receta[]
   qa_pedido    qa_pedido[]
+
+  fecha_orden_sap DateTime?
+  comentario_sap  String?
 }
 
 model qa_pedido {
