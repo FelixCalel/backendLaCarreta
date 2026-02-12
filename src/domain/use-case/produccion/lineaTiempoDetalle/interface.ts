@@ -3,5 +3,5 @@ export interface IAvanzarEtapaDetalleUseCase {
 }
 
 export interface IAvanzarEtapasDetalleUseCase {
-  execute(detalleIds: number[], usuarioId: number): Promise<{ procesados: number, errores: string[] }>;
+  execute(detalleIds: number[], usuarioId: number, comentario?: string, fechaOrden?: string): Promise<{ procesados: number, errores: string[] }>;
 }
