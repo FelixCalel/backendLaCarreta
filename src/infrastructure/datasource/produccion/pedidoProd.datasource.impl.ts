@@ -118,6 +118,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 unidadMedida: true,
                 asignacionArea: true,
                 almacen: true,
+                rechazo: true,
             },
         });
 
@@ -156,7 +157,8 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 deudorNombre,
                 unidadMedida: r.unidadMedida.unidad,
                 etapaId: etapaActual?.id ?? 1,
-                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido'
+                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido',
+                cantidadRechazada: r.rechazo?.cantidadRechazada || 0,
             });
 
             mapa[pedidoId].items.push(entidad);
