@@ -13,6 +13,8 @@ export class ItemsSapController {
     const ipsap = req.body.ipsap;
     const empresaId = req.body.empresaId;
 
+    const userId = (req as any).user?.id || 1; // Aunque el middleware asegura que exista, se pone fallback por seguridad
+
     try {
       const data = await this.items.listItemsWS(
         {
@@ -20,7 +22,8 @@ export class ItemsSapController {
           dbsap: dbsap,
           ipsap: ipsap,
         },
-        empresaId
+        empresaId,
+        userId
       );
 
       res.status(200).json(data);

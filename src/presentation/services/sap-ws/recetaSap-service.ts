@@ -10,8 +10,8 @@ interface Args {
 
 export class PedidoRecetaService {
 
-    async importarTodasLasRecetasDesdeSAP({ dbsap, ipsap, warehouses }: Args) {
-        const ws = await CAListaMaterialesClient({ parentCode: '', dbsap, ipsap, warehouses });
+    async importarTodasLasRecetasDesdeSAP({ dbsap, ipsap, warehouses }: Args, userId: number) {
+        const ws = await CAListaMaterialesClient({ dbsap, ipsap, warehouses });
         if (!Array.isArray(ws)) throw ws.error;
 
         const mapProd = new Map(
@@ -23,14 +23,8 @@ export class PedidoRecetaService {
                 .map(a => [a.name, a.id]),
         );
 
-        const existentes = await prisma.prod_receta.findMany({
-            select: { productos_id: true, item: true, id_almacen: true },
-        });
-        const setExistentes = new Set(
-            existentes.map(r => `${r.productos_id}|${r.item}|${r.id_almacen}`)
-        );
 
-        const lote: Prisma.prod_recetaCreateManyInput[] = [];
+        const lote: any[] = [];
         const errores: string[] = [];
 
         for (const r of ws) {
@@ -45,33 +39,93 @@ export class PedidoRecetaService {
             if (!hijoIdAlm) { errores.push(`Almacén "${r.Warehouse}" sin match`); continue; }
             if (!hijoCod) { errores.push(`Fila sin código componente`); continue; }
 
-            const key = `${padreId}|${hijoCod}|${hijoIdAlm}`;
-            if (setExistentes.has(key)) continue;
-
             lote.push({
                 item: hijoCod,
                 descripcion: hijoDesc,
-                cantidad_base: 1,
                 cantidad_requerida: Number(r.Quantity),
                 nombre_unidad: r.Unit || 'Unidad',
                 id_almacen: hijoIdAlm,
                 productos_id: padreId,
-                create_by: 0,
             });
         }
 
-        let insertados = 0;
-        for (let i = 0; i < lote.length; i += 1000) {
-            const { count } = await prisma.prod_receta.createMany({
-                data: lote.slice(i, i + 1000),
-                skipDuplicates: true,
-            });
-            insertados += count;
+        const existingRecipes = await prisma.prod_receta.findMany({
+            select: {
+                id: true,
+                item: true,
+                id_almacen: true,
+                productos_id: true,
+                descripcion: true,
+                cantidad_requerida: true,
+                nombre_unidad: true,
+            }
+        });
+        const existingMap = new Map(
+            existingRecipes.map(r => [`${r.item}-${r.id_almacen}-${r.productos_id}`, r]),
+        );
+
+        const toUpsert: typeof lote = [];
+        for (const item of lote) {
+            const key = `${item.item}-${item.id_almacen}-${item.productos_id}`;
+            const existing = existingMap.get(key);
+
+            if (!existing) {
+                toUpsert.push(item);
+                continue;
+            }
+
+            const hayCambios =
+                existing.descripcion !== item.descripcion ||
+                Number(existing.cantidad_requerida) !== item.cantidad_requerida ||
+                existing.nombre_unidad !== item.nombre_unidad;
+
+            if (hayCambios) {
+                toUpsert.push(item);
+            }
+        }
+
+        console.log(`De ${lote.length} líneas de receta, ${toUpsert.length} requieren actualización.`);
+
+        let procesados = 0;
+        const chunkSize = 200;
+        for (let i = 0; i < toUpsert.length; i += chunkSize) {
+            const chunk = toUpsert.slice(i, i + chunkSize);
+            await Promise.all(
+                chunk.map(item =>
+                    prisma.prod_receta.upsert({
+                        where: {
+                            item_id_almacen_productos_id: {
+                                item: item.item,
+                                id_almacen: item.id_almacen,
+                                productos_id: item.productos_id,
+                            }
+                        },
+                        update: {
+                            descripcion: item.descripcion,
+                            cantidad_requerida: item.cantidad_requerida,
+                            nombre_unidad: item.nombre_unidad,
+                            update_by: userId,
+                        },
+                        create: {
+                            item: item.item,
+                            descripcion: item.descripcion,
+                            cantidad_base: 1,
+                            cantidad_requerida: item.cantidad_requerida,
+                            nombre_unidad: item.nombre_unidad,
+                            id_almacen: item.id_almacen,
+                            productos_id: item.productos_id,
+                            create_by: userId,
+                            update_by: userId,
+                        }
+                    })
+                )
+            );
+            procesados += chunk.length;
         }
 
         return {
             filasWS: ws.length,
-            registrosInsertados: insertados,
+            registrosProcesados: procesados,
             errores,
         };
     }
