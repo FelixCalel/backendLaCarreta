@@ -12,7 +12,6 @@ export interface ResultadoExport {
 export class SapFunctionsService {
     public readonly clientes: ClientWS[] = [];
 
-
     parseDate = (dateString: string): Date => {
         const parts = dateString.split('/');
         if (parts.length === 3) {
@@ -24,15 +23,12 @@ export class SapFunctionsService {
         return new Date('1900-01-01');
     };
 
-
-
-    public async listarClientes(args: object, empresaId: number) {
+    public async listarClientes(args: object, empresaId: number, userId: number) {
         console.log("Iniciando la obtención de datos de clientes de SAP con argumentos:", args);
         try {
             const data = await consultaClientesAsync(args);
             const objects = JSON.parse(data);
             console.log("Datos recibidos de SAP para clientes:", objects.length);
-            console.log('Datos en posición 1', objects[0]);
             const mapClients = objects.map((e: ClientWS) => ({
                 correlativo: e?.Correlativo || "",
                 nit: e?.NIT || '',
@@ -48,46 +44,95 @@ export class SapFunctionsService {
                 codigoVendedor: e?.CodigoVendedor || '',
                 nombreVendedor: e?.NombreVendedor || '',
                 validTo: this.parseDate(e?.validTo || '1900-01-01'),
-                empresaId: empresaId || 0
+                empresaId: empresaId || 0,
+                createdBy: userId,
+                updatedBy: userId
             }));
 
-            console.log('Datos que se van a insertar o actualizar en Prisma:', mapClients);
+            let creados = 0;
+            let actualizados = 0;
+
+            const existingDeudores = await prisma.deudor.findMany({
+                where: { empresaId: empresaId || 0 },
+            });
+
+            const existingMap = new Map(existingDeudores.map(d => [d.correlativo, d]));
+
+            const nuevos: typeof mapClients = [];
+            const actualizaciones: typeof mapClients = [];
+            const deudoresToUpdate: any[] = [];
 
             for (const deu of mapClients) {
-                const deuExist = await prisma.deudor.findFirst({
-                    where: {
-                        correlativo: deu.correlativo,
-                        empresaId: deu.empresaId
-                    }
-                });
+                const existing = existingMap.get(deu.correlativo);
 
-                if (!deuExist) {
-                    await prisma.deudor.create({
-                        data: deu
-                    });
-                    console.log(`Cliente creado con correlativo: ${deu.correlativo} y empresaId: ${deu.empresaId}`);
+                if (!existing) {
+                    nuevos.push(deu);
                 } else {
-                    await prisma.deudor.update({
-                        where: { id: deuExist.id },
-                        data: {
-                            nit: deu.nit,
-                            nombre: deu.nombre,
-                            direccion: deu.direccion,
-                            telefono: deu.telefono,
-                            correo: deu.correo,
-                            vendedorId: deu.vendedorId,
-                            plazoCredito: deu.plazoCredito,
-                            listaPrecio: deu.listaPrecio,
-                            direccionEntrega: deu.direccionEntrega,
-                            estaActivo: deu.estaActivo,
-                            codigoVendedor: deu.codigoVendedor,
-                            nombreVendedor: deu.nombreVendedor,
-                            validTo: deu.validTo,
-                        }
-                    });
-                    console.log(`Cliente actualizado con correlativo: ${deu.correlativo} y empresaId: ${deu.empresaId}`);
+                    const hayCambios =
+                        existing.nit !== deu.nit ||
+                        existing.nombre !== deu.nombre ||
+                        existing.direccion !== deu.direccion ||
+                        existing.telefono !== deu.telefono ||
+                        existing.correo !== deu.correo ||
+                        existing.vendedorId !== deu.vendedorId ||
+                        existing.plazoCredito !== deu.plazoCredito ||
+                        existing.listaPrecio !== deu.listaPrecio ||
+                        existing.direccionEntrega !== deu.direccionEntrega ||
+                        existing.estaActivo !== deu.estaActivo ||
+                        existing.codigoVendedor !== deu.codigoVendedor ||
+                        existing.nombreVendedor !== deu.nombreVendedor ||
+                        (existing.validTo && deu.validTo ? existing.validTo.getTime() !== deu.validTo.getTime() : existing.validTo !== deu.validTo);
+
+                    if (hayCambios) {
+                        actualizaciones.push(deu);
+                        deudoresToUpdate.push(existing);
+                    }
                 }
             }
+
+            if (nuevos.length > 0) {
+                await prisma.deudor.createMany({
+                    data: nuevos,
+                    skipDuplicates: true,
+                });
+                creados = nuevos.length;
+            }
+
+            if (actualizaciones.length > 0) {
+                const chunkSize = 100;
+                for (let i = 0; i < actualizaciones.length; i += chunkSize) {
+                    const chunk = actualizaciones.slice(i, i + chunkSize);
+                    await Promise.all(
+                        chunk.map((deu: any) => {
+                            const original = deudoresToUpdate.find(d => d.correlativo === deu.correlativo);
+                            if (!original) return Promise.resolve();
+
+                            return prisma.deudor.update({
+                                where: { id: original.id },
+                                data: {
+                                    nit: deu.nit,
+                                    nombre: deu.nombre,
+                                    direccion: deu.direccion,
+                                    telefono: deu.telefono,
+                                    correo: deu.correo,
+                                    vendedorId: deu.vendedorId,
+                                    plazoCredito: deu.plazoCredito,
+                                    listaPrecio: deu.listaPrecio,
+                                    direccionEntrega: deu.direccionEntrega,
+                                    estaActivo: deu.estaActivo,
+                                    codigoVendedor: deu.codigoVendedor,
+                                    nombreVendedor: deu.nombreVendedor,
+                                    validTo: deu.validTo,
+                                    updatedBy: userId
+                                }
+                            });
+                        })
+                    );
+                }
+                actualizados = actualizaciones.length;
+            }
+
+            console.log(`Proceso de sincronización finalizado: ${creados} creados, ${actualizados} actualizados.`);
 
             return objects;
         } catch (error) {
@@ -131,7 +176,6 @@ export class SapFunctionsService {
 
         return out;
     }
-
 
     async exportarPedidosPendientes(dbsap: string, ipsap: string, orderIds?: number[]): Promise<ResultadoExport[]> {
         const whereClause: any = { estadoId: 3 };
@@ -247,8 +291,6 @@ export class SapFunctionsService {
 
         return resultados;
     }
-
-
 
     public async exportarPedidoSAP(dbsap: string, ipsap: string): Promise<ResultadoExport[]> {
         const pedidos = await prisma.prod_pedido_produccion.findMany({

@@ -8,7 +8,6 @@ export async function consultaClientesAsync(args: {}) {
   try {
     const client = await soap.createClientAsync(wsdlUrl);
     const result2 = await client.vpyConsultaItmesInventarioAsync(args);
-
     const result = await client.consultaClientesAsync(args);
 
     const datosSerializados = JSON.stringify(
@@ -57,7 +56,7 @@ export async function listarEmpresas() {
   try {
     const client = await soap.createClientAsync(wsdlUrl);
     const empresas = client.queryGetEmpresasAsync();
-  } catch (error) {}
+  } catch (error) { }
 }
 
 export async function consultaSociosNegocioPorFechas(args: {}) {
@@ -117,23 +116,53 @@ export async function priceByListClient(args: object) {
   }
 }
 
-export async function ItemsResultClient(args: object) {
-  try {
-    const client = await soap.createClientAsync(wsdlUrl);
-    const dataRuslt = await client.vpyStockAsync(args);
+export async function ItemsResultClient(args: {
+  dbsap: string;
+  ipsap: string;
+  warehouses?: string | string[];
+}) {
+  let attempts = 0;
+  const maxAttempts = 2;
+  let lastError: any;
 
-    const dataSeralize = JSON.stringify(
-      dataRuslt[0]["vpyStockResult"],
-      null,
-      2
-    );
-    const data = JSON.parse(dataSeralize);
-    return data;
-  } catch (error) {
-    return {
-      error: `THIS ERROR IS IN CONFIG VPY ${error}`,
-    };
+  while (attempts < maxAttempts) {
+    try {
+      attempts++;
+      if (attempts > 1) {
+        console.log(`[SOAP-RETRY-VPYSTOCK] Reintentando solicitud (Intento ${attempts}/${maxAttempts})...`);
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+
+      const client = await soap.createClientAsync(wsdlUrl);
+      const warehouses = Array.isArray(args.warehouses)
+        ? args.warehouses.map((w) => `'${w}'`).join(",")
+        : args.warehouses;
+
+      const payload = {
+        ...args,
+        warehouses,
+      };
+
+      console.log(`[SOAP-REQUEST-VPYSTOCK] (Intento ${attempts})`, payload);
+
+      const dataRuslt = await client.vpyStockAsync(payload);
+
+      const dataSeralize = JSON.stringify(
+        dataRuslt[0]["vpyStockResult"],
+        null,
+        2
+      );
+      const data = JSON.parse(dataSeralize);
+      return data;
+    } catch (error) {
+      console.error(`[SOAP-ERROR-VPYSTOCK] Falló el intento ${attempts}:`, error);
+      lastError = error;
+    }
   }
+
+  return {
+    error: `THIS ERROR IS IN CONFIG VPY (After ${maxAttempts} attempts): ${lastError}`,
+  };
 }
 
 export interface CrearOrdenArgs {
@@ -167,7 +196,6 @@ export async function crearOrdenVentaAdapter(
 }
 
 export async function CAListaMaterialesClient(args: {
-  parentCode: string;
   dbsap: string;
   ipsap: string;
   warehouses?: string | string[];
@@ -188,12 +216,16 @@ export async function CAListaMaterialesClient(args: {
     const [resp] = await client.CAListaMaterialesAsync({
       dbsap: args.dbsap,
       ipsap: args.ipsap,
-      parentCode: args.parentCode,
       warehouses,
     });
 
     const raw = resp.CAListaMaterialesResult as unknown;
     console.log("[SOAP‑RESPONSE‑RAW]", JSON.stringify(raw).slice(0, 300));
+
+    if (!raw) {
+      console.warn("[SOAP] Response is empty, returning empty array.");
+      return [];
+    }
 
     return typeof raw === "string"
       ? JSON.parse(raw)
@@ -213,10 +245,10 @@ export async function CAListaMaterialesClient(args: {
 //     });
 
 //     if (Array.isArray(data)) {
-//       console.log('✅ Filas:', data.length);
+//       console.log(' Filas:', data.length);
 //       console.dir(data.slice(0, 5), { depth: null });
 //     } else {
-//       console.error('❌ WS error:', data.error);
+//       console.error(' WS error:', data.error);
 //     }
 //   })();
 // }
@@ -259,8 +291,8 @@ export async function CAListaMaterialesClient(args: {
 //     };
 //     console.log("Enviando a SAP crear_orden_venta con args:", args);
 //     const data = await crearOrdenVentaAdapter(args);
-//     console.log("✅ Respuesta de crear_orden_venta:", data);
+//     console.log(" Respuesta de crear_orden_venta:", data);
 //   } catch (error) {
-//     console.error("❌ Error en la prueba de crear_orden_venta:", error);
+//     console.error(" Error en la prueba de crear_orden_venta:", error);
 //   }
 // })();
