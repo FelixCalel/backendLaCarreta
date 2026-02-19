@@ -130,5 +130,26 @@ export class ItemsSapService {
 
     return { total: mapped.length, procesados: toUpsert.length, empresaId };
   }
-}
 
+  public async getStockDisponible(
+    args: { itemcode: string; dbsap: string; ipsap: string },
+    empresaId: number,
+    userId: number
+  ) {
+    console.log('Consultando stock SAP WS:', args);
+
+    const empresa = await prisma.empresa.findUnique({ where: { id: empresaId } });
+    if (!empresa) {
+      throw new Error(`El empresaId ${empresaId} no existe en la tabla empresa.`);
+    }
+
+    const { StockDisponibleCAClient } = await import('../../../config');
+    const records = await StockDisponibleCAClient({
+      dbsap: args.dbsap,
+      ipsap: args.ipsap,
+      itemcode: args.itemcode
+    });
+
+    return records;
+  }
+}

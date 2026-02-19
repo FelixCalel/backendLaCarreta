@@ -236,6 +236,60 @@ export async function CAListaMaterialesClient(args: {
   }
 }
 
+export async function StockDisponibleCAClient(args: {
+  dbsap: string;
+  ipsap: string;
+  itemcode: string;
+}) {
+  const maxAttempts = 2;
+  let attempts = 0;
+
+  while (attempts < maxAttempts) {
+    attempts++;
+    try {
+      const client = await soap.createClientAsync(wsdlUrl);
+
+      if (attempts > 1) {
+        console.log(`[SOAP‑REQUEST‑STOCK] (Reintento ${attempts}/${maxAttempts})`, args);
+      } else {
+        console.log("[SOAP‑REQUEST‑STOCK]", args);
+      }
+
+      const [resp] = await client.StockDisponibleCAAsync(args);
+
+      const raw = resp.StockDisponibleCAResult as unknown;
+      console.log("[SOAP‑RESPONSE‑RAW‑STOCK]", typeof raw === "string" ? raw.slice(0, 300) : raw);
+
+      if (!raw) {
+        console.warn("[SOAP] Stock response is empty");
+        return null;
+      }
+
+      if (typeof raw === "string") {
+        let sanitizedRaw = raw.replace(/(?<![{[:,\[]\s*)"(?!\s*[}\]:,\]])/g, '\\"');
+        try {
+          return JSON.parse(sanitizedRaw);
+        } catch (parseError) {
+          console.error("[SOAP‑ERROR‑STOCK] Failed to parse sanitized string", parseError);
+          console.error("[SOAP‑ERROR‑STOCK] Original string:", raw);
+          throw parseError;
+        }
+      }
+
+      return raw;
+    } catch (err: any) {
+      console.error(`[SOAP‑ERROR‑STOCK] Error en intento ${attempts}:`, err?.message || err);
+
+      if (attempts >= maxAttempts) {
+        console.error("[SOAP‑ERROR‑STOCK] Se alcanzó el límite de reintentos. Devolviendo error completo.");
+        return { error: err };
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+  }
+}
+
 // if (require.main === module) {
 //   (async () => {
 //     const data = await CAListaMaterialesClient({
