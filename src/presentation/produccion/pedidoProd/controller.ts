@@ -126,7 +126,7 @@ export class PedidoProduccionController {
       const result = await this.pedidoProduccionRepository.findRechazoByPedidoId(Number(id));
 
       if (!result) {
-        return res.status(404).json({ error: "Rechazo no encontrado para este pedido." });
+        return res.status(200).json(null);
       }
 
       return res.status(200).json(result);

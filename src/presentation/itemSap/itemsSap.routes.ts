@@ -10,6 +10,8 @@ class ItemsSapRoutes {
       const controller = new ItemsSapController()
       // Para obtener todos los items de SAP 
       router.post('/sincronizarItems', [AuthMiddleware.validateJwt], controller.queryItems);
+      // Para consultar stock especifico de SAP
+      router.post('/stock', [AuthMiddleware.validateJwt], controller.queryStock);
 
       return router
    }
