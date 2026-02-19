@@ -18,7 +18,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
             include: {
                 detallePedido: {
                     include: {
-                        producto: { select: { codigo: true, nombre: true } },
+                        producto: { select: { codigo: true, nombre: true, codigoAlmacen: true } },
                         pedido: {
                             include: {
                                 tienda: {
@@ -57,6 +57,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 id_almacen: r.id_almacen ?? r.almacen?.id ?? null,
                 itemCode: prod.codigo,
                 productoNombre: prod.nombre,
+                codigoAlmacen: prod.codigoAlmacen,
                 tienda: tienda.nombre,
                 pais: pais.nombre,
                 unidadMedida: r.unidadMedida.unidad,
@@ -91,7 +92,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
             include: {
                 detallePedido: {
                     include: {
-                        producto: { select: { codigo: true, nombre: true } },
+                        producto: { select: { codigo: true, nombre: true, codigoAlmacen: true } },
                         pedido: {
                             include: {
                                 deudor: {
@@ -151,6 +152,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 ...r,
                 itemCode: prod.codigo,
                 productoNombre: prod.nombre,
+                codigoAlmacen: prod.codigoAlmacen,
                 tienda: tiendaName,
                 pais: paisName,
                 deudorCodigo,
@@ -175,7 +177,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 include: {
                     detallePedido: {
                         include: {
-                            producto: { select: { codigo: true, nombre: true } },
+                            producto: { select: { codigo: true, nombre: true, codigoAlmacen: true } },
                             pedido: {
                                 include: {
                                     tienda: {
@@ -218,6 +220,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 id_detallePedido: r.id_detallePedido,
                 itemCode: prod.codigo,
                 productoNombre: prod.nombre,
+                codigoAlmacen: prod.codigoAlmacen,
                 tienda: tienda.nombre,
                 pais: pais.nombre,
                 unidadMedida: r.unidadMedida.unidad,
