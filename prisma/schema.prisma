@@ -6,7 +6,7 @@ generator cliente {
 datasource db {
   provider   = "postgresql"
   url        = env("POSTGRES_URL")
-  extensions = [unaccent(), plpgsql()]
+  extensions = [unaccent(), plpgsql(), pg_trgm()]
 }
 
 model Pais {
@@ -76,6 +76,8 @@ model Compras {
   usuarioEditor      Usuario?             @relation("EditorCompras", fields: [updatedBy], references: [id])
 
   @@unique([codigo, nombre, deudorId], map: "unique_codigo_nombre_deudor")
+  @@index([productoId])
+  @@index([deudorId])
 }
 
 model ExportacionCompra {
@@ -129,6 +131,8 @@ model Deudor {
   usuarioEditor  Usuario?         @relation("EditorDeudor", fields: [updatedBy], references: [id])
 
   @@index([correlativo, id])
+  @@index([empresaId])
+  @@index([estaActivo])
   @@map("deudores")
 }
 
@@ -353,6 +357,7 @@ model DetalleOrden {
 
   @@unique([pedidoId, productoId])
   @@index([pedidoId, productoId])
+  @@index([proveedorId])
   @@map("detalles_orden")
 }
 
@@ -427,6 +432,10 @@ model Producto {
 
   @@unique([codigo, empresaId])
   @@index([id])
+  @@index([empresaId])
+  @@index([estaActivo])
+  @@index([nombre(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([codigo(ops: raw("gin_trgm_ops"))], type: Gin)
   @@map("productos")
 }
 
@@ -788,6 +797,8 @@ model prod_receta {
   producto           Producto     @relation(fields: [productos_id], references: [id], onDelete: Cascade)
 
   @@unique([item, id_almacen, productos_id])
+  @@index([productos_id])
+  @@index([id_almacen])
 }
 
 model prod_pedido_receta {
@@ -813,6 +824,8 @@ model prod_pedido_receta {
   pedidoProduccion    prod_pedido_produccion @relation(fields: [pedido_produccionid], references: [id])
 
   @@unique([item, id_almacen, pedido_produccionid])
+  @@index([id_almacen])
+  @@index([pedido_produccionid])
 }
 
 model prod_almacen {
