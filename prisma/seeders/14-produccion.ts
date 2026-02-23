@@ -131,7 +131,6 @@ export const seedProduccion = async (prisma: PrismaClient) => {
                 }
             });
 
-            // Asignamos Mesa 1 al area inicial por defecto para demostración
             if (mesa.id === 1) {
                 const asignacion = await prisma.prod_asignacion_area_mesa.findFirst({
                     where: { id_area: area.id, id_mesa: mesa.id }

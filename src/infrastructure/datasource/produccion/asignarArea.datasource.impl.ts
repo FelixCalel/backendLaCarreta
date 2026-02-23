@@ -38,7 +38,8 @@ export class AsignarAreaDatasourceImpl implements AsignacionAreaDataSource {
 
     async getAllByAreaId(id_area: number): Promise<AsignacionArea[]> {
         const asignaciones = await prisma.prod_asignacion_area.findMany({
-            where: { id_area, state: true }
+            where: { id_area, state: true },
+            include: { producto: true }
         });
         return asignaciones.map(AsignacionArea.fromObject);
     }

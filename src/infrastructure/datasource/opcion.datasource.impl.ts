@@ -25,8 +25,6 @@ export class OpcionDataSourceImpl implements OpcionDataSourceImpl {
 
         }
 
-
-
     }
 
     public async update(dto: ActualizarOpcionDto): Promise<Opcion> {
@@ -48,9 +46,7 @@ export class OpcionDataSourceImpl implements OpcionDataSourceImpl {
             } else {
                 console.error('Error inesperado:', error);
             }
-            // Aquí puedes decidir cómo quieres manejar el error.
-            // Por ejemplo, podrías lanzar el error, retornar `null`, o retornar un objeto de error personalizado.
-            throw error; // O manejar de otra manera
+            throw error;
         }
     }
 
