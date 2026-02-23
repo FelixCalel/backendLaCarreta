@@ -3,7 +3,6 @@ export class UpdateAreaDto {
     public id: number,
     public nombre?: string,
     public encargado?: number,
-    public opcion?: number,
     public create_at?: Date,
     public update_at?: Date,
     public create_by?: number,
@@ -15,7 +14,6 @@ export class UpdateAreaDto {
     const obj: { [key: string]: any } = {};
     if (this.nombre !== undefined) obj.nombre = this.nombre;
     if (this.encargado !== undefined) obj.encargado = this.encargado;
-    if (this.opcion !== undefined) obj.opcion = this.opcion;
     if (this.create_at !== undefined) obj.create_at = this.create_at;
     if (this.update_at !== undefined) obj.update_at = this.update_at;
     if (this.create_by !== undefined) obj.create_by = this.create_by;
@@ -29,13 +27,13 @@ export class UpdateAreaDto {
       id,
       nombre,
       encargado,
-      opcion,
       create_at,
       update_at,
       create_by,
       update_by,
       state
     } = props;
+    // ... (rest of the static create method)
 
     const errores: string[] = [];
 
@@ -56,7 +54,6 @@ export class UpdateAreaDto {
         id,
         nombre,
         encargado,
-        opcion,
         create_at,
         update_at ?? newUpdateAt,
         create_by,

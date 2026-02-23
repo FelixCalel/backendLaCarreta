@@ -4,14 +4,14 @@ import { Mesa } from "../../../domain/entities/produccion/mesa.entities";
 const prisma = new PrismaClient();
 
 export class MesaDataSourceImpl implements MesaDataSource {
-    
+
 
     async getAll(): Promise<any[]> {
         try {
             const mesas = await prisma.prod_mesa.findMany();
             return mesas;
         } catch (error) {
-            console.error("Error al encontrar mesas: ", error); 
+            console.error("Error al encontrar mesas: ", error);
             return [];
         }
     }
@@ -19,16 +19,21 @@ export class MesaDataSourceImpl implements MesaDataSource {
     async getAllWithoutArea(): Promise<Mesa[]> {
         try {
             const mesas = await prisma.prod_mesa.findMany({
-                where: { state: true,
+                where: {
+                    state: true,
                     areaAsignada: {
                         none: {
                             state: true,
+                            area: {
+                                state: true,
+                            },
                         },
-                    } },
+                    }
+                },
             });
             return mesas.map((mesa) => Mesa.fromObject(mesa));
         } catch (error) {
-            console.error("Error al encontrar mesas sin area: ", error); 
+            console.error("Error al encontrar mesas sin area: ", error);
             return [];
         }
     }
