@@ -627,6 +627,7 @@ model asignar_role_modulo_opcion_permiso {
 
 model prod_area {
   id               Int                         @id @default(autoincrement())
+  nombre           String                      @default("Área Sin Nombre")
   encargado_id     Int
   opcion_id        Int
   create_at        DateTime                    @default(now())
