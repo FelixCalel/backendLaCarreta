@@ -16,8 +16,6 @@ export class OpcionDataSourceImpl implements OpcionDataSourceImpl {
                 data: crearOpcionDto as any,
             })
 
-            console.log(opcion)
-
             return Opcion.fromObject(Opcion);
 
         } catch (error) {
@@ -32,7 +30,6 @@ export class OpcionDataSourceImpl implements OpcionDataSourceImpl {
     }
 
     public async update(dto: ActualizarOpcionDto): Promise<Opcion> {
-        console.log(dto.id);
 
         try {
             const updateopcion = await prisma.opcion.update({
@@ -40,7 +37,6 @@ export class OpcionDataSourceImpl implements OpcionDataSourceImpl {
                 data: dto.values
             });
 
-            console.log(updateopcion);
             return Opcion.fromObject(updateopcion);
         } catch (error) {
             if (error instanceof PrismaClientKnownRequestError) {
@@ -64,7 +60,6 @@ export class OpcionDataSourceImpl implements OpcionDataSourceImpl {
         const opcionBD = await prisma.opcion.findMany();
 
         const datos = opcionBD.map((opcion: { [key: string]: any; }) => Opcion.fromObject(opcion));
-        console.log(datos);
 
         return datos;
     }

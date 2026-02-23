@@ -95,49 +95,62 @@ export const seedProduccion = async (prisma: PrismaClient) => {
     });
     console.log("Almacén 'Principal' asegurado.");
 
-    const defaultOption = await prisma.opcion.findFirst();
+    const defaultOption = await prisma.opcion.findUnique({ where: { id: 18 } });
     if (defaultOption) {
         const area = await prisma.prod_area.upsert({
             where: { id: 1 },
-            update: { state: true },
+            update: { state: true, opcion_id: 18 },
             create: {
                 id: 1,
                 encargado_id: 1,
-                opcion_id: defaultOption.id,
+                opcion_id: 18,
                 state: true,
                 create_by: 1
             }
         });
-        console.log("Área 'Default' asegurada.");
+        console.log("Área 'Default' asegurada con opción 18.");
 
-        await prisma.prod_mesa.upsert({
-            where: { id: 1 },
-            update: { name: "Mesa 1", state: true },
-            create: {
-                id: 1,
-                name: "Mesa 1",
-                descripcion: "Mesa General",
-                state: true,
-                create_by: 1
-            }
-        });
-        console.log(" Mesa 'Mesa 1' asegurada.");
+        const mesasData = [
+            { id: 1, name: "Mesa 1", descripcion: "Mesa General" },
+            { id: 2, name: "Mesa 2", descripcion: "Mesa de Preparacion" },
+            { id: 3, name: "Mesa 3", descripcion: "Mesa Empaque" },
+            { id: 4, name: "Mesa 4", descripcion: "Mesa Verificacion" },
+            { id: 5, name: "Mesa 5", descripcion: "Mesa Extra" },
+        ];
 
-        const asignacion = await prisma.prod_asignacion_area_mesa.findFirst({
-            where: { id_area: area.id, id_mesa: 1 }
-        });
-
-        if (!asignacion) {
-            await prisma.prod_asignacion_area_mesa.create({
-                data: {
-                    id_area: area.id,
-                    id_mesa: 1,
+        for (const mesa of mesasData) {
+            await prisma.prod_mesa.upsert({
+                where: { id: mesa.id },
+                update: { name: mesa.name, descripcion: mesa.descripcion, state: true },
+                create: {
+                    id: mesa.id,
+                    name: mesa.name,
+                    descripcion: mesa.descripcion,
                     state: true,
                     create_by: 1
                 }
             });
-            console.log(" Mesa asignada a Área.");
+
+            // Asignamos Mesa 1 al area inicial por defecto para demostración
+            if (mesa.id === 1) {
+                const asignacion = await prisma.prod_asignacion_area_mesa.findFirst({
+                    where: { id_area: area.id, id_mesa: mesa.id }
+                });
+
+                if (!asignacion) {
+                    await prisma.prod_asignacion_area_mesa.create({
+                        data: {
+                            id_area: area.id,
+                            id_mesa: mesa.id,
+                            state: true,
+                            create_by: 1
+                        }
+                    });
+                    console.log(` Mesa ${mesa.name} asignada a Área.`);
+                }
+            }
         }
+        console.log(" Mesas 1 a 5 aseguradas.");
     }
 
 };
