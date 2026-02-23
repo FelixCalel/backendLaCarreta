@@ -2,7 +2,6 @@ export class CreateAreaDto {
   private constructor(
     public nombre: string,
     public encargado: number,
-    public opcion: number,
     public create_at: Date,
     public update_at: Date,
     public create_by: number,
@@ -21,10 +20,6 @@ export class CreateAreaDto {
       errores.push("El campo 'encargado' es obligatorio y debe ser numérico.");
     }
 
-    if (!props.opcion || isNaN(Number(props.opcion))) {
-      errores.push("El campo 'opcion' es obligatorio y debe ser numérico.");
-    }
-
     if (!props.create_by || isNaN(Number(props.create_by))) {
       errores.push("El campo 'create_by' es obligatorio y debe ser numérico.");
     }
@@ -38,7 +33,6 @@ export class CreateAreaDto {
     const {
       nombre,
       encargado,
-      opcion,
       create_by,
       state,
       update_by,
@@ -50,7 +44,6 @@ export class CreateAreaDto {
       new CreateAreaDto(
         nombre,
         encargado,
-        opcion,
         now,
         now,
         create_by,

@@ -582,7 +582,6 @@ model opcion {
   updated_by                         Int
   asignar_opcion_modulo              asignar_opcion_modulo[]
   asignar_role_modulo_opcion_permiso asignar_role_modulo_opcion_permiso[]
-  prod_area                          prod_area[]                          @relation("OpcionArea")
 }
 
 model permiso {
@@ -629,14 +628,12 @@ model prod_area {
   id               Int                         @id @default(autoincrement())
   nombre           String                      @default("Área Sin Nombre")
   encargado_id     Int
-  opcion_id        Int
   create_at        DateTime                    @default(now())
   update_at        DateTime                    @updatedAt
   create_by        Int
   update_by        Int?
   state            Boolean
   usuario          Usuario                     @relation("EncargadoArea", fields: [encargado_id], references: [id])
-  opcion           opcion                      @relation("OpcionArea", fields: [opcion_id], references: [id])
   asignaciones     prod_asignacion_area[]      @relation("AsignacionArea")
   aignaciones_mesa prod_asignacion_area_mesa[] @relation("AsignacionArea")
 }
