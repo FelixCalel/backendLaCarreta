@@ -18,8 +18,8 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
     }
   }
 
-  async getAllGroupedByPedido(etapaId?: number, completed?: boolean): Promise<PedidoAgrupado[]> {
-    const agrupados = await this.dataSource.getAllGroupedByPedido(etapaId, completed);
+  async getAllGroupedByPedido(etapaId?: number, completed?: boolean, user?: any): Promise<PedidoAgrupado[]> {
+    const agrupados = await this.dataSource.getAllGroupedByPedido(etapaId, completed, user);
     return agrupados.map(g => ({
       pedidoId: g.pedidoId,
       tienda: g.tienda,
