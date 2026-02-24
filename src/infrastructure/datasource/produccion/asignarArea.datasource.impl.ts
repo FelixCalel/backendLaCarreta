@@ -93,10 +93,14 @@ export class AsignarAreaDatasourceImpl implements AsignacionAreaDataSource {
         const productoIds = productos.map(p => p.id);
         if (productoIds.length === 0) return 0;
 
+        let itemsAssigned = 0;
+
         await prisma.$transaction(async (tx) => {
+            // Remove from other areas
             await tx.prod_asignacion_area.updateMany({
                 where: {
                     productoId: { in: productoIds },
+                    id_area: { not: id_area },
                     state: true
                 },
                 data: {
@@ -110,23 +114,31 @@ export class AsignarAreaDatasourceImpl implements AsignacionAreaDataSource {
                     id_area,
                     productoId: { in: productoIds }
                 },
-                select: { productoId: true }
+                select: { productoId: true, state: true }
             });
 
-            const existingProductIds = existingAssignments.map(a => a.productoId);
-            const newProductIds = productoIds.filter(id => !existingProductIds.includes(id));
+            // Items already in this area and active (we do nothing to them, and don't count them)
+            const alreadyActiveIds = existingAssignments.filter(a => a.state).map(a => a.productoId);
 
-            if (existingProductIds.length > 0) {
+            // Items in this area but inactive (we need to reactivate them)
+            const inactiveIds = existingAssignments.filter(a => !a.state).map(a => a.productoId);
+
+            // Items never in this area (we need to create them)
+            const allExistingIds = existingAssignments.map(a => a.productoId);
+            const newProductIds = productoIds.filter(id => !allExistingIds.includes(id));
+
+            if (inactiveIds.length > 0) {
                 await tx.prod_asignacion_area.updateMany({
                     where: {
                         id_area,
-                        productoId: { in: existingProductIds }
+                        productoId: { in: inactiveIds }
                     },
                     data: {
                         state: true,
                         update_by: create_by
                     }
                 });
+                itemsAssigned += inactiveIds.length;
             }
 
             if (newProductIds.length > 0) {
@@ -138,10 +150,11 @@ export class AsignarAreaDatasourceImpl implements AsignacionAreaDataSource {
                         state: true
                     }))
                 });
+                itemsAssigned += newProductIds.length;
             }
         });
 
-        return productoIds.length;
+        return itemsAssigned;
     }
 
     async bulkRemoveByClassification(dto: BulkRemoveAreaDto): Promise<number> {

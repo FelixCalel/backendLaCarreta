@@ -87,12 +87,19 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
             whereClause.completo = completed;
         }
 
-        if (user) {
-            whereClause.asignacionArea = {
-                state: true,
-                area: {
-                    encargado_id: user.id,
-                    state: true
+        if (user && etapaId === 1) {
+            whereClause.detallePedido = {
+                ...((whereClause.detallePedido as Prisma.DetalleOrdenWhereInput) || {}),
+                producto: {
+                    prod_asignacion_area: {
+                        some: {
+                            state: true,
+                            area: {
+                                encargado_id: user.id,
+                                state: true
+                            }
+                        }
+                    }
                 }
             };
         }
@@ -173,10 +180,131 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 cantidadRechazada: r.rechazo?.cantidadRechazada || 0,
             });
 
+            if (!mapa[pedidoId]) {
+                const pd = dp?.pedido;
+                mapa[pedidoId] = {
+                    pedidoId,
+                    tienda: entidad.tienda || '',
+                    pais: entidad.pais || '',
+                    deudorCodigo: pd?.deudor?.correlativo || '',
+                    deudorNombre: pd?.deudor?.nombre || '',
+                    items: [],
+                };
+            }
             mapa[pedidoId].items.push(entidad);
         }
 
         return Object.values(mapa);
+    }
+
+    async getUnassignedOrders(): Promise<PedidoAgrupado[]> {
+        const registros = await prisma.prod_pedido_produccion.findMany({
+            where: {
+                detallePedido: {
+                    procesoDetalle_Pedido: {
+                        some: {
+                            etapa_id: 1,
+                            estado: true
+                        }
+                    },
+                    producto: {
+                        prod_asignacion_area: {
+                            none: {
+                                state: true
+                            }
+                        }
+                    }
+                },
+                OR: [
+                    { completo: false }
+                ]
+            },
+            include: {
+                detallePedido: {
+                    include: {
+                        producto: { select: { codigo: true, nombre: true, codigoAlmacen: true } },
+                        pedido: {
+                            include: {
+                                deudor: { select: { correlativo: true, nombre: true } },
+                                tienda: {
+                                    include: {
+                                        ciudad: {
+                                            include: { pais: { select: { nombre: true } } },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                        procesoDetalle_Pedido: {
+                            orderBy: { id: 'desc' },
+                            take: 1,
+                            select: { etapa: { select: { id: true, nombre: true } } },
+                        },
+                    },
+                },
+                unidadMedida: true,
+                asignacionArea: true,
+                almacen: true,
+            },
+        });
+
+        const mapEntities = registros.map((r: any) => {
+            const dp = r.detallePedido;
+            const prod = dp?.producto;
+            const pd = dp?.pedido;
+            const tiendaObj = pd?.tienda;
+            const paisNombre = tiendaObj?.ciudad?.pais?.nombre || "Sin país";
+            const tiendaNombre = tiendaObj?.nombre || "Sin tienda";
+
+            return PedidoProduccion.fromObject({
+                id: r.id,
+                comentario: r.comentario_sap,
+                create_at: r.create_at,
+                update_at: r.update_at ?? undefined,
+                create_by: r.create_by,
+                update_by: r.update_by ?? undefined,
+                state: r.state,
+                id_detallePedido: r.id_detallePedido,
+                id_asigArea: r.id_asigArea,
+                cantidadUnidad: r.cantidadUnidad ? Number(r.cantidadUnidad) : undefined,
+                id_unidadMedida: r.id_unidadMedida,
+                NoBatch: r.NoBatch ?? undefined,
+                completo: r.completo,
+                despacho: r.despacho ?? undefined,
+                itemCode: prod?.codigo,
+                productoNombre: prod?.nombre,
+                tienda: tiendaNombre,
+                pais: paisNombre,
+                deudorCodigo: pd?.deudor?.correlativo || "",
+                deudorNombre: pd?.deudor?.nombre || "Sin Deudor",
+                procesoDetalle_Pedido: dp?.procesoDetalle_Pedido,
+                unidadMedida: r.unidadMedida?.unidad,
+                codigoAlmacen: prod?.codigoAlmacen,
+                id_almacen: r.id_almacen ?? undefined,
+            });
+        });
+
+        const agrupados2: { [key: number]: PedidoAgrupado } = {};
+
+        mapEntities.forEach((item) => {
+            if (item.despacho) return;
+
+            const dpId = item.id_detallePedido;
+
+            if (!agrupados2[dpId]) {
+                agrupados2[dpId] = {
+                    pedidoId: dpId,
+                    tienda: item.tienda || '',
+                    pais: item.pais || '',
+                    deudorCodigo: (item as any).deudorCodigo || '',
+                    deudorNombre: (item as any).deudorNombre || '',
+                    items: [],
+                };
+            }
+            agrupados2[dpId].items.push(item);
+        });
+
+        return Object.values(agrupados2);
     }
 
 

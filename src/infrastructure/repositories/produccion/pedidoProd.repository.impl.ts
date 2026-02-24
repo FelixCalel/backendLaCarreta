@@ -30,6 +30,18 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
     }));
   }
 
+  async getUnassignedOrders(): Promise<PedidoAgrupado[]> {
+    const agrupados = await this.dataSource.getUnassignedOrders();
+    return agrupados.map(g => ({
+      pedidoId: g.pedidoId,
+      tienda: g.tienda,
+      pais: g.pais,
+      deudorCodigo: g.deudorCodigo,
+      deudorNombre: g.deudorNombre,
+      items: g.items.map(i => PedidoProduccion.fromObject(i)),
+    }));
+  }
+
   async getById(pedidoId: number): Promise<PedidoProduccion | null> {
     try {
       const pedido = await this.dataSource.getById(pedidoId);
