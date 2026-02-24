@@ -15,6 +15,7 @@ export class PedidoProduccionRoutes {
     router.get("/metadata", [AuthMiddleware.validateJwt], controller.getPedidoProductionMetada);
     router.get("/", [AuthMiddleware.validateJwt], controller.getAllPedidos);
     router.get("/agrupados", [AuthMiddleware.validateJwt], controller.getAllPedidosAgrupados);
+    router.get("/sin-asignar", [AuthMiddleware.validateJwt], controller.getUnassignedOrders);
     router.get("/:id", [AuthMiddleware.validateJwt], controller.getPedidoById);
     router.get("/:id/detalles", [AuthMiddleware.validateJwt], controller.getDetallesYProduccion);
     router.put("/multiple", [AuthMiddleware.validateJwt], controller.updateMultiplePedidos);

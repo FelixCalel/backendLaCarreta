@@ -44,6 +44,16 @@ export class PedidoProduccionController {
       .catch(error => this.handleError(error, res));
   };
 
+  public getUnassignedOrders = async (req: Request, res: Response) => {
+    try {
+      const pedidos = await this.pedidoProduccionRepository.getUnassignedOrders();
+      return res.status(200).json(pedidos);
+    } catch (error) {
+      console.error("[getUnassignedOrders] Error:", error);
+      return this.handleError(error, res);
+    }
+  };
+
   public getPedidoById = async (req: Request, res: Response) => {
     const { id } = req.params;
 
