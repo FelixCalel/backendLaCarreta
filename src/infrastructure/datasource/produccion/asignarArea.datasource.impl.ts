@@ -8,6 +8,24 @@ import { BulkRemoveAreaDto } from "../../../domain/dtos/produccion/asignarArea/b
 
 export class AsignarAreaDatasourceImpl implements AsignacionAreaDataSource {
     async create(dto: CreateAsignacionAreaDto): Promise<AsignacionArea> {
+        const existing = await prisma.prod_asignacion_area.findFirst({
+            where: {
+                id_area: dto.id_area,
+                productoId: dto.productoId
+            }
+        });
+
+        if (existing) {
+            const reactivada = await prisma.prod_asignacion_area.update({
+                where: { id: existing.id },
+                data: {
+                    state: true,
+                    update_by: dto.create_by
+                }
+            });
+            return AsignacionArea.fromObject(reactivada);
+        }
+
         const nuevaAsignacion = await prisma.prod_asignacion_area.create({
             data: {
                 id_area: dto.id_area,
@@ -23,6 +41,7 @@ export class AsignarAreaDatasourceImpl implements AsignacionAreaDataSource {
     }
 
     async update(id: number, dto: UpdateAsignacionAreaDto): Promise<AsignacionArea> {
+
         const asignacionActualizada = await prisma.prod_asignacion_area.update({
             where: { id },
             data: {
