@@ -3,6 +3,8 @@ import { AsignacionAreaDataSource } from "../../../domain/datasources/produccion
 import { AsignacionArea } from "../../../domain/entities/produccion/asignarArea.entities";
 import { CreateAsignacionAreaDto } from "../../../domain/dtos/produccion/asignarArea/create-AsigArea.dto";
 import { UpdateAsignacionAreaDto } from "../../../domain/dtos/produccion/asignarArea/update-AsigArea.dto";
+import { BulkAssignAreaDto } from "../../../domain/dtos/produccion/asignarArea/bulk-assign-area.dto";
+import { BulkRemoveAreaDto } from "../../../domain/dtos/produccion/asignarArea/bulk-remove-area.dto";
 
 export class AsignarAreaDatasourceImpl implements AsignacionAreaDataSource {
     async create(dto: CreateAsignacionAreaDto): Promise<AsignacionArea> {
@@ -52,6 +54,108 @@ export class AsignarAreaDatasourceImpl implements AsignacionAreaDataSource {
             }
         });
         return !!asignacion;
+    }
+
+    async bulkAssignByClassification(dto: BulkAssignAreaDto): Promise<number> {
+        const { id_area, create_by, ...filters } = dto;
+
+        const whereClause: any = { estaActivo: true };
+        if (filters.empaque) whereClause.empaque = filters.empaque;
+        if (filters.marca) whereClause.marca = filters.marca;
+        if (filters.tipo) whereClause.tipo = filters.tipo;
+        if (filters.grupo) whereClause.grupo = filters.grupo;
+        if (filters.subgrupo) whereClause.subgrupo = filters.subgrupo;
+
+        const productos = await prisma.producto.findMany({
+            where: whereClause,
+            select: { id: true }
+        });
+
+        const productoIds = productos.map(p => p.id);
+        if (productoIds.length === 0) return 0;
+
+        await prisma.$transaction(async (tx) => {
+            await tx.prod_asignacion_area.updateMany({
+                where: {
+                    productoId: { in: productoIds },
+                    state: true
+                },
+                data: {
+                    state: false,
+                    update_by: create_by
+                }
+            });
+
+            const existingAssignments = await tx.prod_asignacion_area.findMany({
+                where: {
+                    id_area,
+                    productoId: { in: productoIds }
+                },
+                select: { productoId: true }
+            });
+
+            const existingProductIds = existingAssignments.map(a => a.productoId);
+            const newProductIds = productoIds.filter(id => !existingProductIds.includes(id));
+
+            if (existingProductIds.length > 0) {
+                await tx.prod_asignacion_area.updateMany({
+                    where: {
+                        id_area,
+                        productoId: { in: existingProductIds }
+                    },
+                    data: {
+                        state: true,
+                        update_by: create_by
+                    }
+                });
+            }
+
+            if (newProductIds.length > 0) {
+                await tx.prod_asignacion_area.createMany({
+                    data: newProductIds.map(productoId => ({
+                        id_area,
+                        productoId,
+                        create_by,
+                        state: true
+                    }))
+                });
+            }
+        });
+
+        return productoIds.length;
+    }
+
+    async bulkRemoveByClassification(dto: BulkRemoveAreaDto): Promise<number> {
+        const { id_area, update_by, ...filters } = dto;
+
+        const whereClause: any = { estaActivo: true };
+        if (filters.empaque) whereClause.empaque = filters.empaque;
+        if (filters.marca) whereClause.marca = filters.marca;
+        if (filters.tipo) whereClause.tipo = filters.tipo;
+        if (filters.grupo) whereClause.grupo = filters.grupo;
+        if (filters.subgrupo) whereClause.subgrupo = filters.subgrupo;
+
+        const productos = await prisma.producto.findMany({
+            where: whereClause,
+            select: { id: true }
+        });
+
+        const productoIds = productos.map(p => p.id);
+        if (productoIds.length === 0) return 0;
+
+        const result = await prisma.prod_asignacion_area.updateMany({
+            where: {
+                id_area,
+                productoId: { in: productoIds },
+                state: true
+            },
+            data: {
+                state: false,
+                update_by: update_by
+            }
+        });
+
+        return result.count;
     }
 
 }

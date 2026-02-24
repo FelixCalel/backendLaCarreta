@@ -13,6 +13,8 @@ export class AsignarAreaRoutes {
 
         router.get('/:id_area', controller.getAllByAreaId);
         router.post('/', controller.create);
+        router.post('/bulk', controller.bulkAssign);
+        router.post('/bulk-remove', controller.bulkRemove);
         router.put('/:id', controller.update);
 
         return router;
