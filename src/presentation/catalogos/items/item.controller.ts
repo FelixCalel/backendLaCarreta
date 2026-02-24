@@ -103,5 +103,13 @@ export class ItemController {
         }
     };
 
+    public getClassificaciones = async (_req: Request, res: Response) => {
+        try {
+            const clasificaciones = await this.itemRepository.getClassificaciones();
+            res.json(clasificaciones);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
 
 }

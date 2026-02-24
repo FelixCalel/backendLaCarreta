@@ -42,7 +42,10 @@ export class AreaDatasourceImpl implements AreaDataSource {
 
   async getAll(): Promise<Area[]> {
     const areas = await prisma.prod_area.findMany(
-      { where: { state: true } }
+      {
+        where: { state: true },
+        orderBy: { id: 'asc' }
+      }
     );
     return areas.map(Area.fromObject);
   }

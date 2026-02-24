@@ -131,4 +131,28 @@ export class ItemDatasourceImpl implements ItemDatasource {
         return Item.fromObject(item as any);
     }
 
+    async getClassificaciones(): Promise<{
+        empaques: string[];
+        marcas: string[];
+        tipos: string[];
+        grupos: string[];
+        subgrupos: string[];
+    }> {
+        const [empaques, marcas, tipos, grupos, subgrupos] = await Promise.all([
+            prisma.producto.findMany({ select: { empaque: true }, distinct: ['empaque'], where: { empaque: { not: "" } } }),
+            prisma.producto.findMany({ select: { marca: true }, distinct: ['marca'], where: { marca: { not: "" } } }),
+            prisma.producto.findMany({ select: { tipo: true }, distinct: ['tipo'], where: { tipo: { not: "" } } }),
+            prisma.producto.findMany({ select: { grupo: true }, distinct: ['grupo'], where: { grupo: { not: "" } } }),
+            prisma.producto.findMany({ select: { subgrupo: true }, distinct: ['subgrupo'], where: { subgrupo: { not: "" } } }),
+        ]);
+
+        return {
+            empaques: empaques.map(i => i.empaque!).sort(),
+            marcas: marcas.map(i => i.marca!).sort(),
+            tipos: tipos.map(i => i.tipo!).sort(),
+            grupos: grupos.map(i => i.grupo!).sort(),
+            subgrupos: subgrupos.map(i => i.subgrupo!).sort(),
+        };
+    }
+
 }
