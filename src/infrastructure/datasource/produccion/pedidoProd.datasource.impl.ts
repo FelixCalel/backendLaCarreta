@@ -69,7 +69,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
     }
 
 
-    async getAllGroupedByPedido(etapaId?: number, completed?: boolean): Promise<PedidoAgrupado[]> {
+    async getAllGroupedByPedido(etapaId?: number, completed?: boolean, user?: any): Promise<PedidoAgrupado[]> {
         const whereClause: Prisma.prod_pedido_produccionWhereInput = {};
 
         if (etapaId !== undefined) {
@@ -85,6 +85,16 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
 
         if (completed !== undefined) {
             whereClause.completo = completed;
+        }
+
+        if (user) {
+            whereClause.asignacionArea = {
+                state: true,
+                area: {
+                    encargado_id: user.id,
+                    state: true
+                }
+            };
         }
 
         const registros = await prisma.prod_pedido_produccion.findMany({

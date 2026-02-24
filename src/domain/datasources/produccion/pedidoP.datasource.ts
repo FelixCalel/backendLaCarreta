@@ -10,7 +10,7 @@ export interface PedidoAgrupado {
 
 export abstract class PedidoPDataSource {
     abstract getAll(): Promise<PedidoProduccion[]>;
-    abstract getAllGroupedByPedido(etapaId?: number, completed?: boolean): Promise<PedidoAgrupado[]>;
+    abstract getAllGroupedByPedido(etapaId?: number, completed?: boolean, user?: any): Promise<PedidoAgrupado[]>;
     abstract getById(pedidoId: number): Promise<PedidoProduccion | null>;
     abstract update(
         id: number,

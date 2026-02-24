@@ -33,12 +33,13 @@ export class PedidoProduccionController {
 
   public getAllPedidosAgrupados = (req: Request, res: Response) => {
     const { etapaId, completed } = req.query;
+    const user = (req as any).user;
 
     const parsedEtapaId = etapaId ? Number(etapaId) : undefined;
     const parsedCompleted = completed === 'true' ? true : (completed === 'false' ? false : undefined);
 
     new GetAllPedidosAgrupadosCase(this.pedidoProduccionRepository)
-      .execute(parsedEtapaId, parsedCompleted)
+      .execute(parsedEtapaId, parsedCompleted, user)
       .then(pedidos => res.json(pedidos))
       .catch(error => this.handleError(error, res));
   };
