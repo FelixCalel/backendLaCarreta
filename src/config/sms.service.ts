@@ -1,13 +1,11 @@
 
 import twilio from 'twilio'
-import dotenv from 'dotenv'
+import { envs } from './envs'
 import { prisma } from '../data/postgres'
 
-dotenv.config()
-
 const client = twilio(
-  process.env.TWILIO_ACCOUNT_SID!,
-  process.env.TWILIO_AUTH_TOKEN!
+  envs.TWILIO_ACCOUNT_SID,
+  envs.TWILIO_AUTH_TOKEN
 )
 
 export async function sendSms(
@@ -21,7 +19,7 @@ export async function sendSms(
     const message = await client.messages.create({
       to,
       body,
-      messagingServiceSid: process.env.TWILIO_MESSAGING_SERVICE_SID!,
+      messagingServiceSid: envs.TWILIO_MESSAGING_SERVICE_SID,
     })
 
     await prisma.smsAudit.create({
