@@ -24,4 +24,8 @@ export class ItemRepositoryImpl implements ItemRepository {
         return this.ds.removeDeudores(productoId, deudorIds);
     }
 
+    getClassificaciones() {
+        return this.ds.getClassificaciones();
+    }
+
 }

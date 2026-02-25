@@ -6,6 +6,8 @@ import { UpdateProdPedidoRecetaDto } from '../../../domain/dtos/produccion/pedid
 import { GetByPedidoRecetaCase } from '../../../domain/use-case/produccion/pedidoRecetaProduccion/get-by-pedido-receta.case';
 import { UpdatePedidoRecetaCase } from '../../../domain/use-case/produccion/pedidoRecetaProduccion/update-pedido-receta.case';
 import { FindOneProdPedidoRecetaDto } from '../../../domain/dtos/produccion/pedidoReceta/find-one-prod-pedido-receta.dto';
+import { CreateProdPedidoRecetaDto } from '../../../domain/dtos/produccion/pedidoReceta/create-prod-pedido-receta.dto';
+import { CreatePedidoRecetaCase } from '../../../domain/use-case/produccion/pedidoRecetaProduccion/create-pedido-receta.case';
 
 export class PedidoRecetaController {
     constructor(private readonly repository: PedidoRecetaProduccionRepository) { }
@@ -39,6 +41,16 @@ export class PedidoRecetaController {
         new UpdatePedidoRecetaCase(this.repository)
             .execute(dto!)
             .then(r => res.json(r))
+            .catch(e => this.handleError(e, res));
+    };
+
+    public create = async (req: Request, res: Response) => {
+        const [err, dto] = CreateProdPedidoRecetaDto.create(req.body);
+        if (err) return res.status(400).json({ error: err });
+
+        new CreatePedidoRecetaCase(this.repository)
+            .execute(dto!)
+            .then(receta => res.status(201).json(receta))
             .catch(e => this.handleError(e, res));
     };
 }

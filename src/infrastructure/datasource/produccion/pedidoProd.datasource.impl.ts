@@ -7,6 +7,8 @@ export interface PedidoAgrupado {
     pedidoId: number;
     tienda: string;
     pais: string;
+    deudorCodigo: string;
+    deudorNombre: string;
     items: PedidoProduccion[];
 }
 
@@ -16,7 +18,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
             include: {
                 detallePedido: {
                     include: {
-                        producto: { select: { codigo: true, nombre: true } },
+                        producto: { select: { codigo: true, nombre: true, codigoAlmacen: true } },
                         pedido: {
                             include: {
                                 tienda: {
@@ -55,10 +57,11 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 id_almacen: r.id_almacen ?? r.almacen?.id ?? null,
                 itemCode: prod.codigo,
                 productoNombre: prod.nombre,
+                codigoAlmacen: prod.codigoAlmacen,
                 tienda: tienda.nombre,
                 pais: pais.nombre,
                 unidadMedida: r.unidadMedida.unidad,
-                etapaId: etapaActual?.id ?? 1,          // 1 = 'Orden Pedido'
+                etapaId: etapaActual?.id ?? 1,
                 etapaNombre: etapaActual?.nombre ?? 'Orden Pedido',
                 almacen: r.almacen ? { id: r.almacen.id, name: r.almacen.name } : null
             });
@@ -66,14 +69,52 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
     }
 
 
-    async getAllGroupedByPedido(): Promise<PedidoAgrupado[]> {
+    async getAllGroupedByPedido(etapaId?: number, completed?: boolean, user?: any): Promise<PedidoAgrupado[]> {
+        const whereClause: Prisma.prod_pedido_produccionWhereInput = {};
+
+        if (etapaId !== undefined) {
+            whereClause.detallePedido = {
+                procesoDetalle_Pedido: {
+                    some: {
+                        etapa_id: etapaId,
+                        estado: true
+                    }
+                }
+            };
+        }
+
+        if (completed !== undefined) {
+            whereClause.completo = completed;
+        }
+
+        if (user && etapaId === 1) {
+            whereClause.detallePedido = {
+                ...((whereClause.detallePedido as Prisma.DetalleOrdenWhereInput) || {}),
+                producto: {
+                    prod_asignacion_area: {
+                        some: {
+                            state: true,
+                            area: {
+                                encargado_id: user.id,
+                                state: true
+                            }
+                        }
+                    }
+                }
+            };
+        }
+
         const registros = await prisma.prod_pedido_produccion.findMany({
+            where: whereClause,
             include: {
                 detallePedido: {
                     include: {
-                        producto: { select: { codigo: true, nombre: true } },
+                        producto: { select: { codigo: true, nombre: true, codigoAlmacen: true } },
                         pedido: {
                             include: {
+                                deudor: {
+                                    select: { correlativo: true, nombre: true }
+                                },
                                 tienda: {
                                     include: {
                                         ciudad: {
@@ -95,22 +136,28 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 unidadMedida: true,
                 asignacionArea: true,
                 almacen: true,
+                rechazo: true,
             },
         });
 
         const mapa: Record<number, PedidoAgrupado> = {};
+
 
         for (const r of registros) {
             const ped = r.detallePedido.pedido;
             const pedidoId = ped.id;
             const tiendaName = ped.tienda?.nombre ?? "";
             const paisName = ped.tienda?.ciudad?.pais?.nombre ?? "";
+            const deudorCodigo = ped.deudor?.correlativo ?? "";
+            const deudorNombre = ped.deudor?.nombre ?? "";
 
             if (!mapa[pedidoId]) {
                 mapa[pedidoId] = {
                     pedidoId,
                     tienda: tiendaName,
                     pais: paisName,
+                    deudorCodigo,
+                    deudorNombre,
                     items: [],
                 };
             }
@@ -122,17 +169,142 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 ...r,
                 itemCode: prod.codigo,
                 productoNombre: prod.nombre,
+                codigoAlmacen: prod.codigoAlmacen,
                 tienda: tiendaName,
                 pais: paisName,
+                deudorCodigo,
+                deudorNombre,
                 unidadMedida: r.unidadMedida.unidad,
-                etapaId: etapaActual?.id ?? 1,          // 1 = 'Orden Pedido'
-                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido'
+                etapaId: etapaActual?.id ?? 1,
+                etapaNombre: etapaActual?.nombre ?? 'Orden Pedido',
+                cantidadRechazada: r.rechazo?.cantidadRechazada || 0,
             });
 
+            if (!mapa[pedidoId]) {
+                const pd = dp?.pedido;
+                mapa[pedidoId] = {
+                    pedidoId,
+                    tienda: entidad.tienda || '',
+                    pais: entidad.pais || '',
+                    deudorCodigo: pd?.deudor?.correlativo || '',
+                    deudorNombre: pd?.deudor?.nombre || '',
+                    items: [],
+                };
+            }
             mapa[pedidoId].items.push(entidad);
         }
 
         return Object.values(mapa);
+    }
+
+    async getUnassignedOrders(): Promise<PedidoAgrupado[]> {
+        const registros = await prisma.prod_pedido_produccion.findMany({
+            where: {
+                detallePedido: {
+                    procesoDetalle_Pedido: {
+                        some: {
+                            etapa_id: 1,
+                            estado: true
+                        }
+                    },
+                    producto: {
+                        prod_asignacion_area: {
+                            none: {
+                                state: true
+                            }
+                        }
+                    }
+                },
+                OR: [
+                    { completo: false }
+                ]
+            },
+            include: {
+                detallePedido: {
+                    include: {
+                        producto: { select: { codigo: true, nombre: true, codigoAlmacen: true } },
+                        pedido: {
+                            include: {
+                                deudor: { select: { correlativo: true, nombre: true } },
+                                tienda: {
+                                    include: {
+                                        ciudad: {
+                                            include: { pais: { select: { nombre: true } } },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                        procesoDetalle_Pedido: {
+                            orderBy: { id: 'desc' },
+                            take: 1,
+                            select: { etapa: { select: { id: true, nombre: true } } },
+                        },
+                    },
+                },
+                unidadMedida: true,
+                asignacionArea: true,
+                almacen: true,
+            },
+        });
+
+        const mapEntities = registros.map((r: any) => {
+            const dp = r.detallePedido;
+            const prod = dp?.producto;
+            const pd = dp?.pedido;
+            const tiendaObj = pd?.tienda;
+            const paisNombre = tiendaObj?.ciudad?.pais?.nombre || "Sin país";
+            const tiendaNombre = tiendaObj?.nombre || "Sin tienda";
+
+            return PedidoProduccion.fromObject({
+                id: r.id,
+                comentario: r.comentario_sap,
+                create_at: r.create_at,
+                update_at: r.update_at ?? undefined,
+                create_by: r.create_by,
+                update_by: r.update_by ?? undefined,
+                state: r.state,
+                id_detallePedido: r.id_detallePedido,
+                id_asigArea: r.id_asigArea,
+                cantidadUnidad: r.cantidadUnidad ? Number(r.cantidadUnidad) : undefined,
+                id_unidadMedida: r.id_unidadMedida,
+                NoBatch: r.NoBatch ?? undefined,
+                completo: r.completo,
+                despacho: r.despacho ?? undefined,
+                itemCode: prod?.codigo,
+                productoNombre: prod?.nombre,
+                tienda: tiendaNombre,
+                pais: paisNombre,
+                deudorCodigo: pd?.deudor?.correlativo || "",
+                deudorNombre: pd?.deudor?.nombre || "Sin Deudor",
+                procesoDetalle_Pedido: dp?.procesoDetalle_Pedido,
+                unidadMedida: r.unidadMedida?.unidad,
+                codigoAlmacen: prod?.codigoAlmacen,
+                id_almacen: r.id_almacen ?? undefined,
+            });
+        });
+
+        const agrupados2: { [key: number]: PedidoAgrupado } = {};
+
+        mapEntities.forEach((item) => {
+            if (item.despacho) return;
+
+            const dpId = item.id_detallePedido;
+
+            if (!agrupados2[dpId]) {
+                agrupados2[dpId] = {
+                    pedidoId: dpId,
+                    tienda: item.tienda || '',
+                    pais: item.pais || '',
+                    deudorCodigo: (item as any).deudorCodigo || '',
+                    deudorNombre: (item as any).deudorNombre || '',
+                    items: [],
+                };
+            }
+            agrupados2[dpId].items.push(item);
+        });
+
+        return Object.values(agrupados2);
     }
 
 
@@ -143,7 +315,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 include: {
                     detallePedido: {
                         include: {
-                            producto: { select: { codigo: true, nombre: true } },
+                            producto: { select: { codigo: true, nombre: true, codigoAlmacen: true } },
                             pedido: {
                                 include: {
                                     tienda: {
@@ -186,6 +358,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 id_detallePedido: r.id_detallePedido,
                 itemCode: prod.codigo,
                 productoNombre: prod.nombre,
+                codigoAlmacen: prod.codigoAlmacen,
                 tienda: tienda.nombre,
                 pais: pais.nombre,
                 unidadMedida: r.unidadMedida.unidad,
@@ -203,18 +376,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
 
     async update(
         id: number,
-        cambios: Partial<{
-            cantidadUnidad: number;
-            completo: boolean;
-            despacho: number;
-            faltante: number;
-            mpUtilizada: number;
-            mpSobrante: number;
-            rechazo: number;
-            basura: number;
-            trazabilidad_Prod: string;
-            trazabilidad_Dig: string;
-        }>
+        cambios: Partial<PedidoProduccion>
     ): Promise<PedidoProduccion> {
         const data: Record<string, any> = {};
         Object.entries(cambios).forEach(([key, value]) => {
@@ -228,7 +390,6 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
             data,
         });
 
-        // Ahora obtenemos el pedido actualizado con la relación almacen
         const updatedWithAlmacen = await prisma.prod_pedido_produccion.findUnique({
             where: { id },
             include: { almacen: true },
@@ -239,6 +400,20 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
             almacen: updatedWithAlmacen?.almacen
                 ? { id: updatedWithAlmacen.almacen.id, name: updatedWithAlmacen.almacen.name }
                 : undefined,
+        });
+    }
+
+    async updateMany(ids: number[], cambios: Partial<PedidoProduccion>): Promise<void> {
+        const data: Record<string, any> = {};
+        Object.entries(cambios).forEach(([key, value]) => {
+            if (value !== undefined) {
+                data[key] = value;
+            }
+        });
+
+        await prisma.prod_pedido_produccion.updateMany({
+            where: { id: { in: ids } },
+            data,
         });
     }
 
@@ -297,5 +472,3 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
         });
     }
 }
-
-

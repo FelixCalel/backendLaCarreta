@@ -71,7 +71,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         where: {
                             OR: [
                                 { roleId: 3, rutas: { some: { id: tienda.rutaId } } },
-                                { roleId: 1 } // Include Admins
+                                { roleId: 1 }
                             ]
                         }
                     });
@@ -430,7 +430,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                             where: {
                                 OR: [
                                     { roleId: 3, rutas: { some: { id: tienda.rutaId } } },
-                                    { roleId: 1 } // Include Admins
+                                    { roleId: 1 }
                                 ]
                             }
                         });
@@ -529,9 +529,9 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         const vendedores = await prisma.usuario.findMany({
                             where: {
                                 OR: [
-                                    { roleId: 2, rutas: { some: { id: tienda.rutaId } } }, // Display (Role 2)
-                                    { roleId: 3, rutas: { some: { id: tienda.rutaId } } }, // Ventas (Role 3) - Mantener actualizado
-                                    { roleId: 1 } // Admin (Role 1) - Mantener actualizado
+                                    { roleId: 2, rutas: { some: { id: tienda.rutaId } } },
+                                    { roleId: 3, rutas: { some: { id: tienda.rutaId } } },
+                                    { roleId: 1 }
                                 ]
                             }
                         });

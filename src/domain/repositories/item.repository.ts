@@ -7,9 +7,16 @@ export abstract class ItemRepository {
         codigo?: string;
         page?: number;
         pageSize?: number;
-    }): Promise<Item[]>;
+    }): Promise<{ items: Item[]; totalItems: number }>;
 
     abstract setDeudores(productoId: number, deudorIds: number[]): Promise<Item>;
     abstract addDeudores(productoId: number, deudorIds: number[]): Promise<Item>;
     abstract removeDeudores(productoId: number, deudorIds: number[]): Promise<Item>;
+    abstract getClassificaciones(): Promise<{
+        empaques: string[];
+        marcas: string[];
+        tipos: string[];
+        grupos: string[];
+        subgrupos: string[];
+    }>;
 }

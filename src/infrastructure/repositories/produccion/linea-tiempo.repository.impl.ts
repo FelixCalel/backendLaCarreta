@@ -10,7 +10,7 @@ export class LineaTiempoRepositoryImpl implements LineaTiempoRepository {
         return await this.datasource.procesarPedidosEstado5();
     }
 
-    async avanzarEtapa(pedidoId: number, usuarioId: number): Promise<string> {
-        return await this.datasource.avanzarEtapa(pedidoId, usuarioId);
+    async avanzarEtapa(pedidoId: number, usuarioId: number, comentario?: string, fechaOrden?: string): Promise<string> {
+        return await this.datasource.avanzarEtapa(pedidoId, usuarioId, comentario, fechaOrden);
     }
 }

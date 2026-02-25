@@ -6,13 +6,14 @@ export class PedidoRecetaController {
 
     importarTodas = async (req: Request, res: Response) => {
         const { dbsap, ipsap, warehouses = [] } = req.body;
+        const userId = (req as any).user?.id || 1;
 
         try {
             const resumen = await this.service.importarTodasLasRecetasDesdeSAP({
                 dbsap,
                 ipsap,
                 warehouses,
-            });
+            }, userId);
             res.status(201).json(resumen);
         } catch (e: any) {
             res.status(500).json({ msg: 'Error', error: e.message ?? e });

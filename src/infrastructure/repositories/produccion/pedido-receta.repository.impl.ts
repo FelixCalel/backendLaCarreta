@@ -3,9 +3,14 @@ import { PedidoRecetaProduccionDatasource } from '../../../domain/datasources/pr
 import { FindOneProdPedidoRecetaDto } from '../../../domain/dtos/produccion/pedidoReceta/find-one-prod-pedido-receta.dto';
 import { UpdateProdPedidoRecetaDto } from '../../../domain/dtos/produccion/pedidoReceta/update-prod-pedido-receta.dto';
 import { ProdPedidoReceta } from '../../../domain/entities/produccion/prod-pedido-receta.entity';
+import { CreateProdPedidoRecetaDto } from '../../../domain/dtos/produccion/pedidoReceta/create-prod-pedido-receta.dto';
 
 export class PedidoRecetaRepositoryImpl implements PedidoRecetaProduccionRepository {
     constructor(private readonly datasource: PedidoRecetaProduccionDatasource) { }
+
+    create(dto: CreateProdPedidoRecetaDto): Promise<ProdPedidoReceta> {
+        return this.datasource.create(dto);
+    }
 
     findByPedidoId(dto: FindOneProdPedidoRecetaDto): Promise<ProdPedidoReceta[]> {
         return this.datasource.findByPedidoId(dto);

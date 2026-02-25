@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { SapController } from "./deuSap.controller";
+import { AuthMiddleware } from "../middleware/auth.middleware";
 
 
 
@@ -15,7 +16,7 @@ class DeuSapRoutes {
         router.get('/listarSN', controller.listarSocioNegocio);
         router.post('/creaSN', controller.crearSocioNegocio);
         router.put('/actualizarSN', controller.actualizarSocioNegocio);
-        router.post('/sincronizarClientes', controller.consultarClientes);
+        router.post('/sincronizarClientes', [AuthMiddleware.validateJwt], controller.consultarClientes);
         router.post("/exportarPedidos", controller.exportarPedidosSAP);
         // Exportar pedido de produccion 
         router.post("/exportarProduccion", controller.exportarProduccionPedidoSap)

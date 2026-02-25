@@ -1,5 +1,5 @@
 import { CiudadDatasource } from "../../domain/datasources/ciudad.datasource";
-import { CreateCiudadDto } from "../../domain/dtos/ciudad/create-ciuad";
+import { CreateCiudadDto } from "../../domain/dtos/ciudad/create-ciudad";
 import { UpdateCiudadDto } from "../../domain/dtos/ciudad/update.ciudad";
 import { Ciudad } from "../../domain/entities/ciudad.entity";
 import { CiudadRepository } from "../../domain/repositories/ciudad.repository";

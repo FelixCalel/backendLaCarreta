@@ -5,7 +5,7 @@ import { AvanzarEtapasDetalleCase } from "../../../domain/use-case/produccion/li
 
 
 export class LineaTiempoDetalleController {
-  constructor(private readonly repo: LineaTiempoDetalleRepository) {}
+  constructor(private readonly repo: LineaTiempoDetalleRepository) { }
 
   avanzarDetalle = async (req: Request, res: Response) => {
     const { detalleOrdenId, usuarioId } = req.body;
@@ -20,11 +20,11 @@ export class LineaTiempoDetalleController {
   };
 
   avanzarDetalles = async (req: Request, res: Response) => {
-    const { detalleOrdenIds, usuarioId } = req.body;
+    const { detalleOrdenIds, usuarioId, comentario, fechaOrden } = req.body;
 
     const useCase = new AvanzarEtapasDetalleCase(this.repo);
     try {
-      const resultado = await useCase.execute(detalleOrdenIds, usuarioId);
+      const resultado = await useCase.execute(detalleOrdenIds, usuarioId, comentario, fechaOrden);
       return res.json({ ok: true, resultado });
     } catch (error) {
       return res.status(500).json({ ok: false, error: error instanceof Error ? error.message : "Internal Server Error" });

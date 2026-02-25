@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { CustomError } from '../../../domain/errors';
 import { CiudadRepository } from '../../../domain/repositories/ciudad.repository';
 import { GetAllCiudadCase } from '../../../domain/use-case/ciudad/get-ciudad';
-import { CreateCiudadDto } from '../../../domain/dtos/ciudad/create-ciuad';
+import { CreateCiudadDto } from '../../../domain/dtos/ciudad/create-ciudad';
 import { CreateCiudadCase } from '../../../domain/use-case/ciudad/create-ciudad';
 import { UpdateCiudadDto } from '../../../domain/dtos/ciudad/update.ciudad';
 import { DeleteCiudadCase } from '../../../domain/use-case/ciudad/delete-ciudad';
@@ -13,7 +13,7 @@ import { UpdateCiudadCase } from '../../../domain/use-case/ciudad/update-ciudad'
 export class CiudadController {
 
     constructor(
-        private readonly ciudadRepository: CiudadRepository){}
+        private readonly ciudadRepository: CiudadRepository) { }
 
     private handleError = (error: unknown, res: Response) => {
         if (error instanceof CustomError) {
@@ -35,34 +35,33 @@ export class CiudadController {
         if (error) {
             console.log('Error:', error);
             return res.status(400).json({ message: error });
-            
+
         }
         try {
             new CreateCiudadCase(this.ciudadRepository)
-            
+
                 .execute(createCiudadDto!)
                 .then(() => res.status(201).json({ message: 'Ciudad creada exitosamente' }))
                 .catch((error) => this.handleError(error, res));
         } catch (error) {
             console.error('Unexpected Error:', error);
             res.status(500).json({ message: 'Error interno del servidor' });
-            
+
         }
     };
-    
+
     public updateCiudadById = async (req: Request, res: Response) => {
         const { id } = req.params;
-        
-        // Incluir paisId desde el cuerpo de la solicitud si está presente
+
         const [error, updateCiudadDto] = UpdateCiudadDto.create({ ...req.body, id: Number(id) });
-        
-        console.log('Datos recibidos para actualizar la ciudad:', updateCiudadDto);  // Agregar este console.log para verificar
-    
+
+        console.log('Datos recibidos para actualizar la ciudad:', updateCiudadDto);
+
         if (error) {
             console.log('Error:', error);
             return res.status(400).json({ message: error });
         }
-    
+
         try {
             new UpdateCiudadCase(this.ciudadRepository)
                 .execute(updateCiudadDto!)
@@ -73,12 +72,12 @@ export class CiudadController {
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
-    
-    
+
+
 
     public deleteById = async (req: Request, res: Response) => {
         const { id } = req.params;
-    
+
         try {
             new DeleteCiudadCase(this.ciudadRepository)
                 .execute(Number(id))
@@ -98,16 +97,15 @@ export class CiudadController {
     public updateEstadoCiudadById = async (req: Request, res: Response) => {
         const { id } = req.params;
         const { estaActivo } = req.body;
-    
-        console.log('Valor de estaActivo recibido:', estaActivo);  // Verificar el valor
-    
-        // Crear el DTO con el id de la ciudad, no con paisId
+
+        console.log('Valor de estaActivo recibido:', estaActivo);
+
         const [error, updateCiudadDto] = UpdateCiudadDto.create({ id: Number(id), estaActivo });
         if (error) {
             console.log('Error:', error);
             return res.status(400).json({ message: error });
         }
-    
+
         try {
             new UpdateEstadoCiudadCase(this.ciudadRepository)
                 .execute(updateCiudadDto!)
@@ -118,7 +116,5 @@ export class CiudadController {
             res.status(500).json({ message: 'Error interno del servidor' });
         }
     };
-    
-    
 
 }

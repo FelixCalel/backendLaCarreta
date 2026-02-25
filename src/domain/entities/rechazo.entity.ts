@@ -6,7 +6,8 @@ export class Rechazo {
         public comentario: string | null,
         public usuarioId: number,
         public trazabilidad: string | null,
-        public usuario?: any, // Or a proper Usuario entity if it exists
+        public almacenId?: number,
+        public usuario?: any,
     ) { }
 
     static fromObject(obj: any): Rechazo {
@@ -18,6 +19,7 @@ export class Rechazo {
             rest.comentario,
             Number(rest.usuarioId),
             rest.trazabilidad,
+            rest.almacenId ? Number(rest.almacenId) : undefined,
             usuario,
         );
     }

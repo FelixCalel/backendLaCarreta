@@ -5,8 +5,10 @@ export interface PedidoPRespository {
   getAll(): Promise<PedidoProduccion[]>;
   getById(pedidoId: number): Promise<PedidoProduccion | null>;
   update(id: number, data: Partial<PedidoProduccion>): Promise<PedidoProduccion>;
-  getAllGroupedByPedido(): Promise<PedidoAgrupado[]>;
+  updateMany(ids: number[], data: Partial<PedidoProduccion>): Promise<void>;
+  getAllGroupedByPedido(etapaId?: number, completed?: boolean, user?: any): Promise<PedidoAgrupado[]>;
   getDetallesPorPedido(pedidoId: number): Promise<any[]>;
   getDetallesProduccionPorPedido(pedidoId: number): Promise<any[]>;
   findRechazoByPedidoId(pedidoId: number): Promise<any | null>;
+  getUnassignedOrders(): Promise<PedidoAgrupado[]>;
 }

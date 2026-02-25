@@ -18,12 +18,26 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
     }
   }
 
-  async getAllGroupedByPedido(): Promise<PedidoAgrupado[]> {
-    const agrupados = await this.dataSource.getAllGroupedByPedido();
+  async getAllGroupedByPedido(etapaId?: number, completed?: boolean, user?: any): Promise<PedidoAgrupado[]> {
+    const agrupados = await this.dataSource.getAllGroupedByPedido(etapaId, completed, user);
     return agrupados.map(g => ({
       pedidoId: g.pedidoId,
       tienda: g.tienda,
       pais: g.pais,
+      deudorCodigo: g.deudorCodigo,
+      deudorNombre: g.deudorNombre,
+      items: g.items.map(i => PedidoProduccion.fromObject(i)),
+    }));
+  }
+
+  async getUnassignedOrders(): Promise<PedidoAgrupado[]> {
+    const agrupados = await this.dataSource.getUnassignedOrders();
+    return agrupados.map(g => ({
+      pedidoId: g.pedidoId,
+      tienda: g.tienda,
+      pais: g.pais,
+      deudorCodigo: g.deudorCodigo,
+      deudorNombre: g.deudorNombre,
       items: g.items.map(i => PedidoProduccion.fromObject(i)),
     }));
   }
@@ -48,6 +62,15 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
     }
   }
 
+  async updateMany(ids: number[], data: Partial<PedidoProduccion>): Promise<void> {
+    try {
+      await this.dataSource.updateMany(ids, data);
+    } catch (error) {
+      console.error("Error al actualizar múltiples pedidos:", error);
+      throw new Error("Error en el repositorio al actualizar múltiples pedidos.");
+    }
+  }
+
   async getDetallesPorPedido(pedidoId: number): Promise<any[]> {
     try {
       const detalles = await prisma.detalleOrden.findMany({
@@ -63,7 +86,7 @@ export class PedidoPRepositoryImpl implements PedidoPRespository {
   async getDetallesProduccionPorPedido(pedidoId: number): Promise<any[]> {
     try {
       const detallesProduccion = await prisma.prod_pedido_produccion.findMany({
-        where: { id_detallePedido: { in: [pedidoId] } }, // Usamos `id_detallePedido` para filtrar
+        where: { id_detallePedido: { in: [pedidoId] } },
       });
       return detallesProduccion;
     } catch (error) {

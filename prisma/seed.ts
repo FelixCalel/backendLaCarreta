@@ -13,6 +13,7 @@ import { seedRutas } from "./seeders/10-rutas";
 //import { seedTiendas } from "./seeders/12-tiendas";
 import { seedEmpresas } from "./seeders/11-empresas";
 import { seedUsuarios } from "./seeders/13-usuarios";
+import { seedProduccion } from "./seeders/14-produccion";
 
 async function main() {
     const prisma = new PrismaClient();
@@ -30,6 +31,7 @@ async function main() {
         //await seedTiendas(prisma);
         await seedEmpresas(prisma);
         await seedUsuarios(prisma);
+        await seedProduccion(prisma);
         console.log("🌱 Todos los seeders finalizaron correctamente");
     } catch (error) {
         console.error("❌ Error al ejecutar seeders:", error);

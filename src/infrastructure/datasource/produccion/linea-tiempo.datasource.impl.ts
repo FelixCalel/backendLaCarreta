@@ -11,8 +11,6 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
         });
 
         if (!pedidos.length) {
-            // No es un error, simplemente no hay nada que procesar.
-            // Devuelve un resultado exitoso indicando 0 procesados.
             return { procesados: 0, errores: [] };
         }
 
@@ -74,7 +72,6 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
                                 //trazabilidad_Prod: traz,
                             },
                         });
-                        skipDuplicates: true
                     }
 
                     await tx.pedido.update({
@@ -93,7 +90,7 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
         return { procesados, errores };
     }
 
-    async avanzarEtapa(pedidoId: number, usuarioId: number) {
+    async avanzarEtapa(pedidoId: number, usuarioId: number, comentario?: string, fechaOrden?: string) {
         return prisma.$transaction(async (tx) => {
             const etapaActual = await tx.proceso_etapa.findFirst({
                 where: { pedido_id: pedidoId, estado: true },
@@ -143,7 +140,20 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
                     estado: true,
                     create_by: usuarioId,
                 })),
+                skipDuplicates: true,
             });
+
+            if (fechaOrden) {
+                await tx.prod_pedido_produccion.updateMany({
+                    where: {
+                        id_detallePedido: { in: detalles.map((d) => d.id) },
+                    },
+                    data: {
+                        fecha_orden_sap: new Date(fechaOrden),
+                        comentario_sap: comentario,
+                    },
+                });
+            }
 
             return `Pedido ${pedidoId} y ${detalles.length} detalles pasaron a «${etapaSiguiente.nombre}»`;
         });
