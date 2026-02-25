@@ -25,7 +25,7 @@ export class LineaTiempoController {
     };
 
     public avanzarEtapa = async (req: Request, res: Response) => {
-        const { pedidoId, usuarioId } = req.body;
+        const { pedidoId, usuarioId, comentario, fechaOrden } = req.body;
 
         if (!pedidoId || !usuarioId) {
             return res.status(400).json({ error: "Faltan campos requeridos: pedidoId y usuarioId" });
@@ -33,7 +33,7 @@ export class LineaTiempoController {
 
         try {
             const useCase = new AvanzarEtapaUseCase(this.lineaTiempoRepository);
-            const resultado = await useCase.execute(pedidoId, usuarioId);
+            const resultado = await useCase.execute(pedidoId, usuarioId, comentario, fechaOrden);
             return res.status(200).json({ message: resultado });
         } catch (error) {
             console.error('[avanzar-etapa]', error);

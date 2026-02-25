@@ -6,7 +6,7 @@ generator cliente {
 datasource db {
   provider   = "postgresql"
   url        = env("POSTGRES_URL")
-  extensions = [unaccent(), plpgsql()]
+  extensions = [unaccent(), plpgsql(), pg_trgm()]
 }
 
 model Pais {
@@ -76,6 +76,8 @@ model Compras {
   usuarioEditor      Usuario?             @relation("EditorCompras", fields: [updatedBy], references: [id])
 
   @@unique([codigo, nombre, deudorId], map: "unique_codigo_nombre_deudor")
+  @@index([productoId])
+  @@index([deudorId])
 }
 
 model ExportacionCompra {
@@ -129,6 +131,8 @@ model Deudor {
   usuarioEditor  Usuario?         @relation("EditorDeudor", fields: [updatedBy], references: [id])
 
   @@index([correlativo, id])
+  @@index([empresaId])
+  @@index([estaActivo])
   @@map("deudores")
 }
 
@@ -353,6 +357,7 @@ model DetalleOrden {
 
   @@unique([pedidoId, productoId])
   @@index([pedidoId, productoId])
+  @@index([proveedorId])
   @@map("detalles_orden")
 }
 
@@ -427,6 +432,10 @@ model Producto {
 
   @@unique([codigo, empresaId])
   @@index([id])
+  @@index([empresaId])
+  @@index([estaActivo])
+  @@index([nombre(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([codigo(ops: raw("gin_trgm_ops"))], type: Gin)
   @@map("productos")
 }
 
@@ -573,7 +582,6 @@ model opcion {
   updated_by                         Int
   asignar_opcion_modulo              asignar_opcion_modulo[]
   asignar_role_modulo_opcion_permiso asignar_role_modulo_opcion_permiso[]
-  prod_area                          prod_area[]                          @relation("OpcionArea")
 }
 
 model permiso {
@@ -618,15 +626,14 @@ model asignar_role_modulo_opcion_permiso {
 
 model prod_area {
   id               Int                         @id @default(autoincrement())
+  nombre           String                      @default("Área Sin Nombre")
   encargado_id     Int
-  opcion_id        Int
   create_at        DateTime                    @default(now())
   update_at        DateTime                    @updatedAt
   create_by        Int
   update_by        Int?
   state            Boolean
   usuario          Usuario                     @relation("EncargadoArea", fields: [encargado_id], references: [id])
-  opcion           opcion                      @relation("OpcionArea", fields: [opcion_id], references: [id])
   asignaciones     prod_asignacion_area[]      @relation("AsignacionArea")
   aignaciones_mesa prod_asignacion_area_mesa[] @relation("AsignacionArea")
 }
@@ -788,6 +795,8 @@ model prod_receta {
   producto           Producto     @relation(fields: [productos_id], references: [id], onDelete: Cascade)
 
   @@unique([item, id_almacen, productos_id])
+  @@index([productos_id])
+  @@index([id_almacen])
 }
 
 model prod_pedido_receta {
@@ -813,6 +822,8 @@ model prod_pedido_receta {
   pedidoProduccion    prod_pedido_produccion @relation(fields: [pedido_produccionid], references: [id])
 
   @@unique([item, id_almacen, pedido_produccionid])
+  @@index([id_almacen])
+  @@index([pedido_produccionid])
 }
 
 model prod_almacen {
@@ -827,6 +838,7 @@ model prod_almacen {
   recetas           prod_pedido_receta[]     @relation("almacenPedidoReceta")
   prodReceta        prod_receta[]            @relation("almacenProdReceta")
   pedidosProduccion prod_pedido_produccion[]
+  rechazos          Rechazo[]                @relation("almacenRechazo")
 }
 
 model prod_mp_Solicitada {
@@ -896,6 +908,15 @@ model prod_pedido_produccion {
 
   pedidoReceta prod_pedido_receta[]
   qa_pedido    qa_pedido[]
+
+  fecha_orden_sap DateTime?
+  comentario_sap  String?
+
+  @@index([id_detallePedido])
+  @@index([state])
+  @@index([completo])
+  @@index([state, completo])
+  @@index([id_detallePedido, state])
 }
 
 model qa_pedido {
@@ -970,6 +991,8 @@ model Rechazo {
   // Relations
   usuario                Usuario                  @relation(fields: [usuarioId], references: [id])
   Prod_pedido_produccion prod_pedido_produccion[] @relation("prodPedidoProducccionRechazo")
+  almacen                prod_almacen?            @relation("almacenRechazo", fields: [almacenId], references: [id])
+  almacenId              Int?
 }
 
 model Notificacion {

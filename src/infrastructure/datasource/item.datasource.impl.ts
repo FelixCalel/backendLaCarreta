@@ -41,7 +41,7 @@ export class ItemDatasourceImpl implements ItemDatasource {
     //     });
     //     return itemsDB.map(data => Item.fromObject(data));
     // }
-    async getAll({ nombre, codigo }: { nombre?: string; codigo?: string } = {}): Promise<Item[]> {
+    async getAll({ nombre, codigo, page = 1, pageSize = 10 }: { nombre?: string; codigo?: string; page?: number; pageSize?: number } = {}): Promise<{ items: Item[]; totalItems: number }> {
         const condition: any = {};
         if (nombre || codigo) {
             condition.OR = [];
@@ -49,17 +49,25 @@ export class ItemDatasourceImpl implements ItemDatasource {
             if (codigo) condition.OR.push({ codigo: { contains: codigo, mode: 'insensitive' } });
         }
 
-        const itemsDB = await prisma.producto.findMany({
-            where: condition,
-            orderBy: { id: 'asc' },
-            include: {
-                deudores: {
-                    include: { deudor: { select: { id: true, correlativo: true, nombre: true } } }
+        const [itemsDB, totalItems] = await Promise.all([
+            prisma.producto.findMany({
+                where: condition,
+                orderBy: { id: 'asc' },
+                skip: (page - 1) * pageSize,
+                take: pageSize,
+                include: {
+                    deudores: {
+                        include: { deudor: { select: { id: true, correlativo: true, nombre: true } } }
+                    },
                 },
-            },
-        });
+            }),
+            prisma.producto.count({ where: condition }),
+        ]);
 
-        return itemsDB.map(data => Item.fromObject(data));
+        return {
+            items: itemsDB.map(data => Item.fromObject(data)),
+            totalItems
+        };
     }
 
 
@@ -121,6 +129,30 @@ export class ItemDatasourceImpl implements ItemDatasource {
         });
         if (!item) throw new Error('Producto no encontrado');
         return Item.fromObject(item as any);
+    }
+
+    async getClassificaciones(): Promise<{
+        empaques: string[];
+        marcas: string[];
+        tipos: string[];
+        grupos: string[];
+        subgrupos: string[];
+    }> {
+        const [empaques, marcas, tipos, grupos, subgrupos] = await Promise.all([
+            prisma.producto.findMany({ select: { empaque: true }, distinct: ['empaque'], where: { empaque: { not: "" } } }),
+            prisma.producto.findMany({ select: { marca: true }, distinct: ['marca'], where: { marca: { not: "" } } }),
+            prisma.producto.findMany({ select: { tipo: true }, distinct: ['tipo'], where: { tipo: { not: "" } } }),
+            prisma.producto.findMany({ select: { grupo: true }, distinct: ['grupo'], where: { grupo: { not: "" } } }),
+            prisma.producto.findMany({ select: { subgrupo: true }, distinct: ['subgrupo'], where: { subgrupo: { not: "" } } }),
+        ]);
+
+        return {
+            empaques: empaques.map(i => i.empaque!).sort(),
+            marcas: marcas.map(i => i.marca!).sort(),
+            tipos: tipos.map(i => i.tipo!).sort(),
+            grupos: grupos.map(i => i.grupo!).sort(),
+            subgrupos: subgrupos.map(i => i.subgrupo!).sort(),
+        };
     }
 
 }

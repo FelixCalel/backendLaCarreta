@@ -1,4 +1,4 @@
-export class AsignacionArea{
+export class AsignacionArea {
     id: number;
     id_area: number;
     productoId: number;
@@ -7,6 +7,8 @@ export class AsignacionArea{
     create_by: number;
     update_by?: number;
     state: boolean;
+    productoNombre?: string;
+    productoCodigo?: string;
 
     constructor({
         id,
@@ -16,7 +18,9 @@ export class AsignacionArea{
         update_at = new Date(),
         create_by,
         update_by,
-        state = true
+        state = true,
+        productoNombre,
+        productoCodigo
     }: Partial<AsignacionArea>) {
         if (id === undefined) throw new Error("El campo 'id' es obligatorio.");
         if (id_area === undefined) throw new Error("El campo 'id_area' es obligatorio.");
@@ -31,6 +35,8 @@ export class AsignacionArea{
         this.create_by = create_by;
         this.update_by = update_by;
         this.state = state;
+        this.productoNombre = productoNombre;
+        this.productoCodigo = productoCodigo;
     }
 
     static fromJson(json: Partial<AsignacionArea>): AsignacionArea {
@@ -46,7 +52,9 @@ export class AsignacionArea{
             update_at: object.update_at,
             create_by: object.create_by,
             update_by: object.update_by,
-            state: object.state
+            state: object.state,
+            productoNombre: object.producto?.nombre || object.productoNombre,
+            productoCodigo: object.producto?.codigo || object.productoCodigo,
         });
     }
 }

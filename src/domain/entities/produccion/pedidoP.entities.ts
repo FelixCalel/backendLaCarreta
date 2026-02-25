@@ -22,6 +22,7 @@ export class PedidoProduccion {
     Desinfectante?: number;
     conservante?: number;
     Antioxidante?: number;
+    cantidadRechazada?: number;
     create_at: Date;
     update_at?: Date;
     create_by: number;
@@ -38,6 +39,7 @@ export class PedidoProduccion {
     ptmq?: boolean;
     id_almacen?: number | null;
     almacen?: any | null;
+    codigoAlmacen?: string;
 
     constructor({
         id,
@@ -62,6 +64,7 @@ export class PedidoProduccion {
         Desinfectante,
         conservante,
         Antioxidante,
+        cantidadRechazada,
         create_at = new Date(),
         update_at,
         create_by,
@@ -78,6 +81,7 @@ export class PedidoProduccion {
         ptmq = false,
         id_almacen = null,
         almacen = null,
+        codigoAlmacen,
     }: Partial<PedidoProduccion>) {
         if (id === undefined) throw new Error("El campo 'id' es obligatorio");
         if (id_asigArea === undefined) throw new Error("El campo 'id_asigArea' es obligatorio");
@@ -107,6 +111,7 @@ export class PedidoProduccion {
         this.Desinfectante = Desinfectante;
         this.conservante = conservante;
         this.Antioxidante = Antioxidante;
+        this.cantidadRechazada = cantidadRechazada;
         this.create_at = create_at;
         this.update_at = update_at;
         this.create_by = create_by;
@@ -123,6 +128,7 @@ export class PedidoProduccion {
         this.ptmq = ptmq;
         this.id_almacen = id_almacen;
         this.almacen = almacen;
+        this.codigoAlmacen = codigoAlmacen;
     }
 
     static fromJson(json: Partial<PedidoProduccion>): PedidoProduccion {
@@ -169,6 +175,8 @@ export class PedidoProduccion {
             ptmq: obj.ptmq,
             id_almacen: obj.id_almacen,
             almacen: obj.almacen,
+            cantidadRechazada: obj.cantidadRechazada,
+            codigoAlmacen: obj.codigoAlmacen,
         });
     }
 
@@ -191,6 +199,7 @@ export class PedidoProduccion {
             mpUtilizada: this.mpUtilizada,
             mpSobrante: this.mpSobrante,
             rechazo: this.rechazo,
+            cantidadRechazada: this.cantidadRechazada,
             basura: this.basura,
             detergente: this.detergente,
             Desinfectante: this.Desinfectante,
@@ -212,6 +221,7 @@ export class PedidoProduccion {
             ptmq: this.ptmq,
             id_almacen: this.id_almacen,
             almacen: this.almacen,
+            codigoAlmacen: this.codigoAlmacen,
         };
     }
 }
