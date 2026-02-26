@@ -6,7 +6,7 @@ generator cliente {
 datasource db {
   provider   = "postgresql"
   url        = env("POSTGRES_URL")
-  extensions = [unaccent(), plpgsql(), pg_trgm()]
+  extensions = [unaccent(), plpgsql()]
 }
 
 model Pais {
@@ -434,8 +434,6 @@ model Producto {
   @@index([id])
   @@index([empresaId])
   @@index([estaActivo])
-  @@index([nombre(ops: raw("gin_trgm_ops"))], type: Gin)
-  @@index([codigo(ops: raw("gin_trgm_ops"))], type: Gin)
   @@map("productos")
 }
 
