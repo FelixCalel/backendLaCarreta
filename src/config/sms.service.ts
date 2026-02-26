@@ -5,7 +5,11 @@ import { prisma } from '../data/postgres'
 
 const client = twilio(
   envs.TWILIO_ACCOUNT_SID,
-  envs.TWILIO_AUTH_TOKEN
+  envs.TWILIO_AUTH_TOKEN,
+  {
+    keepAlive: false,
+    timeout: 15000
+  }
 )
 
 export async function sendSms(
