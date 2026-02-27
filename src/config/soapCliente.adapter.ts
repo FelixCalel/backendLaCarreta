@@ -201,7 +201,9 @@ export async function CAListaMaterialesClient(args: {
   warehouses?: string | string[];
 }): Promise<ListaMaterialesRow[] | { error: unknown }> {
   try {
-    const client = await soap.createClientAsync(wsdlUrl);
+    const client = await soap.createClientAsync(wsdlUrl, {
+      request: require('axios').create({ timeout: 0 })
+    });
 
     const warehouses = Array.isArray(args.warehouses)
       ? args.warehouses.map((w) => `'${w}'`).join(",")

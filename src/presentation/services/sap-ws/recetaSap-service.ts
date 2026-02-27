@@ -6,11 +6,12 @@ interface Args {
     dbsap: string;
     ipsap: string;
     warehouses?: string | string[];
+    empresaId?: number;
 }
 
 export class PedidoRecetaService {
 
-    async importarTodasLasRecetasDesdeSAP({ dbsap, ipsap, warehouses }: Args, userId: number) {
+    async importarTodasLasRecetasDesdeSAP({ dbsap, ipsap, warehouses, empresaId }: Args, userId: number) {
         const ws = await CAListaMaterialesClient({ dbsap, ipsap, warehouses });
         if (!Array.isArray(ws)) throw ws.error;
 
@@ -121,6 +122,15 @@ export class PedidoRecetaService {
                 )
             );
             procesados += chunk.length;
+        }
+
+        if (empresaId) {
+            await prisma.empresa.update({
+                where: { id: empresaId },
+                data: {
+                    ultimaSincronizacionRecetas: new Date()
+                }
+            });
         }
 
         return {
