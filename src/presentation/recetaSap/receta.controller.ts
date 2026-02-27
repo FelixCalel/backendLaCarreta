@@ -5,7 +5,7 @@ export class PedidoRecetaController {
     constructor(private readonly service = new PedidoRecetaService()) { }
 
     importarTodas = async (req: Request, res: Response) => {
-        const { dbsap, ipsap, warehouses = [] } = req.body;
+        const { dbsap, ipsap, warehouses = [], empresaId } = req.body;
         const userId = (req as any).user?.id || 1;
 
         try {
@@ -13,6 +13,7 @@ export class PedidoRecetaController {
                 dbsap,
                 ipsap,
                 warehouses,
+                empresaId,
             }, userId);
             res.status(201).json(resumen);
         } catch (e: any) {

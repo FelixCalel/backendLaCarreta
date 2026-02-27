@@ -14,21 +14,47 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
             return { procesados: 0, errores: [] };
         }
 
+        const etapaInicial = await prisma.etapa.findUnique({ where: { id: 1 } });
+        if (!etapaInicial) {
+            console.error("CRÍTICO: La Etapa 1 no existe en la BD. Abortando procesarPedidosEstado5.");
+            return { procesados: 0, errores: ["Configuración faltante: La Etapa con ID 1 no existe."] };
+        }
+
+        const userIds = [1, ...new Set(pedidos.map(p => p.usuarioId).filter(id => id !== null))];
+        const validUsers = await prisma.usuario.findMany({
+            where: { id: { in: userIds as number[] } },
+            select: { id: true }
+        });
+        const validUserIds = new Set(validUsers.map(u => u.id));
+
+        let fallbackUserId = 1;
+        if (!validUserIds.has(1)) {
+            const adminFallback = await prisma.usuario.findFirst({ where: { estaActivo: true }, select: { id: true } });
+            if (!adminFallback) {
+                console.error("CRÍTICO: No hay usuarios en la BD. Abortando.");
+                return { procesados: 0, errores: ["Configuración faltante: No hay usuarios aplicables."] };
+            }
+            fallbackUserId = adminFallback.id;
+        }
+
         let procesados = 0;
         const errores: string[] = [];
 
         for (const pedido of pedidos) {
             try {
+                const idUsuarioValido = validUserIds.has(pedido.usuarioId as number)
+                    ? pedido.usuarioId as number
+                    : fallbackUserId;
+
                 await prisma.$transaction(async (tx) => {
-                    //const traz = await generateTrazabilidadTx(tx, pedido.deudorId);
                     await tx.proceso_etapa.create({
                         data: {
                             etapa_id: 1,
                             pedido_id: pedido.id,
-                            usuario_id: pedido.usuarioId ?? 1,
-                            comentario: "Cambio automático 5 → 6",
+                            usuario_id: idUsuarioValido,
+                            comentario: "Cambio automático 5 → 6 (Auto-asignado)",
                             estado: true,
-                            create_by: pedido.usuarioId ?? 1,
+                            create_by: idUsuarioValido,
                         },
                     });
 
@@ -38,10 +64,10 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
                         data: detalles.map((d) => ({
                             etapa_id: 1,
                             detalleOrden_id: d.id,
-                            usuario_id: pedido.usuarioId ?? 1,
+                            usuario_id: idUsuarioValido,
                             comentario: `Producto ${d.productoId} ×${d.cantidad}`,
                             estado: true,
-                            create_by: pedido.usuarioId ?? 1,
+                            create_by: idUsuarioValido,
                         })),
                         skipDuplicates: true,
                     });
@@ -55,7 +81,6 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
 
                     for (const d of detalles) {
                         const asignacion = asignaciones.find((a) => a.productoId === d.productoId);
-
                         const idAsigArea = asignacion ? asignacion.id : 1;
 
                         await tx.prod_pedido_produccion.create({
@@ -64,12 +89,11 @@ export class LineaTiempoDataSourceImpl implements LineaTiempoDataSource {
                                 cantidadUnidad: d.cantidad,
                                 id_unidadMedida: 1,
                                 id_detallePedido: d.id,
-                                create_by: pedido.usuarioId ?? 1,
+                                create_by: idUsuarioValido,
                                 state: true,
                                 completo: false,
                                 despacho: 0,
                                 faltante: 0,
-                                //trazabilidad_Prod: traz,
                             },
                         });
                     }
