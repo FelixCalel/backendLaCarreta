@@ -986,6 +986,7 @@ model Rechazo {
   comentario        String?
   usuarioId         Int
   trazabilidad      String?
+  motivo            String?
 
   // Relations
   usuario                Usuario                  @relation(fields: [usuarioId], references: [id])
@@ -1018,7 +1019,7 @@ model SmsAudit {
   body      String?
   sid       String?
   status    String?
-  context   String // e.g., 'LOGIN', 'REGISTER', 'PASSWORD_RECOVERY'
+  context   String
   ip        String?
   userAgent String?
   metadata  Json?

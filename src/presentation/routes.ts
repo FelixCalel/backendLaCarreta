@@ -22,6 +22,7 @@ import { paisRoute } from "./catalogos/Paises/pais.routes";
 import { ModuloRoutes } from "./catalogos/modulos/modulos.routes";
 import { PermisoRoutes } from "./admin/permisos/permisos.routes";
 import { ProveedoresRoutes } from "./catalogos/proveedores/proveedor.routes";
+import { UnidadMedidaRoutes } from "./catalogos/unidadMedida/routes";
 import { AreaRoutes } from "./produccion/area/routes";
 import { MesaRoutes } from "./produccion/mesa/routes";
 import { AsignarAMRoutes } from "./produccion/asignarAM/routes";
@@ -77,6 +78,7 @@ export class AppRoutes {
         router.use('/ciudad', ciudadRoute.routes);
 
         router.use('/proveedor', ProveedoresRoutes.routes);
+        router.use('/unidadMedida', UnidadMedidaRoutes.routes);
 
         // Ventas y Pedidos
         router.use('/form/pedidos', PedidosRoute.routes);

@@ -178,6 +178,8 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 etapaId: etapaActual?.id ?? 1,
                 etapaNombre: etapaActual?.nombre ?? 'Orden Pedido',
                 cantidadRechazada: r.rechazo?.cantidadRechazada || 0,
+                fecha_orden_sap: r.fecha_orden_sap,
+                comentario_sap: r.comentario_sap,
             });
 
             if (!mapa[pedidoId]) {
