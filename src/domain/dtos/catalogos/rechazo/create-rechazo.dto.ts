@@ -6,6 +6,7 @@ export class CreateRechazoDto {
         public usuarioId: number,
         public trazabilidad: string | null,
         public id_pedidoProd: number,
+        public motivo?: string | null,
         public almacenId?: number,
     ) { }
 
@@ -17,6 +18,7 @@ export class CreateRechazoDto {
             usuarioId,
             trazabilidad,
             id_pedidoProd,
+            motivo,
             almacenId,
         } = props;
 
@@ -25,6 +27,7 @@ export class CreateRechazoDto {
         if (cantidadRechazada === undefined) errors.push('cantidadRechazada es requerida');
         if (usuarioId === undefined) errors.push('usuarioId es requerido');
         if (id_pedidoProd === undefined) errors.push('id_pedidoProd es requerido');
+        if (!motivo) errors.push('motivo es requerido');
 
         if (errors.length) return [errors.join(', ')];
 
@@ -37,6 +40,7 @@ export class CreateRechazoDto {
                 Number(usuarioId),
                 trazabilidad,
                 Number(id_pedidoProd),
+                motivo,
                 almacenId ? Number(almacenId) : undefined,
             ),
         ];
@@ -50,6 +54,7 @@ export class CreateRechazoDto {
             usuarioId: this.usuarioId,
             trazabilidad: this.trazabilidad,
             id_pedidoProd: this.id_pedidoProd,
+            motivo: this.motivo,
             almacenId: this.almacenId,
         };
     }
