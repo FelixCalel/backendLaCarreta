@@ -152,24 +152,25 @@ model ProductoDeudor {
 }
 
 model Empresa {
-  id             Int        @id @default(autoincrement())
-  nombre         String
-  alias          String
-  nit            String
-  baseDatos      String
-  ipBaseDatos    String
-  estaActivo     Boolean    @default(true)
-  creadoEl       DateTime   @default(now())
-  actualizadoEl  DateTime   @updatedAt
-  paisId         Int
-  serie          String?
-  deudores       Deudor[]
-  pais           Pais       @relation("PaisEmpresa", fields: [paisId], references: [id], onDelete: Cascade)
-  productos      Producto[]
-  createdBy      Int?
-  updatedBy      Int?
-  usuarioCreador Usuario?   @relation("CreadorEmpresa", fields: [createdBy], references: [id])
-  usuarioEditor  Usuario?   @relation("EditorEmpresa", fields: [updatedBy], references: [id])
+  id                          Int        @id @default(autoincrement())
+  nombre                      String
+  alias                       String
+  nit                         String
+  baseDatos                   String
+  ipBaseDatos                 String
+  estaActivo                  Boolean    @default(true)
+  creadoEl                    DateTime   @default(now())
+  actualizadoEl               DateTime   @updatedAt
+  paisId                      Int
+  serie                       String?
+  ultimaSincronizacionRecetas DateTime?
+  deudores                    Deudor[]
+  pais                        Pais       @relation("PaisEmpresa", fields: [paisId], references: [id], onDelete: Cascade)
+  productos                   Producto[]
+  createdBy                   Int?
+  updatedBy                   Int?
+  usuarioCreador              Usuario?   @relation("CreadorEmpresa", fields: [createdBy], references: [id])
+  usuarioEditor               Usuario?   @relation("EditorEmpresa", fields: [updatedBy], references: [id])
 
   @@map("empresas")
 }

@@ -9,6 +9,7 @@ export class Empresa {
   creadoEl: Date;
   actualizadoEl: Date;
   paisId: number;
+  ultimaSincronizacionRecetas?: Date | null;
 
   constructor({
     id,
@@ -21,6 +22,7 @@ export class Empresa {
     creadoEl,
     actualizadoEl,
     paisId,
+    ultimaSincronizacionRecetas,
   }: Partial<Empresa>) {
     if (
       id === undefined ||
@@ -47,6 +49,7 @@ export class Empresa {
     this.creadoEl = creadoEl;
     this.actualizadoEl = actualizadoEl;
     this.paisId = paisId;
+    this.ultimaSincronizacionRecetas = ultimaSincronizacionRecetas;
   }
 
   static fromJson(json: Partial<Empresa>): Empresa {
@@ -66,6 +69,7 @@ export class Empresa {
       creadoEl,
       actualizadoEl,
       paisId,
+      ultimaSincronizacionRecetas,
     } = object;
     return new Empresa({
       id,
@@ -78,6 +82,7 @@ export class Empresa {
       creadoEl,
       actualizadoEl,
       paisId,
+      ultimaSincronizacionRecetas,
     });
   }
 }
