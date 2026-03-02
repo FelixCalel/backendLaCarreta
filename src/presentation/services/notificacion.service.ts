@@ -1,3 +1,4 @@
+import { TipoNotificacion } from "@prisma/client";
 import { prisma } from "../../data/postgres";
 import { CustomError } from "../../domain/errors/custom.error";
 
@@ -5,7 +6,7 @@ interface CreateNotificationDto {
     usuarioId: number;
     titulo: string;
     mensaje: string;
-    tipo?: string;
+    tipo?: TipoNotificacion;
     data?: any;
     pedidoId?: number;
 }
@@ -20,7 +21,7 @@ export class NotificacionService {
                     usuarioId: dto.usuarioId,
                     titulo: dto.titulo,
                     mensaje: dto.mensaje,
-                    tipo: dto.tipo || "info",
+                    tipo: dto.tipo || TipoNotificacion.INFO,
                     data: dto.data || {},
                     pedidoId: dto.pedidoId,
                 },

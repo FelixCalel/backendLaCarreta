@@ -4,7 +4,7 @@ import { prisma } from "../../data/postgres";
 import { CreatePedidosDto } from "../../domain/dtos/Pedidos/create-pedido";
 import { PedidosDatasource } from "../../domain/datasources/pedidos.datasource";
 import { UpdatePedidosDto } from "../../domain/dtos/Pedidos/update.pedidos";
-import { Prisma } from "@prisma/client";
+import { Prisma, TipoNotificacion } from "@prisma/client";
 import { WssService } from "../../presentation/services/wss.service";
 import { NotificacionService } from "../../presentation/services/notificacion.service";
 
@@ -42,7 +42,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         usuarioId: newDoc.usuarioId,
                         titulo,
                         mensaje,
-                        tipo: 'warning',
+                        tipo: TipoNotificacion.WARNING,
                         data: { pedidoId: newDoc.id, estadoId: newDoc.estadoId },
                         pedidoId: newDoc.id
                     });
@@ -52,7 +52,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         usuarioId: newDoc.usuarioId,
                         titulo,
                         mensaje,
-                        tipo: 'warning',
+                        tipo: TipoNotificacion.WARNING,
                         pedidoId: newDoc.id,
                         estadoId: newDoc.estadoId,
                         creadoEl: notificacion.creadoEl,
@@ -85,7 +85,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                             usuarioId: vendedor.id,
                             titulo,
                             mensaje,
-                            tipo: 'info',
+                            tipo: TipoNotificacion.INFO,
                             data: { pedidoId: newDoc.id, estadoId: newDoc.estadoId, rutaId: tienda.rutaId },
                             pedidoId: newDoc.id
                         });
@@ -95,7 +95,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                             usuarioId: vendedor.id,
                             titulo,
                             mensaje,
-                            tipo: 'info',
+                            tipo: TipoNotificacion.INFO,
                             pedidoId: newDoc.id,
                             estadoId: newDoc.estadoId,
                             rutaId: tienda.rutaId,
@@ -344,29 +344,29 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
                 let titulo = `Actualización de pedido #${updatedDoc.id}`;
                 let mensaje = `El estado de tu pedido ha cambiado.`;
-                let tipo = 'info';
+                let tipo: TipoNotificacion = TipoNotificacion.INFO;
 
                 switch (updatedDoc.estadoId) {
                     case 2:
                         titulo = `Pedido #${updatedDoc.id} Pendiente`;
                         mensaje = `El pedido está pendiente de aprobación.`;
-                        tipo = 'warning';
+                        tipo = TipoNotificacion.WARNING;
                         break;
                     case 3:
                         titulo = `Pedido #${updatedDoc.id} Aprobado`;
                         mensaje = `El pedido ha sido aprobado exitosamente.`;
-                        tipo = 'success';
+                        tipo = TipoNotificacion.SUCCESS;
                         break;
                     case 4:
                         titulo = `Pedido #${updatedDoc.id} Cancelado`;
                         mensaje = `El pedido ha sido cancelado.`;
-                        tipo = 'error';
+                        tipo = TipoNotificacion.ERROR;
                         break;
                     case 5:
                     case 6:
                         titulo = `Pedido #${updatedDoc.id} Exportado`;
                         mensaje = `El pedido ha sido exportado a SAP.`;
-                        tipo = 'info';
+                        tipo = TipoNotificacion.INFO;
                         break;
                 }
 
@@ -467,7 +467,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                             if (vendedor.roleId === 3) {
                                 tituloNotif = `Nuevo pedido Entrante #${updatedDoc.id}`;
                                 mensajeNotif = `Se ha creado un nuevo pedido que requiere atención.`;
-                                tipoNotif = 'info';
+                                tipoNotif = TipoNotificacion.INFO;
                             }
 
                             const existingNotifs = await prisma.notificacion.findMany({
@@ -539,20 +539,20 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
                         let titulo = `Pedido #${updatedDoc.id} Actualizado`;
                         let mensaje = `El estado del pedido ha cambiado.`;
-                        let tipo = 'info';
+                        let tipo: TipoNotificacion = TipoNotificacion.INFO;
 
                         if (updatedDoc.estadoId === 3) {
                             titulo = `Pedido #${updatedDoc.id} Aprobado`;
                             mensaje = `El pedido ha sido aprobado.`;
-                            tipo = 'success';
+                            tipo = TipoNotificacion.SUCCESS;
                         } else if (updatedDoc.estadoId === 4) {
                             titulo = `Pedido #${updatedDoc.id} Cancelado`;
                             mensaje = `El pedido ha sido cancelado.`;
-                            tipo = 'error';
+                            tipo = TipoNotificacion.ERROR;
                         } else if (updatedDoc.estadoId === 5 || updatedDoc.estadoId === 6) {
                             titulo = `Pedido #${updatedDoc.id} Exportado`;
                             mensaje = `El pedido ha sido exportado.`;
-                            tipo = 'success';
+                            tipo = TipoNotificacion.SUCCESS;
                         }
 
                         for (const vendedor of vendedores) {
