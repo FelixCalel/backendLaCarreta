@@ -7,7 +7,7 @@ export class Rechazo {
         public usuarioId: number,
         public trazabilidad: string | null,
         public almacenId?: number,
-        public motivo?: string | null,
+        public motivoId?: number | null,
         public usuario?: any,
     ) { }
 
@@ -21,7 +21,7 @@ export class Rechazo {
             Number(rest.usuarioId),
             rest.trazabilidad,
             rest.almacenId ? Number(rest.almacenId) : undefined,
-            rest.motivo,
+            rest.motivoId ? Number(rest.motivoId) : rest.motivo ? Number(rest.motivo) : null,
             usuario,
         );
     }

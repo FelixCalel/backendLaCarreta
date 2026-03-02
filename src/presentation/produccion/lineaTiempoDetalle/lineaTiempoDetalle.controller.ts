@@ -8,11 +8,11 @@ export class LineaTiempoDetalleController {
   constructor(private readonly repo: LineaTiempoDetalleRepository) { }
 
   avanzarDetalle = async (req: Request, res: Response) => {
-    const { detalleOrdenId, usuarioId } = req.body;
+    const { detalleOrdenId, usuarioId, comentario } = req.body;
 
     const useCase = new AvanzarEtapaDetalleCase(this.repo);
     try {
-      const resultado = await useCase.execute(detalleOrdenId, usuarioId);
+      const resultado = await useCase.execute(detalleOrdenId, usuarioId, comentario);
       return res.json({ ok: true, mensaje: resultado });
     } catch (error) {
       return res.status(500).json({ ok: false, error: error instanceof Error ? error.message : "Internal Server Error" });
@@ -20,11 +20,11 @@ export class LineaTiempoDetalleController {
   };
 
   avanzarDetalles = async (req: Request, res: Response) => {
-    const { detalleOrdenIds, usuarioId, comentario, fechaOrden } = req.body;
+    const { detalleOrdenIds, usuarioId, comentario, fechaOrden, avanzar } = req.body;
 
     const useCase = new AvanzarEtapasDetalleCase(this.repo);
     try {
-      const resultado = await useCase.execute(detalleOrdenIds, usuarioId, comentario, fechaOrden);
+      const resultado = await useCase.execute(detalleOrdenIds, usuarioId, comentario, fechaOrden, avanzar);
       return res.json({ ok: true, resultado });
     } catch (error) {
       return res.status(500).json({ ok: false, error: error instanceof Error ? error.message : "Internal Server Error" });

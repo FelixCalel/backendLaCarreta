@@ -33,6 +33,8 @@ export class PedidoProduccion {
     productoNombre?: string;
     tienda?: string;
     pais?: string;
+    deudorCodigo?: string;
+    deudorNombre?: string;
     unidadMedida?: string;
     etapaId?: number | null;
     etapaNombre?: string | null;
@@ -77,6 +79,8 @@ export class PedidoProduccion {
         productoNombre,
         tienda,
         pais,
+        deudorCodigo,
+        deudorNombre,
         unidadMedida,
         etapaId = null,
         etapaNombre = null,
@@ -126,6 +130,8 @@ export class PedidoProduccion {
         this.productoNombre = productoNombre;
         this.tienda = tienda;
         this.pais = pais;
+        this.deudorCodigo = deudorCodigo;
+        this.deudorNombre = deudorNombre;
         this.unidadMedida = unidadMedida;
         this.etapaId = etapaId;
         this.etapaNombre = etapaNombre;
@@ -175,6 +181,8 @@ export class PedidoProduccion {
             productoNombre: obj.productoNombre,
             tienda: obj.tienda,
             pais: obj.pais,
+            deudorCodigo: obj.deudorCodigo,
+            deudorNombre: obj.deudorNombre,
             unidadMedida: obj.unidadMedida,
             etapaId: obj.etapaId,
             etapaNombre: obj.etapaNombre,
@@ -223,6 +231,8 @@ export class PedidoProduccion {
             productoNombre: this.productoNombre,
             tienda: this.tienda,
             pais: this.pais,
+            deudorCodigo: this.deudorCodigo,
+            deudorNombre: this.deudorNombre,
             unidadMedida: this.unidadMedida,
             etapaId: this.etapaId,
             etapaNombre: this.etapaNombre,

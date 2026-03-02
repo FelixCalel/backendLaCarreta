@@ -3,7 +3,7 @@ import { LineaTiempoDetalleDataSource } from "../../../domain/datasources/lineaT
 
 
 export class LineaTiempoDetalleDataSourceImpl implements LineaTiempoDetalleDataSource {
-  async avanzarEtapaDetalle(detalleOrdenId: number, usuarioId: number): Promise<string> {
+  async avanzarEtapaDetalle(detalleOrdenId: number, usuarioId: number, comentario?: string): Promise<string> {
     const etapaActual = await prisma.proceso_etapa_detalle_Pedido.findFirst({
       where: { detalleOrden_id: detalleOrdenId, estado: true },
       orderBy: { id: "desc" },
@@ -34,7 +34,7 @@ export class LineaTiempoDetalleDataSourceImpl implements LineaTiempoDetalleDataS
           etapa_id: etapaSiguiente.id,
           detalleOrden_id: detalleOrdenId,
           usuario_id: usuarioId,
-          comentario: `Avance automático a etapa ${etapaSiguiente.nombre}`,
+          comentario: comentario || `Avance automático a etapa ${etapaSiguiente.nombre}`,
           estado: true,
           create_by: usuarioId,
         },
@@ -44,17 +44,21 @@ export class LineaTiempoDetalleDataSourceImpl implements LineaTiempoDetalleDataS
     return `Detalle ${detalleOrdenId} avanzó a etapa ${etapaSiguiente.id}`;
   }
 
-  async avanzarEtapaDetalles(detalleOrdenIds: number[], usuarioId: number, comentario?: string, fechaOrden?: string): Promise<{ procesados: number; errores: string[] }> {
+  async avanzarEtapaDetalles(detalleOrdenIds: number[], usuarioId: number, comentario?: string, fechaOrden?: string, avanzar: boolean = true): Promise<{ procesados: number; errores: string[] }> {
     let procesados = 0;
     const errores: string[] = [];
 
-    for (const id of detalleOrdenIds) {
-      try {
-        await this.avanzarEtapaDetalle(id, usuarioId);
-        procesados++;
-      } catch (err) {
-        errores.push(`Detalle ${id}: ${err instanceof Error ? err.message : err}`);
+    if (avanzar !== false) {
+      for (const id of detalleOrdenIds) {
+        try {
+          await this.avanzarEtapaDetalle(id, usuarioId, comentario);
+          procesados++;
+        } catch (err) {
+          errores.push(`Detalle ${id}: ${err instanceof Error ? err.message : err}`);
+        }
       }
+    } else {
+      procesados = detalleOrdenIds.length;
     }
 
     if (fechaOrden) {
