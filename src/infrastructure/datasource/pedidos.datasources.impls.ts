@@ -163,10 +163,12 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
     }
 
     async getByEstadoId(estadoId: number, page: number = 1, limit: number = 10): Promise<{ data: Pedido[], total: number }> {
+        const targetEstados = estadoId === 5 ? [5, 6] : [estadoId];
+
         const [total, pedidosDB] = await Promise.all([
-            prisma.pedido.count({ where: { estadoId } }),
+            prisma.pedido.count({ where: { estadoId: { in: targetEstados } } }),
             prisma.pedido.findMany({
-                where: { estadoId },
+                where: { estadoId: { in: targetEstados } },
                 include: {
                     ciudad: { select: { nombre: true } },
                     deudor: { select: { nombre: true, correlativo: true } },
@@ -361,6 +363,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         tipo = 'error';
                         break;
                     case 5:
+                    case 6:
                         titulo = `Pedido #${updatedDoc.id} Exportado`;
                         mensaje = `El pedido ha sido exportado a SAP.`;
                         tipo = 'info';
@@ -546,7 +549,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                             titulo = `Pedido #${updatedDoc.id} Cancelado`;
                             mensaje = `El pedido ha sido cancelado.`;
                             tipo = 'error';
-                        } else if (updatedDoc.estadoId === 5) {
+                        } else if (updatedDoc.estadoId === 5 || updatedDoc.estadoId === 6) {
                             titulo = `Pedido #${updatedDoc.id} Exportado`;
                             mensaje = `El pedido ha sido exportado.`;
                             tipo = 'success';
@@ -649,7 +652,11 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
         }
 
         if (status !== undefined && status !== null) {
-            whereClause.estadoId = status;
+            if (status === 5) {
+                whereClause.estadoId = { in: [5, 6] };
+            } else {
+                whereClause.estadoId = status;
+            }
         } else {
             whereClause.estadoId = { not: 1 };
         }
