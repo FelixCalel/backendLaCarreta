@@ -39,6 +39,7 @@ import { MuestreoRoutes } from "./catalogos/muestreo/muestreo.routes";
 import { RechazoRoutes } from "./catalogos/Rechazo/rechazo.routes";
 import { NotificacionRoutes } from "./notificacion/routes";
 import { AuthMiddleware } from "./middleware/auth.middleware";
+import { MotivoSalidaRoutes } from "./catalogos/motivosSalida/motivoSalida.routes";
 
 export class AppRoutes {
     static get routers(): Router {
@@ -76,6 +77,8 @@ export class AppRoutes {
         router.use('/ciudad', ciudadRoute.routes);
         router.use('/tienda', tiendaRoute.routes);
         router.use('/ciudad', ciudadRoute.routes);
+
+        router.use('/motivos-salida', MotivoSalidaRoutes.routes);
 
         router.use('/proveedor', ProveedoresRoutes.routes);
         router.use('/unidadMedida', UnidadMedidaRoutes.routes);

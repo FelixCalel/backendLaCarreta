@@ -274,6 +274,18 @@ model TipoEstado {
   @@map("tipos_estado")
 }
 
+model MotivoSalidaInventario {
+  id          Int       @id @default(autoincrement())
+  nombre      String    @unique
+  descripcion String?
+  estado      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  rechazos    Rechazo[]
+
+  @@map("motivos_salida_inventario")
+}
+
 model Ciudad {
   id             Int         @id @default(autoincrement())
   paisId         Int
@@ -986,10 +998,11 @@ model Rechazo {
   comentario        String?
   usuarioId         Int
   trazabilidad      String?
-  motivo            String?
+  motivoId          Int?
 
   // Relations
   usuario                Usuario                  @relation(fields: [usuarioId], references: [id])
+  motivoObj              MotivoSalidaInventario?  @relation(fields: [motivoId], references: [id])
   Prod_pedido_produccion prod_pedido_produccion[] @relation("prodPedidoProducccionRechazo")
   almacen                prod_almacen?            @relation("almacenRechazo", fields: [almacenId], references: [id])
   almacenId              Int?
