@@ -7,8 +7,9 @@ const client = twilio(
   envs.TWILIO_ACCOUNT_SID,
   envs.TWILIO_AUTH_TOKEN,
   {
-    keepAlive: false,
-    timeout: 15000
+    httpClient: new twilio.RequestClient({
+      timeout: 50000
+    })
   }
 )
 
