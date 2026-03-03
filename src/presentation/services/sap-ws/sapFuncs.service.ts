@@ -287,7 +287,7 @@ export class SapFunctionsService {
                                 pedidoId: pedido.id,
                                 titulo: `Fallo exportación SAP - Pedido #${pedido.id}`,
                                 mensaje: errorMessage,
-                                tipo: 'warning',
+                                tipo: 'WARNING',
                                 data: { error: errorMessage, pedidoId: pedido.id }
                             }
                         });
