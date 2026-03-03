@@ -55,6 +55,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         tipo: TipoNotificacion.WARNING,
                         pedidoId: newDoc.id,
                         estadoId: newDoc.estadoId,
+                        tiendaId: newDoc.tiendaId,
                         creadoEl: notificacion.creadoEl,
                         data: { pedidoId: newDoc.id, estadoId: newDoc.estadoId }
                     });
@@ -416,7 +417,8 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         pedidoId: updatedDoc.id,
                         estadoId: updatedDoc.estadoId,
                         creadoEl: notificacion.creadoEl,
-                        data: { pedidoId: updatedDoc.id }
+                        tiendaId: updatedDoc.tiendaId,
+                        data: { pedidoId: updatedDoc.id, tiendaId: updatedDoc.tiendaId }
                     });
                 }
 
