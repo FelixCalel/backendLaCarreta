@@ -4,7 +4,6 @@ export class CreateComprasDto {
         public codigo: string,
         public nombre: string,
         public deudorId: number,
-        public proveedorId: number | null | undefined,  // Cambié esto para permitir null o undefined
         public cantidad: number,
         public pedido_venta: number,
         public pedido_compra: number,
@@ -28,10 +27,6 @@ export class CreateComprasDto {
         if (!props.deudorId || isNaN(Number(props.deudorId))) {
             errores.push("El deudorId es obligatorio y debe ser un número.");
         }
-        if (props.proveedorId !== undefined && props.proveedorId !== null && isNaN(Number(props.proveedorId))) {
-            // Ahora verificamos si proveedorId no es null ni undefined antes de validarlo como número
-            errores.push("El proveedorId debe ser un número o estar vacío.");
-        }
         if (!props.cantidad || isNaN(Number(props.cantidad))) {
             errores.push("La cantidad es obligatoria y debe ser un número.");
         }
@@ -53,7 +48,6 @@ export class CreateComprasDto {
             codigo,
             nombre,
             deudorId,
-            proveedorId,
             cantidad,
             pedido_venta,
             pedido_compra,
@@ -69,7 +63,6 @@ export class CreateComprasDto {
                 codigo,
                 nombre,
                 deudorId,
-                proveedorId ?? undefined,  // Aseguramos que proveedorId sea undefined si es null
                 cantidad,
                 pedido_venta,
                 pedido_compra,
@@ -86,7 +79,6 @@ export class CreateComprasDto {
             codigo: this.codigo,
             nombre: this.nombre,
             deudorId: this.deudorId,
-            proveedorId: this.proveedorId ?? null,  // Si proveedorId es undefined, lo convertimos en null
             cantidad: this.cantidad,
             pedido_venta: this.pedido_venta,
             pedido_compra: this.pedido_compra,

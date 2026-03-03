@@ -4,7 +4,6 @@ export class Compras {
     codigo: string;
     nombre: string;
     deudorId: number;
-    proveedorId: number | number[];
     cantidad?: number;
     pedido_venta?: number;
     pedido_compra?: number;
@@ -26,7 +25,6 @@ export class Compras {
         codigo,
         nombre,
         deudorId,
-        proveedorId,
         cantidad,
         pedido_venta,
         pedido_compra,
@@ -52,7 +50,6 @@ export class Compras {
         this.codigo = codigo;
         this.nombre = nombre;
         this.deudorId = deudorId;
-        this.proveedorId = proveedorId ?? 0;
         this.cantidad = cantidad;
         this.pedido_venta = pedido_venta;
         this.pedido_compra = pedido_compra;
@@ -79,7 +76,6 @@ export class Compras {
             codigo: object.codigo,
             nombre: object.nombre,
             deudorId: object.deudorId,
-            proveedorId: object.proveedorId,
             cantidad: object.cantidad,
             pedido_venta: object.pedido_venta,
             pedido_compra: object.pedido_compra,
