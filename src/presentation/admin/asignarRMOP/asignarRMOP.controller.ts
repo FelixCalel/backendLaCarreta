@@ -67,9 +67,11 @@ export class AsignarRMOPController {
         }
 
         try {
+            const roleId = resultados.length > 0 ? (resultados[0] as any).role_id : undefined;
             WssService.instance.sendMessage('permissions-updated', {
                 type: 'create',
-                count: resultados.length
+                count: resultados.length,
+                roleId: roleId
             });
         } catch (e) {
             console.error('Error sending WS message:', e);
@@ -90,7 +92,8 @@ export class AsignarRMOPController {
                 try {
                     WssService.instance.sendMessage('permissions-updated', {
                         type: 'update',
-                        id: opcion.id
+                        id: opcion.id,
+                        roleId: (opcion as any).role_id
                     });
                 } catch (e) {
                     console.error('Error sending WS message:', e);

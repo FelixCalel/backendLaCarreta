@@ -167,7 +167,6 @@ export class SapFunctionsService {
             const mEnt = s.match(/docentry["']?\s*[:=]\s*["']?(\d+)/i);
             if (mNum) out.docNum = parseInt(mNum[1], 10);
             if (mEnt) out.docEntry = parseInt(mEnt[1], 10);
-
             const xNum = s.match(/<DocNum>\s*(\d+)\s*<\/DocNum>/i);
             const xEnt = s.match(/<DocEntry>\s*(\d+)\s*<\/DocEntry>/i);
             if (xNum) out.docNum = parseInt(xNum[1], 10);
@@ -271,14 +270,40 @@ export class SapFunctionsService {
                     }
 
                 } else {
+                    const errorMessage = parsed?.message || `Respuesta de SAP no reconocida como exitosa: ${resp}`;
                     resultados.push({
                         pedidoId: pedido.id,
                         status: 'ERROR',
                         sapResponse: resp,
-                        message: parsed?.message || `Respuesta de SAP no reconocida como exitosa: ${resp}`
+                        message: errorMessage
                     });
-                }
 
+                    // Log error to persistent notifications for Display users (Role 3)
+                    const displayUsers = await prisma.usuario.findMany({ where: { roleId: 3 } });
+                    for (const user of displayUsers) {
+                        const notif = await prisma.notificacion.create({
+                            data: {
+                                usuarioId: user.id,
+                                pedidoId: pedido.id,
+                                titulo: `Fallo exportación SAP - Pedido #${pedido.id}`,
+                                mensaje: errorMessage,
+                                tipo: 'warning',
+                                data: { error: errorMessage, pedidoId: pedido.id }
+                            }
+                        });
+
+                        WssService.instance.sendMessage('notification', {
+                            id: notif.id,
+                            usuarioId: user.id,
+                            titulo: notif.titulo,
+                            mensaje: notif.mensaje,
+                            tipo: notif.tipo,
+                            pedidoId: pedido.id,
+                            creadoEl: notif.creadoEl,
+                            data: notif.data
+                        });
+                    }
+                }
             } catch (e: any) {
                 resultados.push({
                     pedidoId: pedido.id,
@@ -288,7 +313,6 @@ export class SapFunctionsService {
             }
 
         }
-
         return resultados;
     }
 

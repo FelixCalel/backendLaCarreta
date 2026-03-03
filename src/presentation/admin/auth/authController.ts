@@ -114,6 +114,7 @@ export const authController = {
           contrasena: true,
           avatar: true,
           rutas: { select: { id: true, nombre: true } },
+          roles: { select: { id: true, nombre: true, estado: true } },
         },
       });
 
@@ -131,7 +132,7 @@ export const authController = {
       };
 
       const accessToken = JWTGenerator.generateToken(claims, "accessToken", {
-        expiresIn: "365d",
+        expiresIn: "1d",
       });
       const refreshToken = JWTGenerator.generateToken(
         { sub: String(user.id), roleId: user.roleId },
@@ -151,6 +152,7 @@ export const authController = {
           correo: user.correo,
           avatar: user.avatar,
           rutas: user.rutas,
+          role: user.roles,
         },
         permissions,
       });
@@ -180,6 +182,7 @@ export const authController = {
           nombre: true,
           correo: true,
           avatar: true,
+          roles: { select: { id: true, nombre: true, estado: true } },
         },
       });
 
@@ -197,7 +200,7 @@ export const authController = {
       };
 
       const accessToken = JWTGenerator.generateToken(claims, "accessToken", {
-        expiresIn: "365d",
+        expiresIn: "1d",
       });
       const refreshToken = JWTGenerator.generateToken(
         { sub: String(user.id), roleId: user.roleId },
@@ -209,7 +212,10 @@ export const authController = {
       return res.json({
         accessToken,
         refreshToken,
-        user,
+        user: {
+          ...user,
+          role: user.roles,
+        },
         permissions,
       });
     } catch (err) {
@@ -269,10 +275,14 @@ export const authController = {
           id: true,
           roleId: true,
           nombre: true,
+          apellido: true,
           correo: true,
           estaActivo: true,
           avatar: true,
+          telefono: true,
+          paisId: true,
           rutas: { select: { id: true, nombre: true } },
+          roles: { select: { id: true, nombre: true, estado: true } },
         },
       });
 
@@ -290,11 +300,19 @@ export const authController = {
           email: user.correo ?? undefined,
         };
         newAccessToken = JWTGenerator.generateToken(newClaims, "accessToken", {
-          expiresIn: "365d",
+          expiresIn: "1d",
         });
       }
 
-      return res.json({ claims, user, permissions, token: newAccessToken });
+      return res.json({
+        claims,
+        user: {
+          ...user,
+          role: user.roles,
+        },
+        permissions,
+        token: newAccessToken,
+      });
     } catch (e) {
       return res.status(500).json({ error: "Error interno" });
     }

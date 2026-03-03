@@ -240,6 +240,15 @@ export class UsuarioController {
         message: "Rutas asignadas con éxito al usuario.",
         usuario: usuarioActualizado,
       });
+
+      try {
+        WssService.instance.sendMessage('permissions-updated', {
+          type: 'update',
+          id: userId
+        });
+      } catch (e) {
+        console.error('Error sending WS message:', e);
+      }
     } catch (error) {
       console.error("Error al asignar las rutas:", error);
       res.status(500).json({ message: "Error al asignar las rutas." });
@@ -285,6 +294,15 @@ export class UsuarioController {
         message: "Rutas desasignadas con éxito al usuario.",
         usuario: usuarioActualizado,
       });
+
+      try {
+        WssService.instance.sendMessage('permissions-updated', {
+          type: 'update',
+          id: userId
+        });
+      } catch (e) {
+        console.error('Error sending WS message:', e);
+      }
     } catch (error) {
       console.error("Error al desasignar las rutas:", error);
       res.status(500).json({ message: "Error al desasignar las rutas." });
@@ -337,7 +355,8 @@ export class UsuarioController {
       try {
         WssService.instance.sendMessage('permissions-updated', {
           type: 'update',
-          id: userId
+          id: userId,
+          roleId: rolId
         });
       } catch (e) {
         console.error('Error sending WS message:', e);
@@ -417,6 +436,15 @@ export class UsuarioController {
         message: "Estado actualizado correctamente.",
         usuario: usuarioActualizado,
       });
+
+      try {
+        WssService.instance.sendMessage('permissions-updated', {
+          type: 'update',
+          id: userId
+        });
+      } catch (e) {
+        console.error('Error sending WS message:', e);
+      }
     } catch (error) {
       console.error("Error al actualizar el estado del usuario:", error);
       res
