@@ -47,39 +47,29 @@ model Proveedor {
   @@schema("catalogo")
 }
 
-model CompraDetalleOrden {
-  id             Int          @id @default(autoincrement())
-  compraId       Int          @map("compra_id")
-  detalleOrdenId Int          @map("detalle_orden_id")
-  compra         Compras      @relation(fields: [compraId], references: [id])
-  detalleOrden   DetalleOrden @relation(fields: [detalleOrdenId], references: [id])
-
-  @@map("compras_detalles_orden")
-  @@schema("compras")
-}
-
 model Compras {
-  id                 Int                  @id @default(autoincrement())
-  nombre             String
-  cantidad           Int?
-  pedido_venta       Int?
-  pedido_compra      Int?
-  estado             Boolean              @default(true)
-  fecha              DateTime             @default(now())
-  codigo             String               @db.VarChar(50)
-  deudorId           Int                  @map("deudor_id")
-  productoId         Int                  @map("producto_id")
-  cantidadAsignada   Int?                 @default(0) @map("cantidad_asignada")
-  fechaIngreso       DateTime             @default(now()) @map("fecha_ingreso")
-  compraDetalleOrden CompraDetalleOrden[]
-  deudor             Deudor               @relation("ComprasDeudor", fields: [deudorId], references: [id])
-  producto           Producto             @relation("ComprasProducto", fields: [productoId], references: [id])
-  ExportacionCompra  ExportacionCompra[]
-  asignaciones       ProveedorAsignado[]
-  createdBy          Int?                 @map("created_by")
-  updatedBy          Int?                 @map("updated_by")
-  usuarioCreador     Usuario?             @relation("CreadorCompras", fields: [createdBy], references: [id])
-  usuarioEditor      Usuario?             @relation("EditorCompras", fields: [updatedBy], references: [id])
+  id                  Int                     @id @default(autoincrement())
+  nombre              String
+  cantidad            Int?
+  pedido_venta        Int?
+  pedido_compra       Int?
+  estado              Boolean                 @default(true)
+  fecha               DateTime                @default(now())
+  codigo              String                  @db.VarChar(50)
+  deudorId            Int                     @map("deudor_id")
+  productoId          Int                     @map("producto_id")
+  cantidadAsignada    Int?                    @default(0) @map("cantidad_asignada")
+  fechaIngreso        DateTime                @default(now()) @map("fecha_ingreso")
+  exportado           Boolean                 @default(false)
+  fechaExportacion    DateTime?               @map("fecha_exportacion")
+  deudor              Deudor                  @relation("ComprasDeudor", fields: [deudorId], references: [id])
+  producto            Producto                @relation("ComprasProducto", fields: [productoId], references: [id])
+  asignaciones        ProveedorAsignado[]
+  createdBy           Int?                    @map("created_by")
+  updatedBy           Int?                    @map("updated_by")
+  usuarioCreador      Usuario?                @relation("CreadorCompras", fields: [createdBy], references: [id])
+  usuarioEditor       Usuario?                @relation("EditorCompras", fields: [updatedBy], references: [id])
+  procesoEtapaCompras proceso_etapa_compras[]
 
   @@unique([codigo, nombre, deudorId], map: "unique_codigo_nombre_deudor")
   @@index([productoId])
@@ -89,16 +79,22 @@ model Compras {
   @@schema("compras")
 }
 
-model ExportacionCompra {
-  id               Int      @id @default(autoincrement())
-  compraId         Int      @map("compra_id")
-  roleId           Int      @map("role_id")
-  fechaExportacion DateTime @default(now()) @map("fecha_exportacion")
-  exportado        Boolean  @default(false)
-  compra           Compras  @relation(fields: [compraId], references: [id])
-  role             Role     @relation(fields: [roleId], references: [id])
+model proceso_etapa_compras {
+  id         Int       @id @default(autoincrement())
+  compra_id  Int
+  usuario_id Int
+  comentario String?
+  estado     Boolean
+  create_by  Int
+  update_by  Int?
+  create_at  DateTime  @default(now())
+  update_at  DateTime? @updatedAt
+  etapa_id   Int
+  etapa      etapa     @relation(fields: [etapa_id], references: [id])
+  compra     Compras   @relation(fields: [compra_id], references: [id])
+  usuario    Usuario   @relation("UsuarioProcesoEtapaCompras", fields: [usuario_id], references: [id])
 
-  @@map("exportaciones_compras")
+  @@map("procesos_etapas_compras")
   @@schema("compras")
 }
 
@@ -382,7 +378,6 @@ model DetalleOrden {
   fecha_ingreso         DateTime?                      @default(now())
   isConsolidated        Boolean                        @default(false) @map("is_consolidated")
   proveedorId           Int?                           @map("proveedor_id")
-  compraDetalleOrden    CompraDetalleOrden[]
   pedido                Pedido                         @relation(fields: [pedidoId], references: [id])
   producto              Producto                       @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
   proveedor             Proveedor?                     @relation(fields: [proveedorId], references: [id])
@@ -550,36 +545,37 @@ model Usuario {
   smsAudits             SmsAudit[]
 
   // Auditoria
-  paisesCreados         Pais[]                @relation("CreadorPais")
-  paisesEditados        Pais[]                @relation("EditorPais")
-  proveedoresCreados    Proveedor[]           @relation("CreadorProveedor")
-  proveedoresEditados   Proveedor[]           @relation("EditorProveedor")
-  comprasCreadas        Compras[]             @relation("CreadorCompras")
-  comprasEditadas       Compras[]             @relation("EditorCompras")
-  deudoresCreados       Deudor[]              @relation("CreadorDeudor")
-  deudoresEditados      Deudor[]              @relation("EditorDeudor")
-  empresasCreadas       Empresa[]             @relation("CreadorEmpresa")
-  empresasEditadas      Empresa[]             @relation("EditorEmpresa")
-  rutasCreadas          Ruta[]                @relation("CreadorRuta")
-  rutasEditadas         Ruta[]                @relation("EditorRuta")
-  telefonosCreados      Telefono[]            @relation("CreadorTelefono")
-  telefonosEditados     Telefono[]            @relation("EditorTelefono")
-  direccionesCreadas    Direccion[]           @relation("CreadorDireccion")
-  direccionesEditadas   Direccion[]           @relation("EditorDireccion")
-  tiposEstadoCreados    TipoEstado[]          @relation("CreadorTipoEstado")
-  tiposEstadoEditados   TipoEstado[]          @relation("EditorTipoEstado")
-  ciudadesCreadas       Ciudad[]              @relation("CreadorCiudad")
-  ciudadesEditadas      Ciudad[]              @relation("EditorCiudad")
-  pedidosCreadosAudit   Pedido[]              @relation("CreadorPedido")
-  pedidosEditadosAudit  Pedido[]              @relation("EditorPedido")
-  productosCreados      Producto[]            @relation("CreadorProducto")
-  productosEditados     Producto[]            @relation("EditorProducto")
-  listasPreciosCreadas  ListaPrecios[]        @relation("CreadorListaPrecios")
-  listasPreciosEditadas ListaPrecios[]        @relation("EditorListaPrecios")
-  preciosProdCreados    PrecioProducto[]      @relation("CreadorPrecioProducto")
-  preciosProdEditados   PrecioProducto[]      @relation("EditorPrecioProducto")
-  descProdCreadas       DescripcionProducto[] @relation("CreadorDescripcionProducto")
-  descProdEditadas      DescripcionProducto[] @relation("EditorDescripcionProducto")
+  paisesCreados         Pais[]                  @relation("CreadorPais")
+  paisesEditados        Pais[]                  @relation("EditorPais")
+  proveedoresCreados    Proveedor[]             @relation("CreadorProveedor")
+  proveedoresEditados   Proveedor[]             @relation("EditorProveedor")
+  comprasCreadas        Compras[]               @relation("CreadorCompras")
+  comprasEditadas       Compras[]               @relation("EditorCompras")
+  deudoresCreados       Deudor[]                @relation("CreadorDeudor")
+  deudoresEditados      Deudor[]                @relation("EditorDeudor")
+  empresasCreadas       Empresa[]               @relation("CreadorEmpresa")
+  empresasEditadas      Empresa[]               @relation("EditorEmpresa")
+  rutasCreadas          Ruta[]                  @relation("CreadorRuta")
+  rutasEditadas         Ruta[]                  @relation("EditorRuta")
+  telefonosCreados      Telefono[]              @relation("CreadorTelefono")
+  telefonosEditados     Telefono[]              @relation("EditorTelefono")
+  direccionesCreadas    Direccion[]             @relation("CreadorDireccion")
+  direccionesEditadas   Direccion[]             @relation("EditorDireccion")
+  tiposEstadoCreados    TipoEstado[]            @relation("CreadorTipoEstado")
+  tiposEstadoEditados   TipoEstado[]            @relation("EditorTipoEstado")
+  ciudadesCreadas       Ciudad[]                @relation("CreadorCiudad")
+  ciudadesEditadas      Ciudad[]                @relation("EditorCiudad")
+  pedidosCreadosAudit   Pedido[]                @relation("CreadorPedido")
+  pedidosEditadosAudit  Pedido[]                @relation("EditorPedido")
+  productosCreados      Producto[]              @relation("CreadorProducto")
+  productosEditados     Producto[]              @relation("EditorProducto")
+  listasPreciosCreadas  ListaPrecios[]          @relation("CreadorListaPrecios")
+  listasPreciosEditadas ListaPrecios[]          @relation("EditorListaPrecios")
+  preciosProdCreados    PrecioProducto[]        @relation("CreadorPrecioProducto")
+  preciosProdEditados   PrecioProducto[]        @relation("EditorPrecioProducto")
+  descProdCreadas       DescripcionProducto[]   @relation("CreadorDescripcionProducto")
+  descProdEditadas      DescripcionProducto[]   @relation("EditorDescripcionProducto")
+  procesoEtapaCompras   proceso_etapa_compras[] @relation("UsuarioProcesoEtapaCompras")
 
   @@unique([nombre, correo])
   @@map("usuarios")
@@ -613,7 +609,6 @@ model Role {
   created_by                         Int
   updated_by                         Int
   descripcion                        String?                              @db.VarChar(255)
-  ExportacionCompra                  ExportacionCompra[]
   asignar_role_modulo_opcion_permiso asignar_role_modulo_opcion_permiso[]
   usuarios                           Usuario[]                            @relation("RoleUsuario")
 
@@ -769,19 +764,20 @@ model proceso {
 }
 
 model etapa {
-  id           Int             @id @default(autoincrement())
-  proceso_id   Int
-  nombre       String
-  anterior     Int?
-  siguiente    Int?
-  orden        Int?
-  estado       Boolean
-  create_by    Int
-  update_by    Int?
-  create_at    DateTime        @default(now())
-  update_at    DateTime?       @updatedAt
-  proceso      proceso         @relation(fields: [proceso_id], references: [id])
-  procesoEtapa proceso_etapa[]
+  id                  Int                     @id @default(autoincrement())
+  proceso_id          Int
+  nombre              String
+  anterior            Int?
+  siguiente           Int?
+  orden               Int?
+  estado              Boolean
+  create_by           Int
+  update_by           Int?
+  create_at           DateTime                @default(now())
+  update_at           DateTime?               @updatedAt
+  proceso             proceso                 @relation(fields: [proceso_id], references: [id])
+  procesoEtapa        proceso_etapa[]
+  procesoEtapaCompras proceso_etapa_compras[]
 
   @@map("etapas")
   @@schema("produccion")

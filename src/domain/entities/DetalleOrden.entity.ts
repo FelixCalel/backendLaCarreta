@@ -16,6 +16,7 @@ export class DetalleOrden {
     nombreProducto?: string;
     codigo?: string;
     cantidadDisponible?: string;
+    nombreProveedor?: string;
 
     constructor({
         id,
@@ -34,6 +35,7 @@ export class DetalleOrden {
         proveedorId,
         comentarioDisplay = null,
         fechaOrdenDisplay = null,
+        nombreProveedor,
     }: Partial<DetalleOrden>) {
         if (
             id === undefined || pedidoId === undefined || productoId === undefined || cantidad === undefined || precio === undefined
@@ -55,6 +57,7 @@ export class DetalleOrden {
         this.deudorId = deudorId ?? null;
         this.tiendaId = tiendaId ?? null;
         this.proveedorId = proveedorId;
+        this.nombreProveedor = nombreProveedor;
         this.comentarioDisplay = comentarioDisplay;
         this.fechaOrdenDisplay = fechaOrdenDisplay;
     }
@@ -76,6 +79,7 @@ export class DetalleOrden {
             pedido,
             comentarioDisplay,
             fechaOrdenDisplay,
+            nombreProveedor,
         } = object;
 
         const deudorId = pedido?.deudorId ?? null;
@@ -98,6 +102,7 @@ export class DetalleOrden {
             proveedorId,
             comentarioDisplay,
             fechaOrdenDisplay,
+            nombreProveedor,
         });
     }
 }

@@ -10,6 +10,7 @@ export type ConsolidadoPorProducto = {
   deudorId: number;
   nombreDeudor: string;
   nombreCorrelativo: string;
+  fechaOrden: Date | null;
   cantidadTotal: number;
   items: DetalleOrden[];
   proveedorId: number[];
@@ -17,6 +18,7 @@ export type ConsolidadoPorProducto = {
     proveedorId: number;
     nombre: string;
     cantidad: number;
+    fecha_ingreso: Date | null;
   }[];
 };
 export abstract class DetalleOrdenDatasource {

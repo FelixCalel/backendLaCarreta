@@ -413,7 +413,21 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
 
   async getAllByRoleId(roleId: number): Promise<ConsolidadoPorProducto[]> {
     const detalles = await prisma.detalleOrden.findMany({
-      where: { pedido: { estadoId: { gte: 5 } } },
+      where: {
+        pedido: {
+          estadoId: { gte: 5 },
+          NOT: {
+            procesoEtapa: {
+              some: {
+                etapa: {
+                  nombre: 'Archivado/Finalizado',
+                  proceso: { name: 'Compras' },
+                },
+              },
+            },
+          },
+        },
+      },
       include: {
         producto: {
           select: { nombre: true, codigo: true, cantidadDisponible: true },
@@ -425,11 +439,30 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
             deudor: { select: { nombre: true, correlativo: true } },
           },
         },
-        proveedor: {
-          select: { id: true, nombre: true },
+      },
+    });
+
+    const deudorIds = [...new Set(detalles.map(d => d.pedido.deudorId).filter(Boolean))] as number[];
+    const productoIds = [...new Set(detalles.map(d => d.productoId))];
+
+    const compras = await prisma.compras.findMany({
+      where: {
+        deudorId: { in: deudorIds },
+        productoId: { in: productoIds },
+        estado: true,
+      },
+      include: {
+        asignaciones: {
+          include: { proveedor: true },
         },
       },
     });
+
+    const proveedoresPorCompra = new Map<string, any[]>();
+    for (const compra of compras) {
+      const key = `${compra.productoId}_${compra.deudorId}`;
+      proveedoresPorCompra.set(key, compra.asignaciones || []);
+    }
 
     const map = new Map<string, ConsolidadoPorProducto>();
 
@@ -437,18 +470,36 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
       const deudorId = raw.pedido.deudorId!;
       const nombreDeudor = raw.pedido.deudor.nombre;
       const nombreCorrelativo = raw.pedido.deudor.correlativo;
-      const provId = raw.proveedor?.id;
-      const provName = raw.proveedor?.nombre ?? "Sin proveedores";
+      const fechaOrden = raw.pedido.fechaOrden;
+      // UNIFICACIÓN: Agrupamos solo por producto y deudor para coincidir con la tabla de Compras
       const key = `${raw.productoId}_${deudorId}`;
+      const compraKey = key;
 
       const entidad = DetalleOrden.fromObject({
         ...raw,
         nombreProducto: raw.producto.nombre,
         codigo: raw.producto.codigo,
         cantidadDisponible: raw.producto.cantidadDisponible?.toString(),
+        fecha_ingreso: raw.fecha_ingreso ?? null,
       });
 
       if (!map.has(key)) {
+        const asignacionesRaw = proveedoresPorCompra.get(compraKey) || [];
+        const proveedoresMap = new Map<number, any>();
+
+        for (const asig of asignacionesRaw) {
+          if (proveedoresMap.has(asig.proveedorId)) {
+            proveedoresMap.get(asig.proveedorId).cantidad += asig.cantidad;
+          } else {
+            proveedoresMap.set(asig.proveedorId, {
+              proveedorId: asig.proveedorId,
+              nombre: asig.proveedor.nombre,
+              cantidad: asig.cantidad,
+              fecha_ingreso: asig.creadoEl,
+            });
+          }
+        }
+
         map.set(key, {
           productoId: raw.productoId,
           nombreProducto: raw.producto.nombre,
@@ -457,41 +508,15 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
           nombreDeudor,
           nombreCorrelativo,
           cantidadTotal: entidad.cantidad,
+          fechaOrden: fechaOrden,
           items: [entidad],
-          proveedorId: provId ? [provId] : [],
-          proveedoresAsignados: provId
-            ? [
-              {
-                proveedorId: provId,
-                nombre: provName,
-                cantidad: entidad.cantidad,
-              },
-            ]
-            : [],
+          proveedorId: Array.from(proveedoresMap.keys()),
+          proveedoresAsignados: Array.from(proveedoresMap.values()),
         });
       } else {
         const grupo = map.get(key)!;
         grupo.cantidadTotal += entidad.cantidad;
         grupo.items.push(entidad);
-
-        if (provId && !grupo.proveedorId.includes(provId)) {
-          grupo.proveedorId.push(provId);
-        }
-
-        if (provId) {
-          const existe = grupo.proveedoresAsignados.find(
-            (p) => p.proveedorId === provId
-          );
-          if (existe) {
-            existe.cantidad += entidad.cantidad;
-          } else {
-            grupo.proveedoresAsignados.push({
-              proveedorId: provId,
-              nombre: provName,
-              cantidad: entidad.cantidad,
-            });
-          }
-        }
       }
     }
 

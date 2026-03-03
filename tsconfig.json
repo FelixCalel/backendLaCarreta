@@ -108,6 +108,8 @@
   },
   "include": [
     "src",
+    "src/scripts/seed_compras_proceso.ts",
+    "src/scripts/sync_seq.ts",
     "prisma/seed.ts",
     "prisma/seeders/**/*"
   ],
