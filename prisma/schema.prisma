@@ -62,8 +62,8 @@ model Compras {
   fechaIngreso        DateTime                @default(now()) @map("fecha_ingreso")
   exportado           Boolean                 @default(false)
   fechaExportacion    DateTime?               @map("fecha_exportacion")
-  deudor              Deudor                  @relation("ComprasDeudor", fields: [deudorId], references: [id])
-  producto            Producto                @relation("ComprasProducto", fields: [productoId], references: [id])
+  deudor              Deudor                  @relation("ComprasDeudor", fields: [deudorId], references: [id], onDelete: Cascade)
+  producto            Producto                @relation("ComprasProducto", fields: [productoId], references: [id], onDelete: Cascade)
   asignaciones        ProveedorAsignado[]
   createdBy           Int?                    @map("created_by")
   updatedBy           Int?                    @map("updated_by")
@@ -104,8 +104,8 @@ model ProveedorAsignado {
   proveedorId Int       @map("proveedor_id")
   cantidad    Int
   creadoEl    DateTime  @default(now()) @map("creado_el")
-  compra      Compras   @relation(fields: [compraId], references: [id])
-  proveedor   Proveedor @relation(fields: [proveedorId], references: [id])
+  compra      Compras   @relation(fields: [compraId], references: [id], onDelete: Cascade)
+  proveedor   Proveedor @relation(fields: [proveedorId], references: [id], onDelete: Cascade)
 
   @@map("proveedores_asignados")
   @@schema("compras")
@@ -130,7 +130,7 @@ model Deudor {
   empresaId        Int      @map("empresa_id")
 
   compras  Compras[] @relation("ComprasDeudor")
-  empresa  Empresa   @relation(fields: [empresaId], references: [id])
+  empresa  Empresa   @relation(fields: [empresaId], references: [id], onDelete: Cascade)
   pedidos  Pedido[]  @relation("DeudorPedido")
   tiendas  Tienda[]  @relation("DeudorTienda")
   usuarios Usuario[] @relation("UsuarioDeudores")
@@ -155,8 +155,8 @@ model ProductoDeudor {
   estado     Boolean  @default(true)
   comentario String?  @db.VarChar(255)
 
-  producto Producto @relation(fields: [productoId], references: [id])
-  deudor   Deudor   @relation(fields: [deudorId], references: [id])
+  producto Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  deudor   Deudor   @relation(fields: [deudorId], references: [id], onDelete: Cascade)
 
   @@id([productoId, deudorId])
   @@index([deudorId])
@@ -178,7 +178,7 @@ model Empresa {
   serie                       String?
   ultimaSincronizacionRecetas DateTime?  @map("ultima_sincronizacion_recetas")
   deudores                    Deudor[]
-  pais                        Pais       @relation("PaisEmpresa", fields: [paisId], references: [id])
+  pais                        Pais       @relation("PaisEmpresa", fields: [paisId], references: [id], onDelete: Cascade)
   productos                   Producto[]
   createdBy                   Int?       @map("created_by")
   updatedBy                   Int?       @map("updated_by")
@@ -378,7 +378,7 @@ model DetalleOrden {
   fecha_ingreso         DateTime?                      @default(now())
   isConsolidated        Boolean                        @default(false) @map("is_consolidated")
   proveedorId           Int?                           @map("proveedor_id")
-  pedido                Pedido                         @relation(fields: [pedidoId], references: [id])
+  pedido                Pedido                         @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   producto              Producto                       @relation("DetalleOrdenProducto", fields: [productoId], references: [id])
   proveedor             Proveedor?                     @relation(fields: [proveedorId], references: [id])
   procesoDetalle_Pedido proceso_etapa_detalle_Pedido[]
@@ -463,7 +463,7 @@ model Producto {
   prod_asignacion_area prod_asignacion_area[]
   recetas              prod_receta[]
   deudores             ProductoDeudor[]
-  empresas             Empresa?               @relation(fields: [empresaId], references: [id])
+  empresas             Empresa?               @relation(fields: [empresaId], references: [id], onDelete: Cascade)
   createdBy            Int?                   @map("created_by")
   updatedBy            Int?                   @map("updated_by")
   usuarioCreador       Usuario?               @relation("CreadorProducto", fields: [createdBy], references: [id])
@@ -846,7 +846,7 @@ model proceso_etapa_detalle_Pedido {
   update_at       DateTime?            @updatedAt
   etapa_id        Int
   detalleOrden_id Int                  @map("detalleorden_id")
-  detalleOrden    DetalleOrden         @relation(fields: [detalleOrden_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_detalle")
+  detalleOrden    DetalleOrden         @relation(fields: [detalleOrden_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_detalle")
   etapa           etapa_detalle_Pedido @relation(fields: [etapa_id], references: [id])
   usuario         Usuario              @relation(fields: [usuario_id], references: [id])
 
@@ -870,7 +870,7 @@ model prod_receta {
   productos_id       Int
   id_almacen         Int
   almacen            prod_almacen @relation("almacenProdReceta", fields: [id_almacen], references: [id])
-  producto           Producto     @relation(fields: [productos_id], references: [id])
+  producto           Producto     @relation(fields: [productos_id], references: [id], onDelete: Cascade)
 
   @@unique([item, id_almacen, productos_id])
   @@index([productos_id])
@@ -992,10 +992,10 @@ model prod_pedido_produccion {
   lote              lote[]
   mpSolicitada      prod_mp_Solicitada[]
   almacen           prod_almacen?        @relation(fields: [id_almacen], references: [id])
-  asignacionArea    prod_asignacion_area @relation(fields: [id_asigArea], references: [id])
-  detallePedido     DetalleOrden         @relation(fields: [id_detallePedido], references: [id])
-  unidadMedida      prod_unidad_medida   @relation(fields: [id_unidadMedida], references: [id])
-  rechazo           Rechazo?             @relation("prodPedidoProducccionRechazo", fields: [rechazoId], references: [id])
+  asignacionArea    prod_asignacion_area @relation(fields: [id_asigArea], references: [id], onDelete: Cascade)
+  detallePedido     DetalleOrden         @relation(fields: [id_detallePedido], references: [id], onDelete: Cascade)
+  unidadMedida      prod_unidad_medida   @relation(fields: [id_unidadMedida], references: [id], onDelete: Cascade)
+  rechazo           Rechazo?             @relation("prodPedidoProducccionRechazo", fields: [rechazoId], references: [id], onDelete: Cascade)
 
   pedidoReceta prod_pedido_receta[]
   qa_pedido    qa_pedido[]
@@ -1034,7 +1034,7 @@ model qa_pedido {
   unidadMedida     prod_unidad_medida     @relation(fields: [id_unidadMedida], references: [id])
   lote             lote                   @relation(fields: [loteId], references: [id])
   muestreo         muestreo?              @relation(fields: [muestreoId], references: [id])
-  pedidoProduccion prod_pedido_produccion @relation(fields: [pedidoProduccionId], references: [id])
+  pedidoProduccion prod_pedido_produccion @relation(fields: [pedidoProduccionId], references: [id], onDelete: Cascade)
   proveedor        Proveedor?             @relation("proveedorQA", fields: [proveedorId], references: [id])
 
   @@index([pedidoProduccionId])
@@ -1052,7 +1052,7 @@ model lote {
   updatedBy          Int                    @map("updated_by")
   createdAt          DateTime               @default(now()) @map("created_at")
   updatedAt          DateTime               @updatedAt @map("updated_at")
-  pedidoProduccion   prod_pedido_produccion @relation(fields: [pedidoProduccionId], references: [id])
+  pedidoProduccion   prod_pedido_produccion @relation(fields: [pedidoProduccionId], references: [id], onDelete: Cascade)
   qaPedidos          qa_pedido?
 
   @@unique([pedidoProduccionId, tarima])
@@ -1123,7 +1123,7 @@ model Notificacion {
   creadoEl  DateTime         @default(now()) @map("creado_el")
   usuario   Usuario          @relation(fields: [usuarioId], references: [id])
   pedidoId  Int?             @map("pedido_id")
-  pedido    Pedido?          @relation(fields: [pedidoId], references: [id])
+  pedido    Pedido?          @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
 
   @@index([usuarioId])
   @@index([pedidoId])
