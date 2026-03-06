@@ -8,8 +8,8 @@ const client = twilio(
   envs.TWILIO_AUTH_TOKEN,
   {
     httpClient: new twilio.RequestClient({
-      timeout: 50000,
-      keepAlive: false, // Disable keep-alive to avoid socket reuse issues in unstable networks
+      timeout: 30000,
+      keepAlive: false,
     })
   }
 )
