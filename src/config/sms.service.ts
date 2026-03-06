@@ -8,7 +8,8 @@ const client = twilio(
   envs.TWILIO_AUTH_TOKEN,
   {
     httpClient: new twilio.RequestClient({
-      timeout: 50000
+      timeout: 50000,
+      keepAlive: false, // Disable keep-alive to avoid socket reuse issues in unstable networks
     })
   }
 )
@@ -41,8 +42,16 @@ export async function sendSms(
     })
 
     return message
-  } catch (error) {
-    console.error('Error sending SMS:', error)
+  } catch (error: any) {
+    // Improved logging for production diagnostics
+    console.error('Error sending SMS:', {
+      message: error.message,
+      code: error.code,
+      status: error.status,
+      stack: error.stack,
+      moreInfo: error.moreInfo,
+      details: error.details
+    })
 
     try {
       await prisma.smsAudit.create({
@@ -54,7 +63,11 @@ export async function sendSms(
           usuarioId: userId,
           ip: options?.ip,
           userAgent: options?.userAgent,
-          metadata: { error: (error as any).message }
+          metadata: {
+            error: error.message,
+            code: error.code,
+            details: error.details
+          }
         }
       })
     } catch (logError) {
