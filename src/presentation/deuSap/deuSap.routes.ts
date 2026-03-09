@@ -20,6 +20,8 @@ class DeuSapRoutes {
         router.post("/exportarPedidos", controller.exportarPedidosSAP);
         // Exportar pedido de produccion 
         router.post("/exportarProduccion", controller.exportarProduccionPedidoSap)
+        // Exportar orden de fabricación 
+        router.post("/exportarOrdenFabricacion", controller.exportarOrdenFabricacionSAP);
 
         return router;
     }
