@@ -236,6 +236,7 @@ export class SapFunctionsService {
                     try { parsed = JSON.parse(resp); } catch { }
                 }
                 const okByPrefix = typeof resp === 'string' && resp.startsWith('OK');
+                //const okByPrefix = typeof resp === 'string' && (resp.startsWith('OK') || resp.startsWith('DocEntry:'));
                 const okByJson = parsed && /^(success|ok)$/i.test(String(parsed.status));
                 const ok = okByPrefix || okByJson;
                 const { docNum, docEntry } = parsed ?? this.extractDocIds(resp);

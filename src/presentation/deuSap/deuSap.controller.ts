@@ -75,6 +75,25 @@ export class SapController {
     }
 
 
+    public exportarOrdenFabricacionSAP = async (req: Request, res: Response) => {
+        const { dbsap, ipsap, ids, fecha, comentario } = req.body;
+        if (!dbsap || !ipsap || !ids || !Array.isArray(ids)) {
+            return res.status(400).json({
+                msg: 'Debe enviar "dbsap", "ipsap" y un arreglo de "ids"',
+            });
+        }
+        try {
+            const resultado = await this.clientes.exportarOrdenFabricacion(dbsap, ipsap, ids, fecha, comentario);
+            return res.status(200).json({ enviados: resultado });
+        } catch (error) {
+            return res.status(500).json({
+                error: error instanceof Error ? error.message : error,
+                msg: "Error al exportar la orden de fabricacion a SAP",
+            });
+        }
+    };
+
+
     public crearSocioNegocio = async (req: Request, res: Response) => {
         res.json('Crear socio de negocios SAP');
     }

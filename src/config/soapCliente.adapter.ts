@@ -195,6 +195,35 @@ export async function crearOrdenVentaAdapter(
   }
 }
 
+export interface InsertOrdenFabricacionArgs {
+  dbsap: string;
+  ipsap: string;
+  itemPadre: string;
+  cantidadPlanificada: number;
+  warehousePadre: string;
+  comentarios: string;
+  fechaContabilizacion: string;
+  detalles: string;
+}
+
+export async function InsertOrdenFabricacionAdapter(
+  a: InsertOrdenFabricacionArgs
+): Promise<string> {
+  try {
+    const client = await soap.createClientAsync(wsdlUrl, { escapeXML: false });
+    const [resp] = await client.InsertOrdenFabricacionAsync({
+      ...a,
+      detalles: `<![CDATA[${a.detalles}]]>`,
+    });
+    const result = (resp as any).InsertOrdenFabricacionResult;
+    console.log("Respuesta completa de SAP InsertOrdenFabricacion:", result);
+    return result;
+  } catch (error) {
+    console.error("Ha ocurrido un error durante la llamada a SAP en InsertOrdenFabricacion:", error);
+    throw error;
+  }
+}
+
 export async function CAListaMaterialesClient(args: {
   dbsap: string;
   ipsap: string;
