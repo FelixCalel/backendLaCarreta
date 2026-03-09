@@ -1,4 +1,4 @@
-import { consultaClientesAsync, listaCatalogoSap, crearOrdenVentaAdapter, CrearOrdenArgs } from "../../../config/soapCliente.adapter";
+import { consultaClientesAsync, listaCatalogoSap, crearOrdenVentaAdapter, CrearOrdenArgs, InsertOrdenFabricacionArgs, InsertOrdenFabricacionAdapter } from "../../../config/soapCliente.adapter";
 import { prisma } from "../../../data/postgres";
 import { ClientWS } from "../../../domain/entities/ws/sapClients";
 import { WssService } from "../wss.service";
@@ -429,5 +429,97 @@ export class SapFunctionsService {
             console.error("Error al listar el catálogo SAP:", error);
             throw error;
         }
+    }
+
+    public async exportarOrdenFabricacion(dbsap: string, ipsap: string, pedidoIds: number[], fecha: string, comentario: string): Promise<ResultadoExport[]> {
+        const pedidos = await prisma.prod_pedido_produccion.findMany({
+            where: { id: { in: pedidoIds } },
+            include: {
+                detallePedido: {
+                    include: {
+                        producto: true,
+                    },
+                },
+                almacen: true,
+                pedidoReceta: {
+                    include: {
+                        almacen: true,
+                    }
+                }
+            },
+        });
+
+        const resultados: ResultadoExport[] = [];
+
+        for (const pedido of pedidos) {
+            try {
+                if (!pedido.detallePedido?.producto?.codigo) {
+                    throw new Error("El pedido no tiene un producto asignado (itemPadre)");
+                }
+
+                const lineas = pedido.pedidoReceta
+                    .filter(r => r.state === true)
+                    .map(r => ({
+                        itemcode: r.item,
+                        cantidad: Number(r.mpUtilizada || r.cantidad_real || r.cantidad_requerida || 0),
+                        warehouse: r.almacen?.name || pedido.detallePedido.producto.codigoAlmacen || ''
+                    }));
+
+                let dateFormat = fecha;
+                if (fecha.includes('/')) {
+                    const parts = fecha.split('/');
+                    if (parts.length === 3) dateFormat = `${parts[2]}-${parts[1]}-${parts[0]}`;
+                }
+
+                const warehousePadreVal = pedido.almacen?.name || pedido.detallePedido.producto.codigoAlmacen || '';
+
+                const args: InsertOrdenFabricacionArgs = {
+                    dbsap,
+                    ipsap,
+                    itemPadre: pedido.detallePedido.producto.codigo,
+                    cantidadPlanificada: Number(pedido.cantidadUnidad ?? pedido.cantidad ?? 0),
+                    warehousePadre: warehousePadreVal,
+                    comentarios: comentario || '',
+                    fechaContabilizacion: dateFormat,
+                    detalles: JSON.stringify(lineas)
+                };
+
+                console.log('Enviando a SAP InsertOrdenFabricacion con args:', args);
+                const resp = await InsertOrdenFabricacionAdapter(args);
+
+                let parsed: any = null;
+                if (typeof resp === 'string') {
+                    try { parsed = JSON.parse(resp); } catch { }
+                }
+                const okByPrefix = typeof resp === 'string' && (resp.startsWith('OK') || resp.startsWith('DocEntry:'));
+                const okByJson = parsed && /^(success|ok)$/i.test(String(parsed?.status || parsed?.Status || ''));
+                const ok = okByPrefix || okByJson;
+
+                if (ok) {
+                    await prisma.prod_pedido_produccion.update({
+                        where: { id: pedido.id },
+                        data: {
+                            estadoSAP: true,
+                            fecha_orden_sap: new Date(dateFormat),
+                            comentario_sap: comentario,
+                        }
+                    });
+                }
+
+                resultados.push({
+                    pedidoId: pedido.id,
+                    status: ok ? 'SUCCESS' : 'ERROR',
+                    sapResponse: resp,
+                    message: ok ? 'Orden enviada' : (parsed?.message || 'Error desde SAP')
+                });
+            } catch (e: any) {
+                resultados.push({
+                    pedidoId: pedido.id,
+                    status: 'ERROR',
+                    message: e?.message ?? String(e),
+                });
+            }
+        }
+        return resultados;
     }
 }
