@@ -1003,6 +1003,9 @@ model prod_pedido_produccion {
   fecha_orden_sap DateTime?
   comentario_sap  String?
 
+  docNum   Int? @map("doc_num")
+  docEntry Int? @map("doc_entry")
+
   @@index([id_detallePedido])
   @@index([state])
   @@index([completo])

@@ -180,6 +180,8 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 cantidadRechazada: r.rechazo?.cantidadRechazada || 0,
                 fecha_orden_sap: r.fecha_orden_sap,
                 comentario_sap: r.comentario_sap,
+                docNum: r.docNum,
+                docEntry: r.docEntry,
             });
 
             if (!mapa[pedidoId]) {

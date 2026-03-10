@@ -34,7 +34,7 @@ export class CreateAsignarAMDto {
         return [
             undefined,
             new CreateAsignarAMDto(
-                id,
+                id!,
                 id_area,
                 id_mesa,
                 new Date(),

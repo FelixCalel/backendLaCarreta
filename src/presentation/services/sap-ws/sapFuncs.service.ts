@@ -8,6 +8,8 @@ export interface ResultadoExport {
     status: "SUCCESS" | "ERROR";
     sapResponse?: any;
     message?: string;
+    docEntry?: number | null;
+    docNum?: number | null;
 }
 export class SapFunctionsService {
     public readonly clientes: ClientWS[] = [];
@@ -235,13 +237,20 @@ export class SapFunctionsService {
                 if (typeof resp === 'string') {
                     try { parsed = JSON.parse(resp); } catch { }
                 }
-                const okByPrefix = typeof resp === 'string' && resp.startsWith('OK');
-                //const okByPrefix = typeof resp === 'string' && (resp.startsWith('OK') || resp.startsWith('DocEntry:'));
+                const okByPrefix = typeof resp === 'string' && resp.toUpperCase().startsWith('OK');
                 const okByJson = parsed && /^(success|ok)$/i.test(String(parsed.status));
                 const ok = okByPrefix || okByJson;
                 const { docNum, docEntry } = parsed ?? this.extractDocIds(resp);
                 const isSuccess = ok && typeof docNum === 'number' && typeof docEntry === 'number';
+
+                let errorMessage = ok ? '' : (parsed?.message || `Respuesta de SAP no reconocida como exitosa: ${resp}`);
+                if (!ok && typeof resp === 'string') {
+                    const faultMatch = resp.match(/<faultstring>(.*?)<\/faultstring>/i);
+                    if (faultMatch) errorMessage = faultMatch[1].replace('Server was unable to process request. ---> ', '');
+                }
+
                 if (isSuccess) {
+                    console.log(`[SAP-SUCCESS] Pedido #${pedido.id} exportado. DocNum: ${docNum}, DocEntry: ${docEntry}`);
                     resultados.push({
                         pedidoId: pedido.id,
                         status: 'SUCCESS',
@@ -271,7 +280,6 @@ export class SapFunctionsService {
                     }
 
                 } else {
-                    const errorMessage = parsed?.message || `Respuesta de SAP no reconocida como exitosa: ${resp}`;
                     resultados.push({
                         pedidoId: pedido.id,
                         status: 'ERROR',
@@ -279,7 +287,6 @@ export class SapFunctionsService {
                         message: errorMessage
                     });
 
-                    // Log error to persistent notifications for Display users (Role 3)
                     const displayUsers = await prisma.usuario.findMany({ where: { roleId: 3 } });
                     for (const user of displayUsers) {
                         const notif = await prisma.notificacion.create({
@@ -391,21 +398,41 @@ export class SapFunctionsService {
             };
 
             try {
-                console.log('Enviando a SAP crear_orden_venta con args:', args);
                 const resp = await crearOrdenVentaAdapter(args);
-                const ok = typeof resp === 'string' && resp.startsWith('OK');
+                let parsed: any = null;
+                if (typeof resp === 'string') {
+                    try { parsed = JSON.parse(resp); } catch { }
+                }
+
+                const okByPrefix = typeof resp === 'string' && resp.toUpperCase().startsWith('OK');
+                const okByJson = parsed && /^(success|ok)$/i.test(String(parsed?.status || parsed?.Status || ''));
+                const ok = okByPrefix || okByJson;
+
+                let message = ok ? 'Orden enviada' : 'Error desde SAP';
+                if (!ok) {
+                    if (parsed?.message) {
+                        message = parsed.message;
+                    } else if (typeof resp === 'string') {
+                        const faultMatch = resp.match(/<faultstring>(.*?)<\/faultstring>/i);
+                        if (faultMatch) message = faultMatch[1].replace('Server was unable to process request. ---> ', '');
+                    }
+                }
 
                 if (ok) {
+                    console.log(`[SAP-SUCCESS] Pedido #${pedido.id} exportado (Pedido SAP).`);
                     WssService.instance.sendMessage('on-order-status-changed', {
                         pedidoId: pedido.id,
                         estadoId: 5,
                     });
+                } else {
+                    console.error(`[SAP-ERROR] Pedido #${pedido.id} falló: ${message}`);
                 }
 
                 resultados.push({
                     pedidoId: pedido.id,
                     status: ok ? 'SUCCESS' : 'ERROR',
                     sapResponse: resp,
+                    message: message,
                 });
             } catch (e: any) {
                 resultados.push({
@@ -477,7 +504,7 @@ export class SapFunctionsService {
                     dbsap,
                     ipsap,
                     itemPadre: pedido.detallePedido.producto.codigo,
-                    cantidadPlanificada: Number(pedido.cantidadUnidad ?? pedido.cantidad ?? 0),
+                    cantidadPlanificada: Number(pedido.mpUtilizada ?? pedido.cantidadUnidad ?? pedido.cantidad ?? 0),
                     warehousePadre: warehousePadreVal,
                     comentarios: comentario || '',
                     fechaContabilizacion: dateFormat,
@@ -491,26 +518,51 @@ export class SapFunctionsService {
                 if (typeof resp === 'string') {
                     try { parsed = JSON.parse(resp); } catch { }
                 }
-                const okByPrefix = typeof resp === 'string' && (resp.startsWith('OK') || resp.startsWith('DocEntry:'));
+                const okByPrefix = typeof resp === 'string' && resp.toUpperCase().startsWith('OK');
                 const okByJson = parsed && /^(success|ok)$/i.test(String(parsed?.status || parsed?.Status || ''));
-                const ok = okByPrefix || okByJson;
+
+                const { docNum, docEntry } = parsed ?? this.extractDocIds(resp);
+                const okByDocIds = typeof docNum === 'number' && typeof docEntry === 'number';
+                const ok = okByPrefix || okByJson || okByDocIds;
+
+                let message = ok ? 'Orden enviada' : 'Error desde SAP';
+                if (!ok) {
+                    if (parsed?.message) {
+                        message = parsed.message;
+                    } else if (typeof resp === 'string') {
+                        // Try to find specific error messages in raw string (e.g. from SOAP Fault)
+                        const faultMatch = resp.match(/<faultstring>(.*?)<\/faultstring>/i);
+                        if (faultMatch) {
+                            message = faultMatch[1].replace('Server was unable to process request. ---> ', '');
+                        } else if (resp.includes('Error al crear')) {
+                            message = resp;
+                        }
+                    }
+                }
 
                 if (ok) {
+                    console.log(`[SAP-SUCCESS] Pedido #${pedido.id} exportado. DocNum: ${docNum}, DocEntry: ${docEntry}`);
                     await prisma.prod_pedido_produccion.update({
                         where: { id: pedido.id },
                         data: {
                             estadoSAP: true,
                             fecha_orden_sap: new Date(dateFormat),
                             comentario_sap: comentario,
+                            docNum: typeof docNum === 'number' ? docNum : null,
+                            docEntry: typeof docEntry === 'number' ? docEntry : null,
                         }
                     });
+                } else {
+                    console.error(`[SAP-ERROR] Pedido #${pedido.id} falló: ${message}`);
                 }
 
                 resultados.push({
                     pedidoId: pedido.id,
                     status: ok ? 'SUCCESS' : 'ERROR',
                     sapResponse: resp,
-                    message: ok ? 'Orden enviada' : (parsed?.message || 'Error desde SAP')
+                    message: message,
+                    docEntry: typeof docEntry === 'number' ? docEntry : null,
+                    docNum: typeof docNum === 'number' ? docNum : null
                 });
             } catch (e: any) {
                 resultados.push({
