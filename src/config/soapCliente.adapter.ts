@@ -180,7 +180,7 @@ export interface CrearOrdenArgs {
 export async function crearOrdenVentaAdapter(
   a: CrearOrdenArgs
 ): Promise<string> {
-  try {
+  return withRetry(async () => {
     const client = await soap.createClientAsync(wsdlUrl, { escapeXML: false });
     const [resp] = await client.crear_orden_ventaAsync({
       ...a,
@@ -189,10 +189,7 @@ export async function crearOrdenVentaAdapter(
     const result = (resp as any).crear_orden_ventaResult;
     console.log("Respuesta completa de SAP:", result);
     return result;
-  } catch (error) {
-    console.error("Ha ocurrido un error durante la llamada a SAP:", error);
-    throw error;
-  }
+  }, 'crear_orden_venta');
 }
 
 export interface InsertOrdenFabricacionArgs {
@@ -209,7 +206,7 @@ export interface InsertOrdenFabricacionArgs {
 export async function InsertOrdenFabricacionAdapter(
   a: InsertOrdenFabricacionArgs
 ): Promise<string> {
-  try {
+  return withRetry(async () => {
     const client = await soap.createClientAsync(wsdlUrl, { escapeXML: false });
     const [resp] = await client.InsertOrdenFabricacionAsync({
       ...a,
@@ -218,10 +215,7 @@ export async function InsertOrdenFabricacionAdapter(
     const result = (resp as any).InsertOrdenFabricacionResult;
     console.log("Respuesta completa de SAP InsertOrdenFabricacion:", result);
     return result;
-  } catch (error) {
-    console.error("Ha ocurrido un error durante la llamada a SAP en InsertOrdenFabricacion:", error);
-    throw error;
-  }
+  }, 'InsertOrdenFabricacion');
 }
 
 export async function CAListaMaterialesClient(args: {
@@ -381,3 +375,29 @@ export async function StockDisponibleCAClient(args: {
 //     console.error(" Error en la prueba de crear_orden_venta:", error);
 //   }
 // })();
+
+const RETRYABLE_CODES = ['ECONNRESET', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENOTFOUND', 'ECONNREFUSED'];
+
+async function withRetry<T>(fn: () => Promise<T>, label: string, maxAttempts = 2): Promise<T> {
+  let attempts = 0;
+  let lastError: any;
+  while (attempts < maxAttempts) {
+    attempts++;
+    try {
+      if (attempts > 1) {
+        console.log(`[SOAP-RETRY] ${label} (Intento ${attempts}/${maxAttempts})...`);
+      }
+      return await fn();
+    } catch (error: any) {
+      lastError = error;
+      const isRetryable = RETRYABLE_CODES.includes(error.code) || error.message?.includes('ECONNRESET');
+      if (!isRetryable || attempts >= maxAttempts) {
+        throw error;
+      }
+      console.warn(`[SOAP-RETRYABLE-ERROR] ${label} falló (intento ${attempts}):`, error.message || error);
+      await new Promise(resolve => setTimeout(resolve, 1000 * attempts));
+    }
+  }
+  throw lastError;
+}
+

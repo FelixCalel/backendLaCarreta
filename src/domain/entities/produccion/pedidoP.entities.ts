@@ -44,6 +44,8 @@ export class PedidoProduccion {
     codigoAlmacen?: string;
     fecha_orden_sap?: Date | null;
     comentario_sap?: string | null;
+    docNum?: number | null;
+    docEntry?: number | null;
 
     constructor({
         id,
@@ -90,6 +92,8 @@ export class PedidoProduccion {
         codigoAlmacen,
         fecha_orden_sap = null,
         comentario_sap = null,
+        docNum = null,
+        docEntry = null,
     }: Partial<PedidoProduccion>) {
         if (id === undefined) throw new Error("El campo 'id' es obligatorio");
         if (id_asigArea === undefined) throw new Error("El campo 'id_asigArea' es obligatorio");
@@ -141,6 +145,8 @@ export class PedidoProduccion {
         this.codigoAlmacen = codigoAlmacen;
         this.fecha_orden_sap = fecha_orden_sap;
         this.comentario_sap = comentario_sap;
+        this.docNum = docNum;
+        this.docEntry = docEntry;
     }
 
     static fromJson(json: Partial<PedidoProduccion>): PedidoProduccion {
@@ -193,6 +199,8 @@ export class PedidoProduccion {
             codigoAlmacen: obj.codigoAlmacen,
             fecha_orden_sap: obj.fecha_orden_sap,
             comentario_sap: obj.comentario_sap,
+            docNum: obj.docNum,
+            docEntry: obj.docEntry,
         });
     }
 
@@ -242,6 +250,8 @@ export class PedidoProduccion {
             codigoAlmacen: this.codigoAlmacen,
             fecha_orden_sap: this.fecha_orden_sap,
             comentario_sap: this.comentario_sap,
+            docNum: this.docNum,
+            docEntry: this.docEntry,
         };
     }
 }

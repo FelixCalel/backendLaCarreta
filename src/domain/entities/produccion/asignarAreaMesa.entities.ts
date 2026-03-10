@@ -20,12 +20,11 @@ export class AsignarAreaMesa {
         state = true,
         comentario,
     }: Partial<AsignarAreaMesa>) {
-        if (id === undefined) throw new Error("El campo 'id' es obligatorio.");
         if (id_area === undefined) throw new Error("El campo 'id_area' es obligatorio.");
         if (id_mesa === undefined) throw new Error("El campo 'id_mesa' es obligatorio.");
         if (create_by === undefined) throw new Error("El campo 'create_by' es obligatorio.");
 
-        this.id = id;
+        this.id = id as number;
         this.id_area = id_area;
         this.id_mesa = id_mesa;
         this.comentario = comentario;
