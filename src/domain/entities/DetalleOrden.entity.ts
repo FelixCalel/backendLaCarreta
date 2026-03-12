@@ -73,14 +73,16 @@ export class DetalleOrden {
             fecha_ingreso,
             precio,
             proveedorId,
-            nombreProducto,
-            codigo,
             cantidadDisponible,
             pedido,
             comentarioDisplay,
             fechaOrdenDisplay,
             nombreProveedor,
         } = object;
+
+        // Soporte para respuestas planas (JOIN SQL) y anidadas (Prisma include)
+        const nombreProducto = object.nombreProducto ?? object.producto?.nombre;
+        const codigo = object.codigo ?? object.producto?.codigo;
 
         const deudorId = pedido?.deudorId ?? null;
         const tiendaId = pedido?.tiendaId ?? null;

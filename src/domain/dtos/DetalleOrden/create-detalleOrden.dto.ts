@@ -6,7 +6,7 @@ export class CreateDetalleOrdenDto {
     public precio: number,
     public createdBy?: number,
     public updatedBy?: number
-  ) {}
+  ) { }
 
   static create(props: {
     [key: string]: any;
@@ -23,13 +23,16 @@ export class CreateDetalleOrdenDto {
       return [errores.join(", "), undefined];
     }
 
+    const precioNormalizado = Number(props.precio);
+    const precio = Number.isFinite(precioNormalizado) ? precioNormalizado : 0;
+
     return [
       undefined,
       new CreateDetalleOrdenDto(
         props.pedidoId,
         props.productoId,
         props.cantidad,
-        props.precio,
+        precio,
         props.createdBy,
         props.updatedBy
       ),

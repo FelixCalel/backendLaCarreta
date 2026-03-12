@@ -64,8 +64,7 @@ export class DetalleOrdenController {
 
       res.status(201).json(newDetalle);
     } catch (error) {
-      console.error("Unexpected Error:", error);
-      res.status(500).json({ message: "Error interno del servidor" });
+      this.handleError(error, res);
     }
   };
 

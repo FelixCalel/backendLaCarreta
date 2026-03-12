@@ -76,8 +76,15 @@ export class CiudadDataSourceImpl implements CiudadDatasource {
 
 
     async delete(id: number): Promise<void> {
-        await prisma.ciudad.delete({ where: { id } });
-        console.log('Ciudad eliminada exitosamente');
+        try {
+            await prisma.ciudad.delete({ where: { id } });
+            console.log('Ciudad eliminada exitosamente');
+        } catch (error: any) {
+            if (error.code === 'P2003') {
+                throw CustomError.conflict('No se puede eliminar la ciudad porque tiene registros asociados (tiendas, pedidos o direcciones).');
+            }
+            throw error;
+        }
     }
 
 }

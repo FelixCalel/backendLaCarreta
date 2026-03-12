@@ -24,12 +24,15 @@ export class DetalleOrdenDataSourceImpl implements DetalleOrdenDatasource {
         throw new CustomError(400, "Este producto ya está agregado al pedido.");
       }
 
+      const precioNormalizado = Number(createDetalleOrdenDto.precio);
+      const precio = Number.isFinite(precioNormalizado) ? precioNormalizado : 0;
+
       const newDetalle = await prisma.detalleOrden.create({
         data: {
           pedidoId: createDetalleOrdenDto.pedidoId,
           productoId: createDetalleOrdenDto.productoId,
           cantidad: createDetalleOrdenDto.cantidad,
-          precio: createDetalleOrdenDto.precio,
+          precio,
           createdBy: createDetalleOrdenDto.createdBy,
           updatedBy: createDetalleOrdenDto.updatedBy,
         },

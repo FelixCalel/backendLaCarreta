@@ -90,8 +90,15 @@ export class PaisDataSourceImpl implements PaisDatasource {
     }
 
     async delete(id: number): Promise<void> {
-        await prisma.pais.delete({ where: { id } });
-        console.log('Pais eliminado exitosamente');
+        try {
+            await prisma.pais.delete({ where: { id } });
+            console.log('Pais eliminado exitosamente');
+        } catch (error: any) {
+            if (error.code === 'P2003') {
+                throw CustomError.conflict('No se puede eliminar el país porque tiene registros asociados (ciudades, rutas, empresas o usuarios).');
+            }
+            throw error;
+        }
     }
 
 }
