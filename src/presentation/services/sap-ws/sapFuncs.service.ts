@@ -552,6 +552,15 @@ export class SapFunctionsService {
                             docEntry: typeof docEntry === 'number' ? docEntry : null,
                         }
                     });
+
+                    // Advance to Stage 4 (Finalizado) so it appears in history
+                    try {
+                        const lineaTiempoDS = new (require('../../../infrastructure/datasource/produccion/lineaTiempoDetalle.datasource.impl').LineaTiempoDetalleDataSourceImpl)();
+                        const updatedBy = (pedido as any).update_by || (pedido as any).create_by || 1;
+                        await lineaTiempoDS.avanzarEtapaDetalle(pedido.id_detallePedido, updatedBy, "Exportado a SAP exitosamente");
+                    } catch (etapaErr) {
+                        console.error(`Error advancing pedido #${pedido.id} to stage 4:`, etapaErr);
+                    }
                 } else {
                     console.error(`[SAP-ERROR] Pedido #${pedido.id} falló: ${message}`);
                 }
