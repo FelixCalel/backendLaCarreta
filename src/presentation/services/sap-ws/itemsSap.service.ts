@@ -15,12 +15,17 @@ export class ItemsSapService {
       throw new Error(`El empresaId ${empresaId} no existe en la tabla empresa.`);
     }
 
-    const raw = await ItemsResultClient(args);
+    const raw: any = await ItemsResultClient(args);
+    
+    if (raw && raw.error) {
+      throw new Error(raw.error);
+    }
+
     let records: ItemsResponse[];
     try {
       records = typeof raw === 'string' ? JSON.parse(raw) : raw;
       if (!Array.isArray(records)) {
-        throw new Error('Formato inesperado del WS: no es un array');
+        throw new Error('Formato inesperado del WS: no es un array. Recibido: ' + JSON.stringify(raw));
       }
     } catch (e: any) {
       console.error('Respuesta cruda del WS:', raw);
