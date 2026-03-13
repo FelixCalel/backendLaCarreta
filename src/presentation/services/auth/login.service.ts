@@ -10,6 +10,18 @@ import { sendSms } from "../../../config/sms.service";
 export class LoginService {
     constructor() { }
 
+    private isValidE164Phone(phone?: string | null): boolean {
+        if (!phone) return false;
+        return /^\+[1-9]\d{7,14}$/.test(String(phone).trim());
+    }
+
+    private maskPhone(phone?: string | null): string {
+        const value = String(phone ?? "").trim();
+        if (!value) return "N/A";
+        if (value.length <= 4) return value;
+        return `${"*".repeat(Math.max(0, value.length - 4))}${value.slice(-4)}`;
+    }
+
     public async verifyUserPhone(telefono: string, code: string) {
         try {
             const user = await prisma.usuario.findFirst({ where: { telefono } });
@@ -112,9 +124,17 @@ export class LoginService {
                 console.log("No Trust Token provided in login request.");
             }
 
-            let phoneToSend = usuario.telefono;
-            if (!phoneToSend) {
-                throw CustomError.badRequest("El usuario no tiene un teléfono configurado para 2FA.");
+            let phoneToSend = String(usuario.telefono ?? "").trim();
+            if (!this.isValidE164Phone(phoneToSend)) {
+                console.error("[LOGIN_2FA_BLOCKED_INVALID_PHONE]", {
+                    userId: usuario.id,
+                    identifier,
+                    phoneMasked: this.maskPhone(phoneToSend),
+                    reason: "invalid_or_missing_e164_phone",
+                    ip: metadata?.ip,
+                    userAgent: metadata?.userAgent,
+                });
+                throw CustomError.badRequest("El usuario no tiene un teléfono válido para 2FA.");
             }
 
             const code = Math.floor(100000 + Math.random() * 900000).toString();
@@ -130,13 +150,30 @@ export class LoginService {
 
             const body = `Tu código de acceso de La Carreta es: ${code}.\n\n@${domain} #${code}`;
 
-            await sendSms(
-                phoneToSend,
-                body,
-                'LOGIN_2FA',
-                usuario.id,
-                metadata
-            );
+            try {
+                await sendSms(
+                    phoneToSend,
+                    body,
+                    'LOGIN_2FA',
+                    usuario.id,
+                    metadata
+                );
+            } catch (smsError) {
+                const twilioError = smsError as any;
+                console.error("[LOGIN_2FA_BLOCKED_SMS_SEND_FAILED]", {
+                    userId: usuario.id,
+                    identifier,
+                    phoneMasked: this.maskPhone(phoneToSend),
+                    reason: "sms_provider_failed",
+                    errorMessage: twilioError?.message,
+                    errorCode: twilioError?.code,
+                    errorStatus: twilioError?.status,
+                    errorMoreInfo: twilioError?.moreInfo,
+                    ip: metadata?.ip,
+                    userAgent: metadata?.userAgent,
+                });
+                throw CustomError.badRequest("No se pudo enviar el código de verificación SMS.");
+            }
 
             return {
                 status: '2fa_required',

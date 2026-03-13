@@ -21,12 +21,16 @@ export class NotificacionController {
 
     public marcarComoLeida = async (req: Request, res: Response) => {
         const id = parseInt(req.params.id);
+        const usuarioId = parseInt((req as any).user.id);
         if (isNaN(id)) {
             return res.status(400).json({ message: "ID de notificación inválido" });
         }
+        if (isNaN(usuarioId)) {
+            return res.status(400).json({ message: "ID de usuario inválido" });
+        }
 
         try {
-            const notificacion = await this.notificacionService.marcarComoLeida(id);
+            const notificacion = await this.notificacionService.marcarComoLeida(id, usuarioId);
             res.json(notificacion);
         } catch (error) {
             this.handleError(error, res);

@@ -70,24 +70,46 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                     const vendedores = await prisma.usuario.findMany({
                         where: {
                             OR: [
-                                { roleId: 3, rutas: { some: { id: tienda.rutaId } } },
+                                { roleId: 2, rutas: { some: { id: tienda.rutaId } } },
+                                { roleId: 3 },
                                 { roleId: 1 }
                             ]
                         }
                     });
 
                     for (const vendedor of vendedores) {
-                        if (vendedor.id === newDoc.usuarioId) continue;
+                        if (vendedor.id === newDoc.usuarioId && vendedor.roleId !== 3) continue;
 
-                        const titulo = `Nuevo pedido Entrante #${newDoc.id}`;
-                        const mensaje = `Se ha creado un nuevo pedido que requiere atención.`;
+                        const isDisplay = vendedor.roleId === 2;
+                        const isVentas = vendedor.roleId === 3;
+
+                        const titulo = isVentas
+                            ? `Nuevo pedido Entrante #${newDoc.id}`
+                            : isDisplay
+                                ? `Pedido #${newDoc.id} Pendiente`
+                                : `Nuevo pedido Entrante #${newDoc.id}`;
+                        const mensaje = isVentas
+                            ? `Ha ingresado un nuevo pedido de un usuario.`
+                            : isDisplay
+                                ? `Tienes un pedido pendiente de gestión.`
+                                : `Se ha creado un nuevo pedido que requiere atención.`;
+                        const tipo = isVentas
+                            ? TipoNotificacion.INFO
+                            : isDisplay
+                                ? TipoNotificacion.WARNING
+                                : TipoNotificacion.INFO;
 
                         const notificacion = await notificacionService.crearNotificacion({
                             usuarioId: vendedor.id,
                             titulo,
                             mensaje,
-                            tipo: TipoNotificacion.INFO,
-                            data: { pedidoId: newDoc.id, estadoId: newDoc.estadoId, rutaId: tienda.rutaId },
+                            tipo,
+                            data: {
+                                pedidoId: newDoc.id,
+                                estadoId: newDoc.estadoId,
+                                rutaId: tienda.rutaId,
+                                notificationKind: isVentas ? "NEW_ORDER" : "ORDER_STATUS"
+                            },
                             pedidoId: newDoc.id
                         });
 
@@ -96,12 +118,17 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                             usuarioId: vendedor.id,
                             titulo,
                             mensaje,
-                            tipo: TipoNotificacion.INFO,
+                            tipo,
                             pedidoId: newDoc.id,
                             estadoId: newDoc.estadoId,
                             rutaId: tienda.rutaId,
                             creadoEl: notificacion.creadoEl,
-                            data: { pedidoId: newDoc.id, rutaId: tienda.rutaId }
+                            notificationKind: isVentas ? "NEW_ORDER" : "ORDER_STATUS",
+                            data: {
+                                pedidoId: newDoc.id,
+                                rutaId: tienda.rutaId,
+                                notificationKind: isVentas ? "NEW_ORDER" : "ORDER_STATUS"
+                            }
                         });
                     }
                 }
@@ -320,12 +347,30 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
             if (value === undefined) return;
 
+            if (
+                (key === 'comentarioDisplay' || key === 'fechaOrdenDisplay') &&
+                typeof value === 'string' &&
+                value.trim() === ''
+            ) {
+                return;
+            }
+
             if (key === 'fechaOrdenDisplay' && typeof value === 'string') {
                 cleanUpdateData[key] = new Date(value + 'T00:00:00');
             } else {
                 cleanUpdateData[key] = value;
             }
         });
+
+        if (cleanUpdateData.estadoId === 3 || cleanUpdateData.estadoId === 4) {
+            cleanUpdateData.fechaOrden = new Date();
+
+            if (typeof cleanUpdateData.comentario !== 'string' || !cleanUpdateData.comentario.trim()) {
+                cleanUpdateData.comentario = cleanUpdateData.estadoId === 3
+                    ? 'Pedido aprobado'
+                    : 'Pedido cancelado';
+            }
+        }
 
         const updatedDoc = await prisma.pedido.update({
             where: { id },
@@ -432,44 +477,33 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                         const vendedores = await prisma.usuario.findMany({
                             where: {
                                 OR: [
-                                    { roleId: 3, rutas: { some: { id: tienda.rutaId } } },
+                                    { roleId: 2, rutas: { some: { id: tienda.rutaId } } },
+                                    { roleId: 3 },
                                     { roleId: 1 }
                                 ]
                             }
                         });
 
                         for (const vendedor of vendedores) {
-                            if (vendedor.id === updatedDoc.usuarioId) continue;
+                            if (vendedor.id === updatedDoc.usuarioId && vendedor.roleId !== 3) continue;
 
-                            if (vendedor.roleId === 3 && updatedDoc.estadoId !== 2) {
-                                const existingNotifs = await prisma.notificacion.findMany({
-                                    where: { usuarioId: vendedor.id, pedidoId: updatedDoc.id }
-                                });
-
-                                if (existingNotifs.length > 0) {
-                                    await prisma.notificacion.deleteMany({
-                                        where: { usuarioId: vendedor.id, pedidoId: updatedDoc.id }
-                                    });
-
-                                    existingNotifs.forEach(notif => {
-                                        WssService.instance.sendMessage('notification-deleted', {
-                                            id: notif.id,
-                                            pedidoId: updatedDoc.id,
-                                            usuarioId: vendedor.id
-                                        });
-                                    });
-                                }
-                                continue;
-                            }
+                            const isDisplay = vendedor.roleId === 2;
+                            const isVentas = vendedor.roleId === 3;
 
                             let tituloNotif = titulo;
                             let mensajeNotif = mensaje;
                             let tipoNotif = tipo;
+                            let notificationKind = "ORDER_STATUS";
 
-                            if (vendedor.roleId === 3) {
+                            if (isVentas) {
                                 tituloNotif = `Nuevo pedido Entrante #${updatedDoc.id}`;
-                                mensajeNotif = `Se ha creado un nuevo pedido que requiere atención.`;
+                                mensajeNotif = `Ha ingresado un nuevo pedido de un usuario.`;
                                 tipoNotif = TipoNotificacion.INFO;
+                                notificationKind = "NEW_ORDER";
+                            } else if (isDisplay) {
+                                tituloNotif = `Pedido #${updatedDoc.id} Pendiente`;
+                                mensajeNotif = `Tienes un pedido pendiente de gestión.`;
+                                tipoNotif = TipoNotificacion.WARNING;
                             }
 
                             const existingNotifs = await prisma.notificacion.findMany({
@@ -487,7 +521,12 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                                         tipo: tipoNotif,
                                         leido: false,
                                         creadoEl: new Date(),
-                                        data: { pedidoId: updatedDoc.id, estadoId: updatedDoc.estadoId }
+                                        data: {
+                                            pedidoId: updatedDoc.id,
+                                            estadoId: updatedDoc.estadoId,
+                                            rutaId: tienda.rutaId,
+                                            notificationKind
+                                        }
                                     }
                                 });
 
@@ -503,7 +542,12 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                                     titulo: tituloNotif,
                                     mensaje: mensajeNotif,
                                     tipo: tipoNotif,
-                                    data: { pedidoId: updatedDoc.id, estadoId: updatedDoc.estadoId, rutaId: tienda.rutaId },
+                                    data: {
+                                        pedidoId: updatedDoc.id,
+                                        estadoId: updatedDoc.estadoId,
+                                        rutaId: tienda.rutaId,
+                                        notificationKind
+                                    },
                                     pedidoId: updatedDoc.id
                                 });
                             }
@@ -518,7 +562,13 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                                 estadoId: updatedDoc.estadoId,
                                 rutaId: tienda.rutaId,
                                 creadoEl: notificacion.creadoEl,
-                                data: { pedidoId: updatedDoc.id, rutaId: tienda.rutaId }
+                                notificationKind,
+                                data: {
+                                    pedidoId: updatedDoc.id,
+                                    estadoId: updatedDoc.estadoId,
+                                    rutaId: tienda.rutaId,
+                                    notificationKind
+                                }
                             });
                         }
                     }
@@ -533,7 +583,6 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
                             where: {
                                 OR: [
                                     { roleId: 2, rutas: { some: { id: tienda.rutaId } } },
-                                    { roleId: 3, rutas: { some: { id: tienda.rutaId } } },
                                     { roleId: 1 }
                                 ]
                             }
