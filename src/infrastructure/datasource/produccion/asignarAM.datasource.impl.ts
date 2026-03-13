@@ -7,6 +7,16 @@ import { UpdateAsignarAMDto } from "../../../domain/dtos/produccion/asignarAreaM
 
 export class AsignarAMDatasourceImpl implements AsignarAMDataSource {
 
+  private async sincronizarSecuencia() {
+    await prisma.$executeRaw`
+      SELECT setval(
+        pg_get_serial_sequence('produccion.asignaciones_areas_mesas', 'id'),
+        COALESCE((SELECT MAX(id) FROM produccion.asignaciones_areas_mesas), 0) + 1,
+        false
+      );
+    `;
+  }
+
   async getAllByAreaId(id_area: number): Promise<AsignarAreaMesa[]> {
     const asignaciones = await prisma.prod_asignacion_area_mesa.findMany({
       where: {
@@ -18,7 +28,7 @@ export class AsignarAMDatasourceImpl implements AsignarAMDataSource {
   }
 
   async create(dto: CreateAsignarAMDto): Promise<AsignarAreaMesa> {
-    const nuevaAsignacion = await prisma.prod_asignacion_area_mesa.create({
+    const doCreate = () => prisma.prod_asignacion_area_mesa.create({
       data: {
         id_area: dto.id_area,
         id_mesa: dto.id_mesa,
@@ -30,7 +40,18 @@ export class AsignarAMDatasourceImpl implements AsignarAMDataSource {
         state: dto.state
       }
     });
-    return AsignarAreaMesa.fromObject(nuevaAsignacion);
+
+    try {
+      const nuevaAsignacion = await doCreate();
+      return AsignarAreaMesa.fromObject(nuevaAsignacion);
+    } catch (error: any) {
+      if (error?.code === 'P2002' && error?.meta?.target?.includes('id')) {
+        await this.sincronizarSecuencia();
+        const nuevaAsignacion = await doCreate();
+        return AsignarAreaMesa.fromObject(nuevaAsignacion);
+      }
+      throw error;
+    }
   }
 
   async update(id: number, dto: UpdateAsignarAMDto): Promise<AsignarAreaMesa> {

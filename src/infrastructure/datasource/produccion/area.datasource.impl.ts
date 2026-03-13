@@ -1,4 +1,5 @@
 import { prisma } from "../../../data/postgres";
+import { Prisma } from "@prisma/client";
 import { AreaDataSource } from "../../../domain/datasources/produccion/area.datasource";
 import { Area } from "../../../domain/entities/produccion/area.entities";
 import { CreateAreaDto } from "../../../domain/dtos/produccion/area/create-area.dto";
@@ -7,18 +8,50 @@ import { UpdateAreaDto } from "../../../domain/dtos/produccion/area/update-area.
 
 export class AreaDatasourceImpl implements AreaDataSource {
 
+  private esErrorDeSecuenciaEnAreas(error: unknown): boolean {
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return false;
+    if (error.code !== "P2002") return false;
+
+    const target = Array.isArray(error.meta?.target)
+      ? error.meta.target.map(String)
+      : [];
+
+    return target.includes("id");
+  }
+
+  private async sincronizarSecuenciaAreas() {
+    await prisma.$executeRaw`
+      SELECT setval(
+        pg_get_serial_sequence('produccion.areas', 'id'),
+        COALESCE((SELECT MAX(id) FROM produccion.areas), 0) + 1,
+        false
+      );
+    `;
+  }
+
   async create(dto: CreateAreaDto): Promise<Area> {
-    const newArea = await prisma.prod_area.create({
-      data: {
-        nombre: dto.nombre,
-        encargado_id: dto.encargado,
-        create_at: dto.create_at,
-        update_at: dto.update_at,
-        create_by: dto.create_by,
-        update_by: dto.update_by,
-        state: dto.state
+    const data = {
+      nombre: dto.nombre,
+      encargado_id: dto.encargado,
+      create_at: dto.create_at,
+      update_at: dto.update_at,
+      create_by: dto.create_by,
+      update_by: dto.update_by,
+      state: dto.state
+    };
+
+    let newArea;
+
+    try {
+      newArea = await prisma.prod_area.create({ data });
+    } catch (error) {
+      if (this.esErrorDeSecuenciaEnAreas(error)) {
+        await this.sincronizarSecuenciaAreas();
+        newArea = await prisma.prod_area.create({ data });
+      } else {
+        throw error;
       }
-    });
+    }
 
     return Area.fromObject(newArea);
   }

@@ -15,10 +15,10 @@ export class OpcionRoutes{
         const opcionController = new OpcionController(opcionRepository);
 
         router.get('/',opcionController.listar)
+        router.get('/metadata',opcionController.getOpcionMetadata)
         router.get('/:id',opcionController.getId)
         router.post('/crear',opcionController.crear)
         router.put('/update',opcionController.actualizar)
-        router.get('/metadata',opcionController.getOpcionMetadata)
         router.delete('/eliminar/:id',opcionController.eliminar)
 
 

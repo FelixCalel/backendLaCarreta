@@ -11,12 +11,13 @@ export class OpcionDataSourceImpl implements OpcionDataSourceImpl {
     async crear(crearOpcionDto: CrearOpcionDto): Promise<Opcion> {
 
         try {
+            const { id, ...data } = (crearOpcionDto as any) ?? {};
 
             const opcion = await prisma.opcion.create({
-                data: crearOpcionDto as any,
+                data,
             })
 
-            return Opcion.fromObject(Opcion);
+            return Opcion.fromObject(opcion);
 
         } catch (error) {
 

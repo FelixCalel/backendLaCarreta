@@ -8,7 +8,8 @@ export class GetOpcionMetadataUseCase {
       >`
         SELECT column_name, data_type 
         FROM information_schema.columns 
-        WHERE table_name = 'opcion';
+        WHERE table_schema = 'auth'
+          AND table_name = 'opciones';
       `;
         
       const metadata = result.map((column: { column_name: string; data_type: string }) => 
