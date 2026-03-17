@@ -24,6 +24,10 @@ export class ItemRepositoryImpl implements ItemRepository {
         return this.ds.removeDeudores(productoId, deudorIds);
     }
 
+    getActivosByDeudor(deudorId: number, params?: { search?: string; page?: number; pageSize?: number }) {
+        return this.ds.getActivosByDeudor(deudorId, params);
+    }
+
     getClassificaciones() {
         return this.ds.getClassificaciones();
     }
