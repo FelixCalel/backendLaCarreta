@@ -41,6 +41,30 @@ export class ItemController {
         }
     };
 
+    public getActivosByDeudor = async (req: Request, res: Response) => {
+        const { deudorId } = req.params;
+        const { search, page, pageSize } = req.query;
+
+        const deudorIdNum = parseInt(deudorId, 10);
+        if (isNaN(deudorIdNum) || deudorIdNum <= 0) {
+            return res.status(400).json({ error: "deudorId inválido" });
+        }
+
+        const pageNum = parseInt(page as string, 10) || 1;
+        const pageSizeNum = parseInt(pageSize as string, 10) || 100;
+
+        try {
+            const result = await this.itemRepository.getActivosByDeudor(deudorIdNum, {
+                search: (search as string) || "",
+                page: pageNum,
+                pageSize: pageSizeNum,
+            });
+            return res.json(result);
+        } catch (error) {
+            this.handleError(error, res);
+        }
+    };
+
     public updateStatus = async (req: Request, res: Response) => {
         const { id } = req.params;
         const { estaActivo } = req.body;

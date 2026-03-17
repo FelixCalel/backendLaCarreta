@@ -11,6 +11,7 @@ export class ItemRouter {
     const controller = new ItemController(itemRepository);
 
     router.get("/todos", controller.getAll);
+    router.get("/activos/deudor/:deudorId", controller.getActivosByDeudor);
     router.get("/clasificaciones", controller.getClassificaciones);
     router.get("/metadata", controller.getItemsMetadata);
     router.put("/status/:id", controller.updateStatus);

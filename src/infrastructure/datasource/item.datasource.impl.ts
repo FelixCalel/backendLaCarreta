@@ -131,6 +131,53 @@ export class ItemDatasourceImpl implements ItemDatasource {
         return Item.fromObject(item as any);
     }
 
+    async getActivosByDeudor(
+        deudorId: number,
+        { search = "", page = 1, pageSize = 100 }: { search?: string; page?: number; pageSize?: number } = {}
+    ): Promise<{
+        items: Array<{ id: number; nombre: string; codigo: string; cantidadDisponible: number }>;
+        totalItems: number;
+    }> {
+        const whereCondition: any = {
+            estaActivo: true,
+            deudores: {
+                some: {
+                    deudorId,
+                    estado: true,
+                },
+            },
+        };
+
+        const searchTerm = String(search || "").trim();
+        if (searchTerm) {
+            whereCondition.OR = [
+                { nombre: { contains: searchTerm, mode: "insensitive" } },
+                { codigo: { contains: searchTerm, mode: "insensitive" } },
+            ];
+        }
+
+        const [itemsDB, totalItems] = await Promise.all([
+            prisma.producto.findMany({
+                where: whereCondition,
+                select: {
+                    id: true,
+                    nombre: true,
+                    codigo: true,
+                    cantidadDisponible: true,
+                },
+                orderBy: { nombre: "asc" },
+                skip: (page - 1) * pageSize,
+                take: pageSize,
+            }),
+            prisma.producto.count({ where: whereCondition }),
+        ]);
+
+        return {
+            items: itemsDB,
+            totalItems,
+        };
+    }
+
     async getClassificaciones(): Promise<{
         empaques: string[];
         marcas: string[];
