@@ -628,8 +628,13 @@ export class UsuarioController {
       return res.status(400).json({ message: "El email es requerido" });
     }
     try {
-      await this.authExternoService.sincronizarVerificacion(email);
-      return res.status(200).json({ message: "Verificación sincronizada correctamente" });
+      const result = await this.authExternoService.sincronizarVerificacion(email);
+      return res.status(200).json({
+        message: "Verificación sincronizada correctamente",
+        trustToken: result.trustToken,
+        userId: result.userId,
+        email: result.email,
+      });
     } catch (error) {
       if (error instanceof CustomError) {
         return res.status(error.statusCode).json({ message: error.message });

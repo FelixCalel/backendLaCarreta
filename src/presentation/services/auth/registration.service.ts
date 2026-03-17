@@ -6,8 +6,9 @@ import { EmailService } from "../../services/email.services";
 import { prisma } from "../../../data/postgres";
 import { bcrypAdapter } from "../../../config/bcrypt.adapter";
 import * as path from "path";
+import { existsSync } from "fs";
 import { RecaptchaService } from '../../../infrastructure/services/recaptcha.service';
-import { sendSms } from "../../../config/sms.service";
+import { buildOtpSmsBody, sendSms } from "../../../config/sms.service";
 
 export class RegistrationService {
     constructor(
@@ -67,16 +68,23 @@ export class RegistrationService {
         }
 
         const hashed = bcrypAdapter.hash(dto.contrasena);
+        const verificationMethod = dto.verificationMethod === 'sms' ? 'sms' : 'email';
+        const shouldUseEmailVerification = !!dto.correo && verificationMethod === 'email';
+        const shouldUseSmsVerification = !!dto.telefono && (!dto.correo || verificationMethod === 'sms');
+
+        let userRecord: { uid: string; email?: string | null } | null = null;
+        let usuario: { id: number; contrasena: string } | null = null;
 
         try {
-            let userRecord;
             if (dto.correo) {
                 userRecord = await firebaseAdmin.auth().createUser({
                     email: dto.correo,
                     password: dto.contrasena,
                     displayName: `${dto.nombre} ${dto.apellido}`,
                 });
-                await this.enviarCorreoVerificacion(userRecord.email!, frontendUrl);
+                if (shouldUseEmailVerification) {
+                    await this.enviarCorreoVerificacion(userRecord.email!, frontendUrl);
+                }
             } else {
                 userRecord = await firebaseAdmin.auth().createUser({
                     phoneNumber: dto.telefono!,
@@ -85,22 +93,30 @@ export class RegistrationService {
                 });
             }
 
-            const usuario = await prisma.usuario.create({
-                data: {
-                    nombre: dto.nombre,
-                    apellido: dto.apellido,
-                    correo: dto.correo ?? undefined,
-                    telefono: dto.telefono ?? undefined,
-                    contrasena: hashed,
-                    estaActivo: dto.estaActivo,
-                    correoValidado: false,
-                    firebase_uid: userRecord.uid,
-                    paisId: Number(dto.paisId),
-                    roleId: dto.roleId ?? 0,
-                },
-            });
+            const userData = {
+                nombre: dto.nombre,
+                apellido: dto.apellido,
+                correo: dto.correo ?? undefined,
+                telefono: dto.telefono ?? undefined,
+                contrasena: hashed,
+                estaActivo: dto.estaActivo,
+                correoValidado: false,
+                firebase_uid: userRecord.uid,
+                paisId: Number(dto.paisId),
+                roleId: dto.roleId ?? 0,
+            };
 
-            if (dto.telefono) {
+            try {
+                usuario = await prisma.usuario.create({ data: userData });
+            } catch (createError: any) {
+                if (!this.isDuplicateUsuarioIdError(createError)) throw createError;
+
+                console.warn("[REGISTRO_USUARIO_ID_SEQUENCE_MISMATCH] Reajustando secuencia de auth.usuarios.id");
+                await this.syncUsuarioIdSequence();
+                usuario = await prisma.usuario.create({ data: userData });
+            }
+
+            if (shouldUseSmsVerification && dto.telefono) {
                 const code = Math.floor(100000 + Math.random() * 900000).toString();
                 await prisma.usuario.update({
                     where: { id: usuario.id },
@@ -110,24 +126,57 @@ export class RegistrationService {
                     }
                 });
 
-                let domain = "app.lacarreta.com.gt";
-                const body = `Tu código de verificación de La Carreta es: ${code}.\n\n@${domain} #${code}`;
+                const body = buildOtpSmsBody('Tu código de verificación de La Carreta es', code);
 
-                await sendSms(
-                    dto.telefono,
-                    body,
-                    'REGISTRATION_VERIFICATION',
-                    usuario.id,
-                    metadata
-                );
+                try {
+                    await sendSms(
+                        dto.telefono,
+                        body,
+                        'REGISTRATION_VERIFICATION',
+                        usuario.id,
+                        metadata
+                    );
+                } catch (smsError) {
+                    try {
+                        await prisma.usuario.delete({ where: { id: usuario.id } });
+                    } catch (deleteDbError) {
+                        console.error('Rollback DB user failed after SMS registration error:', deleteDbError);
+                    }
+
+                    try {
+                        await firebaseAdmin.auth().deleteUser(userRecord.uid);
+                    } catch (deleteFirebaseError) {
+                        console.error('Rollback Firebase user failed after SMS registration error:', deleteFirebaseError);
+                    }
+
+                    throw CustomError.badRequest('No se pudo enviar el código SMS de verificación. Intenta nuevamente.');
+                }
             }
 
             const { contrasena, ...rest } = usuario;
             return { usuario: rest, token: "" };
         } catch (e) {
             console.error("registroUsuario error:", e);
+            if (e instanceof CustomError) throw e;
             throw CustomError.internalServer("Error al registrar el usuario.");
         }
+    }
+
+    private isDuplicateUsuarioIdError(error: any): boolean {
+        if (error?.code !== 'P2002') return false;
+        const target = error?.meta?.target;
+        if (!Array.isArray(target)) return false;
+        return target.includes('id');
+    }
+
+    private async syncUsuarioIdSequence() {
+        await prisma.$executeRawUnsafe(`
+            SELECT setval(
+                pg_get_serial_sequence('"auth"."usuarios"', 'id'),
+                COALESCE((SELECT MAX(id) FROM "auth"."usuarios"), 0) + 1,
+                false
+            );
+        `);
     }
 
     private async enviarCorreoVerificacion(email: string, frontendUrl: string) {
@@ -180,20 +229,26 @@ export class RegistrationService {
     </html>
     `;
 
-        const logoPath = path.join(__dirname, `../../../../Fronted_La_Carreta/public/images/logo.png`);
+        const logoCandidates = [
+            path.resolve(process.cwd(), '../frontendlacarreta/public/images/logo.png'),
+            path.resolve(process.cwd(), 'public/images/logo.png'),
+        ];
+        const logoPath = logoCandidates.find((candidate) => existsSync(candidate));
 
         await this.emailServices.sendEmail({
             to: email,
             subject: "Verifica tu correo electrónico - La Carreta",
             htmlBody: html,
             textBody: `Hola, gracias por registrarte en La Carreta. Por favor verifica tu correo electrónico en el siguiente enlace: ${customLink}`,
-            attachments: [
-                {
-                    filename: "logo.png",
-                    path: logoPath,
-                    cid: "logoLaCarreta",
-                },
-            ],
+            attachments: logoPath
+                ? [
+                    {
+                        filename: "logo.png",
+                        path: logoPath,
+                        cid: "logoLaCarreta",
+                    },
+                ]
+                : [],
         });
     }
 }

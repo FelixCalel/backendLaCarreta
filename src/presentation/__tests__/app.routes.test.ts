@@ -40,6 +40,7 @@ jest.mock('../catalogos/Paises/pais.routes', () => ({ paisRoute: mockRouteModule
 jest.mock('../catalogos/modulos/modulos.routes', () => ({ ModuloRoutes: mockRouteModule() }));
 jest.mock('../admin/permisos/permisos.routes', () => ({ PermisoRoutes: mockRouteModule() }));
 jest.mock('../catalogos/proveedores/proveedor.routes', () => ({ ProveedoresRoutes: mockRouteModule() }));
+jest.mock('../catalogos/unidadMedida/routes', () => ({ UnidadMedidaRoutes: mockRouteModule() }));
 jest.mock('../produccion/area/routes', () => ({ AreaRoutes: mockRouteModule() }));
 jest.mock('../produccion/mesa/routes', () => ({ MesaRoutes: mockRouteModule() }));
 jest.mock('../produccion/asignarAM/routes', () => ({ AsignarAMRoutes: mockRouteModule() }));
@@ -50,21 +51,19 @@ jest.mock('../produccion/pedidoProd/routes', () => ({ PedidoProduccionRoutes: mo
 jest.mock('../recetaSap/receta.routes', () => ({ __esModule: true, default: mockRouteModule() }));
 jest.mock('../produccion/recetaPedidoProduccion/receta-Pedido.routes', () => ({ __esModule: true, default: mockRouteModule() }));
 jest.mock('../produccion/almacen/routes', () => ({ AlmacenRoutes: mockRouteModule() }));
-jest.mock('twilio/lib/rest/Routes', () => ({ __esModule: true, default: jest.fn() }));
 jest.mock('../ControlCalidad/QA.routes', () => ({ QaPedidoRoutes: mockRouteModule() }));
 jest.mock('../catalogos/muestreo/muestreo.routes', () => ({ MuestreoRoutes: mockRouteModule() }));
 jest.mock('../catalogos/Rechazo/rechazo.routes', () => ({ RechazoRoutes: mockRouteModule() }));
+jest.mock('../catalogos/motivosSalida/motivoSalida.routes', () => ({ MotivoSalidaRoutes: mockRouteModule() }));
 jest.mock('../notificacion/routes', () => ({ NotificacionRoutes: mockRouteModule() }));
 
+jest.setTimeout(15000);
+
+const { AppRoutes } = require('../routes');
+const app = express();
+app.use(AppRoutes.routers);
+
 describe('AppRoutes', () => {
-    let app: express.Application;
-
-    beforeAll(() => {
-        const { AppRoutes } = require('../routes');
-        app = express();
-        app.use(AppRoutes.routers);
-    });
-
     test('should register public routes', async () => {
         const resLogin = await request(app).get('/login/');
         expect(resLogin.status).not.toBe(404);

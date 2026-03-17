@@ -33,7 +33,6 @@ import { PedidoProduccionRoutes } from "./produccion/pedidoProd/routes";
 import PedidoRecetaRoutes from "./recetaSap/receta.routes";
 import PedidoRecetaRouter from "./produccion/recetaPedidoProduccion/receta-Pedido.routes";
 import { AlmacenRoutes } from "./produccion/almacen/routes";
-import Routes from "twilio/lib/rest/Routes";
 import { QaPedidoRoutes } from "./ControlCalidad/QA.routes";
 import { MuestreoRoutes } from "./catalogos/muestreo/muestreo.routes";
 import { RechazoRoutes } from "./catalogos/Rechazo/rechazo.routes";

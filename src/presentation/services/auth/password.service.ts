@@ -6,7 +6,7 @@ import { bcrypAdapter } from "../../../config/bcrypt.adapter";
 import { RecuperarClaveDto } from "../../../domain/dtos/socios/auth_externos/recuperar_clave.dto";
 import { envs } from "../../../config/envs";
 import { JWTGenerator } from "../../../config/jwt.adapter";
-import { sendSms } from "../../../config/sms.service";
+import { buildOtpSmsBody, sendSms } from "../../../config/sms.service";
 
 export class PasswordService {
     constructor(
@@ -189,8 +189,7 @@ export class PasswordService {
                 }
             });
 
-            let domain = "app.lacarreta.com.gt";
-            const body = `Tu código de recuperación para La Carreta es: ${code}.\n\n@${domain} #${code}`;
+            const body = buildOtpSmsBody('Tu código de recuperación para La Carreta es', code);
 
             await sendSms(
                 usuario.telefono || telefono,
