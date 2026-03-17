@@ -669,7 +669,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
     async getHistoryByUser(userId: number, roleId: number, status?: number, page: number = 1, limit: number = 200, filters?: any): Promise<{ data: Pedido[], total: number }> {
         let whereClause: any = {};
 
-        if (roleId === 1) {
+        if (roleId === 1 || roleId === 3) {
             whereClause = {
                 OR: [
                     { usuarioId: userId },
@@ -753,7 +753,7 @@ export class PedidosDataSourceImpl implements PedidosDatasource {
 
     async getHistoryFilters(userId: number, roleId: number): Promise<{ tiendas: string[], deudores: string[], usuarios: string[] }> {
         let whereClause: any = {};
-        if (roleId === 1) {
+        if (roleId === 1 || roleId === 3) {
             whereClause = {};
         } else {
             whereClause = {
