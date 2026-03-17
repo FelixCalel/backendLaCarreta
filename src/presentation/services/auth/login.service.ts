@@ -5,7 +5,7 @@ import { LoginUsuarioDto } from "../../../domain/dtos/socios/auth_externos/login
 import { CustomError } from "../../../domain/errors/custom.error";
 import { prisma } from "../../../data/postgres";
 import { bcrypAdapter } from "../../../config/bcrypt.adapter";
-import { sendSms } from "../../../config/sms.service";
+import { buildOtpSmsBody, sendSms } from "../../../config/sms.service";
 
 export class LoginService {
     constructor() { }
@@ -85,6 +85,16 @@ export class LoginService {
                             break;
                         }
                     }
+
+                    if (!usuario) {
+                        usuario = await prisma.usuario.findFirst({
+                            where: {
+                                telefono: {
+                                    endsWith: cleanIdentifier,
+                                },
+                            },
+                        });
+                    }
                 }
             }
 
@@ -146,9 +156,7 @@ export class LoginService {
                 }
             });
 
-            let domain = "app.lacarreta.com.gt";
-
-            const body = `Tu código de acceso de La Carreta es: ${code}.\n\n@${domain} #${code}`;
+            const body = buildOtpSmsBody('Tu código de acceso de La Carreta es', code);
 
             try {
                 await sendSms(
@@ -159,16 +167,15 @@ export class LoginService {
                     metadata
                 );
             } catch (smsError) {
-                const twilioError = smsError as any;
+                const providerError = smsError as any;
                 console.error("[LOGIN_2FA_BLOCKED_SMS_SEND_FAILED]", {
                     userId: usuario.id,
                     identifier,
                     phoneMasked: this.maskPhone(phoneToSend),
                     reason: "sms_provider_failed",
-                    errorMessage: twilioError?.message,
-                    errorCode: twilioError?.code,
-                    errorStatus: twilioError?.status,
-                    errorMoreInfo: twilioError?.moreInfo,
+                    errorMessage: providerError?.message,
+                    errorCode: providerError?.code,
+                    errorStatus: providerError?.status,
                     ip: metadata?.ip,
                     userAgent: metadata?.userAgent,
                 });
@@ -278,7 +285,7 @@ export class LoginService {
         }
     }
 
-    public async sincronizarVerificacion(email: string): Promise<void> {
+    public async sincronizarVerificacion(email: string): Promise<{ trustToken: string; userId: number; email: string }> {
         try {
             const userRecord = await firebaseAdmin.auth().getUserByEmail(email);
 
@@ -304,6 +311,18 @@ export class LoginService {
                     },
                 });
             }
+
+            const trustToken = JWTGenerator.generateToken(
+                { sub: String(usuario.id) },
+                "trustToken",
+                { expiresIn: '365d' }
+            );
+
+            return {
+                trustToken,
+                userId: usuario.id,
+                email: usuario.correo || email,
+            };
         } catch (error) {
             console.error("Error al sincronizar verificación:", error);
             if (error instanceof CustomError) throw error;

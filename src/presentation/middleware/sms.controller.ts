@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { prisma } from '../../data/postgres';
 import { RecaptchaService } from '../../infrastructure/services/recaptcha.service';
-import { sendSms } from '../../config/sms.service';
+import { buildOtpSmsBody, sendSms } from '../../config/sms.service';
 export class SmsController {
 
   public sendSms = async (req: Request, res: Response): Promise<any> => {
@@ -39,18 +39,7 @@ export class SmsController {
           otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000)
         }
       });
-      let domain = "app.lacarreta.com.gt";
-      try {
-        if (process.env.FRONTEND_URL) {
-          const urlString = process.env.FRONTEND_URL;
-          const url = new URL(urlString);
-          domain = url.hostname;
-        }
-      } catch (e) {
-        console.warn("Invalid FRONTEND_URL parsed in SmsController");
-      }
-
-      const body = `Tu código de verificación de La Carreta es: ${code}.\n\n@${domain} #${code}`;
+      const body = buildOtpSmsBody('Tu código de verificación de La Carreta es', code);
       const ip = (req.headers['x-forwarded-for'] as string) || req.ip;
       const userAgent = req.headers['user-agent'];
 

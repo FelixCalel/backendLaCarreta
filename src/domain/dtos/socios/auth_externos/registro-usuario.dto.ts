@@ -13,6 +13,7 @@ export class RegistroUsuarioDto {
         public firebase_uid: string | undefined,
         public paisId: number,
         public roleId: number | undefined,
+        public verificationMethod?: 'email' | 'sms',
     ) { }
 
     static crear(o: { [k: string]: any }): [string?, RegistroUsuarioDto?] {
@@ -28,6 +29,7 @@ export class RegistroUsuarioDto {
             firebase_uid,
             paisId,
             roleId,
+            verificationMethod,
         } = o;
 
         if (!paisId || isNaN(paisId)) {
@@ -52,6 +54,7 @@ export class RegistroUsuarioDto {
                 firebase_uid,
                 Number(paisId),
                 roleId,
+                verificationMethod,
             ),
         ];
     }
