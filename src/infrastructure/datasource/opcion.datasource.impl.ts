@@ -1,5 +1,5 @@
 import { prisma } from "../../data/postgres"
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { Prisma } from "@prisma/client";
 import { CrearOpcionDto } from "../../domain/dtos/opciones/crear-opcion.dto";
 import { ActualizarOpcionDto } from "../../domain/dtos/opciones/update-opcion.dto";
 import { Opcion } from "../../domain/entities/opciones.entity";
@@ -38,7 +38,7 @@ export class OpcionDataSourceImpl implements OpcionDataSourceImpl {
 
             return Opcion.fromObject(updateopcion);
         } catch (error) {
-            if (error instanceof PrismaClientKnownRequestError) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 if (error.code === 'P2025') {
                     console.error('Error: La opcion no fue encontrada.');
                 } else {

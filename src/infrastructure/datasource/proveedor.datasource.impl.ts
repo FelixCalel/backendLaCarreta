@@ -1,5 +1,5 @@
 import { prisma } from "../../data/postgres";
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { Prisma } from "@prisma/client";
 import { Proveedor } from "../../domain/entities/proveedor.entity";
 import { CrearProveedorDto } from "../../domain/dtos/Proveedores/crear-proveedor.dto";
 import { ActualizarProveedorDto } from "../../domain/dtos/Proveedores/update-proveedor.dto";
@@ -33,7 +33,7 @@ export class ProveedorDataSourceImpl {
       console.log(updateProveedor);
       return Proveedor.fromObject(updateProveedor);
     } catch (error) {
-      if (error instanceof PrismaClientKnownRequestError) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2025") {
           console.error("Error: El proveedor no fue encontrado.");
         } else {

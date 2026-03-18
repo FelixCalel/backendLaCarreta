@@ -1,6 +1,6 @@
 import { prisma } from "../../data/postgres";
 import { CrearAsignacionRMOPDto } from "../../domain/dtos/AsignarRoleModuloOpcionesPermisos/crear-asignacionRMOP.dto";
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { Prisma } from "@prisma/client";
 import { AsignarRoleOpcionPermiso } from "../../domain/entities/asignar_role_modulo_opcion_permiso.entity";
 import { ActualizarAsignarRMOPDto } from "../../domain/dtos/AsignarRoleModuloOpcionesPermisos/update-asignacionRMOP.dto";
 
@@ -86,7 +86,7 @@ export class AsignarRMOPDataSourceImpl implements AsignarRMOPDataSourceImpl {
             console.log(updateasingarmO);
             return AsignarRoleOpcionPermiso.fromObject(updateasingarmO);
         } catch (error) {
-            if (error instanceof PrismaClientKnownRequestError) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 // Aquí puedes manejar errores específicos de Prisma. Por ejemplo:
                 if (error.code === 'P2025') {
                     // Manejar el error "Registro no encontrado"

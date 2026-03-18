@@ -1,7 +1,8 @@
 import { PrismaClient } from "@prisma/client";
 import { MesaDataSource } from "../../../domain/datasources/produccion/mesa.datasource";
 import { Mesa } from "../../../domain/entities/produccion/mesa.entities";
-const prisma = new PrismaClient();
+import { prismaClientOptions } from "../../../config/prisma-client-options";
+const prisma = new PrismaClient(prismaClientOptions);
 
 export class MesaDataSourceImpl implements MesaDataSource {
 

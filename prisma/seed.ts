@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { PrismaClient } from "@prisma/client";
+import { prismaClientOptions } from "../src/config/prisma-client-options";
 import { seedPaises } from "./seeders/01-paises";
 import { seedTiposEstado } from "./seeders/02-tipos-estado";
 import { seedRoles } from "./seeders/03-roles";
@@ -16,7 +17,7 @@ import { seedUsuarios } from "./seeders/13-usuarios";
 import { seedProduccion } from "./seeders/14-produccion";
 
 async function main() {
-    const prisma = new PrismaClient();
+    const prisma = new PrismaClient(prismaClientOptions);
     try {
         await seedPaises(prisma);
         await seedTiposEstado(prisma);

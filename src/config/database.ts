@@ -1,7 +1,8 @@
 import { logger } from './logger';
 import { PrismaClient } from '@prisma/client';
+import { prismaClientOptions } from './prisma-client-options';
 
-export const prisma = new PrismaClient();
+export const prisma = new PrismaClient(prismaClientOptions);
 
 export async function initDB(): Promise<void> {
     try {

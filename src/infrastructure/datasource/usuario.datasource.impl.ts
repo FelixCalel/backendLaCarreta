@@ -1,6 +1,6 @@
 import { usuarioDataSource } from "../../domain/datasources/usuario.datasource";
 import { ValidateUsuarioDto } from "../../domain/dtos/socios/auth_externos/validate-usuario.dto";
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../data/postgres";
 import { RecuperarClaveDto } from "../../domain/dtos/socios/auth_externos/recuperar_clave.dto";
 import { CustomError } from "../../domain/errors";
@@ -58,7 +58,7 @@ export class UsuarioDataSourceImpl implements usuarioDataSource {
             }
             return true;
         } catch (error) {
-            if (error instanceof PrismaClientKnownRequestError) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 if (error.code === 'P2025') {
                     console.error('Error: El USUARIO no fue encontrado.');
                 } else {
@@ -109,7 +109,7 @@ export class UsuarioDataSourceImpl implements usuarioDataSource {
             }
             return true;
         } catch (error) {
-            if (error instanceof PrismaClientKnownRequestError) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 if (error.code === 'P2025') {
                     console.error('Error: El USUARIO no fue encontrado.');
                 } else {
@@ -161,7 +161,7 @@ export class UsuarioDataSourceImpl implements usuarioDataSource {
             });
             return usuario;
         } catch (error) {
-            if (error instanceof PrismaClientKnownRequestError) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 if (error.code === 'P2002') {
                     const target = (error.meta?.target as string[]) || [];
                     const field = target.join(', ');

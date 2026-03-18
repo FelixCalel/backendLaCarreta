@@ -1,5 +1,5 @@
 import { prisma } from "../../data/postgres"
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { Prisma } from "@prisma/client";
 import { Role } from "../../domain/entities/roles.entity";
 import { CrearRoleDto } from "../../domain/dtos/roles/crear-role.dto";
 import { ActualizarRoleDto } from "../../domain/dtos/roles/update-role.dto";
@@ -29,7 +29,7 @@ export class RoleDataSourceImpl implements RoleDataSourceImpl {
             console.log(updateRole);
             return Role.fromObject(updateRole);
         } catch (error) {
-            if (error instanceof PrismaClientKnownRequestError) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 if (error.code === 'P2025') {
                     console.error('Error: El Role no fue encontrada.');
                 } else {

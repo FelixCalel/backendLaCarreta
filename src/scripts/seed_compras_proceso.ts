@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
+import { prismaClientOptions } from '../config/prisma-client-options';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient(prismaClientOptions);
 
 async function main() {
     console.log('Iniciando script de migración para Procesos y Etapas de Compras...');

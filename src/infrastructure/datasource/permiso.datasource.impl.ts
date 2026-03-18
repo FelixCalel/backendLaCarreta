@@ -1,5 +1,5 @@
 import { prisma } from "../../data/postgres"
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { Prisma } from "@prisma/client";
 import { CrearPermisoDto } from "../../domain/dtos/permisos/crear-permiso.dto";
 import { ActualizarPermisoDto } from "../../domain/dtos/permisos/update-permiso.dto";
 import { Permiso } from "../../domain/entities/permisos.entity";
@@ -47,7 +47,7 @@ export class PermisoDataSourceImpl implements PermisoDataSourceImpl{
               console.log(updatepermiso);
               return Permiso.fromObject(updatepermiso);
           } catch (error) {
-              if (error instanceof PrismaClientKnownRequestError) {
+              if (error instanceof Prisma.PrismaClientKnownRequestError) {
                   // Aquí puedes manejar errores específicos de Prisma. Por ejemplo:
                   if (error.code === 'P2025') {
                       // Manejar el error "Registro no encontrado"
