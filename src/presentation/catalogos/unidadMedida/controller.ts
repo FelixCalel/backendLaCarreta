@@ -1,7 +1,8 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
+import { prismaClientOptions } from '../../../config/prisma-client-options';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient(prismaClientOptions);
 
 export class UnidadMedidaController {
     public getAll = async (req: Request, res: Response) => {

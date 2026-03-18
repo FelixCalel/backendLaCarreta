@@ -1,7 +1,8 @@
 import { PrismaClient } from "@prisma/client";
 import { generateTrazabilidad } from "./trazabilidad";
+import { prismaClientOptions } from "../../config/prisma-client-options";
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient(prismaClientOptions);
 
 async function main() {
     const pendientes = await prisma.prod_pedido_produccion.findMany({

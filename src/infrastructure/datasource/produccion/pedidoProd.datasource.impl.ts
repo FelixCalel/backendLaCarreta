@@ -1,7 +1,8 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import { PedidoPDataSource } from "../../../domain/datasources/produccion/pedidoP.datasource";
 import { PedidoProduccion } from "../../../domain/entities/produccion/pedidoP.entities";
-const prisma = new PrismaClient();
+import { prismaClientOptions } from "../../../config/prisma-client-options";
+const prisma = new PrismaClient(prismaClientOptions);
 
 export interface PedidoAgrupado {
     pedidoId: number;

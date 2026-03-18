@@ -1,5 +1,6 @@
 import { Prisma, PrismaClient } from "@prisma/client";
-const prisma = new PrismaClient();
+import { prismaClientOptions } from "../../config/prisma-client-options";
+const prisma = new PrismaClient(prismaClientOptions);
 
 export function getISOWeekNumber(date: Date): number {
     const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));

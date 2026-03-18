@@ -1,25 +1,24 @@
-const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient();
+import { PrismaClient } from '@prisma/client';
+import { prismaClientOptions } from '../../config/prisma-client-options';
+
+const prisma = new PrismaClient(prismaClientOptions);
 
 async function main() {
     const nuevoUsuario = await prisma.usuario.create({
         data: {
-            username: 'admin',
-            nit: '123456789',
-            nombre_empresa: 'AFITEC',
-            correo_electronico: 'desarrollo1@popoyan.com.gt',
-            nombres: 'Felix Calel',
-            apellidos: 'Rosales Hurtarte',
+            nombre: 'admin',
+            apellido: 'sistema',
+            correo: 'desarrollo1@popoyan.com.gt',
+            contrasena: 'admin123',
             telefono: '1234567890',
-            celular: '0987654321',
-            estado: true,
-            created_at: new Date(),
-            update_at: new Date(),
-            // created_by y update_by son opcionales
+            firebase_uid: 'seed-admin-uid',
+            paisId: 1,
+            roleId: 1,
+            estaActivo: true,
         },
     });
 
-    console.log(`Nuevo usuario creado: ${nuevoUsuario.username}`);
+    console.log(`Nuevo usuario creado: ${nuevoUsuario.nombre}`);
 }
 
 main()

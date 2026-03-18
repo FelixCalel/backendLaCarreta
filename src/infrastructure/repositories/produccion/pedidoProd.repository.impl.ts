@@ -2,8 +2,9 @@ import { PrismaClient } from "@prisma/client";
 import { PedidoPRespository } from "../../../domain/repositories/produccion/pedidoP.repository";
 import { PedidoProduccion } from "../../../domain/entities/produccion/pedidoP.entities";
 import { PedidoAgrupado, PedidoPDataSourceImpl } from "../../datasource/produccion/pedidoProd.datasource.impl";
+import { prismaClientOptions } from "../../../config/prisma-client-options";
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient(prismaClientOptions);
 
 export class PedidoPRepositoryImpl implements PedidoPRespository {
   constructor(private readonly dataSource: PedidoPDataSourceImpl) { }

@@ -1,5 +1,5 @@
 import { prisma } from "../../data/postgres"; 
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { Prisma } from "@prisma/client";
 import { ActualizarAsignarMODto } from "../../domain/dtos/AsignarModuloOpciones/update-asignacionMO.dto";
 import { CrearAsignacionMODto } from "../../domain/dtos/AsignarModuloOpciones/crear-asignacionMO.dto";
 import { AsignarOpcionModulo } from "../../domain/entities/asignar_opcion_modulo.entity";
@@ -46,7 +46,7 @@ export class AsignarMODataSourceImpl implements AsignarMODataSourceImpl{
               console.log(updateasingarmO);
               return AsignarOpcionModulo.fromObject(updateasingarmO);
           } catch (error) {
-              if (error instanceof PrismaClientKnownRequestError) {
+              if (error instanceof Prisma.PrismaClientKnownRequestError) {
                   // Aquí puedes manejar errores específicos de Prisma. Por ejemplo:
                   if (error.code === 'P2025') {
                       // Manejar el error "Registro no encontrado"

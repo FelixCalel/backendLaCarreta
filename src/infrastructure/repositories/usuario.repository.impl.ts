@@ -4,8 +4,9 @@ import { RecuperarClaveDto } from "../../domain/dtos/socios/auth_externos/recupe
 import { UsuarioRepository } from "../../domain/repositories/usuario.repository";
 import { Usuario } from "../../domain/entities/usuarios.entity";
 import { PrismaClient } from "@prisma/client";
+import { prismaClientOptions } from "../../config/prisma-client-options";
 
-export const prisma = new PrismaClient();
+export const prisma = new PrismaClient(prismaClientOptions);
 
 
 
