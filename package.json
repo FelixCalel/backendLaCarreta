@@ -77,8 +77,6 @@
     "env-var": "^7.4.1",
     "express": "^4.21.2",
     "express-session": "^1.18.0",
-    "firebase": "^10.13.0",
-    "firebase-admin": "^12.7.0",
     "graphql": "^16.11.0",
     "helmet": "^8.0.0",
     "hogan": "^1.0.2",

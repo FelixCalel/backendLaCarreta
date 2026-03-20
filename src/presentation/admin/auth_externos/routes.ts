@@ -29,7 +29,6 @@ export class UsuarioRoutes {
     router.post("/recuperar-clave", usuarioController.cambiarClave);
     router.post("/recuperar-clave-custom", usuarioController.recuperarClaveCustom);
     router.post("/datos", usuarioController.obtenerDatosPorCorreo);
-    router.post("/exchange-token", usuarioController.exchangeFirebaseToken);
     router.post("/sync-verification", usuarioController.sincronizarVerificacion);
 
     // SMS Password Recovery

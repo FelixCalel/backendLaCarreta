@@ -1,4 +1,3 @@
-import { firebaseAdmin } from "../../../config/firebase.config";
 import { CustomError } from "../../../domain/errors/custom.error";
 import { EmailService } from "../../services/email.services";
 import { prisma } from "../../../data/postgres";
@@ -7,6 +6,8 @@ import { RecuperarClaveDto } from "../../../domain/dtos/socios/auth_externos/rec
 import { envs } from "../../../config/envs";
 import { JWTGenerator } from "../../../config/jwt.adapter";
 import { buildOtpSmsBody, sendSms } from "../../../config/sms.service";
+import * as path from "path";
+import { existsSync } from "fs";
 
 export class PasswordService {
     constructor(
@@ -23,27 +24,77 @@ export class PasswordService {
                 throw CustomError.badRequest("El correo no existe en el sistema");
             }
 
-            const actionCodeSettings = {
-                url: `${envs.FRONTEND_URL}/auth/reset-password`,
-                handleCodeInApp: true,
-            };
-
-            const resetLink = await firebaseAdmin
-                .auth()
-                .generatePasswordResetLink(data.correo, actionCodeSettings);
+            const token = JWTGenerator.generateToken(
+                {
+                    sub: String(usuario.id),
+                    scope: 'password_reset_email',
+                    email: data.correo,
+                },
+                'trustToken',
+                { expiresIn: '30m' }
+            );
+            const resetLink = `${envs.FRONTEND_URL}/auth/reset-password?oobCode=${encodeURIComponent(token)}`;
 
             const html = `
-            <h1>Recuperación de contraseña</h1>
-            <p>Has solicitado cambiar tu contraseña.</p>
-            <p>Haz clic en el siguiente enlace para cambiar tu contraseña:</p>
-            <a href="${resetLink}">Cambiar contraseña</a>
-            <p>Si no solicitaste este cambio, ignora este correo.</p>
-          `;
+                        <!DOCTYPE html>
+                        <html>
+                        <head>
+                            <style>
+                                body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f7fafc; color: #2d3748; margin: 0; padding: 0; }
+                                .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); border: 1px solid #e2e8f0; }
+                                .header { background-color: #025205; padding: 18px 16px; text-align: center; }
+                                .logo { max-width: 84px; margin-bottom: 6px; height: auto; }
+                                .content { padding: 40px; text-align: center; }
+                                .button { display: inline-block; background-color: #025205; color: #ffffff !important; padding: 18px 36px; text-decoration: none; border-radius: 8px; font-weight: 700; margin-top: 30px; transition: background-color 0.2s; font-size: 18px; letter-spacing: 0.5px; }
+                                .button:hover { background-color: #025905; }
+                                .footer { background-color: #f7fafc; padding: 30px; text-align: center; font-size: 12px; color: #718096; border-top: 1px solid #e2e8f0; }
+                                h1 { margin: 0; color: white; font-size: 20px; font-weight: 600; margin-top: 6px; }
+                                p { color: #4a5568; line-height: 1.8; font-size: 16px; margin-bottom: 15px; }
+                                .highlight { color: #025205; font-weight: 700; }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="container">
+                                <div class="header">
+                                    <img src="cid:logoLaCarreta" alt="La Carreta Logo" class="logo" />
+                                    <h1>Recuperación de Contraseña</h1>
+                                </div>
+                                <div class="content">
+                                    <p>Hola,</p>
+                                    <p>Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en <span class="highlight">La Carreta</span>.</p>
+                                    <p>Para continuar con el proceso y crear una nueva contraseña, por favor haz clic en el siguiente botón:</p>
+                                    <a href="${resetLink}" class="button">Restablecer Contraseña</a>
+                                    <p style="margin-top: 40px; font-size: 14px; color: #718096;">Este enlace expira en 30 minutos. Si no solicitaste este cambio, puedes ignorar este correo.</p>
+                                </div>
+                                <div class="footer">
+                                    <p>&copy; ${new Date().getFullYear()} La Carreta - Popoyán S.A. Todos los derechos reservados.</p>
+                                    <p>Este es un mensaje automático, por favor no respondas a este correo.</p>
+                                </div>
+                            </div>
+                        </body>
+                        </html>
+                    `;
+
+            const logoCandidates = [
+                path.resolve(process.cwd(), '../frontendlacarreta/public/images/logo.png'),
+                path.resolve(process.cwd(), 'public/images/logo.png'),
+            ];
+            const logoPath = logoCandidates.find((candidate) => existsSync(candidate));
 
             await this.emailServices.sendEmail({
                 to: data.correo,
-                subject: "Recuperación de contraseña",
+                subject: "Recuperación de contraseña - La Carreta",
                 htmlBody: html,
+                textBody: `Hola, recibimos una solicitud para restablecer tu contraseña. Usa este enlace para continuar: ${resetLink}`,
+                attachments: logoPath
+                    ? [
+                        {
+                            filename: "logo.png",
+                            path: logoPath,
+                            cid: "logoLaCarreta",
+                        },
+                    ]
+                    : [],
             });
 
             return true;
@@ -55,9 +106,8 @@ export class PasswordService {
 
     public async verificarCambioContrasena(email: string): Promise<boolean> {
         try {
-            const userRecord = await firebaseAdmin.auth().getUserByEmail(email);
             const usuario = await prisma.usuario.findFirst({
-                where: { firebase_uid: userRecord.uid },
+                where: { correo: email },
             });
 
             if (!usuario) {
@@ -78,10 +128,8 @@ export class PasswordService {
 
     public async sincronizarContrasena(correo: string) {
         try {
-            const userRecord = await firebaseAdmin.auth().getUserByEmail(correo);
-
             const usuario = await prisma.usuario.findFirst({
-                where: { firebase_uid: userRecord.uid },
+                where: { correo },
             });
 
             if (!usuario) {
@@ -90,14 +138,16 @@ export class PasswordService {
                 );
             }
 
-            const customToken = await firebaseAdmin
-                .auth()
-                .createCustomToken(userRecord.uid);
+            const tempToken = JWTGenerator.generateToken(
+                { sub: String(usuario.id), scope: 'password_sync' },
+                'trustToken',
+                { expiresIn: '10m' }
+            );
 
-            const hashedPassword = bcrypAdapter.hash(customToken);
+            const hashedPassword = bcrypAdapter.hash(tempToken);
 
             await prisma.usuario.update({
-                where: { firebase_uid: userRecord.uid },
+                where: { id: usuario.id },
                 data: {
                     contrasena: hashedPassword,
                     actualizadoEl: new Date(),
@@ -116,24 +166,35 @@ export class PasswordService {
 
     public async cambio_clave(recuperarClaveDto: RecuperarClaveDto) {
         try {
-            if (!recuperarClaveDto.correo || !recuperarClaveDto.clave) {
+            if (!recuperarClaveDto.clave || !recuperarClaveDto.token) {
                 throw CustomError.badRequest(
-                    "Correo y nueva contraseña son requeridos"
+                    "Token y nueva contraseña son requeridos"
                 );
             }
 
-            const userRecord = await firebaseAdmin
-                .auth()
-                .getUserByEmail(recuperarClaveDto.correo);
+            const payload = await JWTGenerator.validateToken<{ sub: string, scope?: string, email?: string }>(
+                recuperarClaveDto.token,
+                'trustToken'
+            );
 
-            await firebaseAdmin.auth().updateUser(userRecord.uid, {
-                password: recuperarClaveDto.clave,
-            });
+            if (!payload || payload.scope !== 'password_reset_email') {
+                throw CustomError.badRequest('Token inválido o expirado.');
+            }
+
+            const userId = Number(payload.sub);
+            const usuario = await prisma.usuario.findUnique({ where: { id: userId } });
+            if (!usuario) {
+                throw CustomError.badRequest('Usuario no encontrado');
+            }
+
+            if (payload.email && usuario.correo?.toLowerCase() !== payload.email.toLowerCase()) {
+                throw CustomError.badRequest('El token no coincide con el usuario.');
+            }
 
             const hashedPassword = bcrypAdapter.hash(recuperarClaveDto.clave);
 
             await prisma.usuario.update({
-                where: { firebase_uid: userRecord.uid },
+                where: { id: userId },
                 data: {
                     contrasena: hashedPassword,
                     actualizadoEl: new Date(),
@@ -148,7 +209,7 @@ export class PasswordService {
     }
 
 
-    public async recuperarClaveSMS(telefono: string, metadata?: { ip?: string, userAgent?: string }) {
+    public async recuperarClaveSMS(telefono: string, metadata?: { ip?: string, userAgent?: string, origin?: string }) {
         try {
             let usuario = await prisma.usuario.findFirst({
                 where: { telefono: telefono }
@@ -189,7 +250,7 @@ export class PasswordService {
                 }
             });
 
-            const body = buildOtpSmsBody('Tu código de recuperación para La Carreta es', code);
+            const body = buildOtpSmsBody('Tu código de recuperación para La Carreta es', code, metadata?.origin);
 
             await sendSms(
                 usuario.telefono || telefono,
@@ -277,16 +338,6 @@ export class PasswordService {
                     actualizadoEl: new Date()
                 }
             });
-
-            if (usuario.firebase_uid) {
-                try {
-                    await firebaseAdmin.auth().updateUser(usuario.firebase_uid, {
-                        password: nuevaClave
-                    });
-                } catch (e) {
-                    console.warn("Failed to update Firebase password during SMS reset", e);
-                }
-            }
 
             return { success: true, message: "Contraseña actualizada correctamente" };
 

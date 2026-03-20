@@ -1,4 +1,3 @@
-import { firebaseAdmin } from "../../../config/firebase.config";
 import { envs } from "../../../config/envs";
 import { JWTGenerator } from "../../../config/jwt.adapter";
 import { LoginUsuarioDto } from "../../../domain/dtos/socios/auth_externos/login-usuario.dto";
@@ -51,7 +50,7 @@ export class LoginService {
         }
     }
 
-    public async login(loginUsuarioDto: LoginUsuarioDto, metadata?: { ip?: string, userAgent?: string }) {
+    public async login(loginUsuarioDto: LoginUsuarioDto, metadata?: { ip?: string, userAgent?: string, origin?: string }) {
         try {
             const { identifier, contrasena } = loginUsuarioDto;
 
@@ -156,7 +155,7 @@ export class LoginService {
                 }
             });
 
-            const body = buildOtpSmsBody('Tu código de acceso de La Carreta es', code);
+            const body = buildOtpSmsBody('Tu código de acceso de La Carreta es', code, metadata?.origin);
 
             try {
                 await sendSms(
@@ -229,7 +228,6 @@ export class LoginService {
             expiresIn: `${envs.ACCESS_TOKEN_EXPIRES_IN}m`,
         });
 
-        const firebaseToken = await firebaseAdmin.auth().createCustomToken(usuario.firebase_uid || String(usuario.id));
         const permissions = await this.getPermissions(usuario.roleId);
 
         const trustToken = JWTGenerator.generateToken({ sub: String(usuario.id) }, "trustToken", {
@@ -241,7 +239,6 @@ export class LoginService {
             usuario: usuarioDatos,
             token: jwt,
             access_token: jwt,
-            firebaseToken,
             permissions,
             trustToken,
             refresh_token: trustToken
@@ -250,22 +247,14 @@ export class LoginService {
 
     public async validateEmail(token: string): Promise<void> {
         try {
-            const decodedToken = await firebaseAdmin.auth().verifyIdToken(token);
-            const uid = decodedToken.uid;
+            const payload = await JWTGenerator.validateToken<{ sub: string, scope?: string, email?: string }>(token, 'trustToken');
 
-            const userRecord = await firebaseAdmin.auth().getUser(uid);
-            if (userRecord.emailVerified) {
-                throw CustomError.badRequest(
-                    "El correo electrónico ya ha sido verificado."
-                );
+            if (!payload || payload.scope !== 'email_verification') {
+                throw CustomError.badRequest("Token inválido o expirado.");
             }
 
-            await firebaseAdmin.auth().updateUser(uid, {
-                emailVerified: true,
-            });
-
             await prisma.usuario.update({
-                where: { firebase_uid: uid },
+                where: { id: Number(payload.sub) },
                 data: {
                     correoValidado: true,
                     estaActivo: true,
@@ -273,10 +262,7 @@ export class LoginService {
                 },
             });
         } catch (error) {
-            if (
-                error instanceof Error &&
-                (error as any).code === "auth/argument-error"
-            ) {
+            if (error instanceof CustomError) {
                 throw CustomError.badRequest("Token inválido o expirado.");
             }
             throw CustomError.internalServer(
@@ -287,12 +273,6 @@ export class LoginService {
 
     public async sincronizarVerificacion(email: string): Promise<{ trustToken: string; userId: number; email: string }> {
         try {
-            const userRecord = await firebaseAdmin.auth().getUserByEmail(email);
-
-            if (!userRecord.emailVerified) {
-                throw CustomError.badRequest("El correo no ha sido verificado en Firebase.");
-            }
-
             const usuario = await prisma.usuario.findFirst({
                 where: { correo: email },
             });
@@ -330,50 +310,6 @@ export class LoginService {
         }
     }
 
-    public async exchangeFirebaseToken(firebaseToken: string) {
-        try {
-            let decodedToken: any;
-            try {
-                decodedToken = await firebaseAdmin.auth().verifyIdToken(firebaseToken);
-            } catch (e: any) {
-                if (e?.code === "auth/id-token-expired") {
-                    throw CustomError.unauthorized("auth/id-token-expired");
-                }
-                throw CustomError.unauthorized("invalid-id-token");
-            }
-
-            if (!decodedToken.email) {
-                throw CustomError.badRequest("El token de Firebase no contiene email");
-            }
-
-            const decodedEmail = (decodedToken.email || "").trim().toLowerCase();
-            let usuario = await prisma.usuario.findFirst({
-                where: {
-                    correo: { equals: decodedEmail, mode: "insensitive" },
-                    estaActivo: true,
-                },
-            });
-
-            if (!usuario && decodedToken.uid) {
-                usuario = await prisma.usuario.findFirst({
-                    where: { firebase_uid: decodedToken.uid, estaActivo: true },
-                });
-            }
-
-            if (!usuario) {
-                throw CustomError.notFound("Usuario no registrado en backend");
-            }
-
-            const authResponse = await this.generateAuthResponse(usuario);
-            return authResponse;
-
-        } catch (error) {
-            if (error instanceof CustomError) throw error;
-            console.error(error);
-            throw CustomError.internalServer("Error al intercambiar token de Firebase.");
-        }
-    }
-
     private async generateAuthResponse(usuario: any) {
         const payload = {
             sub: String(usuario.id),
@@ -387,7 +323,6 @@ export class LoginService {
             expiresIn: `${envs.ACCESS_TOKEN_EXPIRES_IN}m`,
         });
 
-        const firebaseToken = await firebaseAdmin.auth().createCustomToken(usuario.firebase_uid || String(usuario.id));
         const permissions = await this.getPermissions(usuario.roleId);
 
         const trustToken = JWTGenerator.generateToken({ sub: String(usuario.id) }, "trustToken", {
@@ -399,7 +334,6 @@ export class LoginService {
             usuario: usuarioDatos,
             token: jwt,
             access_token: jwt,
-            firebaseToken,
             permissions,
             trustToken,
             refresh_token: trustToken

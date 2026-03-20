@@ -1,7 +1,6 @@
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import { prisma } from "../../../data/postgres";
-import { firebaseAdmin } from "../../../config/firebase.config";
 import { JWTGenerator } from "../../../config/jwt.adapter";
 import { RecaptchaService } from "../../../infrastructure/services/recaptcha.service";
 
@@ -159,71 +158,6 @@ export const authController = {
     } catch (err) {
       console.error("[login] error:", err);
       return res.status(500).json({ error: "Error interno" });
-    }
-  },
-
-  loginWithFirebase: async (req: Request, res: Response) => {
-    try {
-      const { idToken } = req.body;
-      if (!idToken) {
-        return res.status(400).json({ error: "idToken es requerido" });
-      }
-      try {
-        console.log("[loginWithFirebase] Verificando ID token...");
-      } catch { }
-      const decoded = await firebaseAdmin.auth().verifyIdToken(idToken);
-      const uid = decoded.uid;
-
-      const user = await prisma.usuario.findFirst({
-        where: { firebase_uid: uid, estaActivo: true },
-        select: {
-          id: true,
-          roleId: true,
-          nombre: true,
-          correo: true,
-          avatar: true,
-          roles: { select: { id: true, nombre: true, estado: true } },
-        },
-      });
-
-      if (!user) {
-        return res
-          .status(401)
-          .json({ error: "Usuario no registrado/activo en el sistema." });
-      }
-
-      const claims: JwtUserClaims = {
-        sub: String(user.id),
-        roleId: user.roleId,
-        name: user.nombre,
-        email: user.correo ?? undefined,
-      };
-
-      const accessToken = JWTGenerator.generateToken(claims, "accessToken", {
-        expiresIn: "1d",
-      });
-      const refreshToken = JWTGenerator.generateToken(
-        { sub: String(user.id), roleId: user.roleId },
-        "refreshToken",
-        { expiresIn: "365d" }
-      );
-      const permissions = await getPermissionsForRole(user.roleId);
-
-      return res.json({
-        accessToken,
-        refreshToken,
-        user: {
-          ...user,
-          role: user.roles,
-        },
-        permissions,
-      });
-    } catch (err) {
-      console.error("[loginWithFirebase] error:", {
-        message: (err as any)?.message,
-        code: (err as any)?.code,
-      });
-      return res.status(401).json({ error: "ID Token inválido" });
     }
   },
 
