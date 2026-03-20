@@ -1,8 +1,7 @@
-import { IResolvers } from "@graphql-tools/utils";
 import { prisma } from "../../config/database"; // Importamos nuestra instancia de Prisma
 
 // Los resolvers deben coincidir con lo definido en el schema (typeDefs)
-export const resolvers: IResolvers = {
+export const resolvers = {
   Query: {
     proveedores: async () => {
       // Usamos Prisma para buscar todos los proveedores
@@ -11,7 +10,7 @@ export const resolvers: IResolvers = {
         orderBy: { nombre: "asc" },
       });
     },
-    proveedor: async (_parent, args: { id: string }) => {
+    proveedor: async (_parent: unknown, args: { id: string }) => {
       // Buscamos un proveedor por su ID
       const id = parseInt(args.id, 10);
       return await prisma.proveedor.findUnique({ where: { id } });
@@ -19,7 +18,7 @@ export const resolvers: IResolvers = {
   },
 
   Mutation: {
-    crearProveedor: async (_parent, args: { nombre: string }) => {
+    crearProveedor: async (_parent: unknown, args: { nombre: string }) => {
       // Creamos un nuevo proveedor
       return await prisma.proveedor.create({
         data: {
@@ -28,7 +27,7 @@ export const resolvers: IResolvers = {
       });
     },
     actualizarProveedor: async (
-      _parent,
+      _parent: unknown,
       args: { id: string; input: { nombre?: string; estaActivo?: boolean } }
     ) => {
       const id = parseInt(args.id, 10);
@@ -38,7 +37,7 @@ export const resolvers: IResolvers = {
         data: args.input,
       });
     },
-    eliminarProveedor: async (_parent, args: { id: string }) => {
+    eliminarProveedor: async (_parent: unknown, args: { id: string }) => {
       const id = parseInt(args.id, 10);
       // En lugar de borrar, a menudo es mejor hacer un borrado lógico
       return await prisma.proveedor.update({
@@ -50,7 +49,7 @@ export const resolvers: IResolvers = {
     },
 
     actualizarTodosProveedores: async (
-      _parent,
+      _parent: unknown,
       args: { estaActivo: boolean }
     ) => {
       // Usamos updateMany para actualizar todos los registros que cumplan el criterio.
@@ -72,6 +71,6 @@ export const resolvers: IResolvers = {
   Proveedor: {
     // El 'parent' es el objeto 'proveedor' que viene de la consulta de Prisma.
     // Accedemos a su propiedad 'creadoEl' (que es un objeto Date) y la formateamos.
-    creadoEl: (parent) => parent.creadoEl.toISOString(),
+    creadoEl: (parent: { creadoEl: Date }) => parent.creadoEl.toISOString(),
   },
 };

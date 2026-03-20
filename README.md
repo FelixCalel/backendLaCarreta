@@ -57,7 +57,7 @@ $ cd Backend_La_Carreta
 ### **2️⃣ Instalar dependencias**
 
 ```sh
-$ npm install
+$ pnpm install
 ```
 
 ### **3️⃣ Configurar variables de entorno**
@@ -77,14 +77,14 @@ MAILER_SECRET_KEY=I5yV0EC%4B;o
 ### **4️⃣ Ejecutar el servidor en modo desarrollo**
 
 ```sh
-$ npm run dev
+$ pnpm dev
 
 ```
 
 4.5 Poblar datos iniciales (seeders)
 
 ````
-$ npm run seed
+$ pnpm seed
 ````
 
 Servidor disponible en: **http://localhost:3000**
@@ -92,7 +92,7 @@ Servidor disponible en: **http://localhost:3000**
 ### **5️⃣ Generar la base de datos con Prisma**
 
 ```sh
-$ npx prisma migrate dev --name init
+$ pnpm exec prisma migrate dev --name init
 ```
 
 ## 📜 **Scripts Disponibles**
@@ -100,10 +100,10 @@ $ npx prisma migrate dev --name init
 
 | Comando         | Descripción                           |
 | --------------- | -------------------------------------- |
-| `npm run dev`   | Inicia el servidor en modo desarrollo  |
-| `npm start`     | Inicia el servidor en modo producción |
-| `npm run build` | Compila el código TypeScript          |
-| `npm run clean` | Elimina archivos compilados            |
+| `pnpm dev`      | Inicia el servidor en modo desarrollo  |
+| `pnpm start`    | Inicia el servidor en modo producción |
+| `pnpm build`    | Compila el código TypeScript          |
+| `pnpm clean`    | Elimina archivos compilados            |
 
 ## 📡 **Despliegue con Docker**
 
