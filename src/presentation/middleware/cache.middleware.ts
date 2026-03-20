@@ -4,6 +4,46 @@ import { redisClient, isRedisAvailable } from '../../config/redisClient';
 const DEFAULT_TTL = 300;
 let redisNotAvailableLogged = false;
 
+async function deleteKeysByPattern(pattern: string): Promise<void> {
+  let cursor = 0;
+
+  do {
+    const result = await redisClient.scan(cursor, {
+      MATCH: pattern,
+      COUNT: 200,
+    });
+
+    cursor = result.cursor;
+
+    if (result.keys.length > 0) {
+      await redisClient.del(result.keys);
+    }
+  } while (cursor !== 0);
+}
+
+function getInvalidationPatterns(pathname: string): string[] {
+  const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
+  const patterns = new Set<string>();
+
+  patterns.add(`cache:${cleanPath}*`);
+
+  const parent = cleanPath.includes('/')
+    ? cleanPath.slice(0, cleanPath.lastIndexOf('/')) || '/'
+    : cleanPath;
+
+  if (parent !== cleanPath) {
+    patterns.add(`cache:${parent}*`);
+  }
+
+  const segments = cleanPath.split('/').filter(Boolean);
+  if (segments.length >= 2) {
+    const scope = `/${segments[0]}/${segments[1]}`;
+    patterns.add(`cache:${scope}*`);
+  }
+
+  return Array.from(patterns);
+}
+
 export function cacheMiddleware(ttl: number = DEFAULT_TTL) {
   return async (req: Request, res: Response, next: NextFunction) => {
     if (!isRedisAvailable()) {
@@ -17,10 +57,10 @@ export function cacheMiddleware(ttl: number = DEFAULT_TTL) {
 
     if (req.method !== 'GET') {
       try {
-        await redisClient.flushDb();
-        console.log('🔄 Redis cache flush completo');
+        const patterns = getInvalidationPatterns(req.path);
+        await Promise.all(patterns.map((pattern) => deleteKeysByPattern(pattern)));
       } catch (err) {
-        console.error('Error haciendo flushDb en Redis:', err);
+        console.error('Error invalidando cache en Redis:', err);
       }
       return next();
     }

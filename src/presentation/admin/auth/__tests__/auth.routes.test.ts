@@ -4,7 +4,6 @@ import { AuthMicrosfot365Routes } from '../routes';
 import { prisma } from '../../../../data/postgres';
 import bcrypt from 'bcryptjs';
 import { JWTGenerator } from '../../../../config/jwt.adapter';
-import { firebaseAdmin } from '../../../../config/firebase.config';
 
 jest.mock('../../../../data/postgres', () => ({
     prisma: {
@@ -28,12 +27,6 @@ jest.mock('../../../../config/jwt.adapter', () => ({
     },
 }));
 
-jest.mock('../../../../config/firebase.config', () => ({
-    firebaseAdmin: {
-        auth: jest.fn(),
-    },
-}));
-
 jest.mock('../../../../infrastructure/services/recaptcha.service', () => {
     return {
         RecaptchaService: jest.fn().mockImplementation(() => {
@@ -45,7 +38,7 @@ jest.mock('../../../../infrastructure/services/recaptcha.service', () => {
 });
 
 
-describe('Auth Routes (Local & Firebase & Protected)', () => {
+describe('Auth Routes (Local & Protected)', () => {
     let app: express.Application;
 
     beforeAll(() => {
@@ -56,9 +49,6 @@ describe('Auth Routes (Local & Firebase & Protected)', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
-        (firebaseAdmin.auth as jest.Mock).mockReturnValue({
-            verifyIdToken: jest.fn()
-        });
     });
 
     describe('POST /login (Local)', () => {
@@ -107,53 +97,6 @@ describe('Auth Routes (Local & Firebase & Protected)', () => {
                 .send({ username: 'test@test.com' });
 
             expect(response.status).toBe(400);
-        });
-    });
-
-    describe('POST /firebase (Login with Firebase)', () => {
-        const mockFirebaseUser = {
-            uid: 'firebaseUid123'
-        };
-
-        const mockDbUser = {
-            id: 1,
-            roleId: 2,
-            nombre: 'Firebase User',
-            correo: 'firebase@test.com',
-            avatar: 'avatar.png',
-            rutas: [],
-            estaActivo: true
-        };
-
-        it('should login successfully with valid ID Token', async () => {
-            const verifyIdTokenMock = jest.fn().mockResolvedValue(mockFirebaseUser);
-            (firebaseAdmin.auth as jest.Mock).mockReturnValue({ verifyIdToken: verifyIdTokenMock });
-
-            (prisma.usuario.findFirst as jest.Mock).mockResolvedValue(mockDbUser);
-
-            (JWTGenerator.generateToken as jest.Mock).mockReturnValue('mockToken');
-            (prisma.asignar_role_modulo_opcion_permiso.findMany as jest.Mock).mockResolvedValue([]);
-
-
-            const response = await request(app)
-                .post('/login/firebase')
-                .send({ idToken: 'validFirebaseToken' });
-
-            expect(response.status).toBe(200);
-            expect(response.body).toHaveProperty('accessToken', 'mockToken');
-            expect(response.body.user.correo).toBe('firebase@test.com');
-        });
-
-        it('should return 401 if ID Token is invalid', async () => {
-            const verifyIdTokenMock = jest.fn().mockRejectedValue(new Error('Invalid token'));
-            (firebaseAdmin.auth as jest.Mock).mockReturnValue({ verifyIdToken: verifyIdTokenMock });
-
-            const response = await request(app)
-                .post('/login/firebase')
-                .send({ idToken: 'invalidToken' });
-
-            expect(response.status).toBe(401);
-            expect(response.body).toHaveProperty('error', 'ID Token inválido');
         });
     });
 

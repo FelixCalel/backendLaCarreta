@@ -25,7 +25,7 @@ export class AuthExternoService {
     this.adminService = new AdminService(usuarioRepository);
   }
 
-  public registroUsuario(dto: RegistroUsuarioDto, frontendUrl?: string, metadata?: { ip?: string, userAgent?: string }) {
+  public registroUsuario(dto: RegistroUsuarioDto, frontendUrl?: string, metadata?: { ip?: string, userAgent?: string, origin?: string }) {
     return this.registrationService.registroUsuario(dto, frontendUrl, metadata);
   }
 
@@ -33,7 +33,7 @@ export class AuthExternoService {
     return this.loginService.verifyUserPhone(telefono, code);
   }
 
-  public login(loginUsuarioDto: LoginUsuarioDto, metadata?: { ip?: string, userAgent?: string }) {
+  public login(loginUsuarioDto: LoginUsuarioDto, metadata?: { ip?: string, userAgent?: string, origin?: string }) {
     return this.loginService.login(loginUsuarioDto, metadata);
   }
 
@@ -47,10 +47,6 @@ export class AuthExternoService {
 
   public sincronizarVerificacion(email: string) {
     return this.loginService.sincronizarVerificacion(email);
-  }
-
-  public exchangeFirebaseToken(token: string) {
-    return this.loginService.exchangeFirebaseToken(token);
   }
 
   public cambio_clave_email(data: { correo: string }) {
@@ -69,7 +65,7 @@ export class AuthExternoService {
     return this.passwordService.cambio_clave(dto);
   }
 
-  public recuperarClaveSMS(telefono: string, metadata?: { ip?: string, userAgent?: string }) {
+  public recuperarClaveSMS(telefono: string, metadata?: { ip?: string, userAgent?: string, origin?: string }) {
     return this.passwordService.recuperarClaveSMS(telefono, metadata);
   }
 

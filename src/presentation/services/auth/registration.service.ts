@@ -1,4 +1,3 @@
-import { firebaseAdmin } from "../../../config/firebase.config";
 import { envs } from "../../../config/envs";
 import { RegistroUsuarioDto } from "../../../domain/dtos/socios/auth_externos/registro-usuario.dto";
 import { CustomError } from "../../../domain/errors/custom.error";
@@ -9,13 +8,14 @@ import * as path from "path";
 import { existsSync } from "fs";
 import { RecaptchaService } from '../../../infrastructure/services/recaptcha.service';
 import { buildOtpSmsBody, sendSms } from "../../../config/sms.service";
+import { JWTGenerator } from "../../../config/jwt.adapter";
 
 export class RegistrationService {
     constructor(
         private readonly emailServices: EmailService,
     ) { }
 
-    public async registroUsuario(dto: RegistroUsuarioDto, frontendUrl: string = envs.FRONTEND_URL, metadata?: { ip?: string, userAgent?: string }) {
+    public async registroUsuario(dto: RegistroUsuarioDto, frontendUrl: string = envs.FRONTEND_URL, metadata?: { ip?: string, userAgent?: string, origin?: string }) {
         if (!dto.paisId)
             throw CustomError.badRequest("El campo paisId es requerido.");
         if (!dto.correo && !dto.telefono)
@@ -72,27 +72,9 @@ export class RegistrationService {
         const shouldUseEmailVerification = !!dto.correo && verificationMethod === 'email';
         const shouldUseSmsVerification = !!dto.telefono && (!dto.correo || verificationMethod === 'sms');
 
-        let userRecord: { uid: string; email?: string | null } | null = null;
         let usuario: { id: number; contrasena: string } | null = null;
 
         try {
-            if (dto.correo) {
-                userRecord = await firebaseAdmin.auth().createUser({
-                    email: dto.correo,
-                    password: dto.contrasena,
-                    displayName: `${dto.nombre} ${dto.apellido}`,
-                });
-                if (shouldUseEmailVerification) {
-                    await this.enviarCorreoVerificacion(userRecord.email!, frontendUrl);
-                }
-            } else {
-                userRecord = await firebaseAdmin.auth().createUser({
-                    phoneNumber: dto.telefono!,
-                    password: dto.contrasena,
-                    displayName: `${dto.nombre} ${dto.apellido}`,
-                });
-            }
-
             const userData = {
                 nombre: dto.nombre,
                 apellido: dto.apellido,
@@ -101,7 +83,7 @@ export class RegistrationService {
                 contrasena: hashed,
                 estaActivo: dto.estaActivo,
                 correoValidado: false,
-                firebase_uid: userRecord.uid,
+                firebase_uid: `local_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`,
                 paisId: Number(dto.paisId),
                 roleId: dto.roleId ?? 0,
             };
@@ -116,6 +98,10 @@ export class RegistrationService {
                 usuario = await prisma.usuario.create({ data: userData });
             }
 
+            if (shouldUseEmailVerification && dto.correo) {
+                await this.enviarCorreoVerificacion(usuario.id, dto.correo, frontendUrl);
+            }
+
             if (shouldUseSmsVerification && dto.telefono) {
                 const code = Math.floor(100000 + Math.random() * 900000).toString();
                 await prisma.usuario.update({
@@ -126,7 +112,7 @@ export class RegistrationService {
                     }
                 });
 
-                const body = buildOtpSmsBody('Tu código de verificación de La Carreta es', code);
+                const body = buildOtpSmsBody('Tu código de verificación de La Carreta es', code, metadata?.origin);
 
                 try {
                     await sendSms(
@@ -141,12 +127,6 @@ export class RegistrationService {
                         await prisma.usuario.delete({ where: { id: usuario.id } });
                     } catch (deleteDbError) {
                         console.error('Rollback DB user failed after SMS registration error:', deleteDbError);
-                    }
-
-                    try {
-                        await firebaseAdmin.auth().deleteUser(userRecord.uid);
-                    } catch (deleteFirebaseError) {
-                        console.error('Rollback Firebase user failed after SMS registration error:', deleteFirebaseError);
                     }
 
                     throw CustomError.badRequest('No se pudo enviar el código SMS de verificación. Intenta nuevamente.');
@@ -179,15 +159,13 @@ export class RegistrationService {
         `);
     }
 
-    private async enviarCorreoVerificacion(email: string, frontendUrl: string) {
-        const link = await firebaseAdmin
-            .auth()
-            .generateEmailVerificationLink(email);
-
-        const urlObj = new URL(link);
-        const oobCode = urlObj.searchParams.get("oobCode");
-
-        const customLink = `${frontendUrl}/auth/verify-email?oobCode=${oobCode}`;
+    private async enviarCorreoVerificacion(userId: number, email: string, frontendUrl: string) {
+        const token = JWTGenerator.generateToken(
+            { sub: String(userId), scope: 'email_verification', email },
+            'trustToken',
+            { expiresIn: '24h' }
+        );
+        const customLink = `${frontendUrl}/auth/verify-email?oobCode=${encodeURIComponent(token)}`;
 
         const html = `
     <!DOCTYPE html>

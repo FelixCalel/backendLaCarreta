@@ -36,17 +36,6 @@ export const envs = {
     MAILER_HOST: get('MAILER_HOST').required().asString(),
     MAILER_PORT: get('MAILER_PORT').required().asInt(),
     MAILER_SERVICE_SECRET_KEY: get('MAILER_SERVICE_SECRET_KEY').required().asString(),
-    // Variables de Firebase
-    FIREBASE_PROJECT_ID: get('FIREBASE_PROJECT_ID').required().asString(),
-    FIREBASE_PRIVATE_KEY_ID: get('FIREBASE_PRIVATE_KEY_ID').required().asString(),
-    FIREBASE_PRIVATE_KEY: get('FIREBASE_PRIVATE_KEY').required().asString().replace(/\\n/g, '\n'),
-    FIREBASE_CLIENT_EMAIL: get('FIREBASE_CLIENT_EMAIL').required().asString(),
-    FIREBASE_CLIENT_ID: get('FIREBASE_CLIENT_ID').required().asString(),
-    FIREBASE_AUTH_URI: get('FIREBASE_AUTH_URI').required().asString(),
-    FIREBASE_TOKEN_URI: get('FIREBASE_TOKEN_URI').required().asString(),
-    FIREBASE_AUTH_PROVIDER_CERT_URL: get('FIREBASE_AUTH_PROVIDER_CERT_URL').required().asString(),
-    FIREBASE_CLIENT_CERT_URL: get('FIREBASE_CLIENT_CERT_URL').required().asString(),
-    FIREBASE_API_KEY: get('FIREBASE_API_KEY').required().asString(),
     // Configuración del SMTP
     SMTP_HOST: get('SMTP_HOST').required().asString(),
     SMTP_PORT: get('SMTP_PORT').required().asPortNumber(),

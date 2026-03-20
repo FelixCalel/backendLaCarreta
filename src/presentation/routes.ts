@@ -44,7 +44,7 @@ export class AppRoutes {
     static get routers(): Router {
 
         const router = Router();
-        // Login y Autenticación (Microsoft/Firebase/Local) - Tienen protección interna
+        // Login y Autenticación (Microsoft/Local) - Tienen protección interna
         router.use('/login', AuthMicrosfot365Routes.routes);
 
         // Gestión de Usuarios (Registro/Login públicos, admin protegido internamente)
