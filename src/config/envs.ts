@@ -47,6 +47,7 @@ export const envs = {
     USE_HTTPS: get('USE_HTTPS').required().asBool(),
     REDIS_HOST: get('REDIS_HOST').required().asString(),
     REDIS_PORT: get('REDIS_PORT').required().asPortNumber(),
+    REDIS_PASSWORD: get('REDIS_PASSWORD').default('').asString(),
     GOOGLE_CLOUD_PROJECT_ID: get('GOOGLE_CLOUD_PROJECT_ID').required().asString(),
     RECAPTCHA_SITE_KEY: get('RECAPTCHA_SITE_KEY').required().asString(),
     CLARO_SMS_BASE_URL: get('CLARO_SMS_BASE_URL').required().asString(),

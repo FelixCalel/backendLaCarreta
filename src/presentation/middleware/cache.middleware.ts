@@ -3,6 +3,20 @@ import { redisClient, isRedisAvailable } from '../../config/redisClient';
 
 const DEFAULT_TTL = 300;
 let redisNotAvailableLogged = false;
+const NON_CACHEABLE_PATHS = new Set(['/health', '/api/login/me']);
+
+function shouldBypassCache(req: Request): boolean {
+  const pathname = req.path.split('?')[0];
+  if (NON_CACHEABLE_PATHS.has(pathname) || pathname.startsWith('/api/login')) {
+    return true;
+  }
+
+  const hasAuthHeader = typeof req.headers.authorization === 'string' && req.headers.authorization.trim().length > 0;
+  const hasCookieHeader = typeof req.headers.cookie === 'string' && req.headers.cookie.trim().length > 0;
+
+  // No cachear contenido potencialmente dependiente de sesión/usuario.
+  return hasAuthHeader || hasCookieHeader;
+}
 
 async function deleteKeysByPattern(pattern: string): Promise<void> {
   let cursor = 0;
@@ -65,6 +79,10 @@ export function cacheMiddleware(ttl: number = DEFAULT_TTL) {
       return next();
     }
 
+    if (shouldBypassCache(req)) {
+      return next();
+    }
+
     const key = `cache:${req.originalUrl}`;
     try {
       const cachedData = await redisClient.get(key);
@@ -73,20 +91,16 @@ export function cacheMiddleware(ttl: number = DEFAULT_TTL) {
         return res.json(JSON.parse(cachedData));
       }
 
-      const originalSend = res.send.bind(res);
-      res.send = (body: any) => {
-        let payload = body;
-        if (typeof body === 'string') {
-          try {
-            payload = JSON.parse(body);
-          } catch {
-          }
+      const originalJson = res.json.bind(res);
+      res.json = ((body: any) => {
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          redisClient
+            .set(key, JSON.stringify(body), { EX: ttl })
+            .catch((e) => console.error('Error guardando en Redis:', e));
         }
-        redisClient
-          .set(key, JSON.stringify(payload), { EX: ttl })
-          .catch((e) => console.error('Error guardando en Redis:', e));
-        return originalSend(body);
-      };
+
+        return originalJson(body);
+      }) as typeof res.json;
 
       next();
     } catch (err) {
