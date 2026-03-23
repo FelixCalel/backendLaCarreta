@@ -1,0 +1,63 @@
+services:
+  myCache:
+    image: redis:latest
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-change_this_redis_password}
+    command: ["sh", "-c", "redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    restart: unless-stopped
+    expose:
+      - "6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: node:24-slim
+    working_dir: /app
+    env_file: .env
+    environment:
+      NODE_OPTIONS: --dns-result-order=ipv4first
+      REDIS_HOST: ${REDIS_HOST:-myCache}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-change_this_redis_password}
+    command: sh -lc "corepack enable && pnpm install --no-frozen-lockfile && pnpm dev"
+    restart: unless-stopped
+    depends_on:
+      myCache:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./:/app
+      - backend_node_modules:/app/node_modules
+      - backend_pnpm_store:/pnpm/store
+
+  frontend:
+    image: node:24-slim
+    working_dir: /app
+    env_file:
+      - ../frontendlacarreta/.env
+    command: sh -lc "corepack enable && pnpm install --no-frozen-lockfile && pnpm dev --host 0.0.0.0 --port 5179"
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5179:5179"
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - ../frontendlacarreta:/app
+      - frontend_node_modules:/app/node_modules
+      - frontend_pnpm_store:/pnpm/store
+
+volumes:
+  redis_data:
+  backend_node_modules:
+  backend_pnpm_store:
+  frontend_node_modules:
+  frontend_pnpm_store:

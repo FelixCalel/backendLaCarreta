@@ -42,6 +42,7 @@ export class PedidoProduccion {
     id_almacen?: number | null;
     almacen?: any | null;
     codigoAlmacen?: string;
+    fechaPedido?: Date | null;
     fecha_orden_sap?: Date | null;
     comentario_sap?: string | null;
     docNum?: number | null;
@@ -90,6 +91,7 @@ export class PedidoProduccion {
         id_almacen = null,
         almacen = null,
         codigoAlmacen,
+        fechaPedido = null,
         fecha_orden_sap = null,
         comentario_sap = null,
         docNum = null,
@@ -143,6 +145,7 @@ export class PedidoProduccion {
         this.id_almacen = id_almacen;
         this.almacen = almacen;
         this.codigoAlmacen = codigoAlmacen;
+        this.fechaPedido = fechaPedido;
         this.fecha_orden_sap = fecha_orden_sap;
         this.comentario_sap = comentario_sap;
         this.docNum = docNum;
@@ -197,6 +200,7 @@ export class PedidoProduccion {
             almacen: obj.almacen,
             cantidadRechazada: obj.cantidadRechazada,
             codigoAlmacen: obj.codigoAlmacen,
+            fechaPedido: obj.fechaPedido,
             fecha_orden_sap: obj.fecha_orden_sap,
             comentario_sap: obj.comentario_sap,
             docNum: obj.docNum,
@@ -248,6 +252,7 @@ export class PedidoProduccion {
             id_almacen: this.id_almacen,
             almacen: this.almacen,
             codigoAlmacen: this.codigoAlmacen,
+            fechaPedido: this.fechaPedido,
             fecha_orden_sap: this.fecha_orden_sap,
             comentario_sap: this.comentario_sap,
             docNum: this.docNum,

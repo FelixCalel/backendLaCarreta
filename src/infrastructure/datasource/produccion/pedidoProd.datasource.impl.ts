@@ -14,6 +14,34 @@ export interface PedidoAgrupado {
 }
 
 export class PedidoPDataSourceImpl implements PedidoPDataSource {
+    private normalizeTraceability(value: unknown): string | null | undefined {
+        if (value === undefined) return undefined;
+        if (value === null) return null;
+
+        const normalized = String(value).trim();
+        return normalized.length ? normalized : null;
+    }
+
+    private sanitizeUpdatePayload(cambios: Partial<PedidoProduccion>): Record<string, unknown> {
+        const data: Record<string, unknown> = {};
+
+        Object.entries(cambios).forEach(([key, value]) => {
+            if (value === undefined) return;
+
+            if (key === 'trazabilidad_Prod' || key === 'trazabilidad_Dig') {
+                const normalized = this.normalizeTraceability(value);
+                if (normalized !== undefined) {
+                    data[key] = normalized;
+                }
+                return;
+            }
+
+            data[key] = value;
+        });
+
+        return data;
+    }
+
     async getAll(): Promise<PedidoProduccion[]> {
         const registros = await prisma.prod_pedido_produccion.findMany({
             include: {
@@ -146,6 +174,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
 
         for (const r of registros) {
             const ped = r.detallePedido.pedido;
+            const fechaPedido = ped.fechaOrdenDisplay ?? ped.fechaOrden ?? null;
             const pedidoId = ped.id;
             const tiendaName = ped.tienda?.nombre ?? "";
             const paisName = ped.tienda?.ciudad?.pais?.nombre ?? "";
@@ -179,6 +208,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 etapaId: etapaActual?.id ?? 1,
                 etapaNombre: etapaActual?.nombre ?? 'Orden Pedido',
                 cantidadRechazada: r.rechazo?.cantidadRechazada || 0,
+                fechaPedido,
                 fecha_orden_sap: r.fecha_orden_sap,
                 comentario_sap: r.comentario_sap,
                 docNum: r.docNum,
@@ -285,6 +315,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
                 procesoDetalle_Pedido: dp?.procesoDetalle_Pedido,
                 unidadMedida: r.unidadMedida?.unidad,
                 codigoAlmacen: prod?.codigoAlmacen,
+                fechaPedido: pd?.fechaOrdenDisplay ?? pd?.fechaOrden ?? null,
                 id_almacen: r.id_almacen ?? undefined,
             });
         });
@@ -383,12 +414,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
         id: number,
         cambios: Partial<PedidoProduccion>
     ): Promise<PedidoProduccion> {
-        const data: Record<string, any> = {};
-        Object.entries(cambios).forEach(([key, value]) => {
-            if (value !== undefined) {
-                data[key] = value;
-            }
-        });
+        const data = this.sanitizeUpdatePayload(cambios);
 
         await prisma.prod_pedido_produccion.update({
             where: { id },
@@ -409,12 +435,7 @@ export class PedidoPDataSourceImpl implements PedidoPDataSource {
     }
 
     async updateMany(ids: number[], cambios: Partial<PedidoProduccion>): Promise<void> {
-        const data: Record<string, any> = {};
-        Object.entries(cambios).forEach(([key, value]) => {
-            if (value !== undefined) {
-                data[key] = value;
-            }
-        });
+        const data = this.sanitizeUpdatePayload(cambios);
 
         await prisma.prod_pedido_produccion.updateMany({
             where: { id: { in: ids } },
