@@ -29,8 +29,18 @@ const claroClient = axios.create({
 })
 
 const RETRYABLE_PROVIDER_CODES = new Set(['50.000', '50.001', '503'])
-const ACCEPTED_PROVIDER_STATUSES = new Set(['READY', 'SENT', 'PROCESSING', 'PENDING'])
+const QUEUED_PROVIDER_STATUSES = new Set(['PROCESSING', 'PENDING', 'QUEUED'])
 const DUPLICATE_MESSAGE_ID_CODE = '40.309'
+
+function getAcceptedProviderStatuses(): Set<string> {
+  const raw = String(envs.CLARO_SMS_ACCEPTED_STATUSES || 'READY,SENT')
+  const parsed = raw
+    .split(',')
+    .map((status) => status.trim().toUpperCase())
+    .filter(Boolean)
+
+  return new Set(parsed.length ? parsed : ['READY', 'SENT'])
+}
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -152,8 +162,13 @@ function isClaroAcceptedResponse(providerResponse: ClaroSendResponse): boolean {
 
   if (providerResponse.sms_sent === 1) return true
 
+  const acceptedProviderStatuses = getAcceptedProviderStatuses()
   const normalizedStatus = String(providerResponse.status ?? '').trim().toUpperCase()
-  if (normalizedStatus && ACCEPTED_PROVIDER_STATUSES.has(normalizedStatus)) return true
+  if (normalizedStatus && acceptedProviderStatuses.has(normalizedStatus)) return true
+
+  if (normalizedStatus && QUEUED_PROVIDER_STATUSES.has(normalizedStatus)) {
+    return envs.CLARO_SMS_ACCEPT_QUEUED_STATUSES === true
+  }
 
   return false
 }
@@ -293,6 +308,9 @@ export async function sendSms(
                 provider: 'CLARO',
                 attempts: attempt,
                 externalId,
+                providerStatus: providerResponse.status,
+                providerCode: providerResponse.code,
+                providerRawResponse: toPrismaJsonValue(providerResponse),
               },
             }
           })

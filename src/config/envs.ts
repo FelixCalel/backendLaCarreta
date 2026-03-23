@@ -57,5 +57,7 @@ export const envs = {
     CLARO_SMS_MAX_RETRIES: get('CLARO_SMS_MAX_RETRIES').default('2').asIntPositive(),
     CLARO_SMS_RETRY_DELAY_MS: get('CLARO_SMS_RETRY_DELAY_MS').default('700').asIntPositive(),
     CLARO_SMS_HTTP_METHOD: get('CLARO_SMS_HTTP_METHOD').default('POST').asString(),
+    CLARO_SMS_ACCEPTED_STATUSES: get('CLARO_SMS_ACCEPTED_STATUSES').default('READY,SENT').asString(),
+    CLARO_SMS_ACCEPT_QUEUED_STATUSES: get('CLARO_SMS_ACCEPT_QUEUED_STATUSES').default('false').asBool(),
     FRONTEND_FOLDER_NAME: get('FRONTEND_FOLDER_NAME').asString(),
 };
