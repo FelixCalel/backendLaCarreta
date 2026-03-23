@@ -4,12 +4,14 @@ import { envs } from './envs';
 let redisAvailable = false;
 // Este flag indica si ya “avisamos” del error (para no repetirlo)
 let redisErrorLogged = false;
+const redisPassword = envs.REDIS_PASSWORD?.trim();
 
 export const redisClient = createClient({
   socket: {
     host: envs.REDIS_HOST,
     port: envs.REDIS_PORT,
   },
+  ...(redisPassword ? { password: redisPassword } : {}),
 });
 
 redisClient.on('connect', () => {

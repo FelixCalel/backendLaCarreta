@@ -57,3 +57,5 @@ Dockerfile
 postgres_data/
 src/data/logs/logs.txt
 prisma/migrations/
+pnpm-lock.yaml
+keys/consultasmedicas-ad366-6bf7977934f1.json
