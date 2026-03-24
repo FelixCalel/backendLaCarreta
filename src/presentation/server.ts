@@ -39,9 +39,27 @@ export class Server {
     await initDB();
     const apolloServer = await createApolloServer();
 
+    const extraAllowedOrigins = String(envs.CORS_ALLOWED_ORIGINS || "")
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean);
+
+    const allowedOrigins = new Set<string>([
+      envs.FRONTEND_URL,
+      ...extraAllowedOrigins,
+    ]);
+
     this.app.use(helmet());
     this.app.use(cors({
-      origin: envs.FRONTEND_URL,
+      origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+
+        if (allowedOrigins.has(origin)) {
+          return callback(null, true);
+        }
+
+        return callback(new Error(`CORS origin not allowed: ${origin}`));
+      },
       credentials: true
     }));
     this.app.use(express.json({ limit: "50mb" }));

@@ -64,8 +64,8 @@ export class AppRoutes {
         router.use('/sap/receta', PedidoRecetaRoutes.routes);
 
         // Producción y Asignaciones
-        router.use('/api/asignacionMO', AsignarMORoutes.routes);
-        router.use('/api/asignarRMOP', AsignarRMOPRoutes.routes);
+        router.use('/asignacionMO', AsignarMORoutes.routes);
+        router.use('/asignarRMOP', AsignarRMOPRoutes.routes);
 
         // Catálogos Generales
         router.use('/empresa', EmpresaRoute.routes);
@@ -87,10 +87,10 @@ export class AppRoutes {
         router.use('/detalle/pedido', DetalleOrdenRoute.routes);
 
         // Seguridad y Permisos
-        router.use('/api/modulos', ModuloRoutes.routes);
-        router.use('/api/opciones', OpcionRoutes.routes);
-        router.use('/api/permisos', PermisoRoutes.routes);
-        router.use('/api/roles', RoleRoutes.routes);
+        router.use('/modulos', ModuloRoutes.routes);
+        router.use('/opciones', OpcionRoutes.routes);
+        router.use('/permisos', PermisoRoutes.routes);
+        router.use('/roles', RoleRoutes.routes);
 
         // Compras
         router.use('/compras', ComprasRouter.routes);

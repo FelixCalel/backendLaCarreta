@@ -18,6 +18,7 @@ export const envs = {
     MAILER_SECRET_KEY: get('MAILER_SECRET_KEY').required().asString(),
     WEBSERVICE_URL: get('WEBSERVICE_URL').required().asString(),
     FRONTEND_URL: get('FRONTEND_URL').required().asString(),
+    CORS_ALLOWED_ORIGINS: get('CORS_ALLOWED_ORIGINS').default('').asString(),
     CLIENT_ID_SP: get('CLIENT_ID_SP').required().asString(),
     CLIENT_SECRET_SP: get('CLIENT_SECRET_SP').required().asString(),
     CLIENT_ID_SP_PRO: get('CLIENT_ID_SP_PRO').required().asString(),

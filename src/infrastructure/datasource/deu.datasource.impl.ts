@@ -45,7 +45,7 @@ export class DeusDataSourceImpl implements DeuDatasource {
             }
         });
 
-        return deuDB.map(data => Deudor.fromObject({
+        return deuDB.map((data: (typeof deuDB)[number]) => Deudor.fromObject({
             ...data,
             empresaId: data.empresaId,
             ciudadId: data.tiendas[0]?.ciudad?.id,
@@ -66,12 +66,12 @@ export class DeusDataSourceImpl implements DeuDatasource {
 
     async getAllActives(): Promise<Deudor[]> {
         const getData = await prisma.deudor.findMany({ where: { estaActivo: 'Y' } });
-        return getData.map(data => Deudor.fromObject(data));
+        return getData.map((data: (typeof getData)[number]) => Deudor.fromObject(data));
     }
 
     async getAllInactives(): Promise<Deudor[]> {
         const getData = await prisma.deudor.findMany({ where: { estaActivo: 'N' } });
-        return getData.map(data => Deudor.fromObject(data));
+        return getData.map((data: (typeof getData)[number]) => Deudor.fromObject(data));
     }
 
     async delete(id: number): Promise<void> {
@@ -131,7 +131,7 @@ export class DeusDataSourceImpl implements DeuDatasource {
 
         const results = await prisma.deudor.findMany({ where: condition });
 
-        return results.map(result => Deudor.fromObject(result));
+        return results.map((result: (typeof results)[number]) => Deudor.fromObject(result));
     }
 
     async getPaginated(page: number = 1, limit: number = 10): Promise<{ data: Deudor[], total: number }> {
@@ -158,7 +158,7 @@ export class DeusDataSourceImpl implements DeuDatasource {
             })
         ]);
 
-        const data = deus.map(data => Deudor.fromObject({
+        const data = deus.map((data: (typeof deus)[number]) => Deudor.fromObject({
             ...data,
             empresaId: data.empresaId,
             ciudadId: data.tiendas[0]?.ciudad?.id,
