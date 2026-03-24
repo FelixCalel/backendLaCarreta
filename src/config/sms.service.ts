@@ -41,7 +41,6 @@ function getAcceptedProviderStatuses(): Set<string> {
 
   return new Set(parsed.length ? parsed : ['READY', 'SENT'])
 }
-
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
