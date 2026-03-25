@@ -12,13 +12,13 @@ export class UpdateTiendaDto {
     public zona?: string,
     public rutaId?: number,
     public actualizadoEl?: Date
-  ) {}
+  ) { }
 
   get values() {
     const returnObj: { [key: string]: any } = {};
     if (this.id) returnObj.id = this.id;
     if (this.nombre) returnObj.nombre = this.nombre;
-    if (this.descuento) returnObj.descuento = this.descuento;
+    if (this.descuento !== undefined) returnObj.descuento = this.descuento;
     if (this.estaActivo !== undefined) returnObj.estaActivo = this.estaActivo;
     if (this.usuarioCreadoPorId) returnObj.usuarioCreadoPorId = this.usuarioCreadoPorId;
     if (this.usuarioActualizadoPorId) returnObj.usuarioActualizadoPorId = this.usuarioActualizadoPorId;
@@ -33,41 +33,40 @@ export class UpdateTiendaDto {
   }
 
   static create(props: { [key: string]: any }): [string?, UpdateTiendaDto?] {
-    const { 
-      id, 
-      nombre, 
-      descuento, 
-      estaActivo, 
-      usuarioCreadoPorId, 
-      usuarioActualizadoPorId, 
-      usuarioEliminadoPorId, 
-      deudorId, 
-      ciudadId, 
+    const {
+      id,
+      nombre,
+      descuento,
+      estaActivo,
+      usuarioCreadoPorId,
+      usuarioActualizadoPorId,
+      usuarioEliminadoPorId,
+      deudorId,
+      ciudadId,
       zona,
-      rutaId, 
-      actualizadoEl 
+      rutaId,
+      actualizadoEl
     } = props;
 
-    let newUpdatedAt = new Date();
-    props.actualizadoEl = newUpdatedAt;
+    const newUpdatedAt = new Date();
 
     if (!id || isNaN(Number(id))) {
       return ['id no es un número válido.'];
     }
 
     return [undefined, new UpdateTiendaDto(
-      id, 
-      nombre, 
-      descuento, 
-      estaActivo, 
-      usuarioCreadoPorId, 
-      usuarioActualizadoPorId, 
-      usuarioEliminadoPorId, 
-      deudorId, 
-      ciudadId, 
+      id,
+      nombre,
+      descuento,
+      estaActivo,
+      usuarioCreadoPorId,
+      usuarioActualizadoPorId,
+      usuarioEliminadoPorId,
+      deudorId,
+      ciudadId,
       zona,
-      rutaId, 
-      actualizadoEl
+      rutaId,
+      newUpdatedAt
     )];
   }
 }
